@@ -1,0 +1,45 @@
+# Tests de Duels en famille
+
+Ces tests ouvrent le jeu dans un Chrome sans écran et le font tourner tout seul.
+Ils ne remplacent pas une vraie partie sur le Mac ou le téléphone : ils vérifient que rien ne casse.
+
+## Installation (une fois)
+
+```
+cd tests
+npm install
+npx playwright install chromium
+```
+
+## Lancer
+
+```
+npm run rapide     # avant chaque mise en ligne, quelques minutes
+npm run long       # après un gros changement dans un mini-jeu, 15 à 30 minutes
+```
+
+Le programme se termine sur « Tout passe » ou sur la liste des échecs.
+`VERBEUX=1` affiche aussi chaque vérification réussie. `PARTIES=2,4` ne lance que ces parties. Pour le test long, `JEUX=golf,race` le limite à quelques jeux.
+`CHROME=/chemin/vers/chrome` choisit le navigateur. `PLAYWRIGHT_PATH=/chemin/vers/playwright/index.mjs` sert si Playwright est installé ailleurs.
+
+## Ce que vérifie `rapide.mjs`
+
+1. Les 13 jeux se lancent, la course dans ses deux affichages.
+2. Une erreur en pleine partie (dessin, calcul, ordi, préparation) n'arrête plus le jeu : message, journal, relance possible. En tournoi le match est rejoué, puis change de jeu à la deuxième panne.
+3. Un module qui casse au chargement n'emporte pas les autres. Si le cœur casse, l'écran de secours s'affiche.
+4. Vingt-trois jeux de données enregistrées abîmées : le jeu démarre et un match va au bout.
+5. Onze navigateurs incomplets (sans carte graphique, sans son, sans manettes, tactile...).
+6. Entrées au hasard sur chaque jeu, version courte.
+
+## Ce que vérifie `long.mjs`
+
+1. Entrées au hasard sur de longues durées, trois modes, plusieurs tirages.
+2. 160 changements de jeu brutaux avec pauses et recommencements.
+3. Mémoire : pas de fuite au fil des parties.
+
+## Fichiers
+
+- `lib.mjs` : lancement du navigateur, ouverture du jeu, compteur de réussites.
+- `harness.js` : outils injectés dans la page (parties en accéléré, entrées au hasard, comptage des surfaces de dessin).
+
+Le dossier `tests` n'est pas mis en ligne (voir `.vercelignore`).

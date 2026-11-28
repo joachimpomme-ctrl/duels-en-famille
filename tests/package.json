@@ -1,0 +1,12 @@
+{
+  "name": "duels-en-famille-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "rapide": "node rapide.mjs",
+    "long": "node long.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.48.0"
+  }
+}
