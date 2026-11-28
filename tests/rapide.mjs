@@ -197,4 +197,49 @@ bilan.titre('6. Entrées au hasard (court)');
   bilan.check('aucune erreur de page',errs.length===0,errs[0]);await close()}
 }
 
+// ---------- 7. course : embranchements ----------
+if(P(7)){
+bilan.titre('7. Course : embranchements');
+{const {pg,errs,close}=await open(b,{store:{duels_gl:'0'}});await pg.evaluate(()=>rafOff());
+  // a. chaque circuit garde ses embranchements et ses obstacles de parcours
+  const plan=await pg.evaluate(()=>[0,1,2,3,4].map(k=>{const T=GAMES.race.trk(k);return{n:T.br.length,ft:T.ft.map(f=>f[0]).sort().join(','),ok:T.br.every(B=>B.n>90&&B.i1>B.i0+90&&B.s.every(g=>isFinite(g.curve)&&isFinite(g.p2.w.y))),courts:T.br.filter(B=>B.short).length}}));
+  bilan.check('nombre d\'embranchements par circuit',plan.map(p=>p.n).join(',')==='1,2,2,1,2',JSON.stringify(plan));
+  bilan.check('rivières, ponts et tunnels toujours en place',plan.map(p=>p.ft).join(' | ')==='pont | gap,tunnel | gap,pont | gap | gap,tunnel',plan.map(p=>p.ft).join(' | '));
+  bilan.check('des bras courts et des bras longs',plan.reduce((t,p)=>t+p.courts,0)===4&&plan.every(p=>p.ok),JSON.stringify(plan));
+  // b. on choisit son bras en se plaçant d'un côté ou de l'autre, une seconde avant la séparation
+  const choix=await pg.evaluate(()=>{const G=GAMES.race,out=[],clr=()=>{for(let i=0;i<2;i++){const I=inp[i];for(const k of BT)I[k]=false;I.p={}}};
+    for(let K=0;K<5;K++){const nb=GAMES.race.trk(K).br.length;for(let f=0;f<nb;f++)for(const dir of[1,-1]){
+      const m={a:cfg.players[0].id,b:cfg.players[1].id,S:{},score:[0,0],to:99,freeze:0,last:-1,pv:[1,1],tk0:K,rd:0,g:'race'};M=m;m.G=G;G.reset(m);const s=m.S,T=s.T,B=T.br[f],me=s.c[0];s.t=5;s.go=0;s.obs=[];
+      for(const c of s.c)if(c!==me)c.z=((B.i1+300)*200+c.i*900)%T.L;
+      me.z=(B.i0-110)*200;me.x=dir>0?0:B.sd*2.7;me.sp=11640;me.lap=0;let n=0,took=null;
+      while(n++<400&&took===null){clr();const d=B.i0-me.z/200;if(d<=60){if(dir*B.sd>0)inp[0].right=true;else inp[0].left=true}else{const tx=dir>0?0:B.sd*2.7;if(me.x<tx-.05)inp[0].right=true;else if(me.x>tx+.05)inp[0].left=true}
+        const zb=me.z;G.update(m,1/60);if(me.br>=0)took=1;else if(zb<B.z0&&me.z>=B.z0)took=-1}
+      out.push(K+'/'+f+(dir>0?' vers l\'autre bras':' vers le bras principal')+(took===dir?'':' RATÉ'))}}clr();return out});
+  bilan.check('choix du bras, les 8 embranchements dans les deux sens',choix.length===16&&!choix.some(c=>/RATÉ/.test(c)),choix.filter(c=>/RATÉ/.test(c)).join(' ; '));
+  // c. les objets touchent sur un bras, et pas d'un bras à l'autre
+  const tirs=await pg.evaluate(()=>{const G=GAMES.race,out=[],clr=()=>{for(let i=0;i<2;i++){const I=inp[i];for(const k of BT)I[k]=false;I.p={}}};
+    const pose=(rel,meme)=>{const m={a:cfg.players[0].id,b:cfg.players[1].id,S:{},score:[0,0],to:99,freeze:0,last:-1,pv:[1,1],tk0:1,rd:0,g:'race'};M=m;m.G=G;G.reset(m);const s=m.S,T=s.T,B=T.br[0],me=s.c[0],o=s.c[3];s.t=5;s.go=0;s.obs=[];s.bx=[];
+      for(const c of s.c)if(c!==me&&c!==o){c.z=((B.i1+300)*200+c.i*900)%T.L;c.br=-1}
+      me.br=B.k;me.bz=90*200;me.x=0;me.sp=9000;me.lap=0;me.z=B.z0+me.bz/B.L*(B.z1-B.z0);
+      if(meme){o.br=B.k;o.bz=(90+rel)*200;o.z=B.z0+o.bz/B.L*(B.z1-B.z0)}else{o.br=-1;o.z=me.z+rel*200}o.x=0;o.sp=9000;o.lap=0;o.k=.75;return{m,s,me,o}};
+    const tir=(nom,it,ud,rel,meme)=>{const {m,s,me,o}=pose(rel,meme);me.it=it;let hit=false;for(let n=1;n<=200;n++){clr();inp[0].p.x=n===1;if(ud<0)inp[0].down=n===1;if(ud>0)inp[0].up=n===1;o.it=null;o.tx=0;o.ut=9;o.sh=0;o.star=0;o.inv=0;
+        if(me.x<-.05)inp[0].right=true;else if(me.x>.05)inp[0].left=true;G.update(m,1/60);if(o.spin>0)hit=true}out.push(nom+(hit===meme?'':' RATÉ'))};
+    tir('fusée',  'rocket',0,14,true);tir('fusée arrière','rocket',-1,-10,true);tir('boulet','boule',0,14,true);tir('boulet arrière','boule',-1,-10,true);
+    tir('bombe posée','bomb',0,-8,true);tir('bombe lancée','bomb',1,10,true);tir('huile','oil',0,-8,true);tir('missile','seek',0,14,true);tir('fusée vers l\'autre route','rocket',0,12,false);clr();return out});
+  bilan.check('les 8 objets touchent sur un bras, pas d\'une route à l\'autre',tirs.length===9&&!tirs.some(c=>/RATÉ/.test(c)),tirs.filter(c=>/RATÉ/.test(c)).join(' ; '));
+  // d. cinq courses complètes : le joueur 1 prend toujours l'autre bras, le joueur 2 jamais
+  for(let r=0;r<5;r++){const o=await pg.evaluate(r=>{const G=GAMES.race;cfg.cpu=r%3;const m={a:cfg.players[0].id,b:cfg.players[1].id,S:{},score:[0,0],to:99,freeze:0,last:-1,pv:[r%3,(r+1)%3],tk0:r,rd:0,g:'race'};M=m;m.G=G;G.reset(m);const s=m.S,T=s.T,L=T.L;
+      const st={forks:T.br.length,pris:[0,0],ordi:0,recul:0,bloque:0};let guard=0;const prev=s.c.map(c=>({br:-1,pg:-1e9,still:0}));
+      while(!s.res&&guard++<60*240){for(let i=0;i<2;i++){const c=s.c[i],I=inp[i],B=c.br>=0?T.br[c.br]:null,sg=B?B.s[Math.min(B.n-1,Math.floor(c.bz/200))]:T[Math.floor(c.z/200)%T.length];
+          let tx=0;if(!B)for(const bb of T.br){const d=((bb.z0-c.z)%L+L)%L;if(d>0&&d<150*200)tx=i===0?bb.sd*(d<100*200?2.7:.6):0}
+          const want=clamp((tx-c.x)*3-sg.curve*.25,-1,1);for(const k of BT)I[k]=false;I.p={};I.left=want<-.15;I.right=want>.15;if(c.it&&Math.random()<.03)I.p.x=true}
+        G.update(m,1/60);
+        s.c.forEach((c,i)=>{const p=prev[i];if(c.br>=0&&p.br<0){if(i<2)st.pris[i]++;else st.ordi++}const pg=c.lap*L+c.z;if(pg<p.pg-200&&!c.fin)st.recul++;p.pg=pg;
+          if(c.sp<50&&c.spin<=0&&c.fall<=0&&s.go<=0&&!c.fin){if(++p.still===600)st.bloque++}else p.still=0;p.br=c.br})}
+      for(let i=0;i<2;i++){const I=inp[i];for(const k of BT)I[k]=false;I.p={}}
+      st.fini=!!s.res;st.nan=s.c.some(c=>!isFinite(c.x)||!isFinite(c.z)||!isFinite(c.sp)||!isFinite(c.bz));return st},r);
+    bilan.check('course complète sur le circuit '+(r+1),o.fini&&!o.nan&&o.recul===0&&o.bloque===0&&o.pris[0]>=o.forks*2-1&&o.pris[1]===0&&o.ordi>0,JSON.stringify(o))}
+  bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
+}
+
 await b.close();bilan.fin();

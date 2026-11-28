@@ -30,6 +30,7 @@ Le programme se termine sur « Tout passe » ou sur la liste des échecs.
 4. Vingt-trois jeux de données enregistrées abîmées : le jeu démarre et un match va au bout.
 5. Onze navigateurs incomplets (sans carte graphique, sans son, sans manettes, tactile...).
 6. Entrées au hasard sur chaque jeu, version courte.
+7. Course : les embranchements sont en place sur chaque circuit, on choisit son bras, les objets touchent sur les deux bras, cinq courses complètes vont au bout.
 
 ## Ce que vérifie `long.mjs`
 
