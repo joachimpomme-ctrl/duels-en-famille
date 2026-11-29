@@ -2,7 +2,8 @@
 // Ils vérifient que tout démarre, que le filet de sécurité joue son rôle et que des données abîmées ne cassent rien.
 import {launch,open,variante,bilan,vivant} from './lib.mjs';
 const b=await launch();
-const JEUX='pong,race,plane,fight,tron,stars,reflex,sumo,boum,golf,volley,artil,raid'.split(',');
+const JEUX='pong,race,plane,fight,tron,stars,reflex,sumo,boum,golf,volley,artil,raid'.split(',');   // les duels
+const ENSEMBLE=['cuisine'],TOUS=JEUX.concat(ENSEMBLE);                                              // les jeux où l'on joue dans la même équipe
 const P2=[{id:'p0',n:'Papa',on:true,lvl:0},{id:'p1',n:'Baptiste',on:true,lvl:0}];
 const seuls=(...g)=>Object.fromEntries(JEUX.map(k=>[k,g.includes(k)]));
 const reglages=(extra={})=>JSON.stringify(Object.assign({cfg:{players:P2,games:seuls('pong','tron'),mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}},extra));
@@ -12,15 +13,15 @@ const journal=pg=>pg.evaluate(()=>ERRS.list());
 // PARTIES=2,4 ne lance que ces parties du test
 const P=n=>!process.env.PARTIES||process.env.PARTIES.split(',').includes(String(n));
 
-// ---------- 1. les 13 jeux se lancent, dans les deux affichages de la course ----------
+// ---------- 1. les 14 jeux se lancent, dans les deux affichages de la course ----------
 if(P(1)){
-bilan.titre('1. Lancement des 13 jeux');
+bilan.titre('1. Lancement des 14 jeux');
 for(const gl of['1','0']){
   const {pg,errs,close}=await open(b,{store:{duels_gl:gl}});
   bilan.check('démarrage ('+(gl==='1'?'carte graphique':'classique')+')',await pg.evaluate(()=>ERRS.boot&&phase==='setup')&&await vivant(pg));
-  bilan.check('les 13 jeux sont là',(await pg.evaluate(()=>Object.keys(GAMES).join(',')))===JEUX.join(','));
+  bilan.check('les 14 jeux sont là',(await pg.evaluate(()=>Object.keys(GAMES).join(',')))===TOUS.join(','));
   bilan.check('version affichée à l\'accueil',/Version du /.test(await pg.evaluate(()=>document.querySelector('#ver').textContent)));
-  for(const g of gl==='1'?JEUX:['race','boum']){
+  for(const g of gl==='1'?TOUS:['race','boum']){
     await pg.evaluate(g=>partie(g,true),g);const pret=await attendJeu(pg);await pg.waitForTimeout(400);
     const t=await pg.evaluate(()=>M&&M.S&&M.S.t);
     bilan.check(g+' tourne',pret&&await vivant(pg,300)&&await pg.evaluate(()=>phase)==='play',JSON.stringify({pret,t}))}
@@ -93,6 +94,7 @@ bilan.titre('3. Module en panne au chargement');
 const casse=(ancre)=>s=>s.replace(ancre,ancre+'throw new Error("module en panne (test)");');
 for(const [nom,ancre,manque,essai] of[
   ['mini-golf','(function(){\n  const FX=','golf','boum'],
+  ['cuisine','(function(){\n  const TS=60,','cuisine','pong'],
   ['journal des manettes','const PADLOG=(function(){\n',null,'pong'],
   ['palmarès',"(function(){\n  const AL=['Aide : non'",null,'tron'],
   ['affichage carte graphique','const GX=(function(){\n',null,'boum'],
@@ -104,7 +106,8 @@ for(const [nom,ancre,manque,essai] of[
   const st=await pg.evaluate(()=>({boot:ERRS.boot,phase,init:ERRS.init,jeux:Object.keys(GAMES).join(','),ver:document.querySelector('#ver').textContent,secours:!!document.querySelector('#rescue')}));
   bilan.check(nom+' en panne : le jeu démarre',st.boot&&st.phase==='setup'&&await vivant(pg),JSON.stringify(st).slice(0,200));
   bilan.check(nom+' en panne : signalé à l\'accueil et dans le journal',st.init>=1&&/ne s'est pas chargé/.test(st.ver)&&(await journal(pg)).some(e=>e.w==='chargement'),st.ver);
-  if(manque)bilan.check(nom+' en panne : seul ce jeu manque',st.jeux===JEUX.filter(g=>g!==manque).join(','),st.jeux);
+  if(manque)bilan.check(nom+' en panne : seul ce jeu manque',st.jeux===TOUS.filter(g=>g!==manque).join(','),st.jeux);
+  if(nom==='cuisine')bilan.check('cuisine en panne : la rubrique « Jouer ensemble » ne s\'affiche pas',await pg.evaluate(()=>document.querySelector('#teambox').style.display==='none'&&!document.querySelector('#teamgo')));
   await pg.evaluate(g=>partie(g,true),essai);const pret=await attendJeu(pg);
   bilan.check(nom+' en panne : on peut jouer à '+essai,pret&&await vivant(pg)&&await pg.evaluate(()=>phase==='play'));
   await pg.evaluate(()=>gagne());await attendArret(pg,40000);await pg.waitForTimeout(200);
@@ -189,8 +192,8 @@ for(const [nom,init] of Object.entries(envs)){
 if(P(6)){
 bilan.titre('6. Entrées au hasard (court)');
 {const {pg,errs,close}=await open(b);await pg.evaluate(()=>rafOff());
-  for(const g of JEUX)for(const mode of['pvp','cpu']){
-    const r=await pg.evaluate(([g,m,s])=>fuzz(g,1200,s,m,20),[g,mode,JEUX.indexOf(g)*13+(mode==='cpu'?7:3)]);
+  for(const g of TOUS)for(const mode of['pvp','cpu']){
+    const r=await pg.evaluate(([g,m,s])=>fuzz(g,1200,s,m,20),[g,mode,TOUS.indexOf(g)*13+(mode==='cpu'?7:3)]);
     bilan.check(g+' '+mode,!r.err&&!r.nan.length&&r.journal===0&&r.pas===1200,JSON.stringify(r).slice(0,300))}
   const z=await pg.evaluate(()=>zap(40,99));
   bilan.check('40 changements de jeu brutaux',!z.err&&z.journal===0&&z.n===40,JSON.stringify(z));
@@ -240,6 +243,67 @@ bilan.titre('7. Course : embranchements');
       st.fini=!!s.res;st.nan=s.c.some(c=>!isFinite(c.x)||!isFinite(c.z)||!isFinite(c.sp)||!isFinite(c.bz));return st},r);
     bilan.check('course complète sur le circuit '+(r+1),o.fini&&!o.nan&&o.recul===0&&o.bloque===0&&o.pris[0]>=o.forks*2-1&&o.pris[1]===0&&o.ordi>0,JSON.stringify(o))}
   bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
+}
+
+// ---------- 8. cuisine : on joue dans la même équipe, ou seul ----------
+if(P(8)){
+bilan.titre('8. Cuisine : jouer ensemble');
+{const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':reglages()}});
+  // a. l'accueil : un bouton à part, ni en jeu libre ni en tournoi
+  const acc=await pg.evaluate(()=>{const dans=id=>[...document.querySelectorAll(id+' button')].some(b=>/cuisine/i.test(b.textContent));
+    return{bouton:!!document.querySelector('#teamgo'),visible:document.querySelector('#teambox').style.display!=='none',libre:dans('#free'),tournoi:dans('#games'),coche:!!cfg.games.cuisine}});
+  bilan.check('accueil : un bouton à part, absent du jeu libre et du tournoi',acc.bouton&&acc.visible&&!acc.libre&&!acc.tournoi&&!acc.coche,JSON.stringify(acc));
+  // b. le choix des cuisiniers, en solo puis à deux
+  await pg.click('#teamgo');await pg.waitForTimeout(200);
+  bilan.check('écran de choix des cuisiniers',await pg.evaluate(()=>phase==='pick'&&/Cuisinier de gauche/.test(document.querySelector('#panelBody').textContent)));
+  await pg.click('#panelBody [data-act="tR"][data-v="__seul"]');await pg.click('#panelBody [data-act="tplay"]');await attendJeu(pg);
+  const solo=await pg.evaluate(()=>{const s=M.S;return{solo:s.solo,n:s.ck.length,cpu:M.b===CPU,passe:s.T.every(t=>t.k!=='='),zones:new Set([...s.reg].filter(r=>r>=0)).size}});
+  bilan.check('solo : un seul cuisinier, une cuisine d\'un seul tenant',solo.solo&&solo.n===1&&solo.cpu&&solo.passe&&solo.zones===1&&await vivant(pg,300),JSON.stringify(solo));
+  await pg.evaluate(()=>toSetup());await pg.click('#teamgo');await pg.waitForTimeout(200);
+  await pg.click('#panelBody [data-act="tR"][data-v="p1"]');await pg.click('#panelBody [data-act="tplay"]');await attendJeu(pg);
+  const duo=await pg.evaluate(()=>{const s=M.S;return{solo:s.solo,n:s.ck.length,b:M.b,passe:s.T.filter(t=>t.k==='=').length,zones:new Set([...s.reg].filter(r=>r>=0)).size}});
+  bilan.check('à deux : deux cuisiniers, un comptoir entre eux',!duo.solo&&duo.n===2&&duo.b==='p1'&&duo.passe>=3&&duo.zones===2&&await vivant(pg,300),JSON.stringify(duo));
+  // c. les règles : cuisson, brûlé, client qui part
+  await pg.evaluate(()=>rafOff());await pg.waitForTimeout(100);
+  const regles=await pg.evaluate(()=>{const s=M.S,o={},run=sec=>{for(let n=0;n<sec*60;n++)M.G.update(M,1/60)};
+    for(let i=0;i<2;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}
+    const g=s.T.find(t=>t.k==='G');g.it='sauc';g.p=0;g.rd=0;g.g=0;run(5.2);o.cuit=g.it==='saucC'&&g.rd===1;run(s.gr+.2);o.brule=g.it==='brule'&&s.burnt===1;
+    s.od.length=0;s.od.push({d:'barbe',t:.5,T:30,a:0,id:999});s.sc=50;s.streak=3;run(.7);o.parti=s.lost===1&&s.sc===40&&s.streak===0;return o});
+  bilan.check('règles : la saucisse cuit, puis brûle ; un client qui part coûte des points',regles.cuit&&regles.brule&&regles.parti,JSON.stringify(regles));
+  // d. deux services complets, menés par les cuisiniers automatiques
+  const service=seul=>pg.evaluate(seul=>{window.CUISDLY=.4;const rp=poll;
+    poll=function(){for(let i=0;i<2;i++){const s=inp[i];let n=(M&&phase==='play'&&!paused&&M.freeze<=0)?(M.G.bot(M,i)||{}):{};n.a=n.a||n.x||n.b;for(const q of BT){const v=!!n[q]&&q!=='start';s.p[q]=v&&!s[q];s[q]=v}}};
+    GAMES.cuisine.cur.solo=seul;F={a:'p0',b:seul?CPU:'p1',g:'cuisine',t:{}};startMatch({a:F.a,b:F.b,g:'cuisine'},true);const S=M.S;let n=0;
+    try{while(phase==='play'&&n++<20000){if(M.cc&&!M.cc.done)M.cc.ok=[true,true];PDT=1/60;CLK+=PDT;ptUpdate(PDT);step(1/60);if(n%20===0)render()}}finally{poll=rp;delete window.CUISDLY}
+    let rec=null;try{rec=JSON.parse(localStorage.getItem('duels_cuisine'))}catch(e){}
+    return{phase,pas:n,sc:S.sc,servis:S.served,partis:S.lost,plats:Object.keys(S.by).sort().join(','),txt:document.querySelector('#panelBody').textContent,rec}},seul);
+  const d2=await service(false);
+  bilan.check('service à deux : il va au bout, les quatre plats sortent',d2.phase==='result'&&d2.servis>=10&&d2.plats==='barbe,crepeS,frites,hotdog',JSON.stringify(d2).slice(0,260));
+  bilan.check('service à deux : résultat avec étoiles, record enregistré',/points/.test(d2.txt)&&/★/.test(d2.txt)&&/Nouveau record/.test(d2.txt)&&!!d2.rec&&d2.rec.fete.duo.s===d2.sc,JSON.stringify(d2.rec));
+  const d1=await service(true);
+  bilan.check('service en solo : il va au bout',d1.phase==='result'&&d1.servis>=5,JSON.stringify(d1).slice(0,260));
+  bilan.check('service en solo : record à part, celui à deux est gardé',!!d1.rec&&d1.rec.fete.solo.s===d1.sc&&d1.rec.fete.duo.s===d2.sc,JSON.stringify(d1.rec));
+  // e. rejouer, puis recommencer depuis la pause
+  await pg.click('#panelBody [data-act="tagain"]');await pg.waitForTimeout(100);
+  bilan.check('rejouer relance le même service',await pg.evaluate(()=>phase==='play'&&M.g==='cuisine'&&M.S.solo&&M.S.sc===0));
+  await pg.evaluate(()=>{passe();M.freeze=0;for(let n=0;n<600;n++){PDT=1/60;step(1/60)}togglePause()});await pg.click('#restart');await pg.waitForTimeout(100);
+  bilan.check('recommencer depuis la pause : chrono et score remis à zéro',await pg.evaluate(()=>phase==='play'&&!paused&&M.S.sc===0&&M.S.t===M.S.L.dur));
+  bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
+{ // f. une panne en plein service passe par le filet, et on peut relancer
+  const {pg,close}=await open(b,{store:{'duels-famille-v2':reglages()}});
+  await pg.click('#teamgo');await pg.click('#panelBody [data-act="tplay"]');await attendJeu(pg);
+  await pg.evaluate(()=>{const d=GAMES.cuisine.draw;let n=0;GAMES.cuisine.draw=function(m){if(n++===0)throw new Error('panne de test');return d.call(this,m)}});await pg.waitForTimeout(500);
+  const st=await pg.evaluate(()=>({phase,txt:document.querySelector('#panelBody').textContent})),j=await journal(pg);
+  bilan.check('panne en plein service : message, journal',st.phase==='result'&&/Souci technique/.test(st.txt)&&j.length===1&&j[0].g==='cuisine',JSON.stringify(st).slice(0,200));
+  await pg.click('#panelBody [data-act="rematch"]');await attendJeu(pg);await pg.waitForTimeout(400);
+  bilan.check('panne en plein service : le service relancé tourne',await pg.evaluate(()=>phase==='play'&&M.g==='cuisine'&&M.S.t>0)&&await vivant(pg));
+  await close()}
+// g. records abîmés : ils sont écartés, le jeu démarre
+for(const [nom,val] of[['illisibles','{'],['en liste','[1,2]'],['au mauvais format','{"fete":7,"x":{"duo":{"s":"beaucoup"}}}'],['négatifs','{"fete":{"duo":{"s":-5,"n":"A"},"solo":{"s":120,"n":"B"}}}']]){
+  const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':reglages(),duels_cuisine:val}});
+  const r=await pg.evaluate(()=>({boot:ERRS.boot,init:ERRS.init,rec:JSON.stringify(GAMES.cuisine.rec())}));await pg.click('#teamgo');await pg.waitForTimeout(150);
+  bilan.check('records '+nom+' : démarrage et écran de choix',r.boot&&!r.init&&errs.length===0&&!/-5|beaucoup/.test(r.rec)&&await pg.evaluate(()=>phase==='pick'),JSON.stringify(r)+(errs[0]||''));
+  await close()}
 }
 
 await b.close();bilan.fin();

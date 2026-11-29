@@ -3,7 +3,7 @@
 import {launch,open,bilan} from './lib.mjs';
 const PAS=+(process.env.PAS||9000),GRAINES=+(process.env.GRAINES||2);
 const b=await launch(['--js-flags=--expose-gc','--enable-precise-memory-info']);
-const TOUS='pong,race,plane,fight,tron,stars,reflex,sumo,boum,golf,volley,artil,raid'.split(',');
+const TOUS='pong,race,plane,fight,tron,stars,reflex,sumo,boum,golf,volley,artil,raid,cuisine'.split(',');
 // JEUX=golf,race limite les tests à quelques jeux. PARTIES=1,3 choisit les parties du test.
 const JEUX=process.env.JEUX?TOUS.filter(g=>process.env.JEUX.split(',').includes(g)):TOUS,PARTIES=(process.env.PARTIES||'1,2,3').split(',');
 
@@ -25,7 +25,7 @@ if(PARTIES.includes('3')){bilan.titre('3. Mémoire au fil des parties');
 {const {pg,errs,close}=await open(b);await pg.evaluate(()=>rafOff());
   const gc=async()=>{await pg.evaluate(()=>{gc();gc()});await pg.waitForTimeout(120);await pg.evaluate(()=>gc())};
   const photo=async()=>{await gc();return{c:await pg.evaluate(()=>canv()),h:await pg.evaluate(()=>heap())}};
-  for(const g of JEUX){const n=g==='race'?1:5;
+  for(const g of JEUX){const n=g==='race'?1:g==='cuisine'?2:5;   // un service de cuisine dure deux minutes et demie
     await pg.evaluate(([g,n])=>botsRun(g,n,60,120000),[g,n]);const a=await photo();   // première série : les décors se créent
     const r=await pg.evaluate(([g,n])=>botsRun(g,n,60,120000),[g,n]);const z=await photo();
     // le mini-golf crée un décor par trou, 22 au plus : sa hausse est bornée, on la tolère
