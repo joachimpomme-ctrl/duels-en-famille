@@ -24,14 +24,14 @@ Le programme se termine sur « Tout passe » ou sur la liste des échecs.
 
 ## Ce que vérifie `rapide.mjs`
 
-1. Les 14 jeux se lancent, la course dans ses deux affichages.
+1. Les 15 jeux se lancent, la course dans ses deux affichages.
 2. Une erreur en pleine partie (dessin, calcul, ordi, préparation) n'arrête plus le jeu : message, journal, relance possible. En tournoi le match est rejoué, puis change de jeu à la deuxième panne.
 3. Un module qui casse au chargement n'emporte pas les autres. Si le cœur casse, l'écran de secours s'affiche.
 4. Vingt-trois jeux de données enregistrées abîmées : le jeu démarre et un match va au bout.
 5. Onze navigateurs incomplets (sans carte graphique, sans son, sans manettes, tactile...).
 6. Entrées au hasard sur chaque jeu, version courte.
 7. Course : les embranchements sont en place sur chaque circuit, on choisit son bras, les objets touchent sur les deux bras, cinq courses complètes vont au bout.
-8. Cuisine : le bouton « Jouer ensemble », le choix des cuisiniers en solo et à deux, les règles (cuisson, brûlé, client qui part), deux services complets menés par les cuisiniers automatiques, les records, la pause, une panne en plein service, des records abîmés, le hot-dog fait pas à pas (gestes, refus expliqués, conseils), le bistrot (feu, extincteur, burger) et le restaurant (assiettes, évier), avec des services complets et des entrées au hasard dans chacun.
+8. Cuisine : le bouton « Jouer ensemble », le choix des cuisiniers en solo et à deux, les règles (cuisson, brûlé, client qui part), deux services complets menés par les cuisiniers automatiques, les records, la pause, une panne en plein service, des records abîmés, le hot-dog fait pas à pas (gestes, refus expliqués, conseils), le bistrot (feu, extincteur, burger) et le restaurant (assiettes, évier), avec des services complets et des entrées au hasard dans chacun, puis le duel (deux cuisines en miroir, mêmes commandes, un plat servi vaut un point, matchs complets entre cuisiniers automatiques).
 
 ## Ce que vérifie `long.mjs`
 

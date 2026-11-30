@@ -2,10 +2,10 @@
 // Ils vérifient que tout démarre, que le filet de sécurité joue son rôle et que des données abîmées ne cassent rien.
 import {launch,open,variante,bilan,vivant} from './lib.mjs';
 const b=await launch();
-const JEUX='pong,race,plane,fight,tron,stars,reflex,sumo,boum,golf,volley,artil,raid'.split(',');   // les duels
-const ENSEMBLE=['cuisine'],TOUS=JEUX.concat(ENSEMBLE);                                              // les jeux où l'on joue dans la même équipe
+const JEUX='pong,race,plane,fight,tron,stars,reflex,sumo,boum,golf,volley,artil,raid'.split(',');   // les duels d'origine
+const ENSEMBLE=['cuisine'],TOUS=JEUX.concat(ENSEMBLE,['cuisined']);                                  // la cuisine en équipe, puis son duel                                              // les jeux où l'on joue dans la même équipe
 const P2=[{id:'p0',n:'Papa',on:true,lvl:0},{id:'p1',n:'Baptiste',on:true,lvl:0}];
-const seuls=(...g)=>Object.fromEntries(JEUX.map(k=>[k,g.includes(k)]));
+const seuls=(...g)=>Object.fromEntries(TOUS.filter(k=>k!=='cuisine').map(k=>[k,g.includes(k)]));   // tous les jeux du tournoi, la cuisine en équipe n'en fait pas partie
 const reglages=(extra={})=>JSON.stringify(Object.assign({cfg:{players:P2,games:seuls('pong','tron'),mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}},extra));
 const attendJeu=async(pg,max=14000)=>{for(let t=0;t<max;t+=250){await pg.evaluate(()=>passe());if(await pg.evaluate(()=>enJeu()))return true;await pg.waitForTimeout(250)}return false};
 const attendArret=async(pg,max=20000)=>{for(let t=0;t<max;t+=250){if(await pg.evaluate(()=>{passe();return phase!=='play'}))return true;await pg.waitForTimeout(250)}return false};
@@ -13,13 +13,13 @@ const journal=pg=>pg.evaluate(()=>ERRS.list());
 // PARTIES=2,4 ne lance que ces parties du test
 const P=n=>!process.env.PARTIES||process.env.PARTIES.split(',').includes(String(n));
 
-// ---------- 1. les 14 jeux se lancent, dans les deux affichages de la course ----------
+// ---------- 1. les 15 jeux se lancent, dans les deux affichages de la course ----------
 if(P(1)){
-bilan.titre('1. Lancement des 14 jeux');
+bilan.titre('1. Lancement des 15 jeux');
 for(const gl of['1','0']){
   const {pg,errs,close}=await open(b,{store:{duels_gl:gl}});
   bilan.check('démarrage ('+(gl==='1'?'carte graphique':'classique')+')',await pg.evaluate(()=>ERRS.boot&&phase==='setup')&&await vivant(pg));
-  bilan.check('les 14 jeux sont là',(await pg.evaluate(()=>Object.keys(GAMES).join(',')))===TOUS.join(','));
+  bilan.check('les 15 jeux sont là',(await pg.evaluate(()=>Object.keys(GAMES).join(',')))===TOUS.join(','));
   bilan.check('version affichée à l\'accueil',/Version du /.test(await pg.evaluate(()=>document.querySelector('#ver').textContent)));
   for(const g of gl==='1'?TOUS:['race','boum']){
     await pg.evaluate(g=>partie(g,true),g);const pret=await attendJeu(pg);await pg.waitForTimeout(400);
@@ -106,7 +106,7 @@ for(const [nom,ancre,manque,essai] of[
   const st=await pg.evaluate(()=>({boot:ERRS.boot,phase,init:ERRS.init,jeux:Object.keys(GAMES).join(','),ver:document.querySelector('#ver').textContent,secours:!!document.querySelector('#rescue')}));
   bilan.check(nom+' en panne : le jeu démarre',st.boot&&st.phase==='setup'&&await vivant(pg),JSON.stringify(st).slice(0,200));
   bilan.check(nom+' en panne : signalé à l\'accueil et dans le journal',st.init>=1&&/ne s'est pas chargé/.test(st.ver)&&(await journal(pg)).some(e=>e.w==='chargement'),st.ver);
-  if(manque)bilan.check(nom+' en panne : seul ce jeu manque',st.jeux===TOUS.filter(g=>g!==manque).join(','),st.jeux);
+  if(manque)bilan.check(nom+' en panne : seul ce jeu manque',st.jeux===TOUS.filter(g=>g!==manque&&!(manque==='cuisine'&&g==='cuisined')).join(','),st.jeux);
   if(nom==='cuisine')bilan.check('cuisine en panne : la rubrique « Jouer ensemble » ne s\'affiche pas',await pg.evaluate(()=>document.querySelector('#teambox').style.display==='none'&&!document.querySelector('#teamgo')));
   await pg.evaluate(g=>partie(g,true),essai);const pret=await attendJeu(pg);
   bilan.check(nom+' en panne : on peut jouer à '+essai,pret&&await vivant(pg)&&await pg.evaluate(()=>phase==='play'));
@@ -257,7 +257,7 @@ const service=(pg,seul,lieu=0)=>pg.evaluate(([seul,lieu])=>{window.CUISDLY=.4;co
     return{phase,pas:n,sc:S.sc,servis:S.served,partis:S.lost,plats:Object.keys(S.by).sort().join(','),txt:document.querySelector('#panelBody').textContent,rec}},[seul,lieu]);
 {const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':reglages()}});
   // a. l'accueil : un bouton à part, ni en jeu libre ni en tournoi
-  const acc=await pg.evaluate(()=>{const dans=id=>[...document.querySelectorAll(id+' button')].some(b=>/cuisine/i.test(b.textContent));
+  const acc=await pg.evaluate(()=>{const dans=id=>[...document.querySelectorAll(id+' button')].some(b=>/Coup de feu/i.test(b.textContent));
     return{bouton:!!document.querySelector('#teamgo'),visible:document.querySelector('#teambox').style.display!=='none',libre:dans('#free'),tournoi:dans('#games'),coche:!!cfg.games.cuisine}});
   bilan.check('accueil : un bouton à part, absent du jeu libre et du tournoi',acc.bouton&&acc.visible&&!acc.libre&&!acc.tournoi&&!acc.coche,JSON.stringify(acc));
   // b. le choix des cuisiniers, en solo puis à deux
@@ -332,6 +332,8 @@ const service=(pg,seul,lieu=0)=>pg.evaluate(([seul,lieu])=>{window.CUISDLY=.4;co
   await pg.click('#panelBody [data-act="tLieu"][data-v="1"]');await pg.waitForTimeout(100);await pg.click('#panelBody [data-act="tR"][data-v="__seul"]');await pg.click('#panelBody [data-act="tplay"]');await attendJeu(pg);
   bilan.check('choix du lieu : trois lieux, le bistrot se lance',nb===3&&await pg.evaluate(()=>M.S.L.id==='bistrot'&&M.S.solo&&!!M.S.T.find(t=>t.it==='ext')));
   await pg.evaluate(()=>{passe();rafOff()});await pg.waitForTimeout(100);
+  bilan.check('le décor est à la bonne échelle',await pg.evaluate(()=>{M.freeze=0;render();const {TS,GX,GY}=GAMES.cuisine.geo,px=(x,y)=>{const q=ctx.getImageData(Math.round(x*2),Math.round(y*2),1,1).data;return q[0]+q[1]+q[2]};
+    return px(GX+TS/2,GY+TS/2)>600&&px(GX+13.5*TS,GY+5.5*TS)<330}));
   const outils=`const s=M.S,c=s.ck[0],{TS,GX,GY}=GAMES.cuisine.geo,o={};M.freeze=0;
     const calme=()=>{for(let i=0;i<2;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}};
     const devant=t=>{const d=[[0,1],[0,-1],[1,0],[-1,0]].find(d=>{const n=s.T.find(q=>q.c===t.c+d[0]&&q.r===t.r+d[1]);return n&&n.k==='.'});c.x=GX+(t.c+d[0]+.5)*TS;c.y=GY+(t.r+d[1]+.5)*TS;c.fx=-d[0];c.fy=-d[1]};
@@ -364,6 +366,32 @@ const service=(pg,seul,lieu=0)=>pg.evaluate(([seul,lieu])=>{window.CUISDLY=.4;co
     bilan.check('service au '+nom+', à deux puis seul : ils vont au bout, des plats sortent',r2.phase==='result'&&r1.phase==='result'&&r2.servis>=mini&&r1.servis>=2&&!!r1.rec&&!!r1.rec[lieu===1?'bistrot':'resto'],JSON.stringify({d:r2.servis,s:r1.servis,pd:r2.plats,ps:r1.plats}));
     for(const mode of['pvp','cpu']){const f=await pg.evaluate(([l,m])=>{GAMES.cuisine.cur.lieu=l;GAMES.cuisine.cur.solo=false;return fuzz('cuisine',1500,l*31+(m==='cpu'?5:2),m,20)},[lieu,mode]);
       bilan.check(nom+' : entrées au hasard, '+mode,!f.err&&!f.nan.length&&f.journal===0&&f.pas===1500,JSON.stringify(f).slice(0,300))}}
+  bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
+{ // j. le duel : deux cuisines côte à côte, la même suite de commandes, le premier à cinq plats
+  // des réglages enregistrés avant l'arrivée du duel : il doit y être coché d'office, comme chaque nouveau jeu
+  const avant=JSON.stringify({cfg:{players:P2,games:Object.fromEntries(JEUX.map(k=>[k,k!=='reflex'])),mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}});
+  const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':avant}});
+  const acc=await pg.evaluate(()=>{const dans=id=>[...document.querySelectorAll(id+' button')].some(b=>/Cuisine : le duel/.test(b.textContent));return{libre:dans('#free'),tournoi:dans('#games'),coche:cfg.games.cuisined===true}});
+  bilan.check('duel : présent en jeu libre et au tournoi, coché d\'office dans des réglages d\'avant',acc.libre&&acc.tournoi&&acc.coche,JSON.stringify(acc));
+  await pg.evaluate(()=>{partie('cuisined',false);passe();rafOff()});await pg.waitForTimeout(100);
+  const d=await pg.evaluate(()=>{const o={},K=M.S.k,TS=GAMES.cuisine.geo.TS;M.freeze=0;
+    o.deux=K.length===2&&K.every(s=>s.ck.length===1&&s.gc===8)&&K[0].gx===0&&K[1].gx===8*TS&&K[0].ck[0].i===0&&K[1].ck[0].i===1;
+    o.miroir=K[0].L.map[1]===[...K[1].L.map[1]].reverse().join('')&&K[0].seq===K[1].seq;
+    for(let i=0;i<2;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}
+    for(let n=0;n<240;n++)M.G.update(M,1/60);
+    o.memes=K[0].od.length===3&&K[0].od.map(x=>x.d).join()===K[1].od.map(x=>x.d).join();
+    for(let n=0;n<60*70;n++)M.G.update(M,1/60);o.patients=K[0].od.filter(x=>!x.out).length===3&&K[0].lost===0;
+    /* un plat servi vaut un point de match, pour celui qui le sert seulement */
+    const s=K[1],c=s.ck[0],X=s.T.find(t=>t.k==='X'),f=[[0,1],[0,-1],[1,0],[-1,0]].find(d=>{const n=s.T.find(q=>q.c===X.c+d[0]&&q.r===X.r+d[1]);return n&&n.k==='.'});
+    c.x=s.gx+(X.c+f[0]+.5)*TS;c.y=GAMES.cuisine.geo.GY+(X.r+f[1]+.5)*TS;c.fx=-f[0];c.fy=-f[1];c.it=s.od[0].d;const av=M.score.slice();
+    inp[1].p.x=true;inp[1].x=true;M.G.update(M,1/60);inp[1].p.x=false;inp[1].x=false;
+    o.point=M.score[1]===av[1]+1&&M.score[0]===av[0]&&!c.it&&s.served===1;
+    /* le décor est à la bonne échelle : un coin de plan de travail clair dans chaque cuisine, le sol sombre */
+    render();const px=(x,y)=>{const q=ctx.getImageData(Math.round(x*2),Math.round(y*2),1,1).data;return q[0]+q[1]+q[2]},GY=GAMES.cuisine.geo.GY;
+    o.decor=K.every(s=>px(s.gx+TS/2,GY+TS/2)>600&&px(s.gx+4.5*TS,GY+5.5*TS)<330);return o});
+  bilan.check('duel : deux cuisines en miroir, mêmes commandes, clients patients, un plat servi vaut un point',Object.values(d).every(Boolean),JSON.stringify(d));
+  const m=await pg.evaluate(()=>{window.CUISDLY=.3;try{return botsRun('cuisined',2,7,60000)}finally{delete window.CUISDLY}});
+  bilan.check('duel : deux matchs entre cuisiniers automatiques vont au bout',!m.err&&m.done===2&&m.journal===0,JSON.stringify(m).slice(0,300));
   bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
 // g. records abîmés : ils sont écartés, le jeu démarre
 for(const [nom,val] of[['illisibles','{'],['en liste','[1,2]'],['au mauvais format','{"fete":7,"x":{"duo":{"s":"beaucoup"}}}'],['négatifs','{"fete":{"duo":{"s":-5,"n":"A"},"solo":{"s":120,"n":"B"}}}']]){

@@ -3,7 +3,7 @@
 import {launch,open,bilan} from './lib.mjs';
 const PAS=+(process.env.PAS||9000),GRAINES=+(process.env.GRAINES||2);
 const b=await launch(['--js-flags=--expose-gc','--enable-precise-memory-info']);
-const TOUS='pong,race,plane,fight,tron,stars,reflex,sumo,boum,golf,volley,artil,raid,cuisine'.split(',');
+const TOUS='pong,race,plane,fight,tron,stars,reflex,sumo,boum,golf,volley,artil,raid,cuisine,cuisined'.split(',');
 // JEUX=golf,race limite les tests à quelques jeux. PARTIES=1,3 choisit les parties du test.
 const JEUX=process.env.JEUX?TOUS.filter(g=>process.env.JEUX.split(',').includes(g)):TOUS,PARTIES=(process.env.PARTIES||'1,2,3').split(',');
 
@@ -19,7 +19,10 @@ if(PARTIES.includes('2')){bilan.titre('2. Changements de jeu brutaux');
 for(const gl of['1','0']){
   const {pg,errs,close}=await open(b,{store:{duels_gl:gl}});await pg.evaluate(()=>rafOff());
   const z=await pg.evaluate(()=>zap(160,4242));
-  bilan.check('160 changements'+(gl==='0'?' (affichage classique)':''),!z.err&&z.journal===0&&z.n===160&&errs.length===0,JSON.stringify(z)+(errs[0]||''));await close()}}
+  bilan.check('160 changements'+(gl==='0'?' (affichage classique)':''),!z.err&&z.journal===0&&z.n===160&&errs.length===0,JSON.stringify(z)+(errs[0]||''));
+  /* après ces 160 changements, la page reste occupée 25 à 30 s (constaté aussi sans la cuisine) : on attend qu'elle réponde avant de la fermer,
+     sinon la page suivante peut dépasser le délai de chargement */
+  await pg.evaluate(()=>0);await close()}}
 
 if(PARTIES.includes('3')){bilan.titre('3. Mémoire au fil des parties');
 {const {pg,errs,close}=await open(b);await pg.evaluate(()=>rafOff());
