@@ -298,6 +298,32 @@ bilan.titre('8. Cuisine : jouer ensemble');
   await pg.click('#panelBody [data-act="rematch"]');await attendJeu(pg);await pg.waitForTimeout(400);
   bilan.check('panne en plein service : le service relancé tourne',await pg.evaluate(()=>phase==='play'&&M.g==='cuisine'&&M.S.t>0)&&await vivant(pg));
   await close()}
+{ // h. le hot-dog pas à pas, en solo : les gestes, les refus expliqués, les conseils
+  const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':reglages()}});
+  await pg.evaluate(()=>{GAMES.cuisine.cur.solo=true;F={a:'p0',b:CPU,g:'cuisine',t:{}};startMatch({a:'p0',b:CPU,g:'cuisine'},true);passe();rafOff()});await pg.waitForTimeout(100);
+  const r=await pg.evaluate(()=>{const s=M.S,c=s.ck[0],{TS,GX,GY}=GAMES.cuisine.geo,o={};M.freeze=0;
+    const calme=()=>{for(let i=0;i<2;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}};
+    const devant=t=>{const d=[[0,1],[0,-1],[1,0],[-1,0]].find(d=>{const n=s.T.find(q=>q.c===t.c+d[0]&&q.r===t.r+d[1]);return n&&n.k==='.'});c.x=GX+(t.c+d[0]+.5)*TS;c.y=GY+(t.r+d[1]+.5)*TS;c.fx=-d[0];c.fy=-d[1]};
+    const appuie=t=>{devant(t);calme();inp[0].p.x=true;inp[0].x=true;M.G.update(M,1/60);calme()};
+    const attends=sec=>{calme();for(let n=0;n<sec*60;n++)M.G.update(M,1/60)};
+    const caisse=l=>s.T.find(t=>t.k===l),G1=s.T.find(t=>t.k==='G'),X=s.T.find(t=>t.k==='X');
+    appuie(caisse('S'));o.prise=c.it==='sauc';
+    const a=GAMES.cuisine.conseil(s,c);o.conseil=!!a&&/plaque/.test(a.txt)&&a.to.length===2&&a.to.every(i=>s.T[i].k==='G');
+    appuie(caisse('P'));o.refusExplique=c.it==='sauc'&&s.pop.some(p=>/cuire/.test(p.txt));
+    appuie(G1);o.pose=!c.it&&G1.it==='sauc';
+    appuie(caisse('P'));o.pain=c.it==='pain';
+    appuie(G1);o.tropTot=c.it==='pain'&&G1.it==='sauc';
+    attends(5.2);appuie(G1);o.hotdog=c.it==='hotdog'&&!G1.it;
+    const a1=GAMES.cuisine.conseil(s,c);o.conseilService=!!a1&&/guichet/.test(a1.txt)&&a1.to.every(i=>s.T[i].k==='X');
+    s.od.length=0;s.od.push({d:'hotdog',t:20,T:30,a:0,id:998});const sc=s.sc;appuie(X);o.servi=s.served===1&&!c.it&&s.sc>sc;
+    appuie(caisse('S'));appuie(G1);attends(5.2);appuie(G1);o.grillee=c.it==='saucC';       // l'autre ordre : la saucisse grillée en main, puis la caisse de pain
+    const a2=GAMES.cuisine.conseil(s,c);o.conseilPain=!!a2&&/pain/.test(a2.txt)&&a2.to.some(i=>s.T[i].k==='P');
+    appuie(caisse('P'));o.hotdogParLaCaisse=c.it==='hotdog';return o});
+  bilan.check('hot-dog pas à pas : griller, assembler dans les deux ordres, servir, refus expliqués, conseils',Object.values(r).every(Boolean)&&errs.length===0,JSON.stringify(r)+(errs[0]||''));
+  // à deux, le cuisinier de gauche ne peut ni cuire ni servir : le conseil l'envoie au comptoir
+  const d=await pg.evaluate(()=>{GAMES.cuisine.cur.solo=false;F={a:'p0',b:'p1',g:'cuisine',t:{}};startMatch({a:'p0',b:'p1',g:'cuisine'},true);passe();M.freeze=0;const s=M.S,c=s.ck[0];c.it='sauc';const a=GAMES.cuisine.conseil(s,c);
+    return!!a&&/équipier/.test(a.txt)&&a.to.length>=3&&a.to.every(i=>s.T[i].k==='=')});
+  bilan.check('à deux : le conseil du cuisinier de gauche montre le comptoir de passage',d);await close()}
 // g. records abîmés : ils sont écartés, le jeu démarre
 for(const [nom,val] of[['illisibles','{'],['en liste','[1,2]'],['au mauvais format','{"fete":7,"x":{"duo":{"s":"beaucoup"}}}'],['négatifs','{"fete":{"duo":{"s":-5,"n":"A"},"solo":{"s":120,"n":"B"}}}']]){
   const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':reglages(),duels_cuisine:val}});
