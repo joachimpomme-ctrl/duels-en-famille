@@ -248,6 +248,13 @@ bilan.titre('7. Course : embranchements');
 // ---------- 8. cuisine : on joue dans la même équipe, ou seul ----------
 if(P(8)){
 bilan.titre('8. Cuisine : jouer ensemble');
+// un service complet mené par les cuisiniers automatiques
+const service=(pg,seul,lieu=0)=>pg.evaluate(([seul,lieu])=>{window.CUISDLY=.4;const rp=poll;GAMES.cuisine.cur.lieu=lieu;
+    poll=function(){for(let i=0;i<2;i++){const s=inp[i];let n=(M&&phase==='play'&&!paused&&M.freeze<=0)?(M.G.bot(M,i)||{}):{};n.a=n.a||n.x||n.b;for(const q of BT){const v=!!n[q]&&q!=='start';s.p[q]=v&&!s[q];s[q]=v}}};
+    GAMES.cuisine.cur.solo=seul;F={a:'p0',b:seul?CPU:'p1',g:'cuisine',t:{}};startMatch({a:F.a,b:F.b,g:'cuisine'},true);const S=M.S;let n=0;
+    try{while(phase==='play'&&n++<30000){if(M.cc&&!M.cc.done)M.cc.ok=[true,true];PDT=1/60;CLK+=PDT;ptUpdate(PDT);step(1/60);if(n%20===0)render()}}finally{poll=rp;delete window.CUISDLY}
+    let rec=null;try{rec=JSON.parse(localStorage.getItem('duels_cuisine'))}catch(e){}
+    return{phase,pas:n,sc:S.sc,servis:S.served,partis:S.lost,plats:Object.keys(S.by).sort().join(','),txt:document.querySelector('#panelBody').textContent,rec}},[seul,lieu]);
 {const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':reglages()}});
   // a. l'accueil : un bouton à part, ni en jeu libre ni en tournoi
   const acc=await pg.evaluate(()=>{const dans=id=>[...document.querySelectorAll(id+' button')].some(b=>/cuisine/i.test(b.textContent));
@@ -271,16 +278,10 @@ bilan.titre('8. Cuisine : jouer ensemble');
     s.od.length=0;s.od.push({d:'barbe',t:.5,T:30,a:0,id:999});s.sc=50;s.streak=3;run(.7);o.parti=s.lost===1&&s.sc===40&&s.streak===0;return o});
   bilan.check('règles : la saucisse cuit, puis brûle ; un client qui part coûte des points',regles.cuit&&regles.brule&&regles.parti,JSON.stringify(regles));
   // d. deux services complets, menés par les cuisiniers automatiques
-  const service=seul=>pg.evaluate(seul=>{window.CUISDLY=.4;const rp=poll;
-    poll=function(){for(let i=0;i<2;i++){const s=inp[i];let n=(M&&phase==='play'&&!paused&&M.freeze<=0)?(M.G.bot(M,i)||{}):{};n.a=n.a||n.x||n.b;for(const q of BT){const v=!!n[q]&&q!=='start';s.p[q]=v&&!s[q];s[q]=v}}};
-    GAMES.cuisine.cur.solo=seul;F={a:'p0',b:seul?CPU:'p1',g:'cuisine',t:{}};startMatch({a:F.a,b:F.b,g:'cuisine'},true);const S=M.S;let n=0;
-    try{while(phase==='play'&&n++<20000){if(M.cc&&!M.cc.done)M.cc.ok=[true,true];PDT=1/60;CLK+=PDT;ptUpdate(PDT);step(1/60);if(n%20===0)render()}}finally{poll=rp;delete window.CUISDLY}
-    let rec=null;try{rec=JSON.parse(localStorage.getItem('duels_cuisine'))}catch(e){}
-    return{phase,pas:n,sc:S.sc,servis:S.served,partis:S.lost,plats:Object.keys(S.by).sort().join(','),txt:document.querySelector('#panelBody').textContent,rec}},seul);
-  const d2=await service(false);
+  const d2=await service(pg,false);
   bilan.check('service à deux : il va au bout, les quatre plats sortent',d2.phase==='result'&&d2.servis>=10&&d2.plats==='barbe,crepeS,frites,hotdog',JSON.stringify(d2).slice(0,260));
   bilan.check('service à deux : résultat avec étoiles, record enregistré',/points/.test(d2.txt)&&/★/.test(d2.txt)&&/Nouveau record/.test(d2.txt)&&!!d2.rec&&d2.rec.fete.duo.s===d2.sc,JSON.stringify(d2.rec));
-  const d1=await service(true);
+  const d1=await service(pg,true);
   bilan.check('service en solo : il va au bout',d1.phase==='result'&&d1.servis>=5,JSON.stringify(d1).slice(0,260));
   bilan.check('service en solo : record à part, celui à deux est gardé',!!d1.rec&&d1.rec.fete.solo.s===d1.sc&&d1.rec.fete.duo.s===d2.sc,JSON.stringify(d1.rec));
   // e. rejouer, puis recommencer depuis la pause
@@ -309,7 +310,7 @@ bilan.titre('8. Cuisine : jouer ensemble');
     const caisse=l=>s.T.find(t=>t.k===l),G1=s.T.find(t=>t.k==='G'),X=s.T.find(t=>t.k==='X');
     appuie(caisse('S'));o.prise=c.it==='sauc';
     const a=GAMES.cuisine.conseil(s,c);o.conseil=!!a&&/plaque/.test(a.txt)&&a.to.length===2&&a.to.every(i=>s.T[i].k==='G');
-    appuie(caisse('P'));o.refusExplique=c.it==='sauc'&&s.pop.some(p=>/cuire/.test(p.txt));
+    appuie(caisse('P'));o.refusExplique=c.it==='sauc'&&s.pop.some(p=>/d'abord/.test(p.txt));
     appuie(G1);o.pose=!c.it&&G1.it==='sauc';
     appuie(caisse('P'));o.pain=c.it==='pain';
     appuie(G1);o.tropTot=c.it==='pain'&&G1.it==='sauc';
@@ -324,6 +325,46 @@ bilan.titre('8. Cuisine : jouer ensemble');
   const d=await pg.evaluate(()=>{GAMES.cuisine.cur.solo=false;F={a:'p0',b:'p1',g:'cuisine',t:{}};startMatch({a:'p0',b:'p1',g:'cuisine'},true);passe();M.freeze=0;const s=M.S,c=s.ck[0];c.it='sauc';const a=GAMES.cuisine.conseil(s,c);
     return!!a&&/équipier/.test(a.txt)&&a.to.length>=3&&a.to.every(i=>s.T[i].k==='=')});
   bilan.check('à deux : le conseil du cuisinier de gauche montre le comptoir de passage',d);await close()}
+{ // i. bistrot et restaurant : le choix du lieu, les règles en plus, des services complets
+  const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':reglages()}});
+  await pg.click('#teamgo');await pg.waitForTimeout(150);
+  const nb=await pg.evaluate(()=>document.querySelectorAll('#panelBody [data-act="tLieu"]').length);
+  await pg.click('#panelBody [data-act="tLieu"][data-v="1"]');await pg.waitForTimeout(100);await pg.click('#panelBody [data-act="tR"][data-v="__seul"]');await pg.click('#panelBody [data-act="tplay"]');await attendJeu(pg);
+  bilan.check('choix du lieu : trois lieux, le bistrot se lance',nb===3&&await pg.evaluate(()=>M.S.L.id==='bistrot'&&M.S.solo&&!!M.S.T.find(t=>t.it==='ext')));
+  await pg.evaluate(()=>{passe();rafOff()});await pg.waitForTimeout(100);
+  const outils=`const s=M.S,c=s.ck[0],{TS,GX,GY}=GAMES.cuisine.geo,o={};M.freeze=0;
+    const calme=()=>{for(let i=0;i<2;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}};
+    const devant=t=>{const d=[[0,1],[0,-1],[1,0],[-1,0]].find(d=>{const n=s.T.find(q=>q.c===t.c+d[0]&&q.r===t.r+d[1]);return n&&n.k==='.'});c.x=GX+(t.c+d[0]+.5)*TS;c.y=GY+(t.r+d[1]+.5)*TS;c.fx=-d[0];c.fy=-d[1]};
+    const appuie=t=>{devant(t);calme();inp[0].p.x=true;inp[0].x=true;M.G.update(M,1/60);calme()};
+    const tiens=(t,sec)=>{devant(t);calme();for(let n=0;n<sec*60;n++){inp[0].b=true;M.G.update(M,1/60)}calme()};
+    const attends=sec=>{calme();for(let n=0;n<sec*60;n++)M.G.update(M,1/60)};
+    const K=l=>s.T.find(t=>t.k===l),libre=()=>s.T.find(t=>t.k==='#'&&!t.it&&t.r===GAMES.cuisine.lieux[0].map.length-1&&t.c>8&&t.c<13);`;
+  const joue=corps=>pg.evaluate(code=>(0,eval)(code),'(()=>{'+outils+corps+'})()');
+  const feu=await joue(`const F=GAMES.cuisine.feu,g=K('G');
+    appuie(K('V'));appuie(g);attends(6.1);o.cuit=g.it==='steakC'&&g.rd===1;attends(s.gr+.1);o.feu=g.fire===1&&g.it==='brule'&&s.fires===1;
+    appuie(g);o.bloque=g.it==='brule'&&!c.it&&s.pop.some(p=>/extincteur/.test(p.txt));
+    attends(F.gagne+.2);o.gagne=s.T.filter(t=>t.fire).length===2;
+    appuie(K('Z'));o.extincteur=c.it==='ext';const a=GAMES.cuisine.conseil(s,c);o.conseil=!!a&&/feu/.test(a.txt)&&a.to.length===2;
+    for(const t of s.T.filter(t=>t.fire))tiens(t,F.ext+.15);o.eteint=!s.T.some(t=>t.fire);
+    appuie(K('Z'));o.range=!c.it&&K('Z').it==='ext';appuie(g);o.reste=c.it==='brule';appuie(K('K'));o.jete=!c.it;
+    /* le burger, dans deux ordres */
+    const p=libre();p.it='steakC';c.it='pain';appuie(p);o.painSteak=c.it==='burgA';p.it='salC';appuie(p);o.burger=c.it==='burger';
+    c.it='salC';p.it='steakC';appuie(p);o.steakSalade=c.it==='burgC';appuie(K('P'));o.burger2=c.it==='burger';
+    c.it='tomC';p.it='steakC';appuie(p);o.refus=c.it==='tomC'&&p.it==='steakC';return o`);
+  bilan.check('bistrot : le feu prend, bloque le poste, gagne le voisin, s\'éteint à l\'extincteur ; burger en trois éléments',Object.values(feu).every(Boolean),JSON.stringify(feu));
+  await pg.evaluate(()=>{GAMES.cuisine.cur.lieu=2;GAMES.cuisine.cur.solo=true;startMatch({a:'p0',b:CPU,g:'cuisine'},true);passe()});
+  const ass=await joue(`const X=K('X'),R=K('R'),Wv=K('W'),pl=s.T.find(t=>t.it==='ass');o.assiettes=s.T.filter(t=>t.it==='ass').length===4;
+    s.od.length=0;s.od.push({d:'steakF',t:40,T:60,a:0,id:997});c.it='steakF';appuie(X);o.sansAssiette=c.it==='steakF'&&s.served===0;
+    appuie(pl);o.dresse=c.it==='@steakF'&&!pl.it;appuie(X);o.servi=s.served===1&&!c.it;
+    attends(4.2);o.retour=R.n===1;appuie(R);o.sale=c.it==='assS'&&R.n===0;appuie(Wv);o.evier=!c.it&&Wv.it==='assS';tiens(Wv,2.4);o.lavee=Wv.it==='ass';
+    appuie(Wv);o.propre=c.it==='ass';appuie(K('K'));o.pasJetee=c.it==='ass';return o`);
+  bilan.check('restaurant : pas de service sans assiette, l\'assiette revient sale, se lave à l\'évier',Object.values(ass).every(Boolean),JSON.stringify(ass));
+  for(const [lieu,nom,mini] of[[1,'bistrot',5],[2,'restaurant',4]]){
+    const r2=await service(pg,false,lieu),r1=await service(pg,true,lieu);
+    bilan.check('service au '+nom+', à deux puis seul : ils vont au bout, des plats sortent',r2.phase==='result'&&r1.phase==='result'&&r2.servis>=mini&&r1.servis>=2&&!!r1.rec&&!!r1.rec[lieu===1?'bistrot':'resto'],JSON.stringify({d:r2.servis,s:r1.servis,pd:r2.plats,ps:r1.plats}));
+    for(const mode of['pvp','cpu']){const f=await pg.evaluate(([l,m])=>{GAMES.cuisine.cur.lieu=l;GAMES.cuisine.cur.solo=false;return fuzz('cuisine',1500,l*31+(m==='cpu'?5:2),m,20)},[lieu,mode]);
+      bilan.check(nom+' : entrées au hasard, '+mode,!f.err&&!f.nan.length&&f.journal===0&&f.pas===1500,JSON.stringify(f).slice(0,300))}}
+  bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
 // g. records abîmés : ils sont écartés, le jeu démarre
 for(const [nom,val] of[['illisibles','{'],['en liste','[1,2]'],['au mauvais format','{"fete":7,"x":{"duo":{"s":"beaucoup"}}}'],['négatifs','{"fete":{"duo":{"s":-5,"n":"A"},"solo":{"s":120,"n":"B"}}}']]){
   const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':reglages(),duels_cuisine:val}});
