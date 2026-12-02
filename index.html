@@ -131,7 +131,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 /* Chargé en premier, dans son propre bloc : il reste debout même si la suite casse.
    Il tient le numéro de version, le journal des erreurs et l'écran de secours si le jeu ne démarre pas.
    Le reste du code est découpé en blocs : un module qui échoue au chargement n'emporte plus les suivants. */
-const VERSION='1er déc. 2026, lot 9';
+const VERSION='2 déc. 2026, lot 10';
 const ERRS=(function(){
   const KEY='duels_erreurs',MAX=30,o={boot:false,core:false,init:0,on:null,t0:Date.now()};let L=[],wr=0,late=0;
   try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))L=v.filter(e=>e&&typeof e==='object'&&typeof e.m==='string'&&typeof e.t==='number').slice(-MAX)}catch(e){}
@@ -6812,6 +6812,8 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
              /* grille de la cuisine */
   const SP0=215,SP=SP0,RD=17,TIP=10,MALUS=10;                         /* vitesse des cuisiniers, leur rayon, pourboire maxi, client parti */
   const FEU={ext:1,gagne:12,max:3};                            /* le feu : secondes pour l'éteindre, secondes avant qu'il gagne le poste voisin, nombre de postes en feu au plus */
+  /* courir : durée, vitesse multipliée, délai avant de recourir. Lancer : portée, vitesse, rayon pour rattraper. Rayon pour ramasser au sol. */
+  const DASH={t:.2,k:2.7,cd:.55},LAN={d:4.2*TS,v:540,r:28},SOLR=34;
   const FNT='"Avenir Next","Trebuchet MS",system-ui,sans-serif';
   /* ---------- tables du jeu ---------- */
   const NOM={pain:'Pain',sauc:'Saucisse',saucC:'Saucisse grillée',pate:'Pâte à crêpe',crepe:'Crêpe',sucre:'Sucre',baton:'Bâton',barbe:'Barbe à papa',patate:'Pomme de terre',patC:'Frites crues',frites:'Frites',hotdog:'Hot-dog',crepeS:'Crêpe au sucre',brule:'Brûlé',
@@ -6880,7 +6882,81 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
          '##K#####aaEH###'],
     plats:[['steakF',0],['patesF',0],['burger',45],['gateauC',90]],
     duo:{max:4,min:2,gap:[15,10],pat:1.3,gr:7,et:[100,220,340]},solo:{max:2,min:1,gap:[22,15],pat:2,gr:10,et:[45,90,140]}}];
-  let CUR={lieu:0,solo:false};                                 /* ce que le prochain service utilise */
+  let CUR={lieu:0,solo:false,niv:null};                        /* ce que le prochain service utilise. niv : un niveau de la carrière, sinon le service libre du lieu */
+
+  /* ================= la carrière : des niveaux dans chaque monde, trois défis par niveau ================= */
+  /* Un niveau reprend un lieu et n'en garde que ce qu'il lui faut : ses plats, donc leurs caisses et leurs postes.
+     Défis : ['score',à deux,seul] · ['servis',à deux,seul] · ['plat',lequel,à deux,seul] · ['serie',à deux,seul] · ['lancers',à deux,seul] · ['perdus',à deux,seul] : pas plus de tant de clients perdus · ['brule'].
+     Le premier défi est toujours un score : le gagner, c'est réussir le service et ouvrir le niveau suivant.
+     need : le nombre d'étoiles qui ouvre le monde. nass : le nombre d'assiettes. duo, solo : ce qui change par rapport au lieu. */
+  const MONDES=[
+   {lieu:0,need:0,niv:[
+    {t:'Premiers hot-dogs',neuf:'le hot-dog, puis la barbe à papa',dur:100,plats:[['hotdog',0],['barbe',30]],duo:{max:3,gap:[11,8]},solo:{max:2,gap:[14,10]},
+      obj:[['score',90,55],['servis',5,3],['brule']]},
+    {t:'La crêpière',neuf:'la crêpe au sucre',dur:120,plats:[['hotdog',0],['crepeS',0],['barbe',40]],duo:{max:3,gap:[11,7]},solo:{max:3,gap:[13,9]},
+      obj:[['score',100,50],['serie',5,3],['perdus',1,2]]},
+    {t:'Les frites',neuf:'les frites : la planche, puis la friteuse',dur:135,plats:[['hotdog',0],['frites',0],['barbe',35]],
+      obj:[['score',110,65],['plat','frites',3,2],['brule']]},
+    {t:'La grande carte',neuf:'les quatre plats de la fête',dur:150,plats:[['hotdog',0],['barbe',0],['crepeS',24],['frites',52]],
+      obj:[['score',110,60],['lancers',4,3],['score',235,130]]},
+    {t:'Le coup de feu',neuf:'les commandes arrivent plus vite',dur:150,plats:[['hotdog',0],['barbe',0],['crepeS',0],['frites',0]],duo:{gap:[8,5]},solo:{gap:[11,7]},
+      obj:[['score',120,70],['perdus',3,3],['score',240,150]]}]},
+   {lieu:1,need:6,niv:[
+    {t:'La salade du chef',neuf:'la salade composée, sans rien qui prenne feu',dur:120,feu:false,plats:[['saladeT',0],['crepeS',20]],
+      obj:[['score',85,75],['serie',4,4],['lancers',3,3]]},
+    {t:'Ça chauffe',neuf:'le steak-frites, et le feu : garde l\'extincteur en tête',dur:150,plats:[['saladeT',0],['steakF',0]],
+      obj:[['score',105,60],['brule'],['servis',5,3]]},
+    {t:'Le burger',neuf:'le burger, en trois éléments',dur:165,plats:[['burger',0],['saladeT',0]],
+      obj:[['score',100,60],['plat','burger',2,1],['perdus',2,2]]},
+    {t:'La carte du bistrot',neuf:'les quatre plats du bistrot',dur:180,plats:[['saladeT',0],['steakF',0],['crepeS',35],['burger',70]],
+      obj:[['score',105,50],['serie',4,3],['score',220,110]]},
+    {t:'Samedi soir',neuf:'tout dès le début, et plus vite',dur:180,plats:[['saladeT',0],['steakF',0],['crepeS',0],['burger',0]],duo:{gap:[10,6.5]},solo:{gap:[13,8.5]},
+      obj:[['score',90,55],['brule'],['score',230,120]]}]},
+   {lieu:2,need:14,niv:[
+    {t:'À l\'assiette',neuf:'les assiettes : dresser, servir, laver',dur:150,feu:false,plats:[['patesF',0],['steakF',40]],
+      obj:[['score',70,45],['servis',4,2],['perdus',1,0]]},
+    {t:'La plonge',neuf:'trois assiettes seulement, et le feu',dur:180,nass:3,plats:[['steakF',0],['patesF',0]],
+      obj:[['score',85,45],['brule'],['serie',4,2]]},
+    {t:'Le dessert',neuf:'le gâteau au chocolat, au four',dur:180,plats:[['patesF',0],['gateauC',0],['steakF',50]],
+      obj:[['score',105,65],['plat','gateauC',2,1],['perdus',2,1]]},
+    {t:'La grande carte',neuf:'les quatre plats du restaurant',dur:210,plats:[['steakF',0],['patesF',0],['burger',45],['gateauC',90]],
+      obj:[['score',70,35],['serie',3,2],['score',150,75]]},
+    {t:'Le critique',neuf:'tout dès le début, trois assiettes, plus vite',dur:210,nass:3,plats:[['steakF',0],['patesF',0],['burger',0],['gateauC',0]],duo:{gap:[12.5,8.5]},solo:{gap:[19,13]},
+      obj:[['score',85,40],['perdus',3,1],['score',190,85]]}]}];
+  const PLUR={hotdog:'hot-dogs',crepeS:'crêpes au sucre',barbe:'barbes à papa',frites:'frites',saladeT:'salades composées',steakF:'steak-frites',burger:'burgers',patesF:'pâtes au fromage',gateauC:'gâteaux au chocolat'};
+  /* le plan du lieu, sans les caisses ni les postes dont le niveau n'a pas besoin */
+  function plan0(B,N,feu){const cr={},st={};for(const p of N.plats)for(const g of DISH[p[0]].ing){cr[g]=1;for(const k of route(g))st[k]=1}
+    let na=N.nass||99;
+    return B.map.map(r=>[...r].map(ch=>CR[ch]?(cr[CR[ch]]?ch:'#'):'GFDNCM'.includes(ch)?(st[ch]?ch:'#'):ch==='Z'?(feu?ch:'~'):ch==='a'?(na-->0?ch:'#'):ch).join(''))}
+  const nid=(m,k)=>LIEUX[MONDES[m].lieu].id+(k+1);
+  function niveau(m,k){const Mo=MONDES[m],N=Mo.niv[k],B=LIEUX[Mo.lieu],feu=N.feu!=null?N.feu:!!B.feu;
+    return Object.assign({},B,{id:'c'+nid(m,k),dur:N.dur,plats:N.plats,feu,map:plan0(B,N,feu),car:{m,k,N},duo:Object.assign({},B.duo,N.duo),solo:Object.assign({},B.solo,N.solo)})}
+  /* où en est un défi : 1 gagné, 0 pas encore, -1 raté. À la fin d'un service réussi, « ne rien brûler » et « pas plus de tant de clients perdus » sont gagnés s'ils n'ont pas été ratés. */
+  const seuil=(o,solo)=>o[0]==='plat'?o[solo?3:2]:o[solo?2:1];
+  function etat(s,o,fin){const k=o[0],v=seuil(o,s.solo);
+    /* un défi « sans faute » ne compte que si le service est réussi : sinon il suffirait de ne rien cuisiner */
+    if(k==='brule'||k==='perdus'){const ok=!s.car||s.sc>=seuil(s.car.N.obj[0],s.solo);return(k==='brule'?s.burnt:s.lost>v)?-1:fin&&ok?1:0}
+    const x=k==='score'?s.sc:k==='servis'?s.served:k==='plat'?(s.by[o[1]]||0):k==='serie'?s.best:k==='lancers'?s.passes:0;return x>=v?1:0}
+  const defi=(o,solo,feu)=>{const k=o[0],v=seuil(o,solo);
+    return k==='score'?v+' points':k==='servis'?'Servir '+v+' plats':k==='plat'?'Servir '+v+' '+(v>1?PLUR[o[1]]:NOM[o[1]].toLowerCase()):k==='serie'?'Une série de '+v+' plats':k==='lancers'?'Réussir '+v+' lancers':k==='brule'?(feu?'Aucun feu':'Ne rien laisser brûler'):v?'Pas plus de '+v+' client'+(v>1?'s':'')+' perdu'+(v>1?'s':''):'Aucun client perdu'};
+  /* la sauvegarde : pour chaque niveau, les étoiles déjà gagnées (une par défi) et le meilleur score */
+  const CK='duels_carriere';let CAR={niv:{},best:{}};
+  try{const d=JSON.parse(localStorage.getItem(CK)||'null');if(d&&typeof d==='object'&&!Array.isArray(d)){
+    if(d.niv&&typeof d.niv==='object'&&!Array.isArray(d.niv))for(const k in d.niv){const v=d.niv[k];if(typeof v==='number'&&isFinite(v))CAR.niv[k]=(v|0)&7}
+    if(d.best&&typeof d.best==='object'&&!Array.isArray(d.best))for(const k in d.best){const v=d.best[k];if(typeof v==='number'&&isFinite(v)&&v>=0)CAR.best[k]=Math.round(v)}}}catch(e){CAR={niv:{},best:{}}}
+  const carKeep=()=>{try{localStorage.setItem(CK,JSON.stringify(CAR))}catch(e){}};
+  const bits=(m,k)=>CAR.niv[nid(m,k)]||0,nb=b=>(b&1)+(b>>1&1)+(b>>2&1);
+  const etM=m=>MONDES[m].niv.reduce((n,N,k)=>n+nb(bits(m,k)),0),total=()=>MONDES.reduce((n,Mo,m)=>n+etM(m),0);
+  /* un monde s'ouvre avec assez d'étoiles ; dans un monde, un niveau s'ouvre quand le service d'avant est réussi */
+  const mOuvert=m=>total()>=MONDES[m].need,nOuvert=(m,k)=>!!MONDES[m]&&!!MONDES[m].niv[k]&&mOuvert(m)&&(k===0||(bits(m,k-1)&1)===1);
+  const suivant=(m,k)=>k+1<MONDES[m].niv.length?{m,k:k+1}:m+1<MONDES.length?{m:m+1,k:0}:null;
+  function prochain(){let last={m:0,k:0};for(let m=0;m<MONDES.length;m++)for(let k=0;k<MONDES[m].niv.length;k++)if(nOuvert(m,k)){if(!(bits(m,k)&1))return{m,k};last={m,k}}return last}
+  const etoile=(x,y,R,col)=>{ctx.fillStyle=col;ctx.beginPath();for(let i=0;i<10;i++){const an=i*Math.PI/5,q=i%2?R*.44:R;ctx.lineTo(x+Math.sin(an)*q,y-Math.cos(an)*q)}ctx.closePath();ctx.fill()};
+  /* les trois défis, affichés à droite des commandes pendant le service */
+  function defis(s){const O=s.car.N.obj,x0=W-300,y0=PY+4,deja=bits(s.car.m,s.car.k);ctx.fillStyle='rgba(8,10,34,.78)';rr(ctx,x0,y0,292,60,9);ctx.fill();
+    O.forEach((o,k)=>{const e=etat(s,o),y=y0+11.5+k*18.5,col=e>0?'#ffe9a0':e<0?'#ff9aa5':'#e6e9ff';etoile(x0+15,y,7.5,e>0?'#ffd23f':e<0?'#6b2a35':'#5a6096');
+      ctx.font='800 12.5px '+FNT;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=col;const tx=defi(o,s.solo,s.L.feu)+(deja>>k&1?'  (déjà gagnée)':'');ctx.fillText(tx,x0+30,y+.5,254);
+      if(e<0){ctx.strokeStyle='#ff9aa5';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x0+30,y+.5);ctx.lineTo(x0+30+Math.min(254,ctx.measureText(tx).width),y+.5);ctx.stroke()}})}
 
   /* ---------- icônes des ingrédients et des plats, dessinées une fois ---------- */
   const IC={};
@@ -6956,8 +7032,10 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
   const near4=(s,t)=>{const o=[];for(const d of[[1,0],[-1,0],[0,1],[0,-1]]){const c=t.c+d[0],r=t.r+d[1];if(c>=0&&r>=0&&c<GC&&r<GR)o.push(s.T[idx(c,r)])}return o};
 
   /* ---------- décor fixe, dessiné une fois par cuisine ---------- */
-  const BG={};
+  const BG={},BGK=[];
   function decor(s){const key=s.L.id+(s.solo?'1':'2');if(BG[key])return BG[key];
+    /* on ne garde que les quatre derniers décors : la carrière en compte une trentaine */
+    BGK.push(key);while(BGK.length>4){const o=BGK.shift(),c=BG[o];delete BG[o];if(c&&c.width){c.width=0;c.height=0}}
     return BG[key]=layer(s.duel?GC*TS:W,PH,g=>{g.translate(s.duel?-GX:0,-PY);
       const LK=s.L.look;g.fillStyle=LK.bg;g.fillRect(0,PY,W,PH);
       /* auvent rayé derrière les commandes */
@@ -7000,7 +7078,8 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     chop(){fnoise(.05,.09,3200,900,'bandpass')},spin(){fnoise(.09,.05,1800,2600,'bandpass')},ready(){tone(1175,.09,'triangle',.07);tone(1568,.16,'triangle',.07,.09)},
     warn(){tone(880,.06,'square',.045)},burn(){fnoise(.5,.16,900,120);tone(140,.4,'sawtooth',.05,0,60)},order(){tone(660,.07,'triangle',.04);tone(880,.09,'triangle',.04,.07)},
     serve(n){seq([784,988,1319].concat(n>2?[1568]:[]),'triangle',.07,.06)},late(){tone(220,.3,'sawtooth',.06,0,110)},bin(){fnoise(.12,.08,500,180)},siz(){fnoise(.3,.022,5200,3800,'highpass')},
-    fire(){fnoise(.7,.2,300,1400);seq([988,784,988,784],'square',.06,.11)},spray(){fnoise(.12,.07,2400,5200,'highpass')},out(){fnoise(.5,.12,3000,400);tone(523,.12,'triangle',.07);tone(784,.2,'triangle',.07,.12)},wash(){fnoise(.1,.05,900,2200,'bandpass')}};
+    fire(){fnoise(.7,.2,300,1400);seq([988,784,988,784],'square',.06,.11)},spray(){fnoise(.12,.07,2400,5200,'highpass')},out(){fnoise(.5,.12,3000,400);tone(523,.12,'triangle',.07);tone(784,.2,'triangle',.07,.12)},wash(){fnoise(.1,.05,900,2200,'bandpass')},
+    dash(){fnoise(.14,.05,700,2600,'bandpass')},lance(){fnoise(.16,.06,1400,500,'bandpass');tone(520,.1,'triangle',.04,0,880)}};
 
   /* ---------- règles ---------- */
   function pop(s,x,y,txt,col){s.pop.push({x,y,txt,col,t:0})}
@@ -7073,10 +7152,31 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     for(let r=tr-1;r<=tr+1;r++)for(let q=tc-1;q<=tc+1;q++){if(q<0||r<0||q>=GC||r>=GR)continue;const t=s.T[idx(q,r)];if(t.k==='.')continue;
       const dx=cx(t)-c.x,dy=cy(t)-c.y,d=Math.hypot(dx,dy);if(d>TS*1.12)continue;const sc=d-TS*.5*(dx*c.fx+dy*c.fy)/(d||1);if(sc<bs){bs=sc;best=t.i}}
     return best}
-  function moveCook(s,c,vx,vy,dt){const n=Math.hypot(vx,vy);if(!n)return;vx/=n;vy/=n;c.fx=vx;c.fy=vy;c.bob+=dt*11;const SP=SP0*(c.sp||1);
+  function moveCook(s,c,vx,vy,dt,k){const n=Math.hypot(vx,vy);if(!n)return;vx/=n;vy/=n;c.fx=vx;c.fy=vy;c.bob+=dt*11;const SP=SP0*(c.sp||1)*(k||1);
     const hit=(x,y)=>solid(tileAt(s,x-RD,y-RD))||solid(tileAt(s,x+RD,y-RD))||solid(tileAt(s,x-RD,y+RD))||solid(tileAt(s,x+RD,y+RD));
     let nx=c.x+vx*SP*dt;if(!hit(nx,c.y))c.x=nx;else{/* glisse le long du meuble : recale sur le bord */const t=vx>0?Math.floor((c.x+RD-GX)/TS+1)*TS+GX-RD-.01:Math.floor((c.x-RD-GX)/TS)*TS+GX+RD+.01;if(!hit(t,c.y))c.x=t}
     let ny=c.y+vy*SP*dt;if(!hit(c.x,ny))c.y=ny;else{const t=vy>0?Math.floor((c.y+RD-GY)/TS+1)*TS+GY-RD-.01:Math.floor((c.y-RD-GY)/TS)*TS+GY+RD+.01;if(!hit(c.x,t))c.y=t}}
+
+  /* ---------- lancer : ce qu'on tient part droit devant, par-dessus les comptoirs ---------- */
+  function lance(s,c){const h=c.it;if(h==='ext'||h==='ass'||h==='assS'||h[0]==='@'){deny(s,c,'Ça ne se lance pas');return}
+    const n=Math.hypot(c.fx,c.fy)||1,fx=c.fx/n,fy=c.fy/n;
+    s.fly.push({it:h,x:c.x+fx*14,y:c.y+fy*14,fx,fy,d:LAN.d,D:LAN.d,by:c.i});c.it=null;s.lances++;snd.lance()}
+  /* le poste du bord reçoit-il ce qui arrive ? la poubelle avale, le guichet sert, un poste libre prend ce qu'il sait préparer */
+  function recoit(s,t,f){const q=f.it,k=t.k;if(t.fire)return false;
+    if(k==='K'){snd.bin();burst(cx(t),cy(t),6,60,.4,2.5,['#8b90a3','#5b6072'],{g:200});return true}
+    if(k==='X'){if(!DISH[q])return false;const g={it:q,i:f.by,x:cx(t),y:cy(t),no:0,lm:s.el};serve(s,g,t);if(g.it)return false;s.passes++;return true}
+    const ok=COOK[k]?!t.it&&COOK[k][q]:WORK[k]?!t.it&&WORK[k][q]:(k==='#'||k==='='||k==='Z')&&!t.it;
+    if(!ok)return false;t.it=q;t.p=0;t.rd=0;t.g=0;t.w=0;s.passes++;snd.put();burst(cx(t),cy(t),5,60,.3,2.2,['#ffffff','#cfd5ff']);return true}
+  /* sinon la chose retombe sur la dernière case de sol survolée */
+  function tombe(s,f){let x=f.x,y=f.y,n=0,t=tileAt(s,x,y);while((!t||t.k!=='.')&&n++<70){x-=f.fx*6;y-=f.fy*6;t=tileAt(s,x,y)}
+    if(!t||t.k!=='.')return;
+    s.sol.push({it:f.it,x:clamp(x,GX+t.c*TS+15,GX+t.c*TS+TS-15),y:clamp(y,GY+t.r*TS+15,GY+t.r*TS+TS-15)});SFX.thud()}
+  function vol(s,dt){for(let k=s.fly.length-1;k>=0;k--){const f=s.fly[k],st=Math.min(LAN.v*dt,f.d);f.x+=f.fx*st;f.y+=f.fy*st;f.d-=st;
+      /* l'équipier la rattrape au vol s'il a les mains libres, ou s'il tient ce qui va avec */
+      const r=s.ck.find(c=>c.i!==f.by&&(!c.it||comb(c.it,f.it))&&Math.hypot(c.x-f.x,c.y-f.y)<LAN.r);
+      if(r){if(r.it){r.it=comb(r.it,f.it);mix(r,r.x,r.y-10)}else{r.it=f.it;snd.take()}s.passes++;pop(s,clamp(r.x,GX+60,GXR-60),r.y-44*K,'Rattrapé !','#7dffb0');s.fly.splice(k,1);continue}
+      const t=tileAt(s,f.x,f.y),bord=!t||(t.k!=='.'&&(t.c===0||t.r===0||t.c===GC-1||t.r===GR-1));
+      if(bord||f.d<=0){if(!(t&&t.k!=='.'&&recoit(s,t,f)))tombe(s,f);s.fly.splice(k,1)}}}
 
   /* une cuisine avance d'un pas : cuisiniers, cuissons, feu, commandes */
   function tick(s,dt){
@@ -7092,8 +7192,18 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
               else if(t.k==='W'){snd.wash();part(cx(t)+rx()*20,cy(t)+rx()*12,rx()*50,-40-Math.random()*40,.5,3,'#bfe3f2',{g:200})}
               else{snd.spin();part(cx(t)+rx()*20,cy(t)+rx()*14,rx()*50,-30-Math.random()*40,.6,3.5,'#ff9fca',{grow:5})}}
             if(t.w>=need){t.it=WORK[t.k][t.it][0];t.w=0;snd.ready();burst(cx(t),cy(t),10,120,.5,3,t.k==='C'?['#f3e2a1','#ffffff']:t.k==='W'?['#bfe3f2','#ffffff']:['#ff8fc0','#ffd9ea'],{g:160})}}}
-        else{c.wk=0;moveCook(s,c,ax(I,'right','left'),ax(I,'down','up'),dt)}
-        if(I.p.x){if(t)interact(s,c,t);else deny(s,c)}}
+        else{c.wk=0;let vx=ax(I,'right','left'),vy=ax(I,'down','up');
+          /* bouton 2 hors d'un poste : lancer ce qu'on tient, ou courir les mains vides */
+          if(c.dcd>0)c.dcd-=dt;
+          if(I.p.b){if(c.it)lance(s,c);else if(!(c.dcd>0)){c.dash=DASH.t;c.dcd=DASH.cd;s.courses++;snd.dash()}}
+          if(c.dash>0){c.dash-=dt;if(!vx&&!vy){vx=c.fx;vy=c.fy}moveCook(s,c,vx,vy,dt,DASH.k);
+            if(Math.random()<dt*45)part(c.x-c.fx*12+(Math.random()-.5)*12,c.y+8+(Math.random()-.5)*8,-c.fx*30,-c.fy*30,.32,3,'rgba(255,255,255,.55)',{grow:5})}
+          else moveCook(s,c,vx,vy,dt)}
+        if(I.p.x){/* ce qui est tombé au sol se ramasse, ou s'assemble avec ce qu'on tient */
+          const g=s.sol.findIndex(q=>Math.hypot(q.x-c.x,q.y-c.y)<SOLR&&(!c.it||comb(c.it,q.it)));
+          if(g>=0){const q=s.sol[g];if(c.it){c.it=comb(c.it,q.it);mix(c,q.x,q.y)}else{c.it=q.it;snd.take()}s.sol.splice(g,1)}
+          else if(t)interact(s,c,t);else deny(s,c)}}
+      vol(s,dt);
       /* deux cuisiniers ne se marchent pas dessus */
       if(s.ck.length>1){const a=s.ck[0],b=s.ck[1],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<RD*2&&d>.01){const k=(RD*2-d)/2/d;const ok=(x,y)=>!solid(tileAt(s,x-RD,y-RD))&&!solid(tileAt(s,x+RD,y-RD))&&!solid(tileAt(s,x-RD,y+RD))&&!solid(tileAt(s,x+RD,y+RD));if(ok(a.x-dx*k,a.y-dy*k)){a.x-=dx*k;a.y-=dy*k}if(ok(b.x+dx*k,b.y+dy*k)){b.x+=dx*k;b.y+=dy*k}}}
       /* cuissons, et le feu là où ça a brûlé */
@@ -7145,6 +7255,9 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
             ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.moveTo(fx2-4*K,by);ctx.quadraticCurveTo(fx2-4.5*K,by-h2*.4,fx2,by-h2*.85);ctx.quadraticCurveTo(fx2+4.5*K,by-h2*.4,fx2+4*K,by);ctx.closePath();ctx.fill()}}}
       /* viseurs */
       for(const c of s.ck)if(c.tg>=0){const t=s.T[c.tg],x=GX+t.c*TS,y=GY+t.r*TS;ctx.strokeStyle=COL[c.i];ctx.lineWidth=3;ctx.globalAlpha=.65+.3*Math.sin(tt*8);rr(ctx,x+2.5,y+2.5,TS-5,TS-5,8);ctx.stroke();ctx.globalAlpha=1}
+      /* ce qui est tombé au sol */
+      for(const q of s.sol){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(q.x,q.y+9*K,13*K,5*K,0,0,7);ctx.fill();icon(q.it,q.x,q.y,.8*K);
+        const c=s.ck.find(c=>Math.hypot(q.x-c.x,q.y-c.y)<SOLR&&(!c.it||comb(c.it,q.it)));if(c){ctx.strokeStyle=COL[c.i];ctx.lineWidth=3;ctx.globalAlpha=.65+.3*Math.sin(tt*8);ctx.beginPath();ctx.arc(q.x,q.y,19*K,0,7);ctx.stroke();ctx.globalAlpha=1}}
       /* cuisiniers, celui du fond d'abord */
       for(const c of s.ck.slice().sort((a,b)=>a.y-b.y)){const I=inp[c.i],mv=I.left||I.right||I.up||I.down,col=COL[c.i];
         ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(c.x,c.y+14*K,15*K,6*K,0,0,7);ctx.fill();
@@ -7158,6 +7271,8 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
         ctx.fillStyle='#ffffff';rr(ctx,x-8,y-21,16,8,2.5);ctx.fill();disc(x-5,y-23,5,'#ffffff');disc(x+5,y-23,5,'#ffffff');disc(x,y-25,5.6,'#ffffff');ctx.fillStyle=col;ctx.fillRect(x-8,y-15.5,16,2.6);
         if(c.it&&c.fy>=-.3)icon(c.it,hx,hy,.8);
         ctx.restore()}
+      /* ce qui vole */
+      for(const f of s.fly){const u=1-f.d/f.D,h=Math.sin(u*Math.PI)*24*K;ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(f.x,f.y+10*K,10*K,4*K,0,0,7);ctx.fill();icon(f.it,f.x,f.y-h,.85*K)}
       /* jauges au-dessus des postes */
       const bar=(x,y,u,col,bg)=>{ctx.fillStyle='rgba(8,10,34,.85)';rr(ctx,x-21,y-5,42,10,5);ctx.fill();ctx.fillStyle=bg||'#2c3263';rr(ctx,x-19,y-3,38,6,3);ctx.fill();if(u>0){ctx.fillStyle=col;rr(ctx,x-19,y-3,Math.max(6,38*clamp(u,0,1)),6,3);ctx.fill()}};
       const badge=(t,ok)=>{const x=GX+t.c*TS+TS-11,y=GY+t.r*TS+11;disc(x,y,10,'#07081a');disc(x,y,8.5,ok?'#2fbf71':(Math.sin(tt*16)>0?'#ff3b4e':'#ffffff'));text(ok?'✓':'!',x,y+.5,12,ok?'#ffffff':'#07081a')};
@@ -7188,18 +7303,19 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
         ctx.restore();
         if(!s.duel){ctx.fillStyle='#dfe2f2';rr(ctx,x+7,y+45,tw-14,5,2.5);ctx.fill()}if(!s.duel&&!o.out&&u>0){ctx.fillStyle=u>.5?'#2fbf71':u>.25?'#ff9f43':'#e2362c';rr(ctx,x+7,y+45,Math.max(5,(tw-14)*u),5,2.5);ctx.fill()}
         ctx.globalAlpha=1});
-      if(!live.length&&s.el<2)text('Les premières commandes arrivent…',(GX+GXR)/2,PY+32,15,'#ffffff');
+      if(!live.length&&s.el<2)text(s.car?'Niveau '+(s.car.k+1)+' : '+s.car.N.t:'Les premières commandes arrivent…',s.car?(W-300)/2:(GX+GXR)/2,PY+32,15,'#ffffff');
       /* annonces */
       for(const p of s.pop){const u=p.t/1.3;ctx.globalAlpha=clamp(2.4-u*2.4,0,1);ctx.font='800 17px '+FNT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle='#07081a';ctx.strokeText(p.txt,p.x,p.y-u*26);ctx.fillStyle=p.col;ctx.fillText(p.txt,p.x,p.y-u*26);ctx.globalAlpha=1}
   }
   const G={name:'Coup de feu en cuisine',team:1,to:1,
-    keys:{d:'Se déplacer dans la cuisine',x:'Prendre, poser, assembler, servir au guichet',b:'Maintenu : couper, faire tourner la machine, laver, éteindre un feu'},
+    keys:{d:'Se déplacer dans la cuisine',x:'Prendre, poser, assembler, servir au guichet',b:'Maintenu devant un poste : couper, faire tourner, laver, éteindre un feu',
+      n:'Bouton 2 ailleurs : courir les mains vides, ou lancer ce que tu tiens'},
     rule:'Les commandes arrivent en haut de l\'écran, avec leur recette. Prenez un ingrédient dans une caisse : le jeu vous dit où le porter. Servez au guichet avant que le client s\'impatiente, et ne laissez rien brûler.',
     lieux:LIEUX,cur:CUR,
-    reset(m){const L=LIEUX[CUR.lieu]||LIEUX[0],solo=!!CUR.solo,cf=solo?L.solo:L.duo;
+    reset(m){const nv=CUR.niv&&MONDES[CUR.niv.m]&&MONDES[CUR.niv.m].niv[CUR.niv.k]?CUR.niv:null,L=nv?niveau(nv.m,nv.k):(LIEUX[CUR.lieu]||LIEUX[0]),solo=!!CUR.solo,cf=solo?L.solo:L.duo;
       m.to=99;m.score=[0,0];           /* pas de points de match ici : le bandeau et la fin sont ceux de l'équipe */
       MENU={};MENUP={};for(const p of L.plats)MENU[p[0]]=1;for(const r in COMBR)MENUP[r]=Object.keys(MENU).some(d=>parts(r).every(p=>parts(d).includes(p)));
-      const s=m.S={L,solo,cf,gr:cf.gr,gc:15,gx:GX0,ret:[],fires:0,t:L.dur,el:0,sc:0,served:0,by:{},lost:0,burnt:0,streak:0,best:0,od:[],oid:1,nx:1.2,pop:[],seen:{},lastD:'',over:false,siz:0,bt:[{},{}],rnd:rng((Math.random()*1e9)|0)};
+      const s=m.S={L,solo,cf,car:L.car||null,gr:cf.gr,gc:15,gx:GX0,ret:[],fires:0,fly:[],sol:[],passes:0,lances:0,courses:0,t:L.dur,el:0,sc:0,served:0,by:{},lost:0,burnt:0,streak:0,best:0,od:[],oid:1,nx:1.2,pop:[],seen:{},lastD:'',over:false,siz:0,bt:[{},{}],rnd:rng((Math.random()*1e9)|0)};
       use(s);build(s);
       s.ck=[{i:0,x:GX+3.5*TS,y:GY+2.5*TS,fx:0,fy:-1,it:null,tg:-1,bob:0,no:0,wk:0,lm:-9}];
       if(!solo)s.ck.push({i:1,x:GX+11.5*TS,y:GY+2.5*TS,fx:0,fy:-1,it:null,tg:-1,bob:0,no:0,wk:0,lm:-9})},
@@ -7210,7 +7326,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       if(s.t<=30&&s.t+dt>30){pop(s,W/2,CY-60,'Dernières commandes !','#ffd23f');seq([784,784,988],'square',.05,.12)}
       if(s.t<=10&&s.t>0&&Math.floor(s.t)!==Math.floor(s.t+dt))tone(880,.07,'square',.05);
       if(s.t<=0){s.t=0;s.over=true;m.done=true;m.freeze=2.2;m.msg='Service terminé !';SFX.win()}},
-    draw(m){const s=m.S;ctx.save();shk();use(s);paint(s);
+    draw(m){const s=m.S;ctx.save();shk();use(s);paint(s);if(s.car)defis(s);
       ctx.restore()},
     /* bandeau du haut : pas de duel ici, une équipe, un chrono et un score */
     hud(m){const s=m.S,et=s.cf.et;
@@ -7222,7 +7338,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       const sec=Math.ceil(s.t),ts=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'),low=s.t<=30;
       ctx.fillStyle=low?'#3a1420':'#0f1230';rr(ctx,W/2-52,7,104,36,10);ctx.fill();text(ts,W/2,26,26,low?(Math.sin(CLK*8)>0?'#ff7a8a':'#ffffff'):'#ffffff');
       text(String(s.sc),W-128,25,26,'#ffd23f','right');text('points',W-122,27,11,'#9aa0d0','left');
-      for(let k=0;k<3;k++){const on=s.sc>=et[k];ctx.save();ctx.globalAlpha=on?1:.28;ctx.fillStyle=on?'#ffd23f':'#9aa0d0';ctx.beginPath();const x=W-66+k*22,y=25;for(let i=0;i<10;i++){const an=i*Math.PI/5,q=i%2?4.2:9.5;ctx.lineTo(x+Math.sin(an)*q,y-Math.cos(an)*q)}ctx.closePath();ctx.fill();ctx.restore()}},
+      for(let k=0;k<3;k++){const on=s.car?etat(s,s.car.N.obj[k])>0:s.sc>=et[k];ctx.save();ctx.globalAlpha=on?1:.28;ctx.fillStyle=on?'#ffd23f':'#9aa0d0';ctx.beginPath();const x=W-66+k*22,y=25;for(let i=0;i<10;i++){const an=i*Math.PI/5,q=i%2?4.2:9.5;ctx.lineTo(x+Math.sin(an)*q,y-Math.cos(an)*q)}ctx.closePath();ctx.fill();ctx.restore()}},
 
     /* ---------- cuisinier automatique : il sert aux essais, à l'équipier Ordi, et servira à l'adversaire du duel ---------- */
     seul(m){return!!(m.S&&m.S.solo)},
@@ -7238,19 +7354,23 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       /* décision : revue cinq fois par seconde, ou dès que la cible ne tient plus */
       B.cd=(B.cd||0)-(PDT||1/60);
       if(B.tg==null||B.cd<=0||B.redo){B.redo=false;const d=plan(s,c,i,acc,other);
-        if(!d){B.tg=-1;B.cd=.2;B.u=false}else{B.u=!!d.u;if(d.ti!==B.tg||d.act!==B.act){B.wait=B.tg>=0&&B.tg!==d.ti?dly*(.6+Math.random()*.8):Math.min(B.wait||0,dly)}if(d.u)B.wait=Math.min(B.wait||0,.5);B.tg=d.ti;B.act=d.act;B.cd=.2}}
+        if(!d){B.tg=-1;B.cd=.2;B.u=false;B.fl=null}else{B.fl=d.fl||null;B.u=!!d.u;if(d.ti!==B.tg||d.act!==B.act){B.wait=B.tg>=0&&B.tg!==d.ti?dly*(.6+Math.random()*.8):Math.min(B.wait||0,dly)}if(d.u)B.wait=Math.min(B.wait||0,.5);B.tg=d.ti;B.act=d.act;B.cd=.2}}
       if(B.rest>0){B.rest-=(PDT||1/60);if(!B.u)return o}
       if(B.tg<0)return o;
       if(B.wait>0){B.wait-=(PDT||1/60);return o}
       const t=s.T[B.tg];
       /* où se placer : la case de sol accessible la plus proche, collée au poste */
-      const dist=bfs(s,myT.i),st=near4(s,t).filter(n=>n.k==='.'&&dist[n.i]>=0).sort((a,b)=>dist[a.i]-dist[b.i])[0];if(!st){B.redo=true;return o}
+      const dist=bfs(s,myT.i),st=t.k==='.'?(dist[t.i]>=0?t:null):near4(s,t).filter(n=>n.k==='.'&&dist[n.i]>=0).sort((a,b)=>dist[a.i]-dist[b.i])[0];if(!st){B.redo=true;return o}
       let wp=st.i;while(wp!==myT.i&&dist[wp]>1){let nb=-1;for(const n of near4(s,s.T[wp]))if(n.k==='.'&&dist[n.i]===dist[wp]-1){nb=n.i;break}if(nb<0)break;wp=nb}
       const go=(tx,ty,dead)=>{if(c.x<tx-dead)o.right=true;else if(c.x>tx+dead)o.left=true;if(c.y<ty-dead)o.down=true;else if(c.y>ty+dead)o.up=true};
       if(myT.i!==st.i){const w=s.T[wp];go(cx(w),cy(w),4);
         /* dans un couloir, on se recentre d'abord sur l'axe pour ne pas accrocher les coins */
         if(w.c!==myT.c&&Math.abs(c.y-cy(myT))>7){o.left=o.right=false}else if(w.r!==myT.r&&Math.abs(c.x-cx(myT))>7){o.up=o.down=false}
         return o}
+      /* une chose au sol : on s'en approche, puis on la ramasse */
+      if(t.k==='.'){const q=B.fl;if(!q||!s.sol.includes(q)){B.redo=true;return o}
+        if(Math.hypot(q.x-c.x,q.y-c.y)>SOLR-10){go(q.x,q.y,5);return o}
+        B.px=!B.px;if(B.px){o.x=true;B.redo=true;B.wait=dly*.5}return o}
       /* sur place : on se tourne vers le poste, puis on agit */
       const dx=cx(t)-c.x,dy=cy(t)-c.y,off=Math.abs(dx)>Math.abs(dy)?c.y-cy(st):c.x-cx(st);
       if(Math.abs(off)>6){if(Math.abs(dx)>Math.abs(dy)){if(off>0)o.up=true;else o.down=true}else{if(off>0)o.left=true;else o.right=true}return o}
@@ -7319,10 +7439,13 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       else{const u=useful(q,t);
         if(u===1)cand(t,'x',MENU[base(q)]?1:4);else if(u===2){if(!isPass(t)&&pass())cand(t,'x',5)}
         else if(isPass(t)&&canServe&&q!=='ext'&&T.some(z=>z.k==='#'&&!z.it&&ok(z)&&!isPass(z)))cand(t,'x',6)}}     /* on libère le passe-plat */
+    /* ce qui est tombé au sol de son côté */
+    for(const q of s.sol){const ft=tileAt(s,q.x,q.y);if(!ft||ft.i===other||dist[ft.i]<0)continue;const u=useful(q.it,null);if(!u||(u===2&&!pass()))continue;
+      const sc=(u===1?4:5)*100+dist[ft.i];if(sc<bs){bs=sc;best={ti:ft.i,act:'x',fl:q}}}
     if(best)return best;
     /* rien à faire avancer : aller chercher ce qui manque aux commandes, la plus pressée d'abord.
        Ce qui existe déjà en cuisine est réservé commande par commande, pour ne pas compter deux fois le même steak. */
-    const pool={},addP=q=>{if(q){q=base(q);pool[q]=(pool[q]||0)+1}};for(const t of T)addP(t.it);for(const k of s.ck)addP(k.it);
+    const pool={},addP=q=>{if(q){q=base(q);pool[q]=(pool[q]||0)+1}};for(const t of T)addP(t.it);for(const k of s.ck)addP(k.it);for(const q of s.sol)addP(q.it);for(const q of s.fly)addP(q.it);
     const take=q=>{if(pool[q]>0){pool[q]--;return true}return false};
     for(const o of s.od.filter(o=>!o.out).sort((a,b)=>a.t-b.t)){const D=o.d;if(take(D))continue;const PD=parts(D),sat={};
       for(const q in pool)if(pool[q]>0&&q!==D&&COMBR[q]&&sub(parts(q),PD)&&parts(q).every(p=>!sat[p])){pool[q]--;for(const p of parts(q))sat[p]=1}
@@ -7346,13 +7469,14 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     cf:{max:3,min:3,gr:8}};
   const LOOKD=[{bg:'#141834',aw:['#e9e6f7','#2a8fc4'],fl:['#2a3166','#252b5a'],bd:['#f4f1ff','#2a8fc4']},{bg:'#141834',aw:['#e9e6f7','#d9a81f'],fl:['#2d2f60','#282a55'],bd:['#f4f1ff','#d9a81f']}];
   const G2={name:'Cuisine : le duel',to:5,
-    keys:{d:'Se déplacer dans sa cuisine',x:'Prendre, poser, assembler, servir au guichet',b:'Maintenu devant la planche ou la machine : couper, faire tourner'},
+    keys:{d:'Se déplacer dans sa cuisine',x:'Prendre, poser, assembler, servir au guichet',b:'Maintenu devant la planche ou la machine : couper, faire tourner',
+      n:'Bouton 2 ailleurs : courir les mains vides, ou lancer ce que tu tiens'},
     rule:'Chacun sa cuisine, et les mêmes commandes dans le même ordre. Le premier qui sert cinq plats gagne. Rien ne presse côté clients, mais un plat brûlé, c\'est du temps perdu.',
     reset(m){MENU={};MENUP={};for(const p of DL.plats)MENU[p[0]]=1;for(const r in COMBR)MENUP[r]=Object.keys(MENU).some(d=>parts(r).every(p=>parts(d).includes(p)));
       /* la suite des commandes, tirée une fois pour les deux : les plats arrivent peu à peu, jamais deux fois le même d'affilée */
       const rnd=rng((Math.random()*1e9)|0),seq=[];for(let k=0;k<60;k++){const P=DL.plats.filter(p=>k>=Math.round(p[1]/9)).map(p=>p[0]);let d,n=0;do{d=P[rnd()*P.length|0]}while(P.length>1&&d===seq[k-1]&&n++<20);seq.push(d)}
       m.S={duel:true,k:[0,1].map(i=>{const L=Object.assign({},DL,{id:'duel'+i,look:LOOKD[i],map:i?DL.map.map(r=>[...r].reverse().join('')):DL.map});
-        const s={L,solo:true,duel:true,cf:DL.cf,gr:DL.cf.gr,gc:8,gx:i*8*TS,ret:[],fires:0,t:0,el:0,sc:0,served:0,by:{},lost:0,burnt:0,streak:0,best:0,od:[],oid:1,nx:.9,pop:[],seen:{},lastD:'',over:false,siz:0,bt:[{},{}],rnd:rng(i+7),seq,qi:0};
+        const s={L,solo:true,duel:true,cf:DL.cf,gr:DL.cf.gr,gc:8,gx:i*8*TS,ret:[],fires:0,fly:[],sol:[],passes:0,lances:0,courses:0,t:0,el:0,sc:0,served:0,by:{},lost:0,burnt:0,streak:0,best:0,od:[],oid:1,nx:.9,pop:[],seen:{},lastD:'',over:false,siz:0,bt:[{},{}],rnd:rng(i+7),seq,qi:0};
         /* l'ordi facile marche aussi plus lentement */
         use(s);build(s);s.ck=[{i,x:GX+4*TS,y:GY+3.5*TS,fx:0,fy:-1,it:null,tg:-1,bob:0,no:0,wk:0,lm:-9,sp:i&&m.b===CPU&&cfg.cpu===0?.75:1}];return s})}},
     update(m,dt){for(const s of m.S.k){s.el+=dt;use(s);tick(s,dt)}},
@@ -7368,37 +7492,89 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
   let REC={};
   try{const d=JSON.parse(localStorage.getItem(RK)||'null');if(d&&typeof d==='object'&&!Array.isArray(d))for(const k in d){const v=d[k];if(!v||typeof v!=='object')continue;REC[k]={};for(const md of['solo','duo']){const r=v[md];if(r&&typeof r==='object'&&typeof r.s==='number'&&isFinite(r.s)&&r.s>=0)REC[k][md]={s:Math.round(r.s),n:String(r.n||'').slice(0,40)}}}}catch(e){REC={}}
   const keep=()=>{try{localStorage.setItem(RK,JSON.stringify(REC))}catch(e){}};
-  let TM={a:null,b:null};
+  let TM={a:null,b:null,mode:'',m:null,k:0};
   const stars=n=>'<span style="letter-spacing:6px;font-size:54px;line-height:1">'+[0,1,2].map(k=>'<span style="color:'+(k<n?'#ffd23f':'#3a4070')+'">★</span>').join('')+'</span>';
   const recLine=L=>{const r=REC[L.id]||{},p=[];if(r.duo)p.push('À deux : '+r.duo.s+' points ('+esc(r.duo.n)+')');if(r.solo)p.push('En solo : '+r.solo.s+' points ('+esc(r.solo.n)+')');return p.length?'Records. '+p.join(' · '):'Aucun record pour l\'instant.'};
   const etoiles=n=>'★'.repeat(n);
-  function showTeam(keepSel){const L=pickList(),Lx=LIEUX[CUR.lieu]||LIEUX[0];
+  /* TM : les cuisiniers choisis, le mode (carrière ou service libre), le monde et le niveau affichés */
+  const VERR='display:inline-block;padding:10px 14px;border:1px dashed var(--line);border-radius:9px;color:var(--mut);font-weight:600';
+  const st3=(b,sel)=>[0,1,2].map(k=>'<span style="color:'+((b>>k&1)?(sel?'#06202b':'#ffd23f'):(sel?'rgba(6,32,43,.28)':'#4a5088'))+'">★</span>').join('');
+  const minutes=d=>Math.floor(d/60)+' min'+(d%60?' '+(d%60):'');
+  function showTeam(keepSel){const L=pickList();
     if(!keepSel||!TM.a||!L.includes(TM.a))TM.a=L[0];
     if(TM.b!==SOLO&&TM.b!==CPU&&(!L.includes(TM.b)||TM.b===TM.a))TM.b=L.find(x=>x!==TM.a)||SOLO;
+    if(!TM.mode)TM.mode='car';
+    /* à l'ouverture, la carte se place sur le prochain niveau à réussir */
+    if(!keepSel||TM.m==null||!nOuvert(TM.m,TM.k)){const p=prochain();TM.m=p.m;TM.k=p.k}
     phase='pick';guard=.4;
+    const car=TM.mode==='car',solo=TM.b===SOLO,md=solo?'solo':'duo',Lx=car?LIEUX[MONDES[TM.m].lieu]:(LIEUX[CUR.lieu]||LIEUX[0]);
     const chips=(act,list,cur)=>list.map(id=>'<button data-act="'+act+'" data-v="'+esc(id)+'"'+(id===cur?' class="sel"':'')+'>'+esc(id===SOLO?'Personne, je joue seul':id===CPU?'L\'ordi':nm(id))+'</button>').join('');
-    const et=(TM.b===SOLO?Lx.solo:Lx.duo).et,md=TM.b===SOLO?'solo':'duo';
-    const lieux=LIEUX.map((q,k)=>{const r=(REC[q.id]||{})[md],e=(md==='solo'?q.solo:q.duo).et,n=r?(r.s>=e[2]?3:r.s>=e[1]?2:r.s>=e[0]?1:0):0;
-      return'<button data-act="tLieu" data-v="'+k+'"'+(k===CUR.lieu?' class="sel"':'')+'>'+esc(q.n)+' '+etoiles(q.st)+(r?' · record '+r.s+(n?' ('+n+' sur 3)':''):'')+'</button>'}).join('');
-    panel('<div class="kicker">Jouer ensemble · '+esc(Lx.n)+'</div><div class="title">'+esc(G.name)+'</div><p class="rule">'+esc(G.rule)+'</p>'+
-      '<h2>Lieu</h2><div class="chips">'+lieux+'</div>'+
-      '<p class="note">'+esc(Lx.quoi)+' Un service dure '+Math.floor(Lx.dur/60)+' min'+(Lx.dur%60?' '+(Lx.dur%60):'')+'. Une étoile à '+et[0]+' points, deux à '+et[1]+', trois à '+et[2]+'. '+recLine(Lx)+'</p>'+
+    let corps;
+    if(car){const tot=total(),max=MONDES.reduce((n,Mo)=>n+Mo.niv.length*3,0),Mo=MONDES[TM.m],N=Mo.niv[TM.k],b=bits(TM.m,TM.k),best=CAR.best[nid(TM.m,TM.k)];
+      const mondes=MONDES.map((Q,m)=>{const nm2=esc(LIEUX[Q.lieu].n);return mOuvert(m)?'<button data-act="tMonde" data-v="'+m+'"'+(m===TM.m?' class="sel"':'')+'>'+nm2+' · '+etM(m)+' sur '+Q.niv.length*3+' ★</button>':'<span style="'+VERR+'">'+nm2+' : à '+Q.need+' étoiles</span>'}).join('');
+      const nivs=Mo.niv.map((Q,k)=>nOuvert(TM.m,k)?'<button data-act="tNiv" data-v="'+k+'"'+(k===TM.k?' class="sel"':'')+'>'+(k+1)+' '+st3(bits(TM.m,k),k===TM.k)+'</button>':'<span style="'+VERR+'">'+(k+1)+' · fermé</span>').join('');
+      const objs=N.obj.map((o,k)=>'<span style="white-space:nowrap;margin-right:16px"><span style="color:'+((b>>k&1)?'#ffd23f':'#4a5088')+'">★</span> '+esc(defi(o,solo,Lx.feu&&N.feu!==false))+'</span>').join(' ');
+      corps='<h2>Carrière · '+tot+' étoile'+(tot>1?'s':'')+' sur '+max+'</h2><div class="chips">'+mondes+'</div>'+
+        '<h2>Niveau</h2><div class="chips">'+nivs+'</div>'+
+        '<p class="rule" style="margin:16px 0 4px">Niveau '+(TM.k+1)+' : '+esc(N.t)+'</p>'+
+        '<p class="note" style="margin-top:0">Nouveau : '+esc(N.neuf)+'. Service de '+minutes(N.dur)+'.'+(best?' Meilleur score : '+best+' points.':'')+'</p>'+
+        '<p class="note" style="font-size:16px;color:#e6e9ff;line-height:1.9">'+objs+'</p>'+
+        '<p class="note">Une étoile par défi. La première, le score, réussit le service et ouvre le niveau suivant. Les défis sans faute ne comptent que si le service est réussi. Les étoiles ouvrent les mondes.</p>'}
+    else{const et=(solo?Lx.solo:Lx.duo).et;
+      const lieux=LIEUX.map((q,k)=>{const r=(REC[q.id]||{})[md],e=(md==='solo'?q.solo:q.duo).et,n=r?(r.s>=e[2]?3:r.s>=e[1]?2:r.s>=e[0]?1:0):0;
+        return'<button data-act="tLieu" data-v="'+k+'"'+(k===CUR.lieu?' class="sel"':'')+'>'+esc(q.n)+' '+etoiles(q.st)+(r?' · record '+r.s+(n?' ('+n+' sur 3)':''):'')+'</button>'}).join('');
+      corps='<h2>Lieu</h2><div class="chips">'+lieux+'</div>'+
+        '<p class="note">'+esc(Lx.quoi)+' Un service dure '+minutes(Lx.dur)+'. Une étoile à '+et[0]+' points, deux à '+et[1]+', trois à '+et[2]+'. '+recLine(Lx)+'</p>'}
+    panel('<div class="kicker">Jouer ensemble · '+(car?'Carrière':'Service libre')+'</div><div class="title">'+esc(G.name)+'</div>'+
       '<h2>Cuisinier de gauche</h2><div class="chips">'+chips('tL',L,TM.a)+'</div>'+
       '<h2>Cuisinier de droite</h2><div class="chips">'+chips('tR',L.filter(x=>x!==TM.a).concat(CPU,SOLO),TM.b)+
       (TM.b===CPU?'<button data-act="lvl2">Niveau de l\'ordi : '+CPUL[cfg.cpu]+'</button>':'')+'</div>'+
-      '<p class="note">'+(TM.b===SOLO?'Seul, tu traverses toute la cuisine : les clients sont plus patients et les commandes plus espacées.':'À deux, un comptoir sépare la cuisine. Chacun a ses caisses et ses postes : passez-vous les choses par le comptoir du milieu.')+'</p>'+
+      '<p class="note">'+(solo?'Seul, tu traverses toute la cuisine : les clients sont plus patients et les commandes plus espacées.':'À deux, un comptoir sépare la cuisine. Passez-vous les choses par le comptoir du milieu, ou lancez-les par-dessus.')+'</p>'+
+      '<h2>Mode</h2><div class="chips"><button data-act="tMode" data-v="car"'+(car?' class="sel"':'')+'>Carrière</button><button data-act="tMode" data-v="libre"'+(car?'':' class="sel"')+'>Service libre</button></div>'+
+      corps+
       '<div class="actions"><button class="big" data-act="tplay" data-main>En cuisine !</button><button data-act="menu">Menu principal</button></div>',keepSel)}
-  function go(){CUR.solo=TM.b===SOLO;const b=TM.b===SOLO?CPU:TM.b;F={a:TM.a,b,g:'cuisine',t:{}};startMatch({a:TM.a,b,g:'cuisine'},true)}
+  function go(){CUR.solo=TM.b===SOLO;CUR.niv=TM.mode==='car'&&nOuvert(TM.m,TM.k)?{m:TM.m,k:TM.k}:null;const b=TM.b===SOLO?CPU:TM.b;F={a:TM.a,b,g:'cuisine',t:{}};startMatch({a:TM.a,b,g:'cuisine'},true)}
+  let NEXT=null;                                                /* le niveau proposé par le bouton « Niveau suivant » */
   $('#panelBody').addEventListener('click',e=>{const bt=e.target.closest('[data-act]');if(!bt)return;const a=bt.dataset.act,v=bt.dataset.v;
-    if(a==='tL'){if(TM.b===v)TM.b=TM.a;TM.a=v;showTeam(true)}
-    else if(a==='tR'){TM.b=v;showTeam(true)}
-    else if(a==='tLieu'){CUR.lieu=clamp(+v|0,0,LIEUX.length-1);showTeam(true)}
-    else if(a==='lvl2'){cfg.cpu=(cfg.cpu+1)%3;save();showTeam(true)}
+    /* l'écran est redessiné à chaque choix : on remet la sélection de la manette sur le bouton qui vient de servir */
+    const re=()=>{showTeam(true);const k=navEls().findIndex(q=>q.dataset.act===a&&q.dataset.v===v);if(k>=0)navFocus(k)};
+    if(a==='tL'){if(TM.b===v)TM.b=TM.a;TM.a=v;re()}
+    else if(a==='tR'){TM.b=v;re()}
+    else if(a==='tMode'){TM.mode=v==='libre'?'libre':'car';re()}
+    else if(a==='tMonde'){const m=clamp(+v|0,0,MONDES.length-1);if(mOuvert(m)){TM.m=m;let k=0;MONDES[m].niv.forEach((N,j)=>{if(nOuvert(m,j)&&!k&&!(bits(m,j)&1))k=j});TM.k=k;re()}}
+    else if(a==='tNiv'){const k=+v|0;if(nOuvert(TM.m,k)){TM.k=k;re()}}
+    else if(a==='tLieu'){CUR.lieu=clamp(+v|0,0,LIEUX.length-1);re()}
+    else if(a==='lvl2'){cfg.cpu=(cfg.cpu+1)%3;save();re()}
     else if(a==='tplay'){audioInit();go()}
     else if(a==='tagain'){audioInit();if(F&&F.g==='cuisine')startMatch({a:F.a,b:F.b,g:'cuisine'},true);else go()}      /* le même service, avec les mêmes cuisiniers */
+    else if(a==='tnext'){if(NEXT&&nOuvert(NEXT.m,NEXT.k)&&F&&F.g==='cuisine'){audioInit();CUR.niv=NEXT;TM.m=NEXT.m;TM.k=NEXT.k;TM.mode='car';startMatch({a:F.a,b:F.b,g:'cuisine'},true)}}
     else if(a==='tpick')showTeam(true)});
+  /* la fin d'un niveau de carrière : les défis gagnés, les étoiles gardées, ce qui s'ouvre */
+  function carEnd(){const s=M.S,C=s.car,N=C.N,id=nid(C.m,C.k),old=bits(C.m,C.k),ouv0=MONDES.map((Q,m)=>mOuvert(m));
+    let now=0;N.obj.forEach((o,k)=>{if(etat(s,o,true)>0)now|=1<<k});
+    const all=old|now,gain=nb(all)-nb(old),who=s.solo?nm(M.a):nm(M.a)+' et '+nm(M.b),rec=s.sc>(CAR.best[id]||0);
+    CAR.niv[id]=all;if(rec)CAR.best[id]=s.sc;carKeep();
+    const tot=total(),nx=suivant(C.m,C.k),ok=!!nx&&nOuvert(nx.m,nx.k);NEXT=ok?nx:null;TM.m=C.m;TM.k=C.k;TM.mode='car';
+    const lignes=N.obj.map((o,k)=>{const g=now>>k&1,d=old>>k&1;
+      return'<div style="margin:5px 0"><span style="color:'+(g||d?'#ffd23f':'#4a5088')+'">★</span> '+esc(defi(o,s.solo,s.L.feu))+' : <b style="color:'+(g?'#7dffb0':d?'#cfd3f5':'#ff9aa5')+'">'+(g?(d?'gagnée encore':'gagnée'):d?'déjà gagnée avant':'pas cette fois')+'</b></div>'}).join('');
+    const msg=[];
+    if(!(all&1))msg.push('Il faut '+seuil(N.obj[0],s.solo)+' points pour réussir ce service et ouvrir la suite.');
+    else if(!nx)msg.push('C\'était le dernier niveau.');
+    else if(ok)msg.push(nx.m!==C.m?'Monde suivant : '+esc(LIEUX[MONDES[nx.m].lieu].n)+'.':(old&1?'':'Niveau '+(nx.k+1)+' ouvert : ')+'« '+esc(MONDES[nx.m].niv[nx.k].t)+' »'+(old&1?' vous attend.':'.'));
+    else msg.push(esc(LIEUX[MONDES[nx.m].lieu].n)+' s\'ouvre à '+MONDES[nx.m].need+' étoiles : il en manque '+(MONDES[nx.m].need-tot)+'.');
+    MONDES.forEach((Q,m)=>{if(!ouv0[m]&&mOuvert(m))msg.push('Nouveau monde ouvert : '+esc(LIEUX[Q.lieu].n)+' !')});
+    phase='result';guard=1.2;if(gain>0)SFX.final();
+    panel('<div class="kicker">Carrière · '+esc(s.L.n)+' · niveau '+(C.k+1)+' · '+esc(who)+'</div><div class="title">'+esc(N.t)+'</div>'+
+      '<p><span style="letter-spacing:6px;font-size:54px;line-height:1">'+[0,1,2].map(k=>'<span style="color:'+((all>>k&1)?'#ffd23f':'#3a4070')+'">★</span>').join('')+'</span></p>'+
+      '<p class="tally">'+s.sc+' points'+(rec&&s.sc>0?' · meilleur score':'')+(gain?' · '+gain+' étoile'+(gain>1?'s':'')+' de plus':'')+'</p>'+
+      '<div class="rule" style="margin:14px 0 8px">'+lignes+'</div>'+
+      '<p class="note">'+s.served+' plat'+(s.served>1?'s':'')+' servi'+(s.served>1?'s':'')+' · '+s.lost+' client'+(s.lost>1?'s':'')+' parti'+(s.lost>1?'s':'')+' · meilleure série : '+s.best+' · '+tot+' étoile'+(tot>1?'s':'')+' en tout</p>'+
+      '<p class="note">'+msg.join(' ')+'</p>'+
+      '<div class="actions">'+(ok?'<button class="big" data-act="tnext" data-main>Niveau suivant</button><button data-act="tagain">Rejouer</button>':'<button class="big" data-act="tagain" data-main>Rejouer</button>')+
+      '<button data-act="tpick">Carte des niveaux</button><button data-act="menu">Menu principal</button></div>')}
   /* la fin d'un service n'a pas de gagnant : étoiles, détail, record */
-  function teamEnd(){const s=M.S,L=s.L,md=s.solo?'solo':'duo',et=s.cf.et,n=s.sc>=et[2]?3:s.sc>=et[1]?2:s.sc>=et[0]?1:0;
+  function teamEnd(){if(M.S.car){carEnd();return}
+    const s=M.S,L=s.L,md=s.solo?'solo':'duo',et=s.cf.et,n=s.sc>=et[2]?3:s.sc>=et[1]?2:s.sc>=et[0]?1:0;
     const who=s.solo?nm(M.a):nm(M.a)+' et '+nm(M.b),r=REC[L.id]||(REC[L.id]={}),old=r[md]?r[md].s:0,isRec=s.sc>old&&s.sc>0;
     if(isRec){r[md]={s:s.sc,n:who};keep()}
     const next=n<3?'Il manque '+(et[n]-s.sc)+' points pour '+(n===2?'la troisième étoile':n===1?'la deuxième étoile':'la première étoile')+'.':'Trois étoiles : la cuisine tourne toute seule.';
@@ -7406,13 +7582,13 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     panel('<div class="kicker">Jouer ensemble · '+esc(L.n)+' · '+esc(who)+'</div><div class="title">'+s.sc+' points</div><p>'+stars(n)+'</p>'+
       '<p class="tally">'+s.served+' plat'+(s.served>1?'s':'')+' servi'+(s.served>1?'s':'')+' · '+s.lost+' client'+(s.lost>1?'s':'')+' parti'+(s.lost>1?'s':'')+' · meilleure série : '+s.best+'</p>'+
       '<p class="rule">'+next+'</p><p class="note">'+(isRec?'Nouveau record '+(s.solo?'en solo':'à deux')+' ! '+(old?'L\'ancien était de '+old+' points.':''):recLine(L))+'</p>'+
-      '<div class="actions"><button class="big" data-act="tagain" data-main>Rejouer</button><button data-act="tpick">Changer de cuisiniers</button><button data-act="menu">Menu principal</button></div>')}
+      '<div class="actions"><button class="big" data-act="tagain" data-main>Rejouer</button><button data-act="tpick">Changer de lieu ou de cuisiniers</button><button data-act="menu">Menu principal</button></div>')}
   const em0=endMatch;endMatch=function(){if(M&&M.G&&M.G.team){teamEnd();return}em0()};
   const hud0=hud;hud=function(){if(M&&M.G&&M.G.hud){M.G.hud(M);return}hud0()};
   const sp0=showPick;showPick=function(g,k){if(GAMES[g]&&GAMES[g].team){showTeam(!!k);return}sp0(g,k)};
   /* accueil : un bouton à part, au-dessus du jeu libre */
   const tb=document.getElementById('team');if(tb){const b=document.createElement('button');b.className='play';b.id='teamgo';b.textContent='▶ '+G.name;b.onclick=()=>{audioInit();SFX.click();showTeam(false)};tb.append(b);const bx=document.getElementById('teambox');if(bx)bx.style.display=''}
-  G.showTeam=showTeam;G.rec=()=>REC;G.geo={TS,GX:GX0,GY};G.feu=FEU;G.conseil=conseil;      /* pour les tests */
+  G.showTeam=showTeam;G.rec=()=>REC;G.car={M:MONDES,get:()=>CAR,niveau,etat,defi,total,ouvert:nOuvert,tm:TM};G.geo={TS,GX:GX0,GY};G.feu=FEU;G.conseil=conseil;      /* pour les tests */
 })();
 </script>
 <!--CUISINE1--><script>
