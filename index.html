@@ -131,7 +131,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 /* Chargé en premier, dans son propre bloc : il reste debout même si la suite casse.
    Il tient le numéro de version, le journal des erreurs et l'écran de secours si le jeu ne démarre pas.
    Le reste du code est découpé en blocs : un module qui échoue au chargement n'emporte plus les suivants. */
-const VERSION='3 déc. 2026, lot 13';
+const VERSION='3 déc. 2026, lot 14';
 const ERRS=(function(){
   const KEY='duels_erreurs',MAX=30,o={boot:false,core:false,init:0,on:null,t0:Date.now()};let L=[],wr=0,late=0;
   try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))L=v.filter(e=>e&&typeof e==='object'&&typeof e.m==='string'&&typeof e.t==='number').slice(-MAX)}catch(e){}
@@ -330,10 +330,16 @@ function star(x,y,r,rot){
   for(let i=0;i<10;i++){const a=rot+i*Math.PI/5,q=i%2?r*.45:r;ctx.lineTo(x+Math.sin(a)*q,y-Math.cos(a)*q)}
   ctx.closePath();ctx.fill();
 }
+/* lot 14 : à trois */
+const ids3=()=>[M.a,M.b,M.c];
 function hud(){
   ctx.fillStyle='#161a36';ctx.fillRect(0,0,W,PY);
   ctx.fillStyle='#2c3263';ctx.fillRect(0,PY-2,W,2);
   ctx.fillStyle='#252a55';ctx.fillRect(10,10,30,30);ctx.fillStyle='#9aa0d0';ctx.fillRect(19,17,4,16);ctx.fillRect(27,17,4,16);
+  /* à trois : un nom et ses points à gauche, au milieu, à droite */
+  if(M.c){ctx.font='800 20px "Avenir Next","Trebuchet MS",system-ui,sans-serif';
+    [[54,'left',0],[W/2,'center',2],[W-18,'right',1]].forEach(q=>{const i=q[2],n=nm(ids3()[i]),w=Math.min(190,ctx.measureText(n).width),dw=M.to*20,tot=w+12+dw,x0=q[1]==='left'?q[0]:q[1]==='right'?q[0]-tot:q[0]-tot/2;
+      ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=COL[i];ctx.fillText(n,x0,25,190);for(let k=0;k<M.to;k++)disc(x0+w+20+k*20,25,7,k<M.score[i]?COL[i]:'#2c3263')});return}
   text(nm(M.a),54,25,22,COL[0],'left');text(nm(M.b),W-18,25,22,COL[1],'right');
   text(M.G.name,W/2,25,16,'#9aa0d0');
   for(let i=0;i<M.to;i++){
@@ -824,19 +830,24 @@ function ready(d){
   tone(880,.2,'square',.05,d);
 }
 function point(i,cont,msg){
-  M.score[i]++;
-  if(M.score[i]>=M.to){M.done=true;M.freeze=1.8;M.msg=nm(i?M.b:M.a)+' gagne !';SFX.win();return}
-  SFX.point(i);
+  M.score[i]++;const qui=nm(M.c?ids3()[i]:i?M.b:M.a);
+  if(M.score[i]>=M.to){M.done=true;M.freeze=1.8;M.msg=qui+' gagne !';SFX.win();return}
+  SFX.point(i>1?0:i);
   if(cont)return;
-  M.last=i;M.freeze=1.2;M.msg=msg||('Point pour '+nm(i?M.b:M.a));M.pending=true;
+  M.last=i;M.freeze=1.2;M.msg=msg||('Point pour '+qui);M.pending=true;
 }
 function drawRound(){M.freeze=1.1;M.msg='Égalité, on rejoue';M.pending=true;SFX.draw()}
 function startMatch(d,free){
   const h=lvlOf(d.a)-lvlOf(d.b),to=GAMES[d.g].to||5;
-  M={a:d.a,b:d.b,c:d.c||null,g:d.g,G:GAMES[d.g],to,score:[clamp(h,0,to-1),clamp(-h,0,to-1)],freeze:0,msg:'',S:{},last:-1,done:false,pending:false,free:!!free};
+  M={a:d.a,b:d.b,c:d.c||null,g:d.g,G:GAMES[d.g],to,score:d.c?[0,0,0]:[clamp(h,0,to-1),clamp(-h,0,to-1)],freeze:0,msg:'',S:{},last:-1,done:false,pending:false,free:!!free};
   M.G.reset(M);phase='play';paused=false;show(null);if(!M.sel)ready(1.3);
 }
 function endMatch(){
+  /* à trois, en jeu libre : le premier arrivé au score gagne, on affiche les trois */
+  if(M.c){const I=ids3(),w3=M.score.indexOf(Math.max.apply(null,M.score)),g=I[w3];if(!F)F={a:M.a,b:M.b,c:M.c,g:M.g,t:{}};if(!F.t)F.t={};F.t[g]=(F.t[g]||0)+1;phase='result';guard=1;
+    panel('<div class="kicker">Jeu libre · '+esc(M.G.name)+' à trois</div><div class="title">'+esc(nm(g))+' gagne</div>'+
+      '<p class="tally">'+I.map((id,k)=>esc(nm(id))+' '+M.score[k]).join(' · ')+'</p><p class="note">Matchs gagnés : '+I.map(id=>esc(nm(id))+' '+(F.t[id]||0)).join(' · ')+'</p>'+
+      '<div class="actions"><button class="big" data-act="rematch" data-main>Revanche</button><button data-act="pick">Changer de joueurs</button><button data-act="menu">Menu principal</button></div>');return}
   const w=M.score[0]>M.score[1]?0:1,win=w?M.b:M.a;
   const head='<div class="title">'+esc(nm(win))+' gagne '+Math.max(M.score[0],M.score[1])+' à '+Math.min(M.score[0],M.score[1])+'</div>';
   if(M.free){
@@ -895,12 +906,14 @@ function showPick(g,keep){
   phase='pick';guard=.4;renderPick(false);
 }
 function renderPick(keep){
-  const L=pickList(),G=GAMES[F.g];
+  const L=pickList(),G=GAMES[F.g],reste=G.trois&&F.b!==CPU?L.filter(x=>x!==F.a&&x!==F.b):[];if(!reste.includes(F.c))F.c=null;
   const chips=(side,list,cur)=>list.map(id=>'<button data-act="'+side+'" data-v="'+esc(id)+'"'+(id===cur?' class="sel"':'')+'>'+esc(nm(id))+'</button>').join('');
   panel('<div class="kicker">Jeu libre</div><div class="title">'+esc(G.name)+'</div><p class="rule">'+esc(G.rule)+'</p><p class="note">Premier à '+(G.to||5)+' points.</p>'+
     '<h2>Joueur de gauche</h2><div class="chips">'+chips('L',L,F.a)+'</div>'+
     '<h2>Joueur de droite</h2><div class="chips">'+chips('R',L.concat(CPU),F.b)+
     (F.b===CPU?'<button data-act="lvl">Niveau de l\'ordi : '+CPUL[cfg.cpu]+'</button>':'')+'</div>'+
+    (reste.length?'<h2>Troisième joueur</h2><div class="chips">'+chips('T3',reste,F.c)+'<button data-act="T3" data-v=""'+(F.c?'':' class="sel"')+'>Personne</button></div>'+
+      (F.c?'<p class="note">À trois, c\'est chacun pour soi : le dernier debout marque le point. '+esc(nm(F.c))+' joue avec la troisième manette, ou au clavier : U, H, J, K pour bouger, Y et I pour les boutons.</p>':''):'')+
     '<div class="actions"><button class="big" data-act="play" data-main>Jouer</button><button data-act="menu">Menu principal</button></div>',keep);
 }
 
@@ -953,6 +966,7 @@ $('#panelBody').addEventListener('click',e=>{
   else if(a==='R'){const old=F.b;F.b=v;
     if(F.a===v){const alt=old!==CPU?old:pickList().find(x=>x!==v);if(alt)F.a=alt;else F.b=CPU}
     F.t={};renderPick(true)}
+  else if(a==='T3'){F.c=v||null;F.t={};renderPick(true)}
 });
 function toSetup(){phase='setup';M=null;paused=false;renderSetup();show('setup')}
 function togglePause(){
@@ -3667,6 +3681,8 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
   const WAY=[[[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[6,1],[6,2],[6,3]],[[0,1],[0,2],[0,3],[0,4],[1,4],[2,4],[3,4],[4,4],[5,4]],[[0,1],[0,2],[1,2],[2,2],[6,3]]],
     PLAZA=[[6,4],[7,4],[8,4],[6,5]],PRIZE=[idx(6,6),idx(8,4)],TRAPS=[idx(2,6),idx(12,4),idx(4,10),idx(10,0)],
     KEEP=WAY.map(w=>{const k=new Uint8Array(N);for(const p of w.concat(PLAZA)){const q=idx(p[0],p[1]);k[q]=k[N-1-q]=1}for(const q of TRAPS)k[q]=1;return k}),
+    /* à trois, les couloirs partent aussi des deux autres coins */
+    KEEP3=KEEP.map(k=>{const o=new Uint8Array(N);for(let q=0;q<N;q++){const x=q%C,y=(q/C)|0;o[q]=k[q]||k[idx(C-1-x,y)]}return o}),
     rit=()=>{let r=Math.random()*100;for(let k=1;k<6;k++){r-=IW[k];if(r<0)return k}return 1},
     MS=1.5,M0=7,MGAP=9,MMAX=2,MRISE=.7,MDIE=.45,STUN=1,MCOL=['#b06bff','#ff6fae','#8be04a'];   /* méchants : vitesse en cases par seconde, première sortie, délai entre deux sorties, nombre à la fois */
 
@@ -3834,17 +3850,17 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
       bb.wait=s.t+[.5+Math.random()*.7,.12+Math.random()*.25,0][lv];return false}
     bb.tg=best;bb.path=pathTo(F,best);return false}
 
-  GAMES.boum={name:'Boum',to:3,
+  GAMES.boum={name:'Boum',to:3,trois:1,
     keys:{d:'Se déplacer dans le labyrinthe',x:'Poser une bombe',b:'Arrêter net une bombe que tu as poussée'},
     rule:'Pose des bombes pour casser les caisses et piéger l\'autre, sans rester dans la ligne de tes propres flammes. Un couloir dégagé mène tout de suite à la place centrale, où deux bonus attendent le premier arrivé. Sous les caisses : bombe en plus, flamme plus longue, vitesse, coup de pied pour pousser les bombes, bouclier. Des boules de gelée sortent des trappes jaunes : elles ne tuent pas, mais leur contact t\'étourdit une seconde. Une flamme les détruit, et elles lâchent un bonus. Après 45 secondes, les murs se referment. Trois terrains tournent : le chantier, la banquise où l\'on glisse, l\'usine avec ses tapis roulants et ses téléporteurs.',
     reset(m){const s=m.S;for(const k in s)delete s[k];PT.length=0;m.ly=m.ly==null?0:(m.ly+1)%3;const ly=m.ly,TR=TRS[ly];
       Object.assign(s,{ly,t:0,g:new Uint8Array(N),it:new Uint8Array(N),hid:new Uint8Array(N),ia:new Float32Array(N),fa:new Float32Array(N),fo:new Int8Array(N),bn:new Float32Array(N),tr:TR.tr,tp:TR.tp,cl:CL,
         bm:[],ex:[],dr:[],ft:[],mo:[],mt:M0,tw:null,sd:0,wn:false,over:0,fin:false,win:-1,bb:[null,null],n:{bomb:0,self:0,kill:0,crush:0,chain:0,it:0,kick:0,tp:0,sh:0,mob:0,mon:0,stun:0},
-        p:[0,1].map(i=>{const a=AID(i);return{x:i?C-1:0,y:i?R-1:0,d:i?2:0,mv:false,an:0,ld:-1,md:-1,nb:1+(a>1?1:0),out:0,r:2+(a>1?1:0),sp:0,kick:false,sh:a>0,inv:0,stn:0,sim:0,alive:true,dead:0,tl:false}})});
+        p:(m.c?[0,1,2]:[0,1]).map(i=>{const a=AID(i);return{x:i?C-1:0,y:i===1?R-1:0,d:i?2:0,mv:false,an:0,ld:-1,md:-1,nb:1+(a>1?1:0),out:0,r:2+(a>1?1:0),sp:0,kick:false,sh:a>0,inv:0,stn:0,sim:0,alive:true,dead:0,tl:false}})});
       for(let y=1;y<R;y+=2)for(let x=1;x<C;x+=2)s.g[idx(x,y)]=1;
-      const dens=[.6,.54,.56][ly],KP=KEEP[ly];
+      const dens=[.6,.54,.56][ly],KP=(m.c?KEEP3:KEEP)[ly];
       const nearPad=q=>{const x=q%C,y=(q/C)|0;for(const d of DIR)if(inb(x+d[0],y+d[1])&&s.tr[idx(x+d[0],y+d[1])]===6)return true;return false};
-      for(let q=0;q<(N-1)/2;q++){const x=q%C,y=(q/C)|0;if(s.g[q]||x+y<=2||s.tr[q]>=2||nearPad(q)||KP[q])continue;
+      for(let q=0;q<(N-1)/2;q++){const x=q%C,y=(q/C)|0;if(s.g[q]||x+y<=2||(m.c&&C-1-x+y<=2)||s.tr[q]>=2||nearPad(q)||KP[q])continue;
         if(Math.random()<dens){const h=Math.random()<.5?rit():0;
           for(const z of[q,N-1-q]){s.g[z]=2;s.hid[z]=h}}}
       const pz=rit();for(const q of PRIZE){s.it[q]=pz;s.ia[q]=0}},
@@ -3908,9 +3924,9 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
       burst(cx(bx),cy(by),14,260,.45,3.5,['#fff','#ffd23f','#ff9f43'],{add:true,layer:1,drag:3});
       for(let k=0;k<5;k++)part(cx(bx)+(Math.random()-.5)*20,cy(by)+(Math.random()-.5)*14,(Math.random()-.5)*40,-30-Math.random()*40,.9,6,'rgba(40,40,52,.5)',{grow:16,layer:1})},
     kill(s,i,by){const p=s.p[i];if(!p.alive)return;p.alive=false;p.dead=0;p.mv=false;s.n[by===9?'crush':by===i?'self':'kill']++;
-      burst(cx(p.x),cy(p.y)-4,30,300,.7,4,[COL[i],'#fff','#ffe9a6'],{add:true,layer:1,drag:2.4});SFX.crash();SHK=Math.max(SHK,10);if(!s.fin){if(by===9)s.over=.04;else if(!(s.over>0))s.over=1}},
+      burst(cx(p.x),cy(p.y)-4,30,300,.7,4,[COL[i],'#fff','#ffe9a6'],{add:true,layer:1,drag:2.4});SFX.crash();SHK=Math.max(SHK,10);if(!s.fin&&s.p.filter(q=>q.alive).length<=1){if(by===9)s.over=.04;else if(!(s.over>0))s.over=1}},
     update(m,dt){const s=m.S;if(s.fin)return;s.t+=dt;
-      for(let i=0;i<2;i++){const p=s.p[i],I=inp[i];if(!p.alive){p.dead+=dt;continue}
+      for(let i=0;i<s.p.length;i++){const p=s.p[i],I=inp[i];if(!p.alive){p.dead+=dt;continue}
         p.inv-=dt;p.sim-=dt;if(p.stn>0){p.stn-=dt;p.mv=false;p.md=-1;continue}
         for(let k=0;k<4;k++)if(I.p[DK[k]])p.ld=k;
         let d=-1;if(p.ld>=0&&I[DK[p.ld]])d=p.ld;else for(let k=0;k<4;k++)if(I[DK[k]]){d=k;break}
@@ -3936,7 +3952,7 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
           SFX.bonus();s.n.it++;s.ft.push({x:cx(p.x),y:cy(p.y)-24,txt:IT[it].n,col:COL[i],t:0});burst(cx(p.x),cy(p.y),12,170,.4,3,[IT[it].c,'#fff'],{add:true,layer:1,drag:3})}}
       /* bombes : poussées, emportées par les tapis, puis explosion */
       for(const b of s.bm){if(b.dead)continue;b.age+=dt;b.t-=dt;
-        for(let i=0;i<2;i++)if(b.pass[i]){const p=s.p[i];if(!p.alive||Math.abs(p.x-b.x)>=.98||Math.abs(p.y-b.y)>=.98)b.pass[i]=false}
+        for(let i=0;i<s.p.length;i++)if(b.pass[i]){const p=s.p[i];if(!p.alive||Math.abs(p.x-b.x)>=.98||Math.abs(p.y-b.y)>=.98)b.pass[i]=false}
         if(!b.vx&&!b.vy){const tr=s.tr[idx(b.x,b.y)];if(tr>=2&&tr<=5){const d=DIR[tr-2];if(!this.bsolid(s,b.x+d[0],b.y+d[1],b)){b.vx=d[0]*1.3;b.vy=d[1]*1.3;b.belt=true}}}
         if(b.vx||b.vy){const H=b.vx!==0,dd=Math.sign(H?b.vx:b.vy),a=H?b.x:b.y;let na=a+dd*Math.abs(b.vx+b.vy)*dt,stop=false;const cc=dd>0?Math.ceil(na-1e-6):Math.floor(na+1e-6);
           if(cc!==Math.round(a)&&this.bsolid(s,H?cc:b.x,H?b.y:cc,b)){na=cc-dd;if((na-a)*dd<0)na=Math.round(a);stop=true}
@@ -3961,7 +3977,7 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
       s.p.forEach((p,i)=>{if(!p.alive||p.inv>0)return;const q=idx(Math.round(p.x),Math.round(p.y));
         if(s.fa[q]>0){if(p.sh){p.sh=false;p.inv=1.4;s.n.sh++;s.ft.push({x:cx(p.x),y:cy(p.y)-24,txt:'Bouclier brisé',col:'#cfe6ff',t:0});burst(cx(p.x),cy(p.y),18,240,.4,3,['#fff','#cfe6ff'],{add:true,layer:1,drag:3});tone(1400,.14,'triangle',.07,0,500)}
           else{if(s.fo[q]>1)s.n.chain++;this.kill(s,i,s.fo[q]&1)}}});
-      if(s.over>0){s.over-=dt;if(s.over<=0){const a=s.p[0].alive,b=s.p[1].alive;s.fin=true;if(a===b)drawRound();else{s.win=a?0:1;point(a?0:1)}}}},
+      if(s.over>0){s.over-=dt;if(s.over<=0){const al=[];s.p.forEach((p,k)=>{if(p.alive)al.push(k)});s.fin=true;if(al.length!==1)drawRound();else{s.win=al[0];point(al[0])}}}},
     pd(s,p,i){const x=cx(p.x),y=cy(p.y);
       if(!p.alive){if(M.freeze>0)p.dead+=PDT;const t=p.dead;
         if(t<.9){const k=1-t/.9;ctx.save();ctx.translate(x,y-4-Math.sin(Math.min(1,t/.9)*Math.PI)*22);ctx.rotate(t*10);ctx.globalAlpha=Math.min(1,k*2.2);guy(0,0,i,{d:1,mv:false,an:0,z:.4+.95*k,col:t<.09?'#ffffff':'#4a4c5c',ns:true});ctx.restore();ctx.globalAlpha=1}
@@ -3971,6 +3987,11 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
         for(let k=0;k<3;k++){const a=CLK*7+k*2.094,X=x+Math.cos(a)*16,Y=y-41+Math.sin(a)*4.5;star(X,Y,6.4,a);ctx.fillStyle='#ffd23f';ctx.beginPath();for(let j=0;j<10;j++){const b=a+j*Math.PI/5,q=j%2?2.1:4.6;ctx.lineTo(X+Math.sin(b)*q,Y-Math.cos(b)*q)}ctx.closePath();ctx.fill()}}
       else guy(x,y-6-(s.win===i?Math.abs(Math.sin(CLK*9))*11:0),i,{d:s.win===i?1:p.d,mv:p.mv&&s.win<0,an:p.an,z:1.24});
       if(p.sh){ctx.strokeStyle='rgba(190,225,255,'+(.65+.25*Math.sin(CLK*6))+')';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(x,y-9,20,25,0,0,7);ctx.stroke()}},
+    /* le troisième joueur : un panneau réduit, sous celui de gauche */
+    panel3(s){const px=78,p=s.p[2],y0=PY+364;guy(px-38,PY+334,2,{d:1,mv:p.alive&&p.mv,an:p.an,z:1.5,col:p.alive?null:'#4a4c5c'});
+      ctx.globalAlpha=p.kick?1:.2;ctx.drawImage(ITS[4],px-8,PY+314,24,24);ctx.globalAlpha=p.sh?1:.2;ctx.drawImage(ITS[5],px+22,PY+314,24,24);ctx.globalAlpha=1;
+      const row=(k,y,n,max,fill)=>{ctx.drawImage(ITS[k],px-58,y-11,22,22);for(let j=0;j<max;j++){const X=px-24+j*(max>6?10:13.5);ctx.fillStyle=j<fill?'#fff':j<n?'rgba(255,255,255,.34)':'rgba(255,255,255,.1)';ell(X,y,max>6?3.4:4,max>6?3.4:4)}};
+      row(1,y0,p.nb,6,p.nb-p.out);row(2,y0+20,p.r,8,p.r);row(3,y0+40,p.sp+1,4,p.sp+1)},
     panel(s,i){const px=i?W-78:78,p=s.p[i],y0=PY+176;
       guy(px,PY+96,i,{d:1,mv:p.alive&&p.mv,an:p.an,z:2.5,col:p.alive?null:'#4a4c5c'});
       const row=(k,y,n,max,fill)=>{ctx.drawImage(ITS[k],px-58,y-13,26,26);for(let j=0;j<max;j++){const X=px-22+j*(max>6?10:13.5);ctx.fillStyle=j<fill?'#fff':j<n?'rgba(255,255,255,.34)':'rgba(255,255,255,.1)';ell(X,y,max>6?3.6:4.4,max>6?3.6:4.4)}};
@@ -3998,13 +4019,13 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
           if(v===4){const u=clamp(s.bn[q]/FL,0,1);ctx.globalAlpha=u;ctx.drawImage(CRATE[ly],X+(1-u)*5,Y-BH+(1-u)*5,c-(1-u)*10,c+BH-(1-u)*10);ctx.globalAlpha=1}
           else ctx.drawImage(v===1?PILLAR[ly]:v===2?CRATE[ly]:WALLB,X,Y-BH,c,c+BH)}
         for(const o of s.mo)if(Math.round(o.y)===y)mob(s,o);
-        for(let i=0;i<2;i++)if(Math.round(s.p[i].y)===y)this.pd(s,s.p[i],i)}
+        for(let i=0;i<s.p.length;i++)if(Math.round(s.p[i].y)===y)this.pd(s,s.p[i],i)}
       for(const e of s.ex)flame(e);
       for(const d of s.dr)if(!d.done){const u=d.t/DROP;ctx.drawImage(WALLB,OX+(d.q%C)*c,OY+((d.q/C)|0)*c-BH-(1-u*u)*250,c,c+BH)}
       ptDraw(0);ptDraw(1);
       for(const f of s.ft){const u=f.t/1.1;ctx.globalAlpha=1-u*u;text(f.txt,clamp(f.x,OX+60,OX+C*c-60)+1,f.y-u*26+1,13,'#07081a');text(f.txt,clamp(f.x,OX+60,OX+C*c-60),f.y-u*26,13,f.col);ctx.globalAlpha=1}
       ctx.restore();
-      this.panel(s,0);this.panel(s,1);
+      this.panel(s,0);this.panel(s,1);if(s.p[2])this.panel3(s);
       if(s.t<2.6&&!(M.cc&&!M.cc.done)){ctx.globalAlpha=Math.min(1,(2.6-s.t)*2);ctx.fillStyle='rgba(7,8,26,.78)';rr(ctx,W/2-92,OY+6,184,30,15);ctx.fill();text(LN[ly],W/2,OY+22,15,'#fff');ctx.globalAlpha=1}},
     bot(m,i){const s=m.S,p=s.p&&s.p[i],o={},lv=cfg.cpu;if(!p||!p.alive||s.fin)return o;
       const bb=s.bb[i]||(s.bb[i]={path:[],nt:0,wait:0,tg:-1,fl:-1,ban:{}});

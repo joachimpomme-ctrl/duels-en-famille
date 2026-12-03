@@ -629,6 +629,41 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
   const fz=await pg.evaluate(()=>{GAMES.cuisine.cur.niv=null;GAMES.cuisine.cur.lieu=4;GAMES.cuisine.cur.solo=false;GAMES.cuisine.cur.trio='p2';try{return fuzz('cuisine',1500,58,'pvp',20)}finally{GAMES.cuisine.cur.trio=null}});
   bilan.check('cuisine à trois sur le bateau : entrées au hasard',!fz.err&&!fz.nan.length&&fz.journal===0&&fz.pas===1500,JSON.stringify(fz).slice(0,300));
   bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
+{ // q. Boum à trois : chacun pour soi, le dernier debout marque
+  const P3=[{id:'p0',n:'Ana',on:true,lvl:0},{id:'p1',n:'Bob',on:true,lvl:0},{id:'p2',n:'Cléo',on:true,lvl:0}];
+  const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:P3,games:{},mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}})}});
+  /* l'écran de choix : le troisième joueur n'est proposé que pour Boum, et pas contre l'ordi */
+  const u=await pg.evaluate(()=>{rafOff();const o={},n=()=>document.querySelectorAll('#panelBody [data-act="T3"]').length;
+    showPick('volley');o.volley=n()===0;showPick('boum');o.boum=n()===2&&F.c==null;document.querySelector('#panelBody [data-act="T3"][data-v="p2"]').click();o.choisi=F.c==='p2'&&/chacun pour soi/.test(document.querySelector('#panelBody').textContent);
+    document.querySelector('#panelBody [data-act="R"][data-v="'+CPU+'"]').click();o.ordi=n()===0&&F.c===null;document.querySelector('#panelBody [data-act="R"][data-v="p1"]').click();document.querySelector('#panelBody [data-act="T3"][data-v="p2"]').click();
+    document.querySelector('#panelBody [data-act="play"]').click();o.lance=phase==='play'&&M.c==='p2'&&M.score.join()==='0,0,0'&&M.S.p.length===3;return o});
+  bilan.check('Boum à trois : le troisième joueur se choisit pour Boum seulement, jamais contre l\'ordi',Object.values(u).every(Boolean),JSON.stringify(u));
+  const t=await pg.evaluate(()=>{const o={},pl=poll;poll=function(){};const calme=()=>{for(let i=0;i<3;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}};calme();
+    const adv=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)}};adv(150);M.freeze=0;window.BOUMNOMOB=1;
+    let s=M.S;const C=15,R=11,cell=(x,y)=>s.g[y*C+x];
+    o.coins=s.p.map(p=>p.x+','+p.y).join(' ')==='0,0 14,10 14,0'&&!cell(13,0)&&!cell(14,1)&&!cell(1,10)&&!cell(0,9)&&!cell(1,0)&&!cell(13,10);
+    /* le troisième pose une bombe et s'éloigne ; les deux autres ne bougent pas */
+    inp[2].p.x=true;inp[2].x=true;adv(1);calme();o.bombe=s.bm.length===1&&s.bm[0].o===2;for(let k=0;k<70;k++){inp[2].left=true;adv(1)}calme();o.marche=s.p[2].x<12&&s.p[0].x===0&&s.p[1].x===14;adv(200);o.vivants=s.p.every(p=>p.alive)&&s.bm.length===0;render();
+    /* un mort : la manche continue. Deux morts : le dernier debout marque. */
+    M.G.kill(s,0,1);adv(100);o.continue=!s.fin&&M.score.join()==='0,0,0';M.G.kill(s,1,2);adv(75);o.point=s.fin&&s.win===2&&M.score.join()==='0,0,1'&&/Point pour Cléo/.test(M.msg);render();adv(150);s=M.S;o.manche=s.p.length===3&&s.p.every(p=>p.alive)&&!s.fin;
+    /* tout le monde en même temps : égalité, on rejoue */
+    M.freeze=0;M.G.kill(s,0,9);M.G.kill(s,1,9);M.G.kill(s,2,9);adv(20);o.egalite=M.score.join()==='0,0,1'&&/galité/.test(M.msg);adv(150);
+    /* le deuxième joueur gagne une manche, puis le troisième va au bout */
+    s=M.S;M.freeze=0;M.G.kill(s,0,1);M.G.kill(s,2,1);adv(75);o.autre=M.score.join()==='0,1,1';adv(150);
+    for(let k=0;k<2;k++){s=M.S;M.freeze=0;M.G.kill(s,0,2);M.G.kill(s,1,2);adv(75);if(k===0){o.deux=M.score.join()==='0,1,2';adv(150)}}
+    adv(160);const tx=document.querySelector('#panelBody').textContent;o.fin=phase==='result'&&/Boum à trois/.test(tx)&&/Cléo gagne/.test(tx)&&/Ana 0 · Bob 1 · Cléo 3/.test(tx)&&F.t.p2===1;
+    /* la revanche garde les trois ; puis un duel de Boum redevient un duel */
+    document.querySelector('#panelBody [data-act="rematch"]').click();o.revanche=phase==='play'&&M.c==='p2'&&M.S.p.length===3;
+    startMatch({a:'p0',b:'p1',g:'boum'},true);adv(150);M.freeze=0;s=M.S;o.duel=M.c===null&&M.score.length===2&&s.p.length===2;M.G.kill(s,1,0);adv(75);o.duelPoint=s.fin&&s.win===0&&M.score[0]===1;render();
+    poll=pl;window.BOUMNOMOB=0;return o});
+  bilan.check('Boum à trois : coins dégagés, troisième entrée, dernier debout, égalité, fin de match, revanche, retour au duel',Object.values(t).every(Boolean)&&errs.length===0,JSON.stringify(t)+(errs[0]||''));
+  /* entrées au hasard pour trois joueurs */
+  const f=await pg.evaluate(()=>{let seed=4242;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296,pl=poll;let bad=0;
+    startMatch({a:'p0',b:'p1',c:'p2',g:'boum'},true);poll=function(){for(let i=0;i<3;i++){const I=inp[i];for(const q of BT){if(q==='start')continue;const v=rnd()<(q==='x'?.06:.28);I.p[q]=v&&!I[q];I[q]=v}I.a=I.x||I.b;I.p.a=I.p.x||I.p.b}};
+    let n=0;for(;n<6000&&phase==='play';n++){if(M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60);if(n%20===0)render();const s=M.S;if(s.p)for(const p of s.p)if(!isFinite(p.x)||!isFinite(p.y))bad++}
+    poll=pl;return{n,bad,phase,score:M?M.score.join():'',j:ERRS.list().length}});
+  bilan.check('Boum à trois : entrées au hasard pour trois joueurs',f.bad===0&&f.j===0&&(f.n===6000||f.phase==='result'),JSON.stringify(f));
+  bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
 // g. records abîmés : ils sont écartés, le jeu démarre
 for(const [nom,val] of[['illisibles','{'],['en liste','[1,2]'],['au mauvais format','{"fete":7,"x":{"duo":{"s":"beaucoup"}}}'],['négatifs','{"fete":{"duo":{"s":-5,"n":"A"},"solo":{"s":120,"n":"B"}}}']]){
   const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':reglages(),duels_cuisine:val}});
