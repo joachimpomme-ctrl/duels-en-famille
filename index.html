@@ -131,7 +131,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 /* Chargé en premier, dans son propre bloc : il reste debout même si la suite casse.
    Il tient le numéro de version, le journal des erreurs et l'écran de secours si le jeu ne démarre pas.
    Le reste du code est découpé en blocs : un module qui échoue au chargement n'emporte plus les suivants. */
-const VERSION='2 déc. 2026, lot 11';
+const VERSION='3 déc. 2026, lot 12';
 const ERRS=(function(){
   const KEY='duels_erreurs',MAX=30,o={boot:false,core:false,init:0,on:null,t0:Date.now()};let L=[],wr=0,late=0;
   try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))L=v.filter(e=>e&&typeof e==='object'&&typeof e.m==='string'&&typeof e.t==='number').slice(-MAX)}catch(e){}
@@ -6819,17 +6819,19 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
   const NOM={pain:'Pain',sauc:'Saucisse',saucC:'Saucisse grillée',pate:'Pâte à crêpe',crepe:'Crêpe',sucre:'Sucre',baton:'Bâton',barbe:'Barbe à papa',patate:'Pomme de terre',patC:'Frites crues',frites:'Frites',hotdog:'Hot-dog',crepeS:'Crêpe au sucre',brule:'Brûlé',
     steak:'Steak',steakC:'Steak grillé',salade:'Salade',salC:'Salade coupée',tomate:'Tomate',tomC:'Tomate coupée',saladeT:'Salade composée',steakF:'Steak-frites',burger:'Burger',burgA:'Pain et steak',burgB:'Pain et salade',burgC:'Steak et salade',
     pates:'Pâtes',patesC:'Pâtes cuites',fromage:'Fromage',fromC:'Fromage râpé',patesF:'Pâtes au fromage',pateG:'Pâte à gâteau',gateau:'Gâteau',choco:'Chocolat',gateauC:'Gâteau au chocolat',ass:'Assiette',assS:'Assiette sale',ext:'Extincteur',
-    pateP:'Pâte à pizza',pz:'Pâte étalée',sauceT:'Sauce tomate',jambon:'Jambon',champi:'Champignon',champC:'Champignons coupés',olive:'Olives'};
-  const CR={P:'pain',S:'sauc',A:'pate',U:'sucre',B:'baton',T:'patate',V:'steak',L:'salade',O:'tomate',Q:'pates',J:'fromage',E:'pateG',H:'choco',p:'pateP',s:'sauceT',j:'jambon',c:'champi',o:'olive'};     /* caisses : lettre du plan, ingrédient */
+    pateP:'Pâte à pizza',pz:'Pâte étalée',sauceT:'Sauce tomate',jambon:'Jambon',champi:'Champignon',champC:'Champignons coupés',olive:'Olives',
+    poisson:'Poisson',filet:'Filet de poisson',poisF:'Poisson frit',gamba:'Gambas',gambG:'Gambas grillées',citron:'Citron',citC:'Citron coupé',moule:'Moules',moulC:'Moules cuites',coco:'Noix de coco',cocoC:'Coco fraîche',fishC:'Fish and chips',moulF:'Moules-frites',gambas:'Gambas au citron'};
+  const CR={P:'pain',S:'sauc',A:'pate',U:'sucre',B:'baton',T:'patate',V:'steak',L:'salade',O:'tomate',Q:'pates',J:'fromage',E:'pateG',H:'choco',p:'pateP',s:'sauceT',j:'jambon',c:'champi',o:'olive',f:'poisson',g:'gamba',l:'citron',m:'moule',n:'coco'};     /* caisses : lettre du plan, ingrédient */
   /* cuisson toute seule : poste, cru, cuit, secondes. G plaque, F friteuse, D marmite, N four */
-  const COOK={G:{sauc:['saucC',5],pate:['crepe',4],steak:['steakC',6]},F:{patC:['frites',6]},D:{pates:['patesC',7]},N:{pateG:['gateau',9]}};
+  const COOK={G:{sauc:['saucC',5],pate:['crepe',4],steak:['steakC',6],gamba:['gambG',5]},F:{patC:['frites',6],filet:['poisF',6]},D:{pates:['patesC',7],moule:['moulC',7]},N:{pateG:['gateau',9]}};
   /* travail bouton maintenu : poste, avant, après, secondes. C planche, M machine à barbe à papa, W évier */
-  const WORK={C:{patate:['patC',2],salade:['salC',1.6],tomate:['tomC',1.6],fromage:['fromC',1.6],pateP:['pz',2.2],champi:['champC',1.6]},M:{baton:['barbe',2.4]},W:{assS:['ass',2.2]}};
+  const WORK={C:{patate:['patC',2],salade:['salC',1.6],tomate:['tomC',1.6],fromage:['fromC',1.6],pateP:['pz',2.2],champi:['champC',1.6],poisson:['filet',2],citron:['citC',1.4],coco:['cocoC',2.2]},M:{baton:['barbe',2.4]},W:{assS:['ass',2.2]}};
   /* assemblage de deux choses, dans n'importe quel ordre. Un plat à trois éléments passe par un assemblage intermédiaire. */
   const COMB={'pain+saucC':'hotdog','crepe+sucre':'crepeS','salC+tomC':'saladeT','frites+steakC':'steakF',
     'pain+steakC':'burgA','pain+salC':'burgB','salC+steakC':'burgC','burgA+salC':'burger','burgB+steakC':'burger','burgC+pain':'burger',
-    'fromC+patesC':'patesF','choco+gateau':'gateauC'};
-  const DISH={hotdog:{pts:20,pat:38,ing:['sauc','pain']},crepeS:{pts:20,pat:36,ing:['pate','sucre']},barbe:{pts:15,pat:30,ing:['baton']},frites:{pts:25,pat:44,ing:['patate']},
+    'fromC+patesC':'patesF','choco+gateau':'gateauC','frites+poisF':'fishC','frites+moulC':'moulF','citC+gambG':'gambas'};
+  const DISH={cocoC:{pts:15,pat:34,ing:['coco']},gambas:{pts:28,pat:50,ing:['gamba','citron']},fishC:{pts:40,pat:66,ing:['poisson','patate']},moulF:{pts:38,pat:64,ing:['moule','patate']},
+    hotdog:{pts:20,pat:38,ing:['sauc','pain']},crepeS:{pts:20,pat:36,ing:['pate','sucre']},barbe:{pts:15,pat:30,ing:['baton']},frites:{pts:25,pat:44,ing:['patate']},
     saladeT:{pts:25,pat:40,ing:['salade','tomate']},steakF:{pts:35,pat:60,ing:['steak','patate']},burger:{pts:40,pat:62,ing:['steak','pain','salade']},
     patesF:{pts:30,pat:52,ing:['pates','fromage']},gateauC:{pts:30,pat:58,ing:['pateG','choco']}};
   /* ---------- la pizza : une pâte étalée, ce que le client a choisi dans l'ordre qu'on veut, puis le four ----------
@@ -6909,8 +6911,21 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
          '#......=......K',
          '##K############'],
     plats:[['pi',0],['piJ',0],['piC',30],['piCJ',60],['piO',90],['piJO',115],['piCJO',140]],
-    duo:{max:3,min:2,gap:[18,13],pat:1.3,gr:8,et:[110,250,420]},solo:{max:2,min:1,gap:[21,15],pat:1.8,gr:10,et:[90,180,260]}}
-];
+    duo:{max:3,min:2,gap:[18,13],pat:1.3,gr:8,et:[110,250,420]},solo:{max:2,min:1,gap:[21,15],pat:1.8,gr:10,et:[90,180,260]}},
+   {id:'pirate',n:'Bateau pirate',st:3,dur:195,feu:true,tw:170,
+    look:{mer:1,bg:'#0e3a5c',aw:['#efe6cf','#20222c'],fl:['#a8774a','#9b6c42'],bd:['#efe6cf','#20222c']},
+    /* la houle : écart entre deux vagues, durée d'une vague, force (points par seconde au plus fort), sens ('h' : de gauche à droite, 'hv' : aussi d'avant en arrière) */
+    houle:{gap:[14,19],av:1.6,dur:3.2,f:105,axe:'h'},
+    quoi:'Le bateau tangue : à chaque vague, les cuisiniers glissent. Celui qui travaille à un poste se tient et ne bouge pas. À gauche on coupe et on fait les frites. À droite on grille, on frit, on fait bouillir et on sert.',
+    map:['#fTln#F#GFD#XX#',
+         '#......=......g',
+         'C......~......m',
+         'C......Z......#',
+         '#......~......#',
+         '#......=......K',
+         '##K############'],
+    plats:[['cocoC',0],['gambas',0],['fishC',30],['moulF',70]],
+    duo:{max:3,min:2,gap:[16,11],pat:1.25,gr:7,et:[130,330,540]},solo:{max:2,min:1,gap:[22,15],pat:1.8,gr:10,et:[110,270,400]}}];
   let CUR={lieu:0,solo:false,niv:null};                        /* ce que le prochain service utilise. niv : un niveau de la carrière, sinon le service libre du lieu */
 
   /* ================= la carrière : des niveaux dans chaque monde, trois défis par niveau ================= */
@@ -6962,15 +6977,26 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     {t:'La grande carte',neuf:'les quatre plats du restaurant',dur:210,plats:[['steakF',0],['patesF',0],['burger',45],['gateauC',90]],
       obj:[['score',70,35],['serie',3,2],['score',150,75]]},
     {t:'Le critique',neuf:'tout dès le début, trois assiettes, plus vite',dur:210,nass:3,plats:[['steakF',0],['patesF',0],['burger',0],['gateauC',0]],duo:{gap:[12.5,8.5]},solo:{gap:[19,13]},
-      obj:[['score',85,40],['perdus',3,1],['score',190,85]]}]}];
-  const PLUR={hotdog:'hot-dogs',crepeS:'crêpes au sucre',barbe:'barbes à papa',frites:'frites',saladeT:'salades composées',steakF:'steak-frites',burger:'burgers',patesF:'pâtes au fromage',gateauC:'gâteaux au chocolat',pi:'margheritas',piJ:'pizzas jambon',piC:'pizzas champignons',piO:'pizzas olives',piCJ:'reines',piJO:'pizzas jambon-olives',piCO:'pizzas champi-olives',piCJO:'royales'};
+      obj:[['score',85,40],['perdus',3,1],['score',190,85]]}]}
+   ,{lieu:4,need:18,niv:[
+    {t:'Bienvenue à bord',neuf:'le bateau tangue : à chaque vague on glisse. Qui travaille à un poste se tient et ne bouge pas',dur:125,feu:false,plats:[['cocoC',0],['gambas',0]],houle:{f:80,gap:[15,19]},
+      obj:[['score',130,85],['servis',7,4],['brule']]},
+    {t:'Fish and chips',neuf:'le poisson, à couper puis à frire, avec des frites',dur:150,feu:false,plats:[['gambas',0],['fishC',0],['cocoC',40]],houle:{f:90},
+      obj:[['score',105,70],['plat','fishC',2,1],['perdus',1,1]]},
+    {t:'Moules-frites',neuf:'les moules, à la marmite. Et sur un bateau en bois, le feu prend vite',dur:165,plats:[['fishC',0],['moulF',0],['cocoC',30]],
+      obj:[['score',85,70],['serie',4,3],['brule']]},
+    {t:'Gros temps',neuf:'toute la carte, et la mer forcit',dur:180,plats:[['cocoC',0],['gambas',0],['fishC',20],['moulF',50]],houle:{f:130,gap:[10,14]},
+      obj:[['score',125,100],['lancers',4,3],['score',275,225]]},
+    {t:'La tempête',neuf:'les vagues viennent de tous les côtés',dur:195,plats:[['cocoC',0],['gambas',0],['fishC',0],['moulF',20]],houle:{f:150,gap:[8,12],axe:'hv'},duo:{gap:[14,10]},solo:{gap:[19,13]},
+      obj:[['score',125,95],['perdus',3,2],['score',280,205]]}]}];
+  const PLUR={hotdog:'hot-dogs',crepeS:'crêpes au sucre',barbe:'barbes à papa',frites:'frites',saladeT:'salades composées',steakF:'steak-frites',burger:'burgers',patesF:'pâtes au fromage',gateauC:'gâteaux au chocolat',pi:'margheritas',piJ:'pizzas jambon',piC:'pizzas champignons',piO:'pizzas olives',piCJ:'reines',piJO:'pizzas jambon-olives',piCO:'pizzas champi-olives',piCJO:'royales',cocoC:'cocos fraîches',gambas:'gambas au citron',fishC:'fish and chips',moulF:'moules-frites'};
   /* le plan du lieu, sans les caisses ni les postes dont le niveau n'a pas besoin */
   function plan0(B,N,feu){const cr={},st={};for(const p of N.plats){for(const g of DISH[p[0]].ing){cr[g]=1;for(const k of route(g))st[k]=1}if(PRE[p[0]])st[DEST[PRE[p[0]]]]=1}
     let na=N.nass||99;
     return B.map.map(r=>[...r].map(ch=>CR[ch]?(cr[CR[ch]]?ch:'#'):'GFDNCM'.includes(ch)?(st[ch]?ch:'#'):ch==='Z'?(feu?ch:'~'):ch==='a'?(na-->0?ch:'#'):ch).join(''))}
   const nid=(m,k)=>LIEUX[MONDES[m].lieu].id+(k+1);
   function niveau(m,k){const Mo=MONDES[m],N=Mo.niv[k],B=LIEUX[Mo.lieu],feu=N.feu!=null?N.feu:!!B.feu;
-    return Object.assign({},B,{id:'c'+nid(m,k),dur:N.dur,plats:N.plats,feu,map:plan0(B,N,feu),car:{m,k,N},duo:Object.assign({},B.duo,N.duo),solo:Object.assign({},B.solo,N.solo)})}
+    return Object.assign({},B,{id:'c'+nid(m,k),dur:N.dur,plats:N.plats,feu,map:plan0(B,N,feu),car:{m,k,N},houle:B.houle?Object.assign({},B.houle,N.houle):null,duo:Object.assign({},B.duo,N.duo),solo:Object.assign({},B.solo,N.solo)})}
   /* où en est un défi : 1 gagné, 0 pas encore, -1 raté. À la fin d'un service réussi, « ne rien brûler » et « pas plus de tant de clients perdus » sont gagnés s'ils n'ont pas été ratés. */
   const seuil=(o,solo)=>o[0]==='plat'?o[solo?3:2]:o[solo?2:1];
   function etat(s,o,fin){const k=o[0],v=seuil(o,s.solo);
@@ -7065,6 +7091,28 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     champC(g){for(const q of[[13,14,-.3],[26,16,.3],[19,27,0]]){g.save();g.translate(q[0],q[1]);g.rotate(q[2]);g.fillStyle='#efe4cf';g.beginPath();g.ellipse(0,-1,8,5.4,0,Math.PI,0);g.fill();g.fillRect(-2.4,-1,4.8,7);g.fillStyle='#8a7350';g.fillRect(-6.5,-1.3,13,1.5);g.restore()}},
     olive(g){bowl(g,'#3f5a2c');for(const p of[[15,21],[21,19],[25,23],[19,24]]){dot(g,p[0],p[1],3.1,'#1c2418');dot(g,p[0]-.6,p[1]-.6,1.1,'#8a9a55')}}
   });
+  /* lot 12 : le bateau pirate */
+  const fish=(g,c1,c2,frit)=>{g.save();g.translate(20,20);g.rotate(-.35);g.fillStyle=c2;g.beginPath();g.moveTo(9,0);g.lineTo(17,-7);g.lineTo(17,7);g.closePath();g.fill();ell(g,-2,0,13,7,c2);ell(g,-2,-.8,12,5.6,c1);
+    if(frit){g.fillStyle='rgba(255,255,255,.35)';ell(g,-5,-2.5,5,1.6,'rgba(255,255,255,.35)')}else{dot(g,-9,-1.5,1.5,'#1a1d3a');g.strokeStyle=c2;g.lineWidth=1.2;g.beginPath();g.arc(-4,0,5,-.9,.9);g.stroke()}g.restore()};
+  const prawn=(g,x,y,rot,c1,c2)=>{g.save();g.translate(x,y);g.rotate(rot);g.strokeStyle=c2;g.lineWidth=6.5;g.lineCap='round';g.beginPath();g.arc(0,0,7,.5,4.2);g.stroke();g.strokeStyle=c1;g.lineWidth=4.5;g.beginPath();g.arc(0,0,7,.5,4.2);g.stroke();
+    g.strokeStyle=c2;g.lineWidth=1;for(const a of[1.2,2,2.8,3.6]){g.beginPath();g.moveTo(Math.cos(a)*4.6,Math.sin(a)*4.6);g.lineTo(Math.cos(a)*9.4,Math.sin(a)*9.4);g.stroke()}g.restore()};
+  const mussel=(g,x,y,rot,open)=>{g.save();g.translate(x,y);g.rotate(rot);ell(g,0,0,7.5,4.6,'#1d2333');ell(g,-.5,-.6,6.3,3.4,'#394463');if(open){ell(g,0,.6,4.6,2.3,'#f2a23a');ell(g,-.8,.2,2.2,1,'#ffd08a')}else{g.strokeStyle='#5d6a8e';g.lineWidth=.8;g.beginPath();g.arc(-1,2,6,-1.9,-.9);g.stroke()}g.restore()};
+  Object.assign(DI,{
+    poisson(g){fish(g,'#8fc3e0','#4f86a8')},
+    filet(g){g.save();g.translate(20,20);g.rotate(-.35);g.fillStyle='#e9c9b8';rr(g,-14,-6,28,12,6);g.fill();g.fillStyle='#fbe9df';rr(g,-12,-4.6,24,7,3.5);g.fill();g.strokeStyle='#e0b3a0';g.lineWidth=1;for(const x of[-6,0,6]){g.beginPath();g.moveTo(x,-4);g.lineTo(x-2,2);g.stroke()}g.restore()},
+    poisF(g){g.save();g.translate(20,20);g.rotate(-.35);g.fillStyle='#a8641c';rr(g,-14,-6.5,28,13,6.5);g.fill();g.fillStyle='#e0a13a';rr(g,-12.5,-5.2,25,9,4.5);g.fill();g.fillStyle='#f4c768';for(const p of[[-7,-2],[0,-3],[6,-1],[-2,1.5],[9,1]]){g.beginPath();g.arc(p[0],p[1],1.1,0,7);g.fill()}g.restore()},
+    gamba(g){prawn(g,15,21,.3,'#b9c4d6','#7f8ba3');prawn(g,26,19,2.6,'#b9c4d6','#7f8ba3')},
+    gambG(g){prawn(g,15,21,.3,'#ff8a5c','#c8482a');prawn(g,26,19,2.6,'#ff8a5c','#c8482a')},
+    citron(g){ell(g,20,21,13,10,'#d9b21c',-.3);ell(g,20,20,12,9,'#ffd83a',-.3);dot(g,31.5,16.5,2,'#d9b21c');ell(g,15,16,4,2,'rgba(255,255,255,.55)',-.5)},
+    citC(g){for(const q of[[14,22],[26,18]]){dot(g,q[0],q[1],9,'#d9b21c');dot(g,q[0],q[1],7.6,'#fff3a8');g.strokeStyle='#e6c62a';g.lineWidth=1;for(let k=0;k<6;k++){const a=k*1.047;g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(q[0]+Math.cos(a)*7,q[1]+Math.sin(a)*7);g.stroke()}}},
+    moule(g){mussel(g,13,16,.4);mussel(g,25,15,-.5);mussel(g,19,25,.1);mussel(g,29,26,.8)},
+    moulC(g){bowl(g,'#2a3147');mussel(g,14,20,.3,1);mussel(g,24,19,-.4,1);mussel(g,19,24,.1,1)},
+    coco(g){dot(g,20,21,14,'#4a2f1c');dot(g,20,20,13.5,'#7a4f2e');g.strokeStyle='#5e3b21';g.lineWidth=1.1;for(const a of[.3,1.2,2.2,3.3,4.4,5.4]){g.beginPath();g.moveTo(20+Math.cos(a)*4,20+Math.sin(a)*4);g.lineTo(20+Math.cos(a+.25)*12,20+Math.sin(a+.25)*12);g.stroke()}for(const p of[[17,15],[23,15],[20,19]])dot(g,p[0],p[1],1.6,'#3a2414')},
+    cocoC(g){g.save();g.translate(20,22);dot(g,0,0,14,'#5e3b21');dot(g,0,-1,12.4,'#7a4f2e');ell(g,0,-2,11,8,'#ffffff');ell(g,0,-2,7.5,5,'#e6f4fb');g.restore();g.strokeStyle='#ff6fb0';g.lineWidth=2.2;g.lineCap='round';g.beginPath();g.moveTo(22,20);g.lineTo(31,5);g.stroke()},
+    fishC(g){g.save();g.translate(-5,2);g.scale(.78,.78);DI.poisF(g);g.restore();g.fillStyle='#f2c230';for(const q of[[26,10,-.2],[30,9,.1],[34,11,.3],[28,14,-.05],[32,15,.2]]){g.save();g.translate(q[0],q[1]+8);g.rotate(q[2]);g.fillRect(-1.8,-8,3.6,16);g.restore()}},
+    moulF(g){g.save();g.translate(-6,3);g.scale(.8,.8);DI.moulC(g);g.restore();g.fillStyle='#f2c230';for(const q of[[27,9,-.2],[31,8,.1],[35,10,.3],[29,13,-.05],[33,14,.2]]){g.save();g.translate(q[0],q[1]+8);g.rotate(q[2]);g.fillRect(-1.8,-8,3.6,16);g.restore()}},
+    gambas(g){prawn(g,14,22,.3,'#ff8a5c','#c8482a');prawn(g,24,24,2.4,'#ff8a5c','#c8482a');dot(g,28,13,7.5,'#d9b21c');dot(g,28,13,6.2,'#fff3a8');g.strokeStyle='#e6c62a';g.lineWidth=1;for(let k=0;k<6;k++){const a=k*1.047;g.beginPath();g.moveTo(28,13);g.lineTo(28+Math.cos(a)*5.8,13+Math.sin(a)*5.8);g.stroke()}}
+  });
   for(const k in DI)IC[k]=layer(40,40,g=>DI[k](g));
   for(const id in PZ)IC[id]=layer(40,40,g=>pizza(g,PZ[id],0));for(const d in PZC)IC[d]=layer(40,40,g=>pizza(g,'SF'+PZC[d],1));
   /* un poste en tout petit, pour les recettes */
@@ -7098,6 +7146,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     BGK.push(key);while(BGK.length>4){const o=BGK.shift(),c=BG[o];delete BG[o];if(c&&c.width){c.width=0;c.height=0}}
     return BG[key]=layer(s.duel?GC*TS:W,PH,g=>{g.translate(s.duel?-GX:0,-PY);
       const LK=s.L.look;g.fillStyle=LK.bg;g.fillRect(0,PY,W,PH);
+      if(LK.mer){g.strokeStyle='rgba(255,255,255,.14)';g.lineWidth=2;g.lineCap='round';for(let y=PY+16,n=0;y<H;y+=24,n++)for(let x=-12+(n%2)*20;x<W;x+=42){g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+9,y-7,x+18,y);g.stroke()}}
       /* auvent rayé derrière les commandes */
       for(let x=0;x<W;x+=40){g.fillStyle=LK.aw[(x/40)%2?0:1];g.fillRect(x,PY,40,GY-PY)}
       g.fillStyle='rgba(10,12,40,.22)';g.fillRect(0,PY,W,GY-PY);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,GY-5,W,5);
@@ -7134,7 +7183,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     })}
 
   /* ---------- sons ---------- */
-  const snd={take(){tone(560,.05,'triangle',.05)},put(){tone(420,.05,'triangle',.05)},no(){tone(150,.12,'sawtooth',.05,0,110)},
+  const snd={houle(){tone(110,.9,'sine',.08,0,62);tone(70,1.1,'triangle',.05,.15,48)},take(){tone(560,.05,'triangle',.05)},put(){tone(420,.05,'triangle',.05)},no(){tone(150,.12,'sawtooth',.05,0,110)},
     chop(){fnoise(.05,.09,3200,900,'bandpass')},spin(){fnoise(.09,.05,1800,2600,'bandpass')},ready(){tone(1175,.09,'triangle',.07);tone(1568,.16,'triangle',.07,.09)},
     warn(){tone(880,.06,'square',.045)},burn(){fnoise(.5,.16,900,120);tone(140,.4,'sawtooth',.05,0,60)},order(){tone(660,.07,'triangle',.04);tone(880,.09,'triangle',.04,.07)},
     serve(n){seq([784,988,1319].concat(n>2?[1568]:[]),'triangle',.07,.06)},late(){tone(220,.3,'sawtooth',.06,0,110)},bin(){fnoise(.12,.08,500,180)},siz(){fnoise(.3,.022,5200,3800,'highpass')},
@@ -7152,7 +7201,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     if(comb(fin(a),fin(b))){const raw=fin(a)!==a?a:b;return'À préparer d\'abord : '+NOM[raw].toLowerCase()}return'Ça ne va pas ensemble'};
   /* que faire de ce qu'on tient, et où : le texte sous le cuisinier et les postes fléchés */
   const TIPS={sauc:'À griller sur la plaque',pate:'À verser sur la plaque',steak:'À griller sur la plaque',patate:'À couper sur la planche',salade:'À couper sur la planche',tomate:'À couper sur la planche',fromage:'À râper sur la planche',
-    patC:'À cuire dans la friteuse',pates:'À cuire dans la marmite',pateG:'À cuire au four',pateP:'À étaler sur la planche',champi:'À couper sur la planche',baton:'À la machine à barbe à papa',assS:'À laver à l\'évier',brule:'À la poubelle'};
+    patC:'À cuire dans la friteuse',pates:'À cuire dans la marmite',pateG:'À cuire au four',pateP:'À étaler sur la planche',champi:'À couper sur la planche',poisson:'À couper sur la planche',filet:'À cuire dans la friteuse',gamba:'À griller sur la plaque',citron:'À couper sur la planche',moule:'À cuire dans la marmite',coco:'À ouvrir sur la planche',baton:'À la machine à barbe à papa',assS:'À laver à l\'évier',brule:'À la poubelle'};
   for(const q in COOK.N)if(PZ[q]!=null)TIPS[q]='À cuire au four';
   /* une chose est-elle prête à être prise ou assemblée là où elle est */
   const got=t=>t.it&&!t.fire&&(COOK[t.k]?!!t.rd:WORK[t.k]?!WORK[t.k][t.it]:true);
@@ -7225,6 +7274,24 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     let nx=c.x+vx*SP*dt;if(!hit(nx,c.y))c.x=nx;else{/* glisse le long du meuble : recale sur le bord */const t=vx>0?Math.floor((c.x+RD-GX)/TS+1)*TS+GX-RD-.01:Math.floor((c.x-RD-GX)/TS)*TS+GX+RD+.01;if(!hit(t,c.y))c.x=t}
     let ny=c.y+vy*SP*dt;if(!hit(c.x,ny))c.y=ny;else{const t=vy>0?Math.floor((c.y+RD-GY)/TS+1)*TS+GY-RD-.01:Math.floor((c.y-RD-GY)/TS)*TS+GY+RD+.01;if(!hit(c.x,t))c.y=t}}
 
+  /* ---------- la houle du bateau pirate : une annonce, puis le pont penche et tout ce qui n'est pas tenu glisse ---------- */
+  function glisse(s,c,dx,dy){const n=Math.hypot(dx,dy);if(n<1e-4)return;const fx=c.fx,fy=c.fy,b=c.bob;moveCook(s,c,dx,dy,n/(SP0*(c.sp||1)));c.fx=fx;c.fy=fy;c.bob=b}
+  function houle(s,dt){const H=s.L.houle,h=s.hl||(s.hl={ph:0,t:H.gap[0]*.55,T:1,d:[1,0],e:0,n:0});h.t-=dt;
+    if(h.ph===0&&h.t<=0){const r=s.rnd(),v=H.axe==='hv'&&s.rnd()<.4;h.d=v?[0,r<.5?-1:1]:[r<.5?-1:1,0];h.ph=1;h.t=H.av;h.n++;snd.houle()}
+    else if(h.ph===1&&h.t<=0){h.ph=2;h.t=h.T=H.dur}
+    else if(h.ph===2&&h.t<=0){h.ph=0;h.t=H.gap[0]+s.rnd()*(H.gap[1]-H.gap[0])}
+    h.e=h.ph===2?Math.sin(Math.PI*(1-h.t/h.T)):0;if(!h.e)return;
+    const dx=h.d[0]*h.e*H.f*dt,dy=h.d[1]*h.e*H.f*dt;
+    /* qui travaille à un poste se tient */
+    for(const c of s.ck)if(!(c.wk>0))glisse(s,c,dx,dy);
+    for(const q of s.sol){const t=tileAt(s,q.x+dx*.8,q.y+dy*.8);if(t&&t.k==='.'){q.x+=dx*.8;q.y+=dy*.8}}
+    for(const f of s.fly){f.x+=dx*.5;f.y+=dy*.5}}
+  /* ce qu'on voit de la houle : l'annonce, puis des chevrons du côté où ça glisse */
+  function houleVue(s){const h=s.hl;if(!h||!h.ph)return;const mx=(GX+GXR)/2,my=GY+3.5*TS,a=Math.atan2(h.d[1],h.d[0]);
+    if(h.ph===1){const u=1-h.t/s.L.houle.av,al=Math.min(1,u*6)*(.75+.25*Math.sin(CLK*16));ctx.globalAlpha=al;ctx.fillStyle='rgba(8,10,34,.88)';rr(ctx,mx-118,my-22,236,44,22);ctx.fill();
+      text('Ça tangue !',mx,my+1,21,'#ffd23f');for(const k of[-1,1]){ctx.save();ctx.translate(mx+k*94,my);ctx.rotate(a);ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(-6,-9);ctx.lineTo(-6,9);ctx.closePath();ctx.fill();ctx.restore()}ctx.globalAlpha=1}
+    else{ctx.globalAlpha=.5*h.e;ctx.fillStyle='#ffffff';for(let k=0;k<3;k++){const u=((CLK*1.6+k/3)%1),px=mx+h.d[0]*(u*5.6-2.8)*TS,py=my+h.d[1]*(u*2.6-1.3)*TS;ctx.save();ctx.translate(px,py);ctx.rotate(a);ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-8,-20);ctx.lineTo(-1,0);ctx.lineTo(-8,20);ctx.closePath();ctx.fill();ctx.restore()}ctx.globalAlpha=1}}
+
   /* ---------- lancer : ce qu'on tient part droit devant, par-dessus les comptoirs ---------- */
   function lance(s,c){const h=c.it;if(h==='ext'||h==='ass'||h==='assS'||h[0]==='@'){deny(s,c,'Ça ne se lance pas');return}
     const n=Math.hypot(c.fx,c.fy)||1,fx=c.fx/n,fy=c.fy/n;
@@ -7249,6 +7316,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
 
   /* une cuisine avance d'un pas : cuisiniers, cuissons, feu, commandes */
   function tick(s,dt){
+      if(s.L.houle)houle(s,dt);
       /* cuisiniers */
       for(const c of s.ck){const I=inp[c.i];c.no=Math.max(0,c.no-dt);c.tg=aim(s,c);const t=c.tg>=0?s.T[c.tg]:null;
         const canW=t&&!t.fire&&WORK[t.k]&&t.it&&WORK[t.k][t.it],canE=t&&t.fire&&c.it==='ext';
@@ -7351,7 +7419,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
         if(WORK[t.k]&&t.it){const K2=WORK[t.k][t.it];if(K2)bar(x,y,t.w/K2[1],'#39d3ff');else if(t.it!=='brule')badge(t,true)}}
       /* aide : ce que le bouton fait devant le poste visé, pour le cuisinier qui hésite */
       for(const c of s.ck){const t=c.tg>=0?s.T[c.tg]:null;if(!t||c.wk>0||t.fire||!WORK[t.k]||!t.it||!WORK[t.k][t.it])continue;const x=clamp(c.x,GX+80,GXR-80),y=c.y-50*K;
-        ctx.fillStyle='rgba(8,10,34,.9)';rr(ctx,x-76,y-12,152,24,12);ctx.fill();disc(x-62,y,8.5,'#b48cff');text('2',x-62,y+.5,11,'#07081a');text('Maintiens : '+(t.k==='C'?(t.it==='fromage'?'râper':t.it==='pateP'?'étaler':'couper'):t.k==='W'?'laver':'tourner'),x+11,y+.5,11.5,'#ffffff')}
+        ctx.fillStyle='rgba(8,10,34,.9)';rr(ctx,x-76,y-12,152,24,12);ctx.fill();disc(x-62,y,8.5,'#b48cff');text('2',x-62,y+.5,11,'#07081a');text('Maintiens : '+(t.k==='C'?(t.it==='fromage'?'râper':t.it==='pateP'?'étaler':t.it==='coco'?'ouvrir':'couper'):t.k==='W'?'laver':'tourner'),x+11,y+.5,11.5,'#ffffff')}
       /* conseil : où porter ce qu'on tient */
       for(const c of s.ck){const a=conseil(s,c);if(!a)continue;const col=COL[c.i];
         for(const ti of a.to){const t=s.T[ti],x=cx(t)+(c.i?9:-9)*(s.ck.length>1?1:0),y=GY+t.r*TS+7+Math.sin(tt*7+c.i)*3.5;
@@ -7396,7 +7464,10 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       if(s.t<=30&&s.t+dt>30){pop(s,W/2,CY-60,'Dernières commandes !','#ffd23f');seq([784,784,988],'square',.05,.12)}
       if(s.t<=10&&s.t>0&&Math.floor(s.t)!==Math.floor(s.t+dt))tone(880,.07,'square',.05);
       if(s.t<=0){s.t=0;s.over=true;m.done=true;m.freeze=2.2;m.msg='Service terminé !';SFX.win()}},
-    draw(m){const s=m.S;ctx.save();shk();use(s);paint(s);if(s.car)defis(s);
+    draw(m){const s=m.S;ctx.save();shk();use(s);
+      /* le pont penche : la cuisine tourne un peu, la mer apparaît dans les coins */
+      const hl=s.hl&&s.hl.e>0?s.hl:null;if(hl){ctx.save();ctx.beginPath();ctx.rect(0,PY,W,PH);ctx.clip();ctx.fillStyle=s.L.look.bg;ctx.fillRect(0,PY,W,PH);ctx.translate(W/2,PY+PH/2+hl.d[1]*hl.e*8);ctx.rotate(hl.d[0]*hl.e*.026);ctx.translate(-W/2,-PY-PH/2)}
+      paint(s);if(hl)ctx.restore();houleVue(s);if(s.car)defis(s);
       ctx.restore()},
     /* bandeau du haut : pas de duel ici, une équipe, un chrono et un score */
     hud(m){const s=m.S,et=s.cf.et;
@@ -7489,8 +7560,8 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       if(mine.length){if(h==='ext')return{ti:nearest(mine).i,act:'w'};if(extT)return h?put():{ti:extT.i,act:'x'}}
       else if(!s.solo){if(h==='ext')return give();if(!h&&extT&&!isPass(extT))return{ti:extT.i,act:'x'}}}
     if(h){
-      /* à la pizzeria les fours sont du côté de celui qui garnit : ce qui va brûler passe avant ce qu'il tient */
-      if(pzOn&&h!=='ext'&&h!=='brule'&&!(MENU[h]&&need[h]>0)){const hot=T.find(t=>ok(t)&&COOK[t.k]&&t.rd&&t.it!=='brule'&&s.gr-t.g<reach(t)*TS/SP+3.2),p=hot&&plain();if(p)return{ti:p.i,act:'x',u:true}}
+      /* à la pizzeria et sur le bateau, les cuissons sont du côté de celui qui sert : ce qui va brûler passe avant ce qu'il tient */
+      if((pzOn||s.L.houle)&&h!=='ext'&&h!=='brule'&&!(MENU[h]&&need[h]>0)){const hot=T.find(t=>ok(t)&&COOK[t.k]&&t.rd&&t.it!=='brule'&&s.gr-t.g<reach(t)*TS/SP+3.2),p=hot&&plain();if(p)return{ti:p.i,act:'x',u:true}}
       if(h==='ext'){const z=nearest(T.filter(t=>t.k==='Z'&&!t.it&&ok(t)));return z?{ti:z.i,act:'x'}:put()}
       if(h==='brule'){const k=nearest(T.filter(t=>t.k==='K'&&ok(t)));return k?{ti:k.i,act:'x'}:null}
       if(h[0]==='@'){if(!canServe)return give();return need[base(h)]>0?{ti:X().i,act:'x'}:put()}
@@ -7523,7 +7594,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
           /* un plat fini part au service, avec son assiette s'il en faut une */
           else if(MENU[q]){if(L.ass){const p=lying('ass');if(p&&need[q]>0)cand(p,'x',urgent?0:1);else if(urgent)cand(t,'x',0)}else if(need[q]>0||urgent)cand(t,'x',urgent?0:1)}
           /* un élément n'est pris que si ce qui va avec attend déjà, sauf s'il va brûler */
-          else{const src=mateLying(q,t);if(src)cand(src,'x',urgent?0:1);else if(urgent)cand(t,'x',0)}}}
+          else{const src=mateLying(q,t);if(urgent)cand(t,'x',0);else if(src)cand(src,'x',1)}}}
       else if(WORK[t.k]){if(WORK[t.k][q])cand(t,'w',2);else{const u=useful(q,t);if(u)cand(t,'x',2);else if(q==='ass'&&T.some(z=>can(z)&&(z.n>0||z.it==='assS')))cand(t,'x',4)}}     /* on libère l'évier pour l'assiette suivante */
       else{const u=useful(q,t);
         if(u===1)cand(t,'x',MENU[base(q)]?1:4);else if(u===2){if(!isPass(t)&&pass())cand(t,'x',5)}
@@ -7677,7 +7748,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
   const sp0=showPick;showPick=function(g,k){if(GAMES[g]&&GAMES[g].team){showTeam(!!k);return}sp0(g,k)};
   /* accueil : un bouton à part, au-dessus du jeu libre */
   const tb=document.getElementById('team');if(tb){const b=document.createElement('button');b.className='play';b.id='teamgo';b.textContent='▶ '+G.name;b.onclick=()=>{audioInit();SFX.click();showTeam(false)};tb.append(b);const bx=document.getElementById('teambox');if(bx)bx.style.display=''}
-  G.showTeam=showTeam;G.rec=()=>REC;G.car={M:MONDES,get:()=>CAR,niveau,etat,defi,total,ouvert:nOuvert,tm:TM};G.geo={TS,GX:GX0,GY};G.pz={PZ,PZC,COMB,COOK,DISH,comb,parts,interact,NOM};G.feu=FEU;G.conseil=conseil;      /* pour les tests */
+  G.showTeam=showTeam;G.rec=()=>REC;G.car={M:MONDES,get:()=>CAR,niveau,etat,defi,total,ouvert:nOuvert,tm:TM};G.geo={TS,GX:GX0,GY};G.pz={PZ,PZC,COMB,COOK,DISH,comb,parts,interact,NOM};G.houle=houle;G.feu=FEU;G.conseil=conseil;      /* pour les tests */
 })();
 </script>
 <!--CUISINE1--><script>

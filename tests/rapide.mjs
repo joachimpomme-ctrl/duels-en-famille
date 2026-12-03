@@ -331,7 +331,7 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
   await pg.click('#teamgo');await pg.waitForTimeout(150);await libre(pg);
   const nb=await pg.evaluate(()=>document.querySelectorAll('#panelBody [data-act="tLieu"]').length);
   await pg.click('#panelBody [data-act="tLieu"][data-v="1"]');await pg.waitForTimeout(100);await pg.click('#panelBody [data-act="tR"][data-v="__seul"]');await pg.click('#panelBody [data-act="tplay"]');await attendJeu(pg);
-  bilan.check('choix du lieu : quatre lieux, le bistrot se lance',nb===4&&await pg.evaluate(()=>M.S.L.id==='bistrot'&&M.S.solo&&!!M.S.T.find(t=>t.it==='ext')));
+  bilan.check('choix du lieu : cinq lieux, le bistrot se lance',nb===5&&await pg.evaluate(()=>M.S.L.id==='bistrot'&&M.S.solo&&!!M.S.T.find(t=>t.it==='ext')));
   await pg.evaluate(()=>{passe();rafOff()});await pg.waitForTimeout(100);
   bilan.check('le décor est à la bonne échelle',await pg.evaluate(()=>{M.freeze=0;render();const {TS,GX,GY}=GAMES.cuisine.geo,px=(x,y)=>{const q=ctx.getImageData(Math.round(x*2),Math.round(y*2),1,1).data;return q[0]+q[1]+q[2]};
     return px(GX+TS/2,GY+TS/2)>600&&px(GX+13.5*TS,GY+5.5*TS)<330}));
@@ -362,9 +362,9 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     attends(4.2);o.retour=R.n===1;appuie(R);o.sale=c.it==='assS'&&R.n===0;appuie(Wv);o.evier=!c.it&&Wv.it==='assS';tiens(Wv,2.4);o.lavee=Wv.it==='ass';
     appuie(Wv);o.propre=c.it==='ass';appuie(K('K'));o.pasJetee=c.it==='ass';return o`);
   bilan.check('restaurant : pas de service sans assiette, l\'assiette revient sale, se lave à l\'évier',Object.values(ass).every(Boolean),JSON.stringify(ass));
-  for(const [lieu,nom,mini] of[[1,'bistrot',5],[2,'restaurant',4],[3,'pizzeria',4]]){
+  for(const [lieu,nom,mini] of[[1,'bistrot',5],[2,'restaurant',4],[3,'pizzeria',4],[4,'bateau pirate',5]]){
     const r2=await service(pg,false,lieu),r1=await service(pg,true,lieu);
-    bilan.check('service '+(lieu===3?'à la ':'au ')+nom+', à deux puis seul : ils vont au bout, des plats sortent',r2.phase==='result'&&r1.phase==='result'&&r2.servis>=mini&&r1.servis>=2&&!!r1.rec&&!!r1.rec[['','bistrot','resto','pizza'][lieu]],JSON.stringify({d:r2.servis,s:r1.servis,pd:r2.plats,ps:r1.plats}));
+    bilan.check('service '+(lieu===3?'à la ':lieu===4?'sur le ':'au ')+nom+', à deux puis seul : ils vont au bout, des plats sortent',r2.phase==='result'&&r1.phase==='result'&&r2.servis>=mini&&r1.servis>=2&&!!r1.rec&&!!r1.rec[['','bistrot','resto','pizza','pirate'][lieu]],JSON.stringify({d:r2.servis,s:r1.servis,pd:r2.plats,ps:r1.plats}));
     for(const mode of['pvp','cpu']){const f=await pg.evaluate(([l,m])=>{GAMES.cuisine.cur.lieu=l;GAMES.cuisine.cur.solo=false;return fuzz('cuisine',1500,l*31+(m==='cpu'?5:2),m,20)},[lieu,mode]);
       bilan.check(nom+' : entrées au hasard, '+mode,!f.err&&!f.nan.length&&f.journal===0&&f.pas===1500,JSON.stringify(f).slice(0,300))}}
   bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
@@ -399,7 +399,7 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
   await pg.click('#teamgo');await pg.waitForTimeout(150);
   const q=()=>pg.evaluate(()=>{const n=s=>document.querySelectorAll('#panelBody '+s).length;return{mondes:n('[data-act="tMonde"]'),niveaux:n('[data-act="tNiv"]'),txt:document.querySelector('#panelBody').textContent}});
   const c0=await q();
-  bilan.check('carrière : à la première ouverture, un monde et un niveau ouverts',c0.mondes===1&&c0.niveaux===1&&/0 étoile sur 60/.test(c0.txt)&&/Premiers hot-dogs/.test(c0.txt),JSON.stringify(c0).slice(0,200));
+  bilan.check('carrière : à la première ouverture, un monde et un niveau ouverts',c0.mondes===1&&c0.niveaux===1&&/0 étoile sur 75/.test(c0.txt)&&/Premiers hot-dogs/.test(c0.txt),JSON.stringify(c0).slice(0,200));
   await pg.click('#panelBody [data-act="tplay"]');await attendJeu(pg);
   const n1=await pg.evaluate(()=>{const s=M.S;return{id:s.L.id,car:!!s.car,inutiles:s.T.filter(t=>'AUTF'.includes(t.k)).length,caisses:s.T.filter(t=>'PSB'.includes(t.k)).length,plats:s.L.plats.length}});
   bilan.check('niveau 1 : la cuisine ne garde que ses caisses et ses postes',n1.id==='cfete1'&&n1.car&&n1.inutiles===0&&n1.caisses===3&&n1.plats===2,JSON.stringify(n1));
@@ -424,13 +424,13 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
   await pg.evaluate(()=>toSetup());await pg.click('#teamgo');await pg.waitForTimeout(150);const c1=await q();
   bilan.check('la carte se rouvre sur le niveau 2, deux niveaux ouverts',c1.niveaux===2&&/Niveau 2 : La crêpière/.test(c1.txt),JSON.stringify(c1).slice(0,200));
   /* un niveau de chaque autre monde va au bout, à deux et seul, et tient aux entrées au hasard */
-  for(const [m,k,id] of[[1,2,'cbistrot3'],[2,2,'cpizza3'],[3,4,'cresto5']]){const d=await service(pg,false,0,{m,k}),s1=await service(pg,true,0,{m,k});
+  for(const [m,k,id] of[[1,2,'cbistrot3'],[2,2,'cpizza3'],[3,4,'cresto5'],[4,3,'cpirate4']]){const d=await service(pg,false,0,{m,k}),s1=await service(pg,true,0,{m,k});
     bilan.check('carrière, '+id+' : service à deux puis seul',d.phase==='result'&&s1.phase==='result'&&d.id===id&&d.servis>=2&&/Carte des niveaux/.test(d.txt),JSON.stringify({d:d.servis,s:s1.servis,sc:d.sc}));
     const f=await pg.evaluate(([m,k])=>{GAMES.cuisine.cur.niv={m,k};GAMES.cuisine.cur.solo=false;try{return fuzz('cuisine',1500,m*17+k,'pvp',20)}finally{GAMES.cuisine.cur.niv=null}},[m,k]);
     bilan.check('carrière, '+id+' : entrées au hasard',!f.err&&!f.nan.length&&f.journal===0&&f.pas===1500,JSON.stringify(f).slice(0,300))}
   bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
 { // l. la carrière : les mondes s'ouvrent avec les étoiles ; une sauvegarde abîmée est écartée
-  for(const [nom,car,mondes] of[['cinq étoiles : le bistrot reste fermé',{niv:{fete1:1,fete2:1,fete3:1,fete4:1,fete5:1}},1],['six étoiles : le bistrot s\'ouvre',{niv:{fete1:3,fete2:1,fete3:1,fete4:1,fete5:1}},2],['dix étoiles : la pizzeria s\'ouvre, pas le restaurant',{niv:{fete1:7,fete2:7,fete3:1,fete4:1,fete5:3}},3],['quinze étoiles : tout est ouvert',{niv:{fete1:7,fete2:7,fete3:7,fete4:7,fete5:7}},4]]){
+  for(const [nom,car,mondes] of[['cinq étoiles : le bistrot reste fermé',{niv:{fete1:1,fete2:1,fete3:1,fete4:1,fete5:1}},1],['six étoiles : le bistrot s\'ouvre',{niv:{fete1:3,fete2:1,fete3:1,fete4:1,fete5:1}},2],['dix étoiles : la pizzeria s\'ouvre, pas le restaurant',{niv:{fete1:7,fete2:7,fete3:1,fete4:1,fete5:3}},3],['quinze étoiles : le restaurant s\'ouvre, pas le bateau',{niv:{fete1:7,fete2:7,fete3:7,fete4:7,fete5:7}},4],['dix-huit étoiles : tout est ouvert',{niv:{fete1:7,fete2:7,fete3:7,fete4:7,fete5:7,bistrot1:7}},5]]){
     const {pg,close}=await open(b,{store:{'duels-famille-v2':reglages(),duels_carriere:JSON.stringify(car)}});await pg.click('#teamgo');await pg.waitForTimeout(150);
     bilan.check('carrière, '+nom,await pg.evaluate(()=>document.querySelectorAll('#panelBody [data-act="tMonde"]').length)===mondes);await close()}
   for(const [nom,val] of[['illisible','{'],['en liste','[1,2]'],['au mauvais format','{"niv":7,"best":"x"}'],['aux valeurs folles','{"niv":{"fete1":"x","fete2":99,"zzz":7,"fete3":-1},"best":{"fete1":-4,"fete2":1e400}}']]){
@@ -531,6 +531,46 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     bilan.check('pizzeria, niveau '+(k+1)+' à deux : des pizzas servies, aucune erreur',d.phase==='result'&&d.id==='cpizza'+(k+1)&&d.servis>=4&&/^pi/.test(d.plats),JSON.stringify({s:d.servis,p:d.plats,sc:d.sc,partis:d.partis}))}
   const fz=await pg.evaluate(()=>{GAMES.cuisine.cur.niv=null;GAMES.cuisine.cur.lieu=3;GAMES.cuisine.cur.solo=true;return fuzz('cuisine',1500,77,'pvp',20)});
   bilan.check('pizzeria en solo : entrées au hasard',!fz.err&&!fz.nan.length&&fz.journal===0&&fz.pas===1500,JSON.stringify(fz).slice(0,300));
+  bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
+{ // o. le bateau pirate : la houle fait glisser ce qui n'est pas tenu, les recettes de la mer
+  const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':reglages()}});
+  const t=await pg.evaluate(()=>{const Z=GAMES.cuisine.pz,o={};
+    o.recettes=Z.COOK.F.filet[0]==='poisF'&&Z.COOK.G.gamba[0]==='gambG'&&Z.COOK.D.moule[0]==='moulC'&&Z.comb('frites','poisF')==='fishC'&&Z.comb('moulC','frites')==='moulF'&&Z.comb('gambG','citC')==='gambas'&&Z.comb('gamba','citC')===null&&Z.comb('filet','frites')===null;
+    o.plats=['cocoC','gambas','fishC','moulF'].every(d=>Z.DISH[d]&&Z.NOM[d]);
+    const L=GAMES.cuisine.lieux,C=GAMES.cuisine.car;o.houle=L[4].id==='pirate'&&!!L[4].houle&&L.slice(0,4).every(l=>!l.houle)&&C.niveau(4,0).houle.f===80&&C.niveau(4,0).houle.axe==='h'&&C.niveau(4,4).houle.axe==='hv'&&C.niveau(4,4).houle.f===150&&C.niveau(1,0).houle==null;return o});
+  bilan.check('bateau pirate : recettes, plats, houle réglée par niveau et absente ailleurs',Object.values(t).every(Boolean),JSON.stringify(t));
+  /* niveau 1 : coco et gambas seulement */
+  await pg.evaluate(()=>{GAMES.cuisine.cur.niv={m:4,k:0};GAMES.cuisine.cur.solo=true;F={a:'p0',b:CPU,g:'cuisine',t:{}};startMatch({a:'p0',b:CPU,g:'cuisine'},true);passe();rafOff()});await pg.waitForTimeout(100);
+  const n1=await pg.evaluate(()=>{const s=M.S,n=k=>s.T.filter(t=>t.k===k).length;return{id:s.L.id,caisses:n('g')+n('l')+n('n'),autres:n('f')+n('T')+n('m'),plaque:n('G'),frit:n('F')+n('D'),planches:n('C'),ext:s.T.filter(t=>t.it==='ext').length}});
+  bilan.check('bateau pirate, niveau 1 : coco, gambas, citron, la plaque, rien d\'autre',n1.id==='cpirate1'&&n1.caisses===3&&n1.autres===0&&n1.plaque===1&&n1.frit===0&&n1.planches===2&&n1.ext===0,JSON.stringify(n1));
+  /* la houle, au service libre, seul */
+  await pg.evaluate(()=>{GAMES.cuisine.cur.niv=null;GAMES.cuisine.cur.lieu=4;GAMES.cuisine.cur.solo=true;F={a:'p0',b:CPU,g:'cuisine',t:{}};startMatch({a:'p0',b:CPU,g:'cuisine'},true);passe();rafOff()});await pg.waitForTimeout(100);
+  const h=await pg.evaluate(()=>{const s=M.S,c=s.ck[0],{TS,GX,GY}=GAMES.cuisine.geo,o={};M.freeze=0;s.od.length=0;s.nx=999;
+    const calme=()=>{for(const q of BT){inp[0][q]=false;inp[0].p[q]=false}},pas=sec=>{for(let n=0;n<sec*60;n++)M.G.update(M,1/60)};
+    const vague=(dx,dy)=>{s.hl={ph:2,t:3.2,T:3.2,d:[dx,dy],e:0,n:1}},place=(cc,r)=>{c.x=GX+(cc+.5)*TS;c.y=GY+(r+.5)*TS;c.dash=0};
+    /* sans rien faire, on glisse du côté où ça penche, sans se retourner, et on s'arrête au meuble */
+    calme();place(4,3);c.fx=0;c.fy=-1;vague(1,0);const x0=c.x;pas(3.3);o.glisse=c.x-x0>1.5*TS&&c.fx===0&&c.fy===-1&&Math.abs(c.y-(GY+3.5*TS))<1;o.fin=s.hl.ph===0&&s.hl.e===0;
+    place(2,3);vague(-1,0);pas(3.3);o.mur=c.x>GX+TS&&c.x<GX+1.5*TS;
+    place(4,3);vague(0,1);const y0=c.y;pas(3.3);o.avant=c.y-y0>1.2*TS;
+    /* en marchant contre la pente, on avance quand même */
+    place(11,2);vague(1,0);const x1=c.x;calme();for(let n=0;n<120;n++){inp[0].left=true;M.G.update(M,1/60)}calme();o.contre=c.x<x1-TS;s.hl.ph=0;s.hl.t=99;s.hl.e=0;
+    /* qui travaille à un poste se tient : la planche de gauche, une noix de coco dessus */
+    const P=s.T.find(t=>t.k==='C'&&t.c===0&&t.r===2);P.it='coco';P.w=0;place(1,2);c.fx=-1;c.fy=0;c.it=null;calme();M.G.update(M,1/60);vague(1,0);const x2=c.x;
+    for(let n=0;n<60;n++){inp[0].b=true;inp[0].p.b=n===0;M.G.update(M,1/60)}o.tenu=Math.abs(c.x-x2)<1&&c.wk>0;calme();pas(2.6);o.lache=c.x-x2>TS;s.hl.ph=0;s.hl.t=99;s.hl.e=0;
+    /* ce qui traîne au sol glisse aussi, et s'arrête au meuble */
+    s.sol.length=0;s.sol.push({it:'citron',x:GX+3.5*TS,y:GY+4.5*TS});place(10,1);vague(1,0);pas(3.3);o.sol=s.sol.length===1&&s.sol[0].x>GX+4.6*TS&&s.sol[0].x<GX+7*TS;s.sol.length=0;
+    /* d'elle-même, la houle s'annonce puis vient */
+    s.hl=null;let vu1=0,vu2=0;for(let n=0;n<40*60;n++){M.G.update(M,1/60);if(s.hl&&s.hl.ph===1)vu1=1;if(s.hl&&s.hl.ph===2)vu2=1}o.cycle=vu1&&vu2&&s.hl.n>=1;
+    vague(-1,0);pas(1.2);render();vague(0,1);pas(1.2);render();s.hl={ph:1,t:1,T:1,d:[1,0],e:0,n:1};render();return o});
+  bilan.check('bateau pirate : on glisse, on s\'arrête au meuble, on tient en travaillant, le sol glisse, la houle s\'annonce',Object.values(h).every(Boolean)&&errs.length===0,JSON.stringify(h)+(errs[0]||''));
+  /* ailleurs, rien ne bouge */
+  await pg.evaluate(()=>{GAMES.cuisine.cur.niv=null;GAMES.cuisine.cur.lieu=0;GAMES.cuisine.cur.solo=true;F={a:'p0',b:CPU,g:'cuisine',t:{}};startMatch({a:'p0',b:CPU,g:'cuisine'},true);passe();rafOff()});await pg.waitForTimeout(100);
+  const calme=await pg.evaluate(()=>{const s=M.S,c=s.ck[0];M.freeze=0;for(const q of BT){inp[0][q]=false;inp[0].p[q]=false}const x=c.x,y=c.y;for(let n=0;n<30*60;n++)M.G.update(M,1/60);return{hl:s.hl==null,fixe:c.x===x&&c.y===y}});
+  bilan.check('fête foraine : pas de houle, le cuisinier ne bouge pas tout seul',calme.hl&&calme.fixe,JSON.stringify(calme));
+  for(const k of[0,4]){const d=await service(pg,false,0,{m:4,k});
+    bilan.check('bateau pirate, niveau '+(k+1)+' à deux : des plats servis, aucune erreur',d.phase==='result'&&d.id==='cpirate'+(k+1)&&d.servis>=4,JSON.stringify({s:d.servis,p:d.plats,sc:d.sc,partis:d.partis}))}
+  const fz=await pg.evaluate(()=>{GAMES.cuisine.cur.niv={m:4,k:4};GAMES.cuisine.cur.solo=false;try{return fuzz('cuisine',1500,91,'pvp',20)}finally{GAMES.cuisine.cur.niv=null}});
+  bilan.check('bateau pirate dans la tempête, à deux : entrées au hasard',!fz.err&&!fz.nan.length&&fz.journal===0&&fz.pas===1500,JSON.stringify(fz).slice(0,300));
   bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
 // g. records abîmés : ils sont écartés, le jeu démarre
 for(const [nom,val] of[['illisibles','{'],['en liste','[1,2]'],['au mauvais format','{"fete":7,"x":{"duo":{"s":"beaucoup"}}}'],['négatifs','{"fete":{"duo":{"s":-5,"n":"A"},"solo":{"s":120,"n":"B"}}}']]){
