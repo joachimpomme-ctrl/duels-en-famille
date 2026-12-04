@@ -726,6 +726,53 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
   const f2=await pg.evaluate(()=>hasard('sumo',()=>{adv(40);for(let i=0;i<3;i++){inp[i].p.a=true;inp[i].a=true}adv(1);calme();adv(60)}));
   bilan.check('Sumo à trois : entrées au hasard pour trois joueurs',f2.bad===0&&f2.j===0&&(f2.n===5000||f2.phase==='result'),JSON.stringify(f2));
   bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
+{ // s. Avions à trois : chacun pour soi, le dernier en vol marque
+  const P3=[{id:'p0',n:'Ana',on:true,lvl:0},{id:'p1',n:'Bob',on:true,lvl:0},{id:'p2',n:'Cléo',on:true,lvl:0}];
+  const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:P3,games:{},mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}})}});
+  await pg.evaluate(()=>{rafOff();poll=function(){};
+    window.calme=()=>{for(let i=0;i<3;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}};
+    window.adv=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)}};
+    window.go=()=>{let n=0;while((M.freeze>0||M.pending)&&n++<900)adv(1);return M.S}});
+  const u=await pg.evaluate(()=>{const o={},n=()=>document.querySelectorAll('#panelBody [data-act="T3"]').length;showPick('plane');o.plane=n()===2;showPick('raid');o.mission=n()===0;toSetup();return o});
+  bilan.check('Avions : le troisième joueur se choisit pour le duel d\'avions, pas pour la mission',Object.values(u).every(Boolean),JSON.stringify(u));
+  const w=await pg.evaluate(()=>{const o={};startMatch({a:'p0',b:'p1',c:'p2',g:'plane'},true);calme();adv(40);const to=M.to;
+    /* choix de l'avion : trois curseurs, on attend les trois */
+    o.sel=!!M.sel&&M.sel.c.length===3&&M.sel.ok.length===3;const c0=M.sel.c[2];inp[2].p.right=true;inp[2].right=true;adv(1);calme();adv(2);const ch=M.sel.c[2];o.curseur=ch!==c0;render();
+    for(const i of [0,1]){inp[i].p.a=true;inp[i].a=true}adv(1);calme();adv(60);o.attend=!!M.sel;
+    inp[2].p.a=true;inp[2].a=true;adv(1);calme();adv(60);o.choix=!M.sel&&M.pv.length===3&&M.pv[2]===ch&&pById('p2').av===ch;
+    let s=go();const ciel=()=>{s.ob=null;s.lt=null;s.ltT=99;s.it=null;s.itT=99},nu=p=>{p.inv=0;p.sh=false},
+      abat=i=>{const p=s.p[i];let n=0;while(p.hp>0&&n++<9){nu(p);M.G.hurt(s,i)}},
+      pos=()=>{[[150,150],[800,150],[480,450]].forEach((q,i)=>{s.p[i].x=q[0];s.p[i].y=q[1];nu(s.p[i])});s.bl.length=0;s.ms.length=0};
+    ciel();o.trois=s.p.length===3&&Math.abs(s.p[2].x-W/2)<1&&Math.abs(s.p[2].y-(H-70))<1&&s.p.every(p=>p.hp===p.T.hp);
+    let tir=false;const y2=s.p[2].y;for(let k=0;k<50;k++){inp[2].x=true;adv(1);tir=tir||s.bl.some(b=>b.o===2)}calme();o.tire=tir&&s.p[2].y<y2-100;render();
+    /* une balle et un missile touchent l'avion adverse le plus proche, quel que soit son numéro */
+    pos();let h=s.p[0].hp;s.bl.push({x:146,y:150,vx:580,vy:0,o:2,l:.5,hr:17});adv(1);o.balle=s.p[0].hp===h-1&&s.p[1].hp===s.p[1].T.hp;
+    pos();h=s.p[2].hp;s.ms.push({x:470,y:450,a:0,o:0,l:2});adv(1);o.missile=s.p[2].hp===h-1&&s.ms.length===0;
+    /* deux avions qui se rentrent dedans perdent chacun un point de vie */
+    pos();s.p[2].x=s.p[1].x+10;s.p[2].y=s.p[1].y;const h1=s.p[1].hp,h2=s.p[2].hp;adv(1);o.choc=s.p[1].hp===h1-1&&s.p[2].hp===h2-1;
+    /* un abattu : la manche continue. Deux abattus : le dernier en vol marque. */
+    adv(30);s=go();ciel();pos();abat(0);adv(2);o.continue=!M.pending&&M.score.join()==='0,0,0'&&s.p[0].hp<=0;const x0=s.p[0].x;adv(20);o.fige=s.p[0].x===x0&&!M.pending;render();
+    abat(1);adv(2);o.point=M.score.join()==='0,0,1'&&/Point pour Cléo/.test(M.msg);render();
+    adv(30);s=go();ciel();o.manche=s.p.length===3&&s.p.every(p=>p.hp>0);
+    /* tous abattus en même temps : égalité */
+    abat(0);abat(1);abat(2);adv(1);o.egalite=M.score.join()==='0,0,1'&&/galité/.test(M.msg);
+    /* mort subite après trente secondes : un point de vie pour tout le monde */
+    adv(30);s=go();ciel();pos();s.t=30.1;adv(1);o.subite=s.sd===true&&s.p.every(p=>p.hp<=1);
+    /* le troisième va au bout du match */
+    for(let k=0;k<to+2&&phase==='play'&&!M.done;k++){if(k){adv(30);s=go();ciel()}pos();abat(0);abat(1);adv(2)}
+    let n=0;while(phase==='play'&&n++<600)adv(1);const tx=document.querySelector('#panelBody').textContent;
+    o.fin=phase==='result'&&/Avions : duel à trois/.test(tx)&&/Cléo gagne/.test(tx)&&new RegExp('Ana 0 · Bob 0 · Cléo '+to).test(tx);o.tx=o.fin||tx.slice(0,160);
+    /* un duel d'avions redevient un duel */
+    startMatch({a:'p0',b:'p1',g:'plane'},true);calme();adv(40);o.duelSel=!!M.sel&&M.sel.c.length===2;for(const i of [0,1]){inp[i].p.a=true;inp[i].a=true}adv(1);calme();adv(60);s=go();ciel();
+    o.duel=M.c===null&&s.p.length===2&&M.score.length===2;abat(1);adv(2);o.duelPoint=M.score.join()==='1,0';render();return o});
+  bilan.check('Avions à trois : choix à trois, tirs, missile, choc, un abattu ne finit pas la manche, dernier en vol, égalité, mort subite, fin de match, retour au duel',Object.values(w).every(Boolean)&&errs.length===0,JSON.stringify(w)+(errs[0]||''));
+  const f=await pg.evaluate(()=>{let seed=31337;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;let bad=0;
+    startMatch({a:'p0',b:'p1',c:'p2',g:'plane'},true);calme();adv(40);for(let i=0;i<3;i++){inp[i].p.a=true;inp[i].a=true}adv(1);calme();adv(60);
+    poll=function(){for(let i=0;i<3;i++){const I=inp[i];for(const q of BT){if(q==='start')continue;const v=rnd()<(q==='b'?.1:.3);I.p[q]=v&&!I[q];I[q]=v}I.a=I.x||I.b;I.p.a=I.p.x||I.p.b}};
+    let n=0;for(;n<5000&&phase==='play';n++){if(M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60);if(n%20===0)render();const s=M.S;if(s&&s.p)for(const p of s.p)if(!isFinite(p.x)||!isFinite(p.y))bad++}
+    poll=function(){};return{n,bad,phase,score:M?M.score.join():'',j:ERRS.list().length}});
+  bilan.check('Avions à trois : entrées au hasard pour trois joueurs',f.bad===0&&f.j===0&&(f.n===5000||f.phase==='result'),JSON.stringify(f));
+  bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
 // g. records abîmés : ils sont écartés, le jeu démarre
 for(const [nom,val] of[['illisibles','{'],['en liste','[1,2]'],['au mauvais format','{"fete":7,"x":{"duo":{"s":"beaucoup"}}}'],['négatifs','{"fete":{"duo":{"s":-5,"n":"A"},"solo":{"s":120,"n":"B"}}}']]){
   const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':reglages(),duels_cuisine:val}});
