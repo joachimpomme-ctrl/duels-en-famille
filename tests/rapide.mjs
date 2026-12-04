@@ -675,12 +675,13 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     render();return o});
   bilan.check('cuisine à trois : trois cuisiniers, une porte, la troisième entrée, pas de bousculade',Object.values(t).every(Boolean)&&errs.length===0,JSON.stringify(t)+(errs[0]||''));
   /* un service complet mené par trois cuisiniers automatiques, puis le record à trois */
-  const r=await pg.evaluate(()=>{window.CUISDLY=.5;const rp=poll;
+  /* le hasard est fixé pour ce service : trois cuisiniers automatiques se gênent, et sans ça ils se bloquaient de temps en temps jusqu'à ne rien servir */
+  const r=await pg.evaluate(gr=>{window.CUISDLY=.5;const rp=poll,R0=Math.random;Math.random=()=>(gr=(gr*1664525+1013904223)>>>0)/4294967296;
     poll=function(){for(let i=0;i<3;i++){const s=inp[i];let nn=(M&&phase==='play'&&!paused&&M.freeze<=0)?(M.G.bot(M,i)||{}):{};nn.a=nn.a||nn.x||nn.b;for(const q of BT){const v=!!nn[q]&&q!=='start';s.p[q]=v&&!s[q];s[q]=v}}};
     GAMES.cuisine.cur.lieu=0;GAMES.cuisine.cur.niv=null;GAMES.cuisine.cur.solo=false;GAMES.cuisine.cur.trio='p2';F={a:'p0',b:'p1',c:'p2',g:'cuisine',t:{}};startMatch({a:'p0',b:'p1',c:'p2',g:'cuisine'},true);show(null);
     let n=0;while(n<400*60&&phase==='play'){n++;if(M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;ptUpdate(PDT);step(1/60)}
-    render();poll=rp;const s=M.S,rec=GAMES.cuisine.rec().fete||{};return{phase,trio:s.trio,servis:s.served,sc:s.sc,rec:rec.trio?rec.trio.n:'',duo:!!rec.duo,txt:document.querySelector('#panelBody').textContent.slice(0,90)}});
-  bilan.check('cuisine à trois : service complet, les trois noms à la fin, record rangé à part',r.phase==='result'&&r.trio&&r.servis>=1&&/Ana, Bob et Cléo/.test(r.txt)&&(r.sc<=0||r.rec==='Ana, Bob et Cléo')&&!r.duo,JSON.stringify(r));
+    render();poll=rp;Math.random=R0;const s=M.S,rec=GAMES.cuisine.rec().fete||{};return{phase,trio:s.trio,servis:s.served,sc:s.sc,rec:rec.trio?rec.trio.n:'',duo:!!rec.duo,txt:document.querySelector('#panelBody').textContent.slice(0,90)}},Number(process.env.GRAINE||5));if(process.env.VOIR)console.log('   service à trois :',r.servis,'plats,',r.sc,'points');   /* graine 5 : 10 plats et 190 points, le record à trois est donc bien écrit */
+  bilan.check('cuisine à trois : service complet, les trois noms à la fin, record rangé à part',r.phase==='result'&&r.trio&&r.servis>=1&&/Ana, Bob et Cléo/.test(r.txt)&&(process.env.GRAINE?r.sc<=0||r.rec==='Ana, Bob et Cléo':r.sc>0&&r.rec==='Ana, Bob et Cléo')&&!r.duo,JSON.stringify(r));
   /* « Rejouer » garde les trois ; puis un service à deux redevient un service à deux, avec ses seuils */
   await pg.click('#panelBody [data-act="tagain"]');await pg.waitForTimeout(200);
   const again=await pg.evaluate(()=>({c:M.c,n:M.S.ck.length,phase}));
@@ -793,8 +794,8 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     window.calme=()=>{for(let i=0;i<3;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}};
     window.adv=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)}};
     window.go=()=>{let n=0;while((M.freeze>0||M.pending)&&n++<900)adv(1);return M.S}});
-  const u=await pg.evaluate(()=>{const o={},n=()=>document.querySelectorAll('#panelBody [data-act="T3"]').length;showPick('plane');o.plane=n()===2;showPick('raid');o.mission=n()===0;toSetup();return o});
-  bilan.check('Avions : le troisième joueur se choisit pour le duel d\'avions, pas pour la mission',Object.values(u).every(Boolean),JSON.stringify(u));
+  const u=await pg.evaluate(()=>{const o={},n=()=>document.querySelectorAll('#panelBody [data-act="T3"]').length;showPick('plane');o.plane=n()===2;showPick('stars');o.etoiles=n()===0;toSetup();return o});
+  bilan.check('Avions : le troisième joueur se choisit pour le duel d\'avions, pas pour la Chasse aux étoiles',Object.values(u).every(Boolean),JSON.stringify(u));
   const w=await pg.evaluate(()=>{const o={};startMatch({a:'p0',b:'p1',c:'p2',g:'plane'},true);calme();adv(40);const to=M.to;
     /* choix de l'avion : trois curseurs, on attend les trois */
     o.sel=!!M.sel&&M.sel.c.length===3&&M.sel.ok.length===3;const c0=M.sel.c[2];inp[2].p.right=true;inp[2].right=true;adv(1);calme();adv(2);const ch=M.sel.c[2];o.curseur=ch!==c0;render();
@@ -895,6 +896,39 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
   bilan.check('Artillerie à trois : huit terrains, tours dans l\'ordre, tir, un char détruit ne finit pas la manche, dernier debout, égalité, fin de match, retour au duel',Object.values(a).every(Boolean)&&errs.length===0,JSON.stringify(a)+(errs[0]||''));
   const f2=await pg.evaluate(()=>hasard('artil',6000));
   bilan.check('Artillerie à trois : entrées au hasard pour trois joueurs',f2.bad===0&&f2.j===0&&(f2.n===6000||f2.phase==='result'),JSON.stringify(f2));
+  bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
+{ // u. Avions : mission à trois, alliés contre les vagues
+  const P3=[{id:'p0',n:'Ana',on:true,lvl:0},{id:'p1',n:'Bob',on:true,lvl:0},{id:'p2',n:'Cléo',on:true,lvl:0}];
+  const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:P3,games:{},mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}})}});
+  await pg.evaluate(()=>{rafOff();poll=function(){};
+    window.calme=()=>{for(let i=0;i<3;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}};
+    window.adv=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)}};
+    window.go=()=>{let n=0;while((M.freeze>0||M.pending)&&n++<900)adv(1);return M.S};
+    window.avions=n=>{calme();adv(40);for(let i=0;i<n;i++){inp[i].p.a=true;inp[i].a=true}adv(1);calme();adv(60);return go()}});
+  const w=await pg.evaluate(()=>{const o={},tx=()=>document.querySelector('#panelBody').textContent;
+    showPick('raid');o.propose=document.querySelectorAll('#panelBody [data-act="T3"]').length===2;document.querySelector('#panelBody [data-act="T3"][data-v="p2"]').click();o.note=/alliés contre les vagues/.test(tx());toSetup();
+    startMatch({a:'p0',b:'p1',c:'p2',g:'raid'},true);calme();adv(40);const to=M.to;o.sel=!!M.sel&&M.sel.c.length===3;for(const i of [0,1]){inp[i].p.a=true;inp[i].a=true}adv(1);calme();adv(60);o.attend=!!M.sel;
+    inp[2].p.a=true;inp[2].a=true;adv(1);calme();adv(60);let s=go();const vide=()=>{s.en=[];s.eb=[];s.q=[];s.wt=99},nu=p=>{p.inv=0;p.sh=false};
+    o.trois=!M.sel&&s.p.length===3&&s.p.map(p=>Math.round(p.x)).join()===[W/2-190,W/2+190,W/2].join()&&M.score.join()==='0,0,0';
+    /* le troisième pilote son avion */
+    vide();const a0=s.p[2].a;for(let k=0;k<20;k++){inp[2].left=true;adv(1)}calme();o.vire=s.p[2].a!==a0&&s.p[0].a===-Math.PI/2;render();
+    /* une balle ennemie, un bonus et le retour après avoir été abattu valent pour le troisième */
+    vide();let p=s.p[2];nu(p);const h=p.hp;s.eb.push({x:p.x,y:p.y,vx:0,vy:0,l:1});adv(1);o.touche=p.hp===h-1&&s.p[0].hp===s.p[0].T.hp;
+    vide();s.its.push({k:'mis',x:p.x,y:p.y,t:0});adv(1);o.bonus=p.mis===3&&s.p[0].mis===0;
+    vide();p.dead=.03;p.x=100;adv(4);o.retour=p.dead<=0&&Math.round(p.x)===W/2&&p.hp===p.T.hp;render();
+    /* fin de mission : celui qui marque le plus. À égalité, celui qui a abattu le boss. */
+    vide();s.p[0].sc=100;s.p[1].sc=300;s.p[2].sc=500;s.end=.03;adv(4);o.point=M.score.join()==='0,0,1'&&/Cléo marque le plus : 500/.test(M.msg);
+    adv(30);s=go();vide();s.p.forEach(q=>{q.sc=200});s.kb=1;s.end=.03;adv(4);o.egalBoss=M.score.join()==='0,1,1';
+    adv(30);s=go();vide();s.p[0].sc=200;s.p[1].sc=50;s.p[2].sc=200;s.kb=1;s.end=.03;adv(4);o.egalSans=M.score.join()==='1,1,1';
+    adv(30);s=go();vide();s.p[2].sc=900;s.end=.03;adv(4);let n=0;while(phase==='play'&&n++<900)adv(1);const t2=tx();o.fin=phase==='result'&&/Avions : mission à trois/.test(t2)&&/Cléo gagne/.test(t2)&&/Ana 1 · Bob 1 · Cléo 2/.test(t2);o.t2=o.fin||t2.slice(0,140);
+    /* une mission à deux redevient une mission à deux */
+    startMatch({a:'p0',b:'p1',g:'raid'},true);s=avions(2);vide();o.duo=M.c===null&&s.p.length===2&&s.p.map(q=>Math.round(q.x)).join()===[W/2-120,W/2+120].join();s.p[1].sc=50;s.end=.03;adv(4);o.duoPoint=M.score.join()==='0,1';render();return o});
+  bilan.check('Avions : mission à trois : choix à trois, trois avions, balle, bonus, retour au centre, le plus de points, égalité, fin de match, retour à deux',Object.values(w).every(Boolean)&&errs.length===0,JSON.stringify(w)+(errs[0]||''));
+  const f=await pg.evaluate(()=>{let seed=4242;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;let bad=0;startMatch({a:'p0',b:'p1',c:'p2',g:'raid'},true);avions(3);
+    poll=function(){for(let i=0;i<3;i++){const I=inp[i];for(const q of BT){if(q==='start')continue;const v=rnd()<(q==='b'?.1:q==='x'?.6:.25);I.p[q]=v&&!I[q];I[q]=v}I.a=I.x||I.b;I.p.a=I.p.x||I.p.b}};
+    let n=0;for(;n<6000&&phase==='play';n++){if(M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60);if(n%20===0)render();const s=M.S;if(s&&s.p)for(const p of s.p)if(!isFinite(p.x)||!isFinite(p.y)||!isFinite(p.sc))bad++}
+    poll=function(){};calme();return{n,bad,phase,score:M?M.score.join():'',pts:M&&M.S&&M.S.p?M.S.p.map(p=>p.sc).join():'',j:ERRS.list().length}});
+  bilan.check('Avions : mission à trois : entrées au hasard pour trois joueurs',f.bad===0&&f.j===0&&(f.n===6000||f.phase==='result'),JSON.stringify(f));
   bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
 // g. records abîmés : ils sont écartés, le jeu démarre
 for(const [nom,val] of[['illisibles','{'],['en liste','[1,2]'],['au mauvais format','{"fete":7,"x":{"duo":{"s":"beaucoup"}}}'],['négatifs','{"fete":{"duo":{"s":-5,"n":"A"},"solo":{"s":120,"n":"B"}}}']]){
