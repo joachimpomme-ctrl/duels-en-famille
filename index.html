@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Duels en famille</title>
+<title>Mash Potes</title>
 <style>
 :root{--bg:#0f1226;--panel:#1a1e3d;--line:#2c3263;--txt:#eef0ff;--mut:#9aa0d0;--c0:#39d3ff;--c1:#ffd23f;--acc:#ff4f8b;--ok:#5be39a}
 *{box-sizing:border-box}
@@ -71,8 +71,8 @@ tr.first td{font-weight:800;color:var(--c1)}
 <div id="stage"><canvas id="cv"></canvas></div>
 
 <div id="setup" class="screen on"><div class="wrap">
-  <h1>Duels <span>en famille</span></h1>
-  <p class="sub">Mini-jeux à deux manettes, en jeu libre ou en tournoi. Un match se gagne en 3 ou 5 points selon le jeu.</p>
+  <h1>Mash <span>Potes</span></h1>
+  <p class="sub">Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un match se gagne en 2 à 5 points selon le jeu.</p>
 
   <h2>Joueurs · <span id="pcount"></span></h2>
   <div class="box" id="players"></div>
@@ -131,7 +131,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 /* Chargé en premier, dans son propre bloc : il reste debout même si la suite casse.
    Il tient le numéro de version, le journal des erreurs et l'écran de secours si le jeu ne démarre pas.
    Le reste du code est découpé en blocs : un module qui échoue au chargement n'emporte plus les suivants. */
-const VERSION='4 déc. 2026, lot 18';
+const VERSION='4 déc. 2026, lot 19';
 const ERRS=(function(){
   const KEY='duels_erreurs',MAX=30,o={boot:false,core:false,init:0,on:null,t0:Date.now()};let L=[],wr=0,late=0;
   try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))L=v.filter(e=>e&&typeof e==='object'&&typeof e.m==='string'&&typeof e.t==='number').slice(-MAX)}catch(e){}
@@ -145,11 +145,11 @@ const ERRS=(function(){
       w=String(where||''),g=String(game||''),last=L[L.length-1],now=Date.now();
     if(last&&last.m===m&&last.w===w&&last.g===g){last.n=(last.n||1)+1;last.t=now;if(now-wr>2000)keep();else if(!late)late=setTimeout(()=>{late=0;keep()},2100)}
     else{L.push({t:now,w,g,m,s:st,v:VERSION,n:1});if(L.length>MAX)L=L.slice(-MAX);keep()}
-    try{console.warn('[Duels en famille] '+w+(g?' ('+g+')':'')+' : '+m)}catch(e){}
+    try{console.warn('[Mash Potes] '+w+(g?' ('+g+')':'')+' : '+m)}catch(e){}
     if(o.on)try{o.on()}catch(e){}
   }catch(e){}};
   o.clear=function(){L=[];try{localStorage.removeItem(KEY)}catch(e){}if(o.on)try{o.on()}catch(e){}};
-  o.text=function(){return['Journal des erreurs, Duels en famille, version du '+VERSION,''].concat(L.length?L.map(e=>when(e.t)+' | '+e.w+(e.g?' | '+e.g:'')+' | '+e.m+(e.n>1?' | '+e.n+' fois':'')+(e.s?' | '+e.s:'')+' | version du '+(e.v||'?')):['Aucune erreur enregistrée.']).join('\n')};
+  o.text=function(){return['Journal des erreurs, Mash Potes, version du '+VERSION,''].concat(L.length?L.map(e=>when(e.t)+' | '+e.w+(e.g?' | '+e.g:'')+' | '+e.m+(e.n>1?' | '+e.n+' fois':'')+(e.s?' | '+e.s:'')+' | version du '+(e.v||'?')):['Aucune erreur enregistrée.']).join('\n')};
   return o})();
 addEventListener('error',e=>{if(!ERRS.boot)ERRS.init++;ERRS.add(ERRS.boot?'page':'chargement',e.error||e.message)});
 addEventListener('unhandledrejection',e=>{ERRS.add('tâche de fond',e.reason)});
@@ -1228,7 +1228,7 @@ function mdrum(c,t){
 function musicTick(){
   if(!AC)return;
   const on=phase==='play'&&!paused&&!!M&&!cfg.mute,live=on&&M.freeze<=0;
-  if(live&&M.g==='race'&&M.S.c)M.S.c.slice(0,2).forEach((c,i)=>engine(i,70+c.sp/12000*175+(c.bt>0?40:0),c.hum||M.S.nh===1?.016:0));
+  if(live&&M.g==='race'&&M.S.c){const n=M.S.nh>2?3:2;M.S.c.slice(0,n).forEach((c,i)=>engine(i,70+c.sp/12000*175+(c.bt>0?40:0),c.hum||M.S.nh===1?(n>2?.013:.016):0));if(n<3&&ENG[2])engine(2,70,0)}   /* à trois, un moteur par pilote, un peu moins fort */
   else if(live&&(M.g==='plane'||M.g==='raid')&&M.S.p)M.S.p.forEach((p,i)=>engine(i,(p.bz?150:104)+i*5,p.hp>0?.011:0));
   else engineOff();
   const want=on?(SONGS[M.g]?M.g:'misc'):null;
@@ -6811,7 +6811,7 @@ setTimeout(famInit,0);
   const MU2={song:null,step:0,next:0,prev:null};
   musicTick=function(){if(!AC)return;A();
     const play=phase==='play'&&!!M,on=!cfg.mute&&vm()>0,lv=play&&!paused&&!cfg.mute&&M.freeze<=0;
-    if(lv&&M.g==='race'&&M.S.c)M.S.c.slice(0,2).forEach((c,i)=>engine(i,70+c.sp/12000*175+(c.bt>0?40:0),c.hum||M.S.nh===1?.016:0));
+    if(lv&&M.g==='race'&&M.S.c){const n=M.S.nh>2?3:2;M.S.c.slice(0,n).forEach((c,i)=>engine(i,70+c.sp/12000*175+(c.bt>0?40:0),c.hum||M.S.nh===1?(n>2?.013:.016):0));if(n<3&&ENG[2])engine(2,70,0)}   /* à trois, un moteur par pilote, un peu moins fort */
     else if(lv&&(M.g==='plane'||M.g==='raid')&&M.S.p)M.S.p.forEach((p,i)=>engine(i,(p.bz?150:104)+i*5,p.hp>0?.011:0));
     else engineOff();
     const want=!on?null:play?(paused?null:(SONGS[M.g]?M.g:'misc')):(MU2.prev||'menu');

@@ -1,6 +1,8 @@
-# Duels en famille
+# Mash Potes
 
-Mini-jeux à deux manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
+Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés de stockage du navigateur gardent l'ancien nom.
+
+Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
 ## Robustesse
 

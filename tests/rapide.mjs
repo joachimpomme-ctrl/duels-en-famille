@@ -233,7 +233,9 @@ bilan.titre('7. Course : embranchements');
   // d. cinq courses complètes : le joueur 1 prend toujours l'autre bras, le joueur 2 jamais
   for(let r=0;r<5;r++){const o=await pg.evaluate(r=>{const G=GAMES.race;cfg.cpu=r%3;const m={a:cfg.players[0].id,b:cfg.players[1].id,S:{},score:[0,0],to:99,freeze:0,last:-1,pv:[r%3,(r+1)%3],tk0:r,rd:0,g:'race'};M=m;m.G=G;G.reset(m);const s=m.S,T=s.T,L=T.L;
       const st={forks:T.br.length,pris:[0,0],ordi:0,recul:0,bloque:0};let guard=0;const prev=s.c.map(c=>({br:-1,pg:-1e9,still:0}));
-      while(!s.res&&guard++<60*240){for(let i=0;i<2;i++){const c=s.c[i],I=inp[i],B=c.br>=0?T.br[c.br]:null,sg=B?B.s[Math.min(B.n-1,Math.floor(c.bz/200))]:T[Math.floor(c.z/200)%T.length];
+      /* le dernier kart de l'ordi veut toujours le premier embranchement : sans ça, « un kart de l'ordi a pris un bras » dépendait d'un tirage au sort et échouait de temps en temps sur le circuit à un seul embranchement */
+      const veut=()=>{const q=s.c[5];let nb=null,nd=1e12;for(const bb of T.br){const d=((bb.z0-q.z)%L+L)%L;if(d<nd){nd=d;nb=bb}}if(nb&&q.br<0){q.wbk=nb.k+q.lap*8;q.wb=nb===T.br[0]}};
+      while(!s.res&&guard++<60*240){veut();for(let i=0;i<2;i++){const c=s.c[i],I=inp[i],B=c.br>=0?T.br[c.br]:null,sg=B?B.s[Math.min(B.n-1,Math.floor(c.bz/200))]:T[Math.floor(c.z/200)%T.length];
           let tx=0;if(!B)for(const bb of T.br){const d=((bb.z0-c.z)%L+L)%L;if(d>0&&d<150*200)tx=i===0?bb.sd*(d<100*200?2.7:.6):0}
           const want=clamp((tx-c.x)*3-sg.curve*.25,-1,1);for(const k of BT)I[k]=false;I.p={};I.left=want<-.15;I.right=want>.15;if(c.it&&Math.random()<.03)I.p.x=true}
         G.update(m,1/60);
@@ -281,6 +283,8 @@ bilan.titre('7. Course : embranchements');
       let s=M.S;o.grille=s.nh===3&&s.np===3&&s.c.length===6&&s.c.map(k=>k.hum?1:0).join('')==='111000'&&s.T===G.trk(1)&&new Set(s.c.map(k=>k.z+'/'+k.x)).size===6;
       /* les quatre quarts se dessinent, avec la carte graphique puis sans */
       s=depart();for(let k=0;k<90;k++){inp[2].left=k%30<6;adv(1);if(k%10===0)render()}calme();const w0=GX.want;GX.want=false;for(let k=0;k<30;k++){adv(1);if(k%10===0)render()}GX.want=w0;render();o.roule=s.c[2].sp>500&&s.c.every(k=>isFinite(k.z)&&isFinite(k.x));
+      /* un bruit de moteur par pilote */
+      audioInit();M.freeze=0;musicTick();o.moteurs=!AC||(!!ENG[0]&&!!ENG[1]&&!!ENG[2]);
       /* le premier des trois à l'arrivée marque, les autres courses continuent d'exister */
       arrive(s,[2]);o.point=M.score.join()==='0,0,1'&&/Cléo gagne la course/.test(M.msg)&&!!s.res&&s.res.length===6;render();
       adv(60);s=depart();o.suivante=!s.res&&s.c.every(k=>!k.fin)&&s.T===G.trk(1);
@@ -288,7 +292,7 @@ bilan.titre('7. Course : embranchements');
       arrive(s,[0,1]);o.egalite=M.score.join()==='0,0,1'&&/galité/.test(M.msg);
       adv(60);s=depart();arrive(s,[2]);let n=0;while(phase==='play'&&n++<900)adv(1);const t2=tx();o.fin=phase==='result'&&/Course à trois/.test(t2)&&/Cléo gagne/.test(t2)&&/Ana 0 · Bob 0 · Cléo 2/.test(t2);o.t2=o.fin||t2.slice(0,140);
       /* un duel de Course redevient un duel, l'ordi aussi */
-      startMatch({a:'p0',b:'p1',g:'race'},true);karts(2);s=depart();o.duel=M.c===null&&s.nh===2&&s.np===2&&G.kc[2]==='#5be39a'&&G.kc[4]==='#ff5a5a'&&s.c.map(k=>k.hum?1:0).join('')==='110000';adv(20);render();arrive(s,[1]);o.duelPoint=M.score.join()==='0,1'&&/Bob gagne la course/.test(M.msg);
+      startMatch({a:'p0',b:'p1',g:'race'},true);karts(2);s=depart();o.duel=M.c===null&&s.nh===2&&s.np===2&&G.kc[2]==='#5be39a'&&G.kc[4]==='#ff5a5a'&&s.c.map(k=>k.hum?1:0).join('')==='110000';adv(20);render();M.freeze=0;musicTick();arrive(s,[1]);o.duelPoint=M.score.join()==='0,1'&&/Bob gagne la course/.test(M.msg);
       startMatch({a:'p0',b:CPU,g:'race'},true);karts(1);s=depart();o.ordi=s.nh===1&&s.np===2;adv(20);render();toSetup();return o});
     bilan.check('Course à trois : choix du troisième et des karts, grille à six, quatre quarts d\'écran, premier à l\'arrivée, égalité, fin de match, retour au duel',Object.values(c).every(Boolean)&&errs.length===0,JSON.stringify(c)+(errs[0]||''));
     const f=await pg.evaluate(()=>{let seed=2718;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;let bad=0;const calme=()=>{for(let i=0;i<3;i++)for(const k of BT){inp[i][k]=false;inp[i].p[k]=false}};
