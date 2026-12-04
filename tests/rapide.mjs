@@ -264,6 +264,41 @@ bilan.titre('7. Course : embranchements');
       F.ck=9;startMatch({a:'p0',b:'p1',g:'race'},true);karts();o.abime=M.tkf===false&&M.tk0>=0&&M.tk0<5;toSetup();return o});
     bilan.check('choix du circuit en jeu libre : six boutons, circuit gardé pour tout le match et la revanche, au hasard comme avant, duels inchangés',Object.values(c).every(Boolean)&&errs.length===0,JSON.stringify(c)+(errs[0]||''));
     bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
+  { // Course à trois : écran en quatre, le premier des trois à l'arrivée marque
+    const P3=[{id:'p0',n:'Ana',on:true,lvl:0},{id:'p1',n:'Bob',on:true,lvl:0},{id:'p2',n:'Cléo',on:true,lvl:0}];
+    const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:P3,games:{},mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}})}});
+    const c=await pg.evaluate(()=>{rafOff();poll=function(){};const o={},G=GAMES.race,q=s=>document.querySelector('#panelBody '+s),tx=()=>document.querySelector('#panelBody').textContent;
+      const calme=()=>{for(let i=0;i<3;i++)for(const k of BT){inp[i][k]=false;inp[i].p[k]=false}},adv=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)}};
+      const karts=n=>{calme();adv(40);for(let i=0;i<n;i++){inp[i].p.a=true;inp[i].a=true}adv(1);calme();adv(60);return!M.sel&&!!M.S.T},depart=()=>{let n=0;while((M.S.go>0||M.freeze>0||M.pending)&&n++<900)adv(1);return M.S};
+      const arrive=(s,l)=>{for(const i of l){const k=s.c[i];k.lap=1;k.z=s.T.L-40;k.sp=9000;k.br=-1;k.fall=0;k.spin=0}adv(2)};
+      /* l'écran du jeu libre */
+      showPick('race');o.propose=document.querySelectorAll('#panelBody [data-act="T3"]').length===2;q('[data-act="T3"][data-v="p2"]').click();o.note=F.c==='p2'&&/se partage en quatre/.test(tx())&&!/dernier debout/.test(tx());
+      q('[data-act="CK"][data-v="1"]').click();q('[data-act="play"]').click();o.lance=phase==='play'&&M.c==='p2'&&M.score.join()==='0,0,0';
+      /* choix du kart à trois : on attend les trois */
+      calme();adv(40);o.sel=!!M.sel&&M.sel.c.length===3&&M.sel.ok.join()==='false,false,false';const c0=M.sel.c[2];o.rose=G.kc[2]===COL[2]&&G.kc[4]==='#5be39a';inp[2].p.right=true;inp[2].right=true;adv(1);calme();adv(2);const ch=M.sel.c[2];o.curseur=ch!==c0;render();
+      for(const i of [0,1]){inp[i].p.a=true;inp[i].a=true}adv(1);calme();adv(60);o.attend=!!M.sel;inp[2].p.a=true;inp[2].a=true;adv(1);calme();adv(60);o.choix=!M.sel&&M.pv.length===3&&M.pv[2]===ch&&pById('p2').kt===ch;
+      /* trois pilotes, trois karts de l'ordi, le circuit choisi */
+      let s=M.S;o.grille=s.nh===3&&s.np===3&&s.c.length===6&&s.c.map(k=>k.hum?1:0).join('')==='111000'&&s.T===G.trk(1)&&new Set(s.c.map(k=>k.z+'/'+k.x)).size===6;
+      /* les quatre quarts se dessinent, avec la carte graphique puis sans */
+      s=depart();for(let k=0;k<90;k++){inp[2].left=k%30<6;adv(1);if(k%10===0)render()}calme();const w0=GX.want;GX.want=false;for(let k=0;k<30;k++){adv(1);if(k%10===0)render()}GX.want=w0;render();o.roule=s.c[2].sp>500&&s.c.every(k=>isFinite(k.z)&&isFinite(k.x));
+      /* le premier des trois à l'arrivée marque, les autres courses continuent d'exister */
+      arrive(s,[2]);o.point=M.score.join()==='0,0,1'&&/Cléo gagne la course/.test(M.msg)&&!!s.res&&s.res.length===6;render();
+      adv(60);s=depart();o.suivante=!s.res&&s.c.every(k=>!k.fin)&&s.T===G.trk(1);
+      /* deux pilotes sur la ligne en même temps : égalité */
+      arrive(s,[0,1]);o.egalite=M.score.join()==='0,0,1'&&/galité/.test(M.msg);
+      adv(60);s=depart();arrive(s,[2]);let n=0;while(phase==='play'&&n++<900)adv(1);const t2=tx();o.fin=phase==='result'&&/Course à trois/.test(t2)&&/Cléo gagne/.test(t2)&&/Ana 0 · Bob 0 · Cléo 2/.test(t2);o.t2=o.fin||t2.slice(0,140);
+      /* un duel de Course redevient un duel, l'ordi aussi */
+      startMatch({a:'p0',b:'p1',g:'race'},true);karts(2);s=depart();o.duel=M.c===null&&s.nh===2&&s.np===2&&G.kc[2]==='#5be39a'&&G.kc[4]==='#ff5a5a'&&s.c.map(k=>k.hum?1:0).join('')==='110000';adv(20);render();arrive(s,[1]);o.duelPoint=M.score.join()==='0,1'&&/Bob gagne la course/.test(M.msg);
+      startMatch({a:'p0',b:CPU,g:'race'},true);karts(1);s=depart();o.ordi=s.nh===1&&s.np===2;adv(20);render();toSetup();return o});
+    bilan.check('Course à trois : choix du troisième et des karts, grille à six, quatre quarts d\'écran, premier à l\'arrivée, égalité, fin de match, retour au duel',Object.values(c).every(Boolean)&&errs.length===0,JSON.stringify(c)+(errs[0]||''));
+    const f=await pg.evaluate(()=>{let seed=2718;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;let bad=0;const calme=()=>{for(let i=0;i<3;i++)for(const k of BT){inp[i][k]=false;inp[i].p[k]=false}};
+      const pas=()=>{if(M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)};
+      startMatch({a:'p0',b:'p1',c:'p2',g:'race'},true);calme();for(let k=0;k<40;k++)pas();for(let i=0;i<3;i++){inp[i].p.a=true;inp[i].a=true}pas();calme();for(let k=0;k<60;k++)pas();
+      poll=function(){for(let i=0;i<3;i++){const I=inp[i];for(const q of BT){if(q==='start')continue;const v=rnd()<(q==='b'?.05:q==='left'||q==='right'?.3:.12);I.p[q]=v&&!I[q];I[q]=v}I.a=I.x||I.b;I.p.a=I.p.x||I.p.b}};
+      let n=0;for(;n<4000&&phase==='play';n++){pas();if(n%15===0)render();const s=M.S;if(s&&s.c)for(const k of s.c)if(!isFinite(k.x)||!isFinite(k.z)||!isFinite(k.sp))bad++}
+      poll=function(){};calme();return{n,bad,phase,score:M?M.score.join():'',j:ERRS.list().length}});
+    bilan.check('Course à trois : entrées au hasard pour trois pilotes',f.bad===0&&f.j===0&&(f.n===4000||f.phase==='result'),JSON.stringify(f));
+    bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
 }
 
 // ---------- 8. cuisine : on joue dans la même équipe, ou seul ----------
