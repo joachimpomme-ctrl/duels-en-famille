@@ -930,6 +930,41 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     poll=function(){};calme();return{n,bad,phase,score:M?M.score.join():'',pts:M&&M.S&&M.S.p?M.S.p.map(p=>p.sc).join():'',j:ERRS.list().length}});
   bilan.check('Avions : mission à trois : entrées au hasard pour trois joueurs',f.bad===0&&f.j===0&&(f.n===6000||f.phase==='result'),JSON.stringify(f));
   bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
+{ // v. tous les menus à la manette : l'accueil, les écrans d'un jeu, la pause
+  const P3=[{id:'p0',n:'Ana',on:true,lvl:0},{id:'p1',n:'Bob',on:true,lvl:0},{id:'p2',n:'Cléo',on:true,lvl:0}];
+  const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:P3,games:{},mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}})}});
+  const h=await pg.evaluate(()=>{rafOff();const o={};
+    /* une manette simulée : croix sur les boutons 12 à 15, bouton principal 0, Start 9 */
+    const pad={index:0,connected:true,id:'essai',mapping:'standard',timestamp:0,axes:[0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+    Object.defineProperty(navigator,'getGamepads',{value:()=>[pad],configurable:true});
+    const B={up:12,down:13,left:14,right:15,a:0,start:9},pas=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)}},app=(q,n)=>{pad.buttons[B[q]].pressed=true;pas(n||1);pad.buttons[B[q]].pressed=false;pas(2)};
+    const foc=r=>document.querySelector(r+' button.foc'),R=e=>e.getBoundingClientRect(),va=(sel)=>{const k=navEls().findIndex(sel);navFocus(k);pas(1);return k>=0};
+    /* l'accueil : pas de cadre avant la première pression, qui ne déclenche rien */
+    pas(3);o.sansCadre=!foc('#setup');app('a');o.premier=phase==='setup'&&!!foc('#setup')&&foc('#setup').parentNode.id==='free';const e0=foc('#setup');
+    /* la croix va dans son sens */
+    app('right');const e1=foc('#setup');o.droite=R(e1).left>R(e0).left&&Math.abs(R(e1).top-R(e0).top)<4;app('left');o.gauche=foc('#setup')===e0;
+    app('down');const e2=foc('#setup');o.bas=R(e2).top>R(e0).bottom-2;app('up');o.haut=foc('#setup')===e0;
+    /* maintenue, la croix se répète */
+    const i0=navI;pad.buttons[15].pressed=true;pas(70);pad.buttons[15].pressed=false;pas(2);o.repete=navI-i0>=4;
+    /* tous les boutons de l'accueil s'atteignent, sauf la croix qui retire un joueur */
+    const n=navEls().length,vus=new Set();for(let k=0;k<n*2+4;k++){vus.add(navI);app('right')}o.tous=vus.size===n&&n>30;o.sansRetrait=!navEls().some(e=>e.classList.contains('del'))&&document.querySelectorAll('#setup button.del').length===3;
+    /* le clavier ne pilote pas l'accueil : il sert à taper un prénom */
+    const i1=navI;keys.KeyD=true;keys.Space=true;keys.Enter=true;pas(3);keys.KeyD=false;keys.Space=false;keys.Enter=false;pas(2);o.clavier=navI===i1&&phase==='setup';
+    /* cocher un joueur, changer un réglage, sans perdre le cadre */
+    va(e=>e.classList.contains('tog'));app('a');o.decoche=cfg.players[0].on===false&&!!document.querySelector('#setup button.tog.foc');app('a');o.recoche=cfg.players[0].on===true;
+    va(e=>e.id==='snd');const m0=cfg.mute;app('a');o.son=cfg.mute!==m0&&foc('#setup').id==='snd';app('a');
+    va(e=>e.classList.contains('add'));app('a');o.invite=cfg.players.length===4&&foc('#setup').classList.contains('add');cfg.players.pop();save();renderSetup();pas(2);
+    /* choisir un jeu, régler la partie, revenir : le cadre revient sur ce jeu */
+    va(e=>e.classList.contains('play')&&/Boum/.test(e.textContent));app('a');o.choix=phase==='pick'&&F.g==='boum';pas(30);o.jouer=foc('#panel')&&foc('#panel').dataset.act==='play';
+    app('up');o.rangee=foc('#panel').dataset.act==='T3';app('a');o.troisieme=F.c==='p2'||F.c===null;const c1=F.c;app('right');app('a');o.autre=F.c!==c1;
+    va(e=>e.dataset.act==='menu');app('a');pas(30);o.retour=phase==='setup'&&/Boum/.test(foc('#setup').textContent);
+    /* une partie lancée et mise en pause à la manette, puis le retour au menu */
+    app('a');pas(30);o.repick=phase==='pick';va(e=>e.dataset.act==='play');app('a');o.partie=phase==='play';pas(60);app('start');o.pause=paused&&!!foc('#pause')&&foc('#pause').id==='unpause';
+    app('down');o.pauseBas=foc('#pause').id!=='unpause'&&R(foc('#pause')).top>R(document.getElementById('unpause')).bottom-2;let gq=0;while(foc('#pause').id!=='quit'&&gq++<8)app('right');o.pauseQuit=foc('#pause').id==='quit';app('a');pas(30);o.menu=phase==='setup'&&!paused&&/Boum/.test(foc('#setup').textContent);
+    /* le tournoi se lance à la manette */
+    va(e=>e.id==='start');app('a');pas(40);o.tournoi=phase==='intro'&&!!T;toSetup();return o});
+  bilan.check('menus à la manette : accueil sans clavier (croix dans son sens, répétition, tous les boutons, réglages), écrans de jeu, pause, tournoi',Object.values(h).every(Boolean)&&errs.length===0,JSON.stringify(h)+(errs[0]||''));
+  bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
 // g. records abîmés : ils sont écartés, le jeu démarre
 for(const [nom,val] of[['illisibles','{'],['en liste','[1,2]'],['au mauvais format','{"fete":7,"x":{"duo":{"s":"beaucoup"}}}'],['négatifs','{"fete":{"duo":{"s":-5,"n":"A"},"solo":{"s":120,"n":"B"}}}']]){
   const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':reglages(),duels_cuisine:val}});

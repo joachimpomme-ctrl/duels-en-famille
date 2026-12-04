@@ -35,7 +35,7 @@ button.lv1{background:#2f5a3f;border-color:var(--ok)}
 button.lv2{background:var(--ok);color:#06301a;border-color:var(--ok)}
 button.big{background:var(--acc);border-color:var(--acc);font-size:20px;padding:14px 26px;font-weight:800}
 button.play{border-color:var(--c0);font-size:18px;padding:14px 18px;font-weight:700}
-button.foc{outline:3px solid #fff;outline-offset:3px}
+button.foc{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 9px rgba(255,255,255,.2)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .tog,.del{width:46px;text-align:center;flex:none}
 .del{color:var(--mut)}
@@ -73,6 +73,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 <div id="setup" class="screen on"><div class="wrap">
   <h1>Mash <span>Potes</span></h1>
   <p class="sub">Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un match se gagne en 2 à 5 points selon le jeu.</p>
+  <p class="note">Tout se pilote à la manette : la croix pour se déplacer, un bouton pour choisir, Start pour la pause.</p>
 
   <h2>Joueurs · <span id="pcount"></span></h2>
   <div class="box" id="players"></div>
@@ -131,7 +132,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 /* Chargé en premier, dans son propre bloc : il reste debout même si la suite casse.
    Il tient le numéro de version, le journal des erreurs et l'écran de secours si le jeu ne démarre pas.
    Le reste du code est découpé en blocs : un module qui échoue au chargement n'emporte plus les suivants. */
-const VERSION='4 déc. 2026, lot 21';
+const VERSION='4 déc. 2026, lot 22';
 const ERRS=(function(){
   const KEY='duels_erreurs',MAX=30,o={boot:false,core:false,init:0,on:null,t0:Date.now()};let L=[],wr=0,late=0;
   try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))L=v.filter(e=>e&&typeof e==='object'&&typeof e.m==='string'&&typeof e.t==='number').slice(-MAX)}catch(e){}
@@ -971,7 +972,9 @@ $('#panelBody').addEventListener('click',e=>{
   else if(a==='T3'){F.c=v||null;F.t={};renderPick(true)}
   else if(a==='CK'){F.ck=v===''?null:+v;renderPick(true)}
 });
-function toSetup(){phase='setup';M=null;paused=false;renderSetup();show('setup')}
+function toSetup(){const lg=M?M.g:F?F.g:null;phase='setup';M=null;paused=false;renderSetup();show('setup');guard=.3;navHold.q='';
+  /* une manette a déjà servi : le cadre est là dès l'arrivée, sur le jeu qu'on vient de quitter */
+  if(padUsed||navOn){navOn=true;navInit();if(lg&&GAMES[lg]){const k=navEls().findIndex(e=>e.classList.contains('play')&&e.textContent==='▶ '+GAMES[lg].name);if(k>=0)navFocus(k)}}}
 function togglePause(){
   if(phase!=='play')return;
   paused=!paused;show(paused?'pause':null);
@@ -1047,34 +1050,61 @@ function padStatus(){
 }
 
 /* ---------- navigation à la manette dans les menus ---------- */
-let navI=0;
+/* lot 22 : tous les menus à la manette */
+/* L'accueil se pilote à la manette seule : le clavier y garde son rôle habituel (taper un prénom, Tab, Entrée).
+   Les écrans d'un jeu et la pause se pilotent à la manette et au clavier, comme avant.
+   La croix va dans son sens : gauche et droite dans la rangée, haut et bas vers la rangée voisine. Maintenue, elle se répète. */
+let navI=0,navOn=false,padUsed=false,navHold={q:'',t:0},navPadS={},NP={s:{},p:{}};
+const NOKEY={up:'',down:'',left:'',right:'',a:[],b:[]},NAVD=['up','down','left','right'];
+function padNav(){let l=[];try{l=Array.from(navigator.getGamepads?navigator.getGamepads():[]).filter(q=>q&&q.connected)}catch(e){}
+  const n={},pr={};for(const q of l){const r=readSide(NOKEY,q);for(const k of BT)if(r[k])n[k]=true}
+  for(const k of BT)pr[k]=!!n[k]&&!navPadS[k];navPadS=n;NP={s:n,p:pr};if(BT.some(k=>pr[k]))padUsed=true}
+function navRoot(){return paused?$('#pause'):phase==='play'?null:phase==='setup'?$('#setup'):$('#panel')}
 function navEls(){
-  const r=paused?$('#pause'):(phase==='setup'||phase==='play')?null:$('#panel');
-  return r?Array.from(r.querySelectorAll('button')):[];
+  const r=navRoot();if(!r)return[];const l=Array.from(r.querySelectorAll('button'));
+  /* sur l'accueil : seulement ce qui se voit, et pas la croix qui retire un joueur (trop facile à déclencher par erreur) */
+  return phase==='setup'&&!paused?l.filter(e=>!e.disabled&&e.offsetParent!==null&&!e.classList.contains('del')):l;
 }
 function navFocus(i){
   const els=navEls();if(!els.length)return;
   navI=((i%els.length)+els.length)%els.length;
-  els.forEach((e,k)=>e.classList.toggle('foc',k===navI));
-  try{els[navI].scrollIntoView({block:'nearest'})}catch(e){}
+  const vu=phase!=='setup'||paused||navOn;   /* sur l'accueil, le cadre n'apparaît qu'une fois la manette utilisée */
+  els.forEach((e,k)=>e.classList.toggle('foc',vu&&k===navI));
+  if(vu)try{els[navI].scrollIntoView({block:'nearest'})}catch(e){}
 }
-function navInit(){const els=navEls(),k=els.findIndex(e=>e.hasAttribute('data-main'));navFocus(k<0?0:k)}
-function navStep(){
-  const any=q=>inp[0].p[q]||inp[1].p[q]||inp[2].p[q];
-  if(any('up')||any('left')){navFocus(navI-1);SFX.move()}
-  else if(any('down')||any('right')){navFocus(navI+1);SFX.move()}
-  else if(any('a')&&guard<=0){const els=navEls();if(els[navI]){audioInit();els[navI].click()}}
+function navInit(){const els=navEls();let k=els.findIndex(e=>e.hasAttribute('data-main'));if(k<0&&phase==='setup'&&!paused)k=els.findIndex(e=>e.parentNode&&e.parentNode.id==='free');navFocus(k<0?0:k)}
+/* le bouton le plus proche dans le sens de la croix ; s'il n'y en a pas, le suivant ou le précédent dans l'ordre de la page */
+function navMove(dir){
+  const els=navEls();if(!els.length)return;if(navI>=els.length)navI=0;
+  const a=els[navI].getBoundingClientRect(),ax=a.left+a.width/2;let best=-1;
+  if(dir==='left'||dir==='right'){let bd=1e9;els.forEach((e,k)=>{if(k===navI)return;const b=e.getBoundingClientRect(),dx=b.left+b.width/2-ax;
+      if(Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)<Math.min(a.height,b.height)*.5)return;   /* pas dans la même rangée */
+      if(dir==='right'?dx>2:dx<-2){const d=Math.abs(dx);if(d<bd){bd=d;best=k}}})}
+  else{let row=1e9;const c=[];els.forEach((e,k)=>{if(k===navI)return;const b=e.getBoundingClientRect(),gap=dir==='down'?b.top-a.bottom:a.top-b.bottom;if(gap<-2)return;c.push([k,gap,Math.abs(b.left+b.width/2-ax)]);if(gap<row)row=gap});
+    let bd=1e9;for(const q of c)if(q[1]<row+12&&q[2]<bd){bd=q[2];best=q[0]}}
+  navFocus(best>=0?best:navI+(dir==='right'||dir==='down'?1:-1));try{SFX.move()}catch(e){}
+}
+function navStep(dt){
+  const home=phase==='setup'&&!paused,P=q=>home?!!NP.p[q]:(inp[0].p[q]||inp[1].p[q]||inp[2].p[q]),S=q=>home?!!NP.s[q]:(inp[0][q]||inp[1][q]||inp[2][q]);
+  if(home){const els=navEls();if(navI>=els.length)navI=Math.max(0,els.length-1);
+    if(!navOn){if(BT.some(q=>q!=='start'&&NP.p[q])){navOn=true;navInit();navHold={q:NAVD.find(S)||'',t:.4};return}return}
+    if(els[navI]&&!els[navI].classList.contains('foc'))navFocus(navI)}   /* l'accueil se redessine : le cadre est reposé */
+  const d=NAVD.find(P);
+  if(d){navHold={q:d,t:.4};navMove(d);return}
+  if(navHold.q){if(!S(navHold.q))navHold.q='';else{navHold.t-=dt||0;if(navHold.t<=0){navHold.t=.13;navMove(navHold.q);return}}}
+  if(P('a')&&guard<=0){const els=navEls(),e=els[navI];if(!e)return;const cle=q=>q.id||(q.className.replace(/\s*\bfoc\b/,'')+'|'+q.textContent),n=els.length,key=cle(e);audioInit();e.click();
+    if(home&&phase==='setup'){const l2=navEls();if(l2.length!==n){const k=l2.findIndex(q=>cle(q)===key);if(k>=0)navI=k}navFocus(navI)}}
 }
 
 /* ---------- boucle ---------- */
 let lastT=0;
 function step(dt){
-  poll();
+  poll();padNav();
   if(guard>0)guard-=dt;
-  if(phase==='setup'){padStatus();return}
+  if(phase==='setup'){padStatus();navStep(dt);return}
   if(phase==='play'){
     if(inp[0].p.start||inp[1].p.start||inp[2].p.start){togglePause();return}
-    if(paused){navStep();return}
+    if(paused){navStep(dt);return}
     if(M.freeze>0){
       M.freeze-=dt;
       if(M.freeze<=0){
@@ -1084,7 +1114,7 @@ function step(dt){
     }else M.G.update(M,dt);
     return;
   }
-  navStep();
+  navStep(dt);
 }
 function render(){
   ctx.fillStyle='#0b0d1d';ctx.fillRect(0,0,W,H);
