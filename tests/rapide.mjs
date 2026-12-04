@@ -737,7 +737,7 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
       let n=0;for(;n<5000&&phase==='play';n++){if(M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60);if(n%20===0)render();const s=M.S;if(s&&s.p)for(const p of s.p)if(!isFinite(p.x)||!isFinite(p.y))bad++}
       poll=function(){};calme();return{n,bad,phase,score:M?M.score.join():'',j:ERRS.list().length}}});
   const u=await pg.evaluate(()=>{const o={},n=()=>document.querySelectorAll('#panelBody [data-act="T3"]').length;
-    showPick('tron');o.tron=n()===2;showPick('sumo');o.sumo=n()===2;showPick('golf');o.golf=n()===0;toSetup();return o});
+    showPick('tron');o.tron=n()===2;showPick('sumo');o.sumo=n()===2;showPick('volley');o.volley=n()===0;toSetup();return o});
   bilan.check('Traînées et Sumo : le troisième joueur se choisit sur l\'écran du jeu',Object.values(u).every(Boolean),JSON.stringify(u));
   const t=await pg.evaluate(()=>{const o={};startMatch({a:'p0',b:'p1',c:'p2',g:'tron'},true);calme();let s=M.S;
     o.depart=s.p.length===3&&s.p[2].x===34&&s.p[2].y===3&&s.p[2].dy===1&&M.score.join()==='0,0,0';
@@ -832,6 +832,69 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     let n=0;for(;n<5000&&phase==='play';n++){if(M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60);if(n%20===0)render();const s=M.S;if(s&&s.p)for(const p of s.p)if(!isFinite(p.x)||!isFinite(p.y))bad++}
     poll=function(){};return{n,bad,phase,score:M?M.score.join():'',j:ERRS.list().length}});
   bilan.check('Avions à trois : entrées au hasard pour trois joueurs',f.bad===0&&f.j===0&&(f.n===5000||f.phase==='result'),JSON.stringify(f));
+  bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
+{ // t. Mini-golf et Artillerie à trois
+  const P3=[{id:'p0',n:'Ana',on:true,lvl:0},{id:'p1',n:'Bob',on:true,lvl:0},{id:'p2',n:'Cléo',on:true,lvl:0}];
+  const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:P3,games:{},mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}})}});
+  await pg.evaluate(()=>{rafOff();poll=function(){};window.ARTNOBOX=1;
+    window.calme=()=>{for(let i=0;i<3;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}};
+    window.adv=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)}};
+    window.go=()=>{let n=0;while((M.freeze>0||M.pending)&&n++<900)adv(1);return M.S};
+    window.hasard=(g,N)=>{let seed=1234;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;let bad=0;startMatch({a:'p0',b:'p1',c:'p2',g},true);calme();
+      poll=function(){for(let i=0;i<3;i++){const I=inp[i];for(const q of BT){if(q==='start')continue;const v=rnd()<(q==='b'?.04:.25);I.p[q]=v&&!I[q];I[q]=v}I.a=I.x||I.b;I.p.a=I.p.x||I.p.b}};
+      let n=0;for(;n<N&&phase==='play';n++){if(M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60);if(n%20===0)render();const s=M.S,L=s&&(s.b||s.p);if(L)for(const p of L)if(!isFinite(p.x)||!isFinite(p.y))bad++}
+      poll=function(){};calme();return{n,bad,phase,score:M?M.score.join():'',j:ERRS.list().length}}});
+  const u=await pg.evaluate(()=>{const o={},n=()=>document.querySelectorAll('#panelBody [data-act="T3"]').length,tx=()=>document.querySelector('#panelBody').textContent;
+    showPick('golf');o.golf=n()===2;document.querySelector('#panelBody [data-act="T3"][data-v="p2"]').click();o.noteGolf=/premier dans le trou/.test(tx());
+    showPick('artil');o.artil=n()===2;document.querySelector('#panelBody [data-act="T3"][data-v="p2"]').click();o.noteArtil=/dernier char debout/.test(tx());toSetup();return o});
+  bilan.check('Mini-golf et Artillerie : le troisième joueur se choisit sur l\'écran du jeu, avec sa règle',Object.values(u).every(Boolean),JSON.stringify(u));
+  const g=await pg.evaluate(()=>{const o={},FX=30,FY=PY+30,GC=10,GW=90,GH=43,BR=9;startMatch({a:'p0',b:'p1',c:'p2',g:'golf'},true);calme();
+    /* sur tous les trous : trois balles, écartées, posées sur le terrain */
+    let mauvais=[];for(let h=0;h<18;h++){if(h)M.G.reset(M);const s=M.S,B=s.b,H=s.H,sol=q=>{const i=Math.floor((q.x-FX)/GC),j=Math.floor((q.y-FY)/GC);return i>=0&&j>=0&&i<GW&&j<GH&&H.fd[j*GW+i]<1e6};
+      const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);if(B.length!==3||!B.every(sol)||d(B[0],B[1])<2*BR||d(B[0],B[2])<2*BR||d(B[1],B[2])<2*BR)mauvais.push(H.n)}o.departs=mauvais.length===0;if(mauvais.length)o.m=!mauvais.join();
+    M.G.reset(M);let s=go();const H=s.H;
+    /* le troisième vise et frappe */
+    const a0=s.b[2].a;for(let k=0;k<10;k++){inp[2].right=true;adv(1)}calme();o.vise=s.b[2].a!==a0&&s.b[0].a===s.b[0].a;for(let k=0;k<25;k++){inp[2].x=true;inp[2].p.x=k===0;adv(1)}calme();adv(3);o.frappe=s.b[2].n===1&&s.b[0].n===0&&s.b[1].n===0;render();
+    /* deux balles qui se cognent, quel que soit leur numéro */
+    adv(240);const A=s.b[0],C=s.b[2];C.st=1;C.air=0;C.x=A.x-30;C.y=A.y;C.vx=260;C.vy=0;adv(12);o.choc=A.st===1||Math.hypot(A.vx,A.vy)>1||A.n===0&&(A.x!==A.lr[0]);
+    /* le gel fige les deux autres */
+    adv(300);s.b.forEach(q=>{q.frz=0});s.bn=[{x:s.b[0].x,y:s.b[0].y,k:1,on:true}];adv(1);o.gel=s.b[1].frz>0&&s.b[2].frz>0&&!(s.b[0].frz>0);
+    /* temps écoulé : le plus près du trou */
+    s.b.forEach(q=>{q.st=0;q.vx=q.vy=0});const B1=s.b[1];B1.x=H.hole[0]-26;B1.y=H.hole[1];s.t=59.99;adv(2);o.pres=s.win===1&&/Bob est au plus près/.test(s.msg);adv(10);o.pointPres=M.score.join()==='0,1,0';
+    /* le premier dans le trou marque */
+    adv(30);s=go();const B2=s.b[2];B2.x=s.H.hole[0]-3;B2.y=s.H.hole[1];B2.vx=20;B2.vy=0;B2.st=1;adv(4);o.trou=s.win===2&&B2.st===3;adv(80);o.point=M.score.join()==='0,1,1'&&/Point pour Cléo/.test(M.msg);render();
+    for(let k=0;k<4&&phase==='play'&&!M.done;k++){adv(30);s=go();const q=s.b[2];q.x=s.H.hole[0]-3;q.y=s.H.hole[1];q.vx=20;q.vy=0;q.st=1;adv(90)}
+    let n=0;while(phase==='play'&&n++<600)adv(1);const t2=document.querySelector('#panelBody').textContent;o.fin=phase==='result'&&/Mini-golf à trois/.test(t2)&&/Cléo gagne/.test(t2)&&/Ana 0 · Bob 1 · Cléo 3/.test(t2);o.t2=o.fin||t2.slice(0,140);
+    /* un duel de Mini-golf redevient un duel */
+    startMatch({a:'p0',b:'p1',g:'golf'},true);s=go();o.duel=M.c===null&&s.b.length===2&&Math.abs(Math.abs(s.b[0].y-s.b[1].y)-28)<1;render();return o});
+  bilan.check('Mini-golf à trois : départs sur tous les trous, troisième entrée, chocs, gel, au plus près, premier dans le trou, fin de match, retour au duel',Object.values(g).every(Boolean)&&errs.length===0,JSON.stringify(g)+(errs[0]||''));
+  const f1=await pg.evaluate(()=>hasard('golf',5000));
+  bilan.check('Mini-golf à trois : entrées au hasard pour trois joueurs',f1.bad===0&&f1.j===0&&(f1.n===5000||f1.phase==='result'),JSON.stringify(f1));
+  const a=await pg.evaluate(()=>{const o={},tour=()=>{const s=M.S;s.ph='boom';s.pt=0;adv(2);return s.turn};
+    /* les huit terrains : trois chars, le troisième entre les deux autres, chacun tourné vers le plus proche */
+    let gardes=0,mauvais=[];for(let k=0;k<8;k++){window.ARTTPL=k;startMatch({a:'p0',b:'p1',c:'p2',g:'artil'},true);const s=M.S,P=s.p;if(s.tp===k)gardes++;
+      const pres=i=>{let b=null;P.forEach((q,j)=>{if(j!==i&&(!b||Math.abs(q.x-P[i].x)<Math.abs(b.x-P[i].x)))b=q});return b};
+      if(P.length!==3||!(P[0].x<P[2].x&&P[2].x<P[1].x)||Math.min(P[2].x-P[0].x,P[1].x-P[2].x)<250||!P.every((q,i)=>q.hp===100&&q.dir===Math.sign(pres(i).x-q.x))||!P.every(q=>isFinite(q.y)))mauvais.push(k)}
+    o.terrains=mauvais.length===0&&gardes>=6;o.m=mauvais.join()+'/'+gardes;window.ARTTPL=0;
+    startMatch({a:'p0',b:'p1',c:'p2',g:'artil'},true);calme();let s=go();
+    /* chacun son tour, dans l'ordre */
+    const t0=s.turn,t1=tour(),t2=tour(),t3=tour();o.ordre=t1===(t0+1)%3&&t2===(t0+2)%3&&t3===t0;
+    /* seul celui dont c'est le tour règle son canon, et son tir part */
+    let i=s.turn,j=(i+1)%3;const aj=s.p[j].a,ai=s.p[i].a;for(let k=0;k<20;k++){inp[j].up=true;inp[i].up=true;adv(1)}calme();o.canon=s.p[i].a>ai&&s.p[j].a===aj;render();
+    for(let k=0;k<30;k++){inp[i].x=true;inp[i].p.x=k===0;adv(1)}calme();adv(2);o.tir=s.ph==='fly'||s.sh.length>0||s.n.shots===1;let n=0;while(s.ph!=='aim'&&n++<1500&&!M.pending)adv(1);o.suivant=M.pending||s.turn===(i+1)%3;
+    /* un char détruit : la manche continue et son tour saute. Deux détruits : le dernier debout marque. */
+    startMatch({a:'p0',b:'p1',c:'p2',g:'artil'},true);calme();s=go();i=s.turn;const mort=(i+1)%3,reste=(i+2)%3;s.p[mort].hp=0;adv(3);o.continue=s.ph==='aim'&&!M.pending&&M.score.join()==='0,0,0';o.saute=tour()===reste&&tour()===i;render();
+    s.p[i].hp=0;adv(2);tour();adv(3);o.point=M.score[reste]===1&&M.score.reduce((x,y)=>x+y)===1&&M.pending;o.msg=M.msg;
+    /* tous détruits : égalité */
+    adv(60);s=go();const sc=M.score.join();s.p.forEach(q=>{q.hp=0});adv(2);s.ph='boom';s.pt=0;adv(3);o.egalite=M.score.join()===sc&&/galité/.test(M.msg);
+    /* fin de match */
+    for(let k=0;k<4&&phase==='play'&&!M.done;k++){adv(60);s=go();s.p.forEach((q,x)=>{if(x!==reste)q.hp=0});adv(2);s.ph='boom';s.pt=0;adv(3)}
+    n=0;while(phase==='play'&&n++<900)adv(1);const tx=document.querySelector('#panelBody').textContent;o.fin=phase==='result'&&/Artillerie à trois/.test(tx)&&new RegExp(['Ana','Bob','Cléo'][reste]+' gagne').test(tx);o.tx=o.fin||tx.slice(0,140);
+    /* un duel d'Artillerie redevient un duel */
+    startMatch({a:'p0',b:'p1',g:'artil'},true);calme();s=go();o.duel=M.c===null&&s.p.length===2&&M.score.length===2;const d0=s.turn;o.duelTour=tour()===1-d0;s.p[1].hp=0;adv(3);s.ph='boom';s.pt=0;adv(3);o.duelPoint=M.score.join()==='1,0';render();window.ARTTPL=null;return o});
+  bilan.check('Artillerie à trois : huit terrains, tours dans l\'ordre, tir, un char détruit ne finit pas la manche, dernier debout, égalité, fin de match, retour au duel',Object.values(a).every(Boolean)&&errs.length===0,JSON.stringify(a)+(errs[0]||''));
+  const f2=await pg.evaluate(()=>hasard('artil',6000));
+  bilan.check('Artillerie à trois : entrées au hasard pour trois joueurs',f2.bad===0&&f2.j===0&&(f2.n===6000||f2.phase==='result'),JSON.stringify(f2));
   bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
 // g. records abîmés : ils sont écartés, le jeu démarre
 for(const [nom,val] of[['illisibles','{'],['en liste','[1,2]'],['au mauvais format','{"fete":7,"x":{"duo":{"s":"beaucoup"}}}'],['négatifs','{"fete":{"duo":{"s":-5,"n":"A"},"solo":{"s":120,"n":"B"}}}']]){
