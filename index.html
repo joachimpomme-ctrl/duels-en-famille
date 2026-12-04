@@ -131,7 +131,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 /* Chargé en premier, dans son propre bloc : il reste debout même si la suite casse.
    Il tient le numéro de version, le journal des erreurs et l'écran de secours si le jeu ne démarre pas.
    Le reste du code est découpé en blocs : un module qui échoue au chargement n'emporte plus les suivants. */
-const VERSION='4 déc. 2026, lot 16';
+const VERSION='4 déc. 2026, lot 17';
 const ERRS=(function(){
   const KEY='duels_erreurs',MAX=30,o={boot:false,core:false,init:0,on:null,t0:Date.now()};let L=[],wr=0,late=0;
   try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))L=v.filter(e=>e&&typeof e==='object'&&typeof e.m==='string'&&typeof e.t==='number').slice(-MAX)}catch(e){}
@@ -914,6 +914,8 @@ function renderPick(keep){
     (F.b===CPU?'<button data-act="lvl">Niveau de l\'ordi : '+CPUL[cfg.cpu]+'</button>':'')+'</div>'+
     (reste.length?'<h2>Troisième joueur</h2><div class="chips">'+chips('T3',reste,F.c)+'<button data-act="T3" data-v=""'+(F.c?'':' class="sel"')+'>Personne</button></div>'+
       (F.c?'<p class="note">À trois, c\'est chacun pour soi : le dernier debout marque le point. '+esc(nm(F.c))+' joue avec la troisième manette, ou au clavier : U, H, J, K pour bouger, Y et I pour les boutons.</p>':''):'')+
+    (G.circuits?'<h2>Circuit</h2><div class="chips"><button data-act="CK" data-v=""'+(F.ck==null?' class="sel"':'')+'>Au hasard</button>'+G.circuits.map((n,k)=>'<button data-act="CK" data-v="'+k+'"'+(F.ck===k?' class="sel"':'')+'>'+esc(n)+'</button>').join('')+'</div>'+
+      '<p class="note">'+(F.ck==null?'Au hasard : un circuit différent à chaque course.':'Toutes les courses du match se jouent sur ce circuit.')+'</p>':'')+
     '<div class="actions"><button class="big" data-act="play" data-main>Jouer</button><button data-act="menu">Menu principal</button></div>',keep);
 }
 
@@ -967,6 +969,7 @@ $('#panelBody').addEventListener('click',e=>{
     if(F.a===v){const alt=old!==CPU?old:pickList().find(x=>x!==v);if(alt)F.a=alt;else F.b=CPU}
     F.t={};renderPick(true)}
   else if(a==='T3'){F.c=v||null;F.t={};renderPick(true)}
+  else if(a==='CK'){F.ck=v===''?null:+v;renderPick(true)}
 });
 function toSetup(){phase='setup';M=null;paused=false;renderSetup();show('setup')}
 function togglePause(){
@@ -1923,6 +1926,8 @@ function itemIcon(k,x,y,r){ctx.save();ctx.translate(x,y);
     else{s.flash=.4;fnoise(.5,.2,4000,200);tone(80,.5,'sawtooth',.1,0,40);for(const o of s.c)if(o!==c&&o.star<=0){if(o.sh>0)o.sh=0;else{o.slow=3;o.bt=0}}}}
   const G=GAMES.race;
   G.name='Course';G.to=2;
+  /* lot 17 : choix du circuit */
+  G.circuits=DEFS.map(d=>TH[d.th].name);   /* proposés sur l'écran du jeu libre */
   G.rule='Course en vue pilote, cinq parcours, deux tours, six karts sur la piste. Avant le départ, chaque joueur choisit le sien : Puce, Comète ou Rhino. Sur chaque parcours, la route se sépare en deux : un bras court et sinueux, un bras long et rapide. Un portique l\'annonce, place-toi à gauche ou à droite pour choisir. Chaque parcours a aussi son piège : vent, raccourcis de terre, nuit, verglas, canons à confettis. Le kart accélère tout seul. Gauche et droite pour tourner, bas pour freiner. Second bouton maintenu en entrant dans un virage : dérapage. Le kart glisse vers l\'intérieur, tu doses avec la croix, et tu gagnes un mini-turbo en relâchant après les étincelles. Bouton principal : utiliser l\'objet ramassé dans une caisse, une fois la roulette arrêtée. Avec bas, la fusée et le boulet partent vers l\'arrière ; avec haut, la bombe et l\'huile sont lancées devant. Fusée : elle suit le kart le plus proche. Boulet : il file tout droit et rebondit sur les bords. Bombe : elle saute au contact ou après deux secondes et demie, et souffle toute la largeur de la route. Missile chasseur : il remonte la piste jusqu\'au premier. Sur les parcours : des rivières à sauter au tremplin, des ponts étroits sans barrière, des tunnels, et des bosses où le kart décolle. Tomber à l\'eau coûte une bonne seconde. Les flèches orange et les tremplins donnent de la vitesse, et un appui sur le second bouton en plein saut fait une figure qui rapporte un turbo. Chaque pièce ramassée augmente ta vitesse de pointe. Rester juste derrière un kart déclenche l\'aspiration. Évite les obstacles sur la route. Second bouton pile au départ : départ canon. À deux, l\'écran est coupé en deux : joueur de gauche en haut, joueur de droite en bas.';
   G.bot=()=>({});
   function ktSelU(m,dt){const S=m.sel;S.t+=dt;
@@ -1951,8 +1956,9 @@ function itemIcon(k,x,y,r){ctx.save();ctx.translate(x,y);
     text(S.ok[0]&&S.ok[1]?'En piste !':'Gauche et droite pour choisir, un bouton pour valider, bas pour changer d\'avis',W/2,H-16,14,'#9fb0d6')}
   G.reset=function(m){if(!m.pv&&!m.sel){m.sel={c:[defKt(m.a),defKt(m.b)],ok:[false,m.b===CPU],t:0,done:0};return}if(m.sel)return;
     const s=m.S;for(const k in s)delete s[k];PT.length=0;
-    if(m.rd==null){m.rd=0;m.tk0=Math.random()*DEFS.length|0}
-    const T=s.T=track((m.tk0+m.rd)%DEFS.length),L=T.L;m.rd++;s.nh=m.b===CPU?1:2;
+    /* en jeu libre, un circuit choisi sert pour toutes les courses du match ; sinon on part d'un circuit au hasard et on tourne */
+    if(m.rd==null){m.rd=0;const ck=m.free&&F&&F.g==='race'&&Number.isInteger(F.ck)&&F.ck>=0&&F.ck<DEFS.length?F.ck:null;m.tkf=ck!=null;m.tk0=m.tkf?ck:Math.random()*DEFS.length|0}
+    const T=s.T=track(m.tkf?m.tk0:(m.tk0+m.rd)%DEFS.length),L=T.L;m.rd++;s.nh=m.b===CPU?1:2;
     const slot=[4,5,0,1,2,3];
     s.c=slot.map((sl,i)=>({i,z:L-(340+sl*400),x:sl%2?.42:-.42,sp:0,lap:-1,pg:0,rk:sl,it:null,bt:0,sh:0,slow:0,spin:0,dr:0,dd:0,hy:0,vy:0,st:0,sky:0,
       coin:0,slip:0,star:0,sv:0,trk:0,trkd:false,ramped:false,rs:false,hum:i<s.nh,ai:i>=s.nh,tx:sl%2?.42:-.42,ut:Math.random()*2,k:1,pk:.97+Math.random()*.06,bump:0,note:null,fin:false,inc:0,gi:0,wb:0,cg:0,oc:false,oi:false,ow:false,roll:0,rit:null,nit:0,fall:0,inv:0,hfx:0,ccd:0,ud:0,incF:false,incS:false}));

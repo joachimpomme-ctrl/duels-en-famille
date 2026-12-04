@@ -243,6 +243,27 @@ bilan.titre('7. Course : embranchements');
       st.fini=!!s.res;st.nan=s.c.some(c=>!isFinite(c.x)||!isFinite(c.z)||!isFinite(c.sp)||!isFinite(c.bz));return st},r);
     bilan.check('course complète sur le circuit '+(r+1),o.fini&&!o.nan&&o.recul===0&&o.bloque===0&&o.pris[0]>=o.forks*2-1&&o.pris[1]===0&&o.ordi>0,JSON.stringify(o))}
   bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
+  { // choix du circuit en jeu libre
+    const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:[{id:'p0',n:'Ana',on:true,lvl:0},{id:'p1',n:'Bob',on:true,lvl:0}],games:{},mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}})}});
+    const c=await pg.evaluate(()=>{rafOff();poll=function(){};const o={},G=GAMES.race,q=s=>document.querySelector('#panelBody '+s),ck=()=>[...document.querySelectorAll('#panelBody [data-act="CK"]')],tx=()=>document.querySelector('#panelBody').textContent;
+      const calme=()=>{for(let i=0;i<2;i++)for(const k of BT){inp[i][k]=false;inp[i].p[k]=false}},adv=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)}};
+      const karts=()=>{calme();adv(40);for(let i=0;i<2;i++){inp[i].p.a=true;inp[i].a=true}adv(1);calme();adv(60);return!M.sel&&!!M.S.T};
+      /* l'écran : six boutons pour la Course seulement, « Au hasard » par défaut */
+      showPick('boum');o.ailleurs=ck().length===0;showPick('race');o.six=ck().length===6&&F.ck==null&&ck()[0].classList.contains('sel')&&/différent à chaque course/.test(tx());
+      o.noms=G.circuits.length===5&&ck().slice(1).map(b=>b.textContent).join('|')===G.circuits.join('|');
+      q('[data-act="CK"][data-v="3"]').click();o.choisi=F.ck===3&&q('[data-act="CK"][data-v="3"]').classList.contains('sel')&&!ck()[0].classList.contains('sel')&&/sur ce circuit/.test(tx());
+      q('[data-act="R"][data-v="'+CPU+'"]').click();o.ordi=ck().length===6&&F.ck===3;q('[data-act="R"][data-v="p1"]').click();
+      /* le circuit choisi sert pour toutes les courses du match, et pour la revanche */
+      q('[data-act="play"]').click();o.lance=phase==='play'&&M.free&&karts();o.un=M.S.T===G.trk(3);G.reset(M);o.deux=M.S.T===G.trk(3);G.reset(M);o.trois=M.S.T===G.trk(3);
+      startMatch({a:F.a,b:F.b,g:F.g},true);karts();o.revanche=M.S.T===G.trk(3);
+      /* au hasard : on tourne d'une course à l'autre, comme avant */
+      showPick('race',true);o.garde=F.ck===3;q('[data-act="CK"][data-v=""]').click();o.hasard=F.ck===null;q('[data-act="play"]').click();karts();
+      const k0=M.tk0;o.tourne=!M.tkf&&M.S.T===G.trk(k0);G.reset(M);o.suivant=M.S.T===G.trk((k0+1)%5);
+      /* un duel de tournoi ou une valeur abîmée ne suivent pas le choix */
+      F.ck=2;startMatch({a:'p0',b:'p1',g:'race'},false);karts();o.duel=M.tkf===false;
+      F.ck=9;startMatch({a:'p0',b:'p1',g:'race'},true);karts();o.abime=M.tkf===false&&M.tk0>=0&&M.tk0<5;toSetup();return o});
+    bilan.check('choix du circuit en jeu libre : six boutons, circuit gardé pour tout le match et la revanche, au hasard comme avant, duels inchangés',Object.values(c).every(Boolean)&&errs.length===0,JSON.stringify(c)+(errs[0]||''));
+    bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
 }
 
 // ---------- 8. cuisine : on joue dans la même équipe, ou seul ----------
