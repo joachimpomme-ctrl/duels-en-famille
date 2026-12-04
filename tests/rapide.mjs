@@ -664,6 +664,68 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     poll=pl;return{n,bad,phase,score:M?M.score.join():'',j:ERRS.list().length}});
   bilan.check('Boum à trois : entrées au hasard pour trois joueurs',f.bad===0&&f.j===0&&(f.n===6000||f.phase==='result'),JSON.stringify(f));
   bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
+{ // r. Traînées et Sumo à trois : chacun pour soi, le dernier en piste marque
+  const P3=[{id:'p0',n:'Ana',on:true,lvl:0},{id:'p1',n:'Bob',on:true,lvl:0},{id:'p2',n:'Cléo',on:true,lvl:0}];
+  const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:P3,games:{},mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}})}});
+  await pg.evaluate(()=>{rafOff();window.pl0=poll;poll=function(){};
+    window.calme=()=>{for(let i=0;i<3;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}};
+    window.adv=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)}};
+    window.go=()=>{let n=0;while((M.freeze>0||M.pending)&&n++<900)adv(1);return M.S};
+    window.hasard=(g,pret)=>{let seed=977;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;let bad=0;
+      startMatch({a:'p0',b:'p1',c:'p2',g},true);calme();if(pret)pret();
+      poll=function(){for(let i=0;i<3;i++){const I=inp[i];for(const q of BT){if(q==='start')continue;const v=rnd()<(q==='x'||q==='b'?.08:.28);I.p[q]=v&&!I[q];I[q]=v}I.a=I.x||I.b;I.p.a=I.p.x||I.p.b}};
+      let n=0;for(;n<5000&&phase==='play';n++){if(M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60);if(n%20===0)render();const s=M.S;if(s&&s.p)for(const p of s.p)if(!isFinite(p.x)||!isFinite(p.y))bad++}
+      poll=function(){};calme();return{n,bad,phase,score:M?M.score.join():'',j:ERRS.list().length}}});
+  const u=await pg.evaluate(()=>{const o={},n=()=>document.querySelectorAll('#panelBody [data-act="T3"]').length;
+    showPick('tron');o.tron=n()===2;showPick('sumo');o.sumo=n()===2;showPick('golf');o.golf=n()===0;toSetup();return o});
+  bilan.check('Traînées et Sumo : le troisième joueur se choisit sur l\'écran du jeu',Object.values(u).every(Boolean),JSON.stringify(u));
+  const t=await pg.evaluate(()=>{const o={};startMatch({a:'p0',b:'p1',c:'p2',g:'tron'},true);calme();let s=M.S;
+    o.depart=s.p.length===3&&s.p[2].x===34&&s.p[2].y===3&&s.p[2].dy===1&&M.score.join()==='0,0,0';
+    s=go();adv(6);o.trace=s.tl[2].length>0&&s.tl[2].every(z=>s.g[z]===6)&&s.g.includes(1)&&s.g.includes(2);
+    inp[2].p.left=true;inp[2].left=true;adv(1);calme();adv(8);o.tourne=s.p[2].dx===-1&&s.p[2].dy===0;render();
+    /* un mort : la manche continue, sa traînée s'efface. Deux morts : le dernier en piste marque. */
+    M.G.die(s,[false,false,true]);o.continue=!M.pending&&M.score.join()==='0,0,0'&&s.dead[2]===true;const x0=s.p[0].x,x2=s.p[2].x;adv(6);o.suite=s.p[0].x!==x0&&s.p[2].x===x2;
+    for(let k=0;k<90;k++){PDT=1/60;render()}o.efface=s.tl[2].length===0&&!s.g.includes(6)&&!M.pending;
+    M.G.die(s,[true,false,false]);o.point=M.score.join()==='0,1,0'&&/Point pour Bob/.test(M.msg);
+    /* sans y toucher, les deux premiers se rentrent dedans : le troisième marque */
+    s=go();o.manche=s.p.length===3&&!s.dead;let n=0;while(!M.pending&&n++<400)adv(1);o.face=!!s.dead&&s.dead.join()==='true,true,false'&&M.score.join()==='0,1,1'&&/Point pour Cléo/.test(M.msg);
+    /* tous en même temps : égalité, on rejoue */
+    s=go();M.G.die(s,[true,true,true]);o.egalite=M.score.join()==='0,1,1'&&/galité/.test(M.msg);
+    /* un duel de Traînées redevient un duel */
+    startMatch({a:'p0',b:'p1',g:'tron'},true);calme();s=go();adv(4);o.duel=M.c===null&&M.score.length===2&&s.p.length===2&&!s.g.includes(6);M.G.die(s,[false,true]);o.duelPoint=M.score.join()==='1,0';render();return o});
+  bilan.check('Traînées à trois : départ, troisième entrée, un mort ne finit pas la manche, dernier en piste, égalité, retour au duel',Object.values(t).every(Boolean)&&errs.length===0,JSON.stringify(t)+(errs[0]||''));
+  const f1=await pg.evaluate(()=>hasard('tron'));
+  bilan.check('Traînées à trois : entrées au hasard pour trois joueurs',f1.bad===0&&f1.j===0&&(f1.n===5000||f1.phase==='result'),JSON.stringify(f1));
+  const v=await pg.evaluate(()=>{const o={},CX=W/2,CY=PY+PH/2;startMatch({a:'p0',b:'p1',c:'p2',g:'sumo'},true);calme();adv(40);const to=M.to;
+    /* choix du lutteur : trois curseurs, on attend les trois */
+    o.sel=!!M.sel&&M.sel.c.length===3&&M.sel.ok.length===3;const c0=M.sel.c[2];inp[2].p.left=true;inp[2].left=true;adv(1);calme();adv(2);const ch=M.sel.c[2];o.curseur=ch!==c0;render();
+    for(const i of [0,1]){inp[i].p.a=true;inp[i].a=true}adv(1);calme();adv(60);o.attend=!!M.sel;
+    inp[2].p.a=true;inp[2].a=true;adv(1);calme();adv(60);o.choix=!M.sel&&M.sb.length===3&&M.sb[2]===ch&&pById('p2').sb===ch;
+    let s=go();const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),place=()=>{[[-100,22],[100,22],[0,-42]].forEach((q,i)=>{const p=s.p[i];p.x=CX+q[0];p.y=CY+q[1];p.vx=p.vy=0;p.st=0;p.dmg=0;p.slow=0})};
+    o.trois=s.p.length===3&&s.sc.length===3&&d(s.p[0],s.p[1])>150&&d(s.p[0],s.p[2])>100&&d(s.p[1],s.p[2])>100;
+    const x2=s.p[2].x;for(let k=0;k<30;k++){inp[2].right=true;adv(1)}calme();o.bouge=s.p[2].x>x2+10;
+    /* deux lutteurs l'un sur l'autre s'écartent, quel que soit leur numéro */
+    place();s.p[2].x=s.p[0].x+8;s.p[2].y=s.p[0].y;adv(4);o.ecarte=d(s.p[0],s.p[2])>30;
+    /* l'onde et le sel touchent les deux autres */
+    place();s.it={x:s.p[2].x,y:s.p[2].y,k:'ond',t:1};adv(1);o.onde=s.it===null&&s.p[0].st>0&&s.p[1].st>0&&!(s.p[2].st>0);
+    place();s.it={x:s.p[0].x,y:s.p[0].y,k:'sel',t:1};adv(1);o.sel2=s.p[1].slow>0&&s.p[2].slow>0&&!(s.p[0].slow>0);render();
+    /* un sorti : la manche continue. Deux sortis : le dernier dans l'anneau marque. */
+    place();s.p[0].x=CX-260;adv(3);o.sorti=s.p[0].out===1&&M.score.join()==='0,0,0'&&!M.pending;place();adv(40);o.continue=!M.pending&&s.p[0].out===1;render();
+    s.p[1].x=CX+260;adv(3);o.point=M.score.join()==='0,0,1'&&!!s.ko&&s.ko.w===2&&/Point pour Cléo/.test(M.msg);render();
+    adv(60);s=go();o.manche=s.p.length===3&&s.p.every(p=>!p.out)&&!s.ko;
+    /* tous dehors en même temps : égalité */
+    s.p.forEach((p,i)=>{p.x=CX+260;p.y=CY-60+i*60});adv(3);o.egalite=M.score.join()==='0,0,1'&&/galité/.test(M.msg);
+    /* le troisième va au bout du match */
+    for(let k=0;k<to+2&&phase==='play'&&!M.done;k++){adv(60);s=go();s.p[0].x=CX-260;s.p[1].x=CX+260;adv(3)}
+    let n=0;while(phase==='play'&&n++<600)adv(1);const tx=document.querySelector('#panelBody').textContent;
+    o.fin=phase==='result'&&/Sumo à trois/.test(tx)&&/Cléo gagne/.test(tx)&&new RegExp('Ana 0 · Bob 0 · Cléo '+to).test(tx)&&F.t.p2>=1;o.tx=o.fin||tx.slice(0,160);
+    /* un duel de Sumo redevient un duel */
+    startMatch({a:'p0',b:'p1',g:'sumo'},true);calme();adv(40);o.duelSel=!!M.sel&&M.sel.c.length===2;for(const i of [0,1]){inp[i].p.a=true;inp[i].a=true}adv(1);calme();adv(60);s=go();
+    o.duel=M.c===null&&s.p.length===2&&s.sc.length===2&&Math.abs(s.p[0].x-(CX-80))<1&&Math.abs(s.p[1].x-(CX+80))<1&&Math.abs(s.p[0].y-CY)<1;s.p[1].x=CX+260;adv(3);o.duelPoint=M.score.join()==='1,0'&&s.ko.w===0;render();return o});
+  bilan.check('Sumo à trois : choix à trois, collisions, pouvoirs, un sorti ne finit pas la manche, dernier dans l\'anneau, égalité, fin de match, retour au duel',Object.values(v).every(Boolean)&&errs.length===0,JSON.stringify(v)+(errs[0]||''));
+  const f2=await pg.evaluate(()=>hasard('sumo',()=>{adv(40);for(let i=0;i<3;i++){inp[i].p.a=true;inp[i].a=true}adv(1);calme();adv(60)}));
+  bilan.check('Sumo à trois : entrées au hasard pour trois joueurs',f2.bad===0&&f2.j===0&&(f2.n===5000||f2.phase==='result'),JSON.stringify(f2));
+  bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
 // g. records abîmés : ils sont écartés, le jeu démarre
 for(const [nom,val] of[['illisibles','{'],['en liste','[1,2]'],['au mauvais format','{"fete":7,"x":{"duo":{"s":"beaucoup"}}}'],['négatifs','{"fete":{"duo":{"s":-5,"n":"A"},"solo":{"s":120,"n":"B"}}}']]){
   const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':reglages(),duels_cuisine:val}});
