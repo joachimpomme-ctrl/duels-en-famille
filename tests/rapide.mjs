@@ -326,11 +326,11 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
   // b. le choix des cuisiniers, en solo puis à deux
   await pg.click('#teamgo');await pg.waitForTimeout(200);await libre(pg);
   bilan.check('écran de choix des cuisiniers',await pg.evaluate(()=>phase==='pick'&&/Cuisinier de gauche/.test(document.querySelector('#panelBody').textContent)));
-  await pg.click('#panelBody [data-act="tR"][data-v="__seul"]');await pg.click('#panelBody [data-act="tplay"]');await attendJeu(pg);
+  await pg.evaluate(q=>document.querySelector(q).click(),'#panelBody [data-act="tR"][data-v="__seul"]');await pg.click('#panelBody [data-act="tplay"]');await attendJeu(pg);
   const solo=await pg.evaluate(()=>{const s=M.S;return{solo:s.solo,n:s.ck.length,cpu:M.b===CPU,passe:s.T.every(t=>t.k!=='='),zones:new Set([...s.reg].filter(r=>r>=0)).size}});
   bilan.check('solo : un seul cuisinier, une cuisine d\'un seul tenant',solo.solo&&solo.n===1&&solo.cpu&&solo.passe&&solo.zones===1&&await vivant(pg,300),JSON.stringify(solo));
   await pg.evaluate(()=>toSetup());await pg.click('#teamgo');await pg.waitForTimeout(200);
-  await pg.click('#panelBody [data-act="tR"][data-v="p1"]');await pg.click('#panelBody [data-act="tplay"]');await attendJeu(pg);
+  await pg.evaluate(q=>document.querySelector(q).click(),'#panelBody [data-act="tR"][data-v="p1"]');await pg.click('#panelBody [data-act="tplay"]');await attendJeu(pg);
   const duo=await pg.evaluate(()=>{const s=M.S;return{solo:s.solo,n:s.ck.length,b:M.b,passe:s.T.filter(t=>t.k==='=').length,zones:new Set([...s.reg].filter(r=>r>=0)).size}});
   bilan.check('à deux : deux cuisiniers, un comptoir entre eux',!duo.solo&&duo.n===2&&duo.b==='p1'&&duo.passe>=3&&duo.zones===2&&await vivant(pg,300),JSON.stringify(duo));
   // c. les règles : cuisson, brûlé, client qui part
@@ -392,7 +392,7 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
   const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':reglages()}});
   await pg.click('#teamgo');await pg.waitForTimeout(150);await libre(pg);
   const nb=await pg.evaluate(()=>document.querySelectorAll('#panelBody [data-act="tLieu"]').length);
-  await pg.click('#panelBody [data-act="tLieu"][data-v="1"]');await pg.waitForTimeout(100);await pg.click('#panelBody [data-act="tR"][data-v="__seul"]');await pg.click('#panelBody [data-act="tplay"]');await attendJeu(pg);
+  await pg.click('#panelBody [data-act="tLieu"][data-v="1"]');await pg.waitForTimeout(100);await pg.evaluate(q=>document.querySelector(q).click(),'#panelBody [data-act="tR"][data-v="__seul"]');await pg.click('#panelBody [data-act="tplay"]');await attendJeu(pg);
   bilan.check('choix du lieu : cinq lieux, le bistrot se lance',nb===5&&await pg.evaluate(()=>M.S.L.id==='bistrot'&&M.S.solo&&!!M.S.T.find(t=>t.it==='ext')));
   await pg.evaluate(()=>{passe();rafOff()});await pg.waitForTimeout(100);
   bilan.check('le décor est à la bonne échelle',await pg.evaluate(()=>{M.freeze=0;render();const {TS,GX,GY}=GAMES.cuisine.geo,px=(x,y)=>{const q=ctx.getImageData(Math.round(x*2),Math.round(y*2),1,1).data;return q[0]+q[1]+q[2]};
@@ -652,13 +652,13 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
   /* l'écran des cuisiniers : le troisième n'est proposé qu'avec deux joueurs déjà en cuisine */
   await pg.click('#teamgo');await pg.waitForTimeout(250);
   const u0=await pg.evaluate(()=>({tC:document.querySelectorAll('#panelBody [data-act="tC"]').length,txt:document.querySelector('#panelBody').textContent}));
-  await pg.click('#panelBody [data-act="tC"][data-v="p2"]');await pg.waitForTimeout(150);
+  await pg.evaluate(q=>document.querySelector(q).click(),'#panelBody [data-act="tC"][data-v="p2"]');await pg.waitForTimeout(150);
   const u1=await pg.evaluate(()=>({sel:!!document.querySelector('#panelBody [data-act="tC"][data-v="p2"].sel'),txt:document.querySelector('#panelBody').textContent,c:GAMES.cuisine.car.tm.c}));
-  await pg.click('#panelBody [data-act="tR"][data-v="'+await pg.evaluate(()=>CPU)+'"]');await pg.waitForTimeout(150);
+  await pg.evaluate(q=>document.querySelector(q).click(),'#panelBody [data-act="tR"][data-v="'+await pg.evaluate(()=>CPU)+'"]');await pg.waitForTimeout(150);
   const u2=await pg.evaluate(()=>({tC:document.querySelectorAll('#panelBody [data-act="tC"]').length,c:GAMES.cuisine.car.tm.c,txt:document.querySelector('#panelBody').textContent}));
   bilan.check('cuisine à trois : le troisième cuisinier se choisit, les seuils montent, l\'ordi à droite l\'écarte',u0.tC===2&&/90 points/.test(u0.txt)&&u1.sel&&u1.c==='p2'&&/À trois, une porte/.test(u1.txt)&&/110 points/.test(u1.txt)&&/Servir 6 plats/.test(u1.txt)&&u2.tC===0&&u2.c===null&&/90 points/.test(u2.txt),JSON.stringify({a:u0.tC,b:u1.sel,c:u1.c,d:u2.tC,t:u1.txt.slice(-420,-200)}));
   /* un service à trois, lancé depuis l'écran */
-  await pg.click('#panelBody [data-act="tR"][data-v="p1"]');await pg.waitForTimeout(120);await pg.click('#panelBody [data-act="tC"][data-v="p2"]');await pg.waitForTimeout(120);
+  await pg.evaluate(q=>document.querySelector(q).click(),'#panelBody [data-act="tR"][data-v="p1"]');await pg.waitForTimeout(120);await pg.evaluate(q=>document.querySelector(q).click(),'#panelBody [data-act="tC"][data-v="p2"]');await pg.waitForTimeout(120);
   await pg.click('#panelBody [data-act="tMode"][data-v="libre"]');await pg.waitForTimeout(120);await pg.click('#panelBody [data-act="tLieu"][data-v="1"]');await pg.waitForTimeout(120);await pg.click('#panelBody [data-act="tplay"]');await pg.waitForTimeout(200);
   const t=await pg.evaluate(()=>{passe();rafOff();const s=M.S,{TS,GX,GY}=GAMES.cuisine.geo,o={};M.freeze=0;s.od.length=0;s.nx=999;
     const calme=()=>{for(let i=0;i<3;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}};
@@ -965,7 +965,8 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     va(e=>e.dataset.p==='p2'&&e.dataset.k==='dn');app('a');o.fileDescend=cfg.players.map(p=>p.id).join(',')==='p0,p1,p2';va(e=>e.id==='fok');app('a');o.fileFerme=document.querySelector('#setup').dataset.vue==='home'&&foc('#setup').id==='bfile';
     /* choisir un jeu, régler la partie, revenir : le cadre revient sur ce jeu */
     va(e=>e.classList.contains('play')&&/Boum/.test(e.textContent));app('a');o.choix=phase==='pick'&&F.g==='boum';pas(30);o.jouer=foc('#panel')&&foc('#panel').dataset.act==='play';
-    app('up');o.rangee=foc('#panel').dataset.act==='T3';app('a');o.troisieme=F.c==='p2'||F.c===null;const c1=F.c;app('right');app('a');o.autre=F.c!==c1;
+    va(e=>e.dataset.q==='trois');app('a');o.troisieme=F.c==='p2'&&foc('#panel').dataset.q==='trois';app('a');o.autre=F.c===null&&foc('#panel').dataset.q==='trois';
+    va(e=>e.dataset.q==='det');app('a');const t3=document.querySelector('#panelBody [data-act="T3"]');o.rangee=!!t3&&t3.offsetParent!==null&&foc('#panel').dataset.q==='det';app('a');o.replie=t3.offsetParent===null||!document.body.contains(t3);
     va(e=>e.dataset.act==='menu');app('a');pas(30);o.retour=phase==='setup'&&/Boum/.test(foc('#setup').textContent);
     /* une partie lancée et mise en pause à la manette, puis le retour au menu */
     app('a');pas(30);o.repick=phase==='pick';va(e=>e.dataset.act==='play');app('a');o.partie=phase==='play';pas(60);app('start');o.pause=paused&&!!foc('#pause')&&foc('#pause').id==='unpause';
@@ -1002,8 +1003,8 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     q('#fok').click();o.ferme=S.dataset.vue==='home'&&/Cléo/.test(q('#bfile .fc').textContent);q('#bfile').click();o.fileEtat=/au clavier/.test(q('#frows .fe').textContent);q('#fback').click();o.flecheFile=S.dataset.vue==='home';
     /* l'écran d'un jeu part des premiers de la file */
     q('#grille [data-g=boum]').click();o.choix=phase==='pick'&&F.a==='p2'&&F.b==='p1';
-    /* la flèche de retour : en premier sur l'écran d'un jeu, elle ramène à l'accueil */
-    const fl=q('#panelBody .ret23');o.fleche=!!fl&&fl===q('#panelBody').firstElementChild&&!!fl.querySelector('svg');if(fl)fl.click();o.accueil=phase==='setup'&&S.dataset.vue==='home';
+    /* la flèche de retour de l'écran d'un jeu ramène à l'accueil */
+    const fl=q('#panelBody .ret23');o.fleche=!!fl&&fl.offsetParent!==null&&!!fl.querySelector('svg');if(fl)fl.click();o.accueil=phase==='setup'&&S.dataset.vue==='home';
     return o});
   bilan.check('lot 23, accueil : une vignette par jeu sur un seul écran, réglages et tournoi sur leurs écrans, la file (ordre, présents, enregistrement), flèches de retour, qui tient quelle manette',Object.values(a).every(Boolean)&&errs.length===0,JSON.stringify(a)+(errs[0]||''));
   const r=await pg.evaluate(()=>{rafOff();const o={},q=s=>document.querySelector(s),ids=()=>cfg.players.filter(p=>p.on).map(p=>p.id).join(','),on=(p,v)=>{cfg.players.find(x=>x.id===p).on=v};
@@ -1032,6 +1033,38 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     o.etroit=S.classList.contains('pt')&&S.scrollWidth<=innerWidth+1;o.colonnes=Math.abs(r(g[0]).top-r(g[1]).top)<2&&r(g[2]).top>r(g[0]).bottom-2;o.lisible=r(g[0]).width>150;
     ACCUEIL.vue('regl');o.prenom=r(document.querySelector('#players input')).width>200;ACCUEIL.vue('home');return o});
   bilan.check('lot 23, téléphone : deux colonnes qui défilent, prénoms lisibles',Object.values(t).every(Boolean)&&errs.length===0,JSON.stringify(t)+(errs[0]||''));await close()}
+// x. lot 24 : les écrans de sélection, rangés comme l'accueil
+{ const P4=[{id:'p0',n:'Ana',on:true,lvl:0},{id:'p1',n:'Bob',on:true,lvl:0},{id:'p2',n:'Cléo',on:true,lvl:0},{id:'p3',n:'Dan',on:true,lvl:0}];
+  const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:P4,games:{},mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}})}});
+  const a=await pg.evaluate(()=>{const o={},q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)],vis=e=>!!e&&e.offsetParent!==null,PB=q('#panelBody');
+    const dedans=()=>qa('#panelBody button,#panelBody img,#panelBody .pq').filter(vis).every(e=>{const r=e.getBoundingClientRect();return r.top>=-1&&r.left>=-1&&r.bottom<=innerHeight+1&&r.right<=innerWidth+1});
+    /* la Course : image, règle, qui joue en une ligne, circuits en vignettes */
+    q('#grille [data-g=race]').click();o.range=phase==='pick'&&PB.classList.contains('p24')&&!!q('#panelBody .g-left img.g-img')&&!!q('#panelBody .g-left .rule');
+    o.qui=qa('#panelBody .pq').map(e=>e.textContent).join('|')==='À gaucheAna|À droiteBob'&&!vis(q('#panelBody [data-act="L"]'))&&vis(q('#panelBody [data-act="play"]'));
+    o.circuits=qa('#panelBody [data-act="CK"].tu').length===6&&qa('#panelBody [data-act="CK"] img').length===5;o.ecran=dedans();
+    o.retour=q('#panelBody .g-top .ret23')!==null&&!vis(q('#panelBody .actions [data-act="menu"]'));
+    /* à trois en un bouton, puis retour à deux */
+    q('#panelBody [data-q="trois"]').click();o.trois=F.c==='p2'&&/Cléo/.test(q('#panelBody [data-q="trois"]').textContent)&&q('#panelBody [data-q="trois"]').classList.contains('oui');
+    q('#panelBody [data-q="trois"]').click();o.deux=F.c===null;
+    /* « Changer » déplie les boutons d'origine, qui marchent comme avant */
+    q('#panelBody [data-q="det"]').click();o.deplie=vis(q('#panelBody [data-act="L"]'))&&vis(q('#panelBody [data-act="R"][data-v="cpu"]'));
+    q('#panelBody [data-act="R"][data-v="cpu"]').click();o.ordi=F.b===CPU&&/Ordi/.test(qa('#panelBody .pq')[1].textContent)&&!q('#panelBody [data-q="trois"]')&&vis(q('#panelBody [data-act="L"]'));
+    q('#panelBody [data-q="det"]').click();o.replie=!vis(q('#panelBody [data-act="L"]'));
+    q('#panelBody [data-act="CK"][data-v="2"]').click();o.circuit=F.ck===2&&q('#panelBody [data-act="CK"][data-v="2"]').classList.contains('sel');
+    /* un jeu sans option, puis la cuisine : mondes et lieux en vignettes */
+    toSetup();q('#grille [data-g=volley]').click();o.volley=PB.classList.contains('p24')&&qa('#panelBody .pq').length===2&&!q('#panelBody [data-q="trois"]')&&dedans();
+    toSetup();q('#teamgo').click();o.cuisine=PB.classList.contains('p24')&&qa('#panelBody .g-left .tu').length===5&&qa('#panelBody .g-left .tu img').length===5&&vis(q('#panelBody [data-act="tplay"]'))&&vis(q('#panelBody [data-act="tMode"][data-v="libre"]'))&&dedans();
+    o.niveaux=qa('#panelBody .ptiles > *').length===5&&vis(q('#panelBody [data-act="tNiv"]'));
+    q('#panelBody [data-act="tMode"][data-v="libre"]').click();o.lieux=qa('#panelBody [data-act="tLieu"].tu img').length===5&&dedans();
+    q('#panelBody [data-q="trois"]').click();o.cuisine3=/Cléo/.test(q('#panelBody [data-q="trois"]').textContent)&&q('#panelBody [data-q="trois"]').classList.contains('oui');
+    q('#panelBody .ret23').click();o.accueil=phase==='setup';return o});
+  bilan.check('lot 24, écrans de sélection : deux colonnes sur un écran, qui joue en une ligne, à trois en un bouton, « Changer », circuits, mondes et lieux en vignettes',Object.values(a).every(Boolean)&&errs.length===0,JSON.stringify(a)+(errs[0]||''));
+  /* une partie se lance toujours depuis l'écran rangé ; sur un téléphone, l'écran garde son ancienne forme */
+  await pg.evaluate(()=>{document.querySelector('#grille [data-g=pong]').click()});await pg.click('#panelBody [data-act="play"]');const pret=await attendJeu(pg);
+  bilan.check('lot 24 : la partie se lance depuis l\'écran rangé',pret&&await pg.evaluate(()=>phase==='play'&&M.a==='p0'&&M.b==='p1'));
+  await pg.evaluate(()=>toSetup());await pg.setViewportSize({width:412,height:915});await pg.waitForTimeout(300);
+  bilan.check('lot 24, téléphone : l\'écran de sélection garde son ancienne forme',await pg.evaluate(()=>{document.querySelector('#grille [data-g=boum]').click();const p=document.querySelector('#panelBody');return phase==='pick'&&!p.classList.contains('p24')&&document.querySelector('#panelBody [data-act="L"]').offsetParent!==null}));
+  bilan.check('lot 24 : aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
 // g. records abîmés : ils sont écartés, le jeu démarre
 for(const [nom,val] of[['illisibles','{'],['en liste','[1,2]'],['au mauvais format','{"fete":7,"x":{"duo":{"s":"beaucoup"}}}'],['négatifs','{"fete":{"duo":{"s":-5,"n":"A"},"solo":{"s":120,"n":"B"}}}']]){
   const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':reglages(),duels_cuisine:val}});

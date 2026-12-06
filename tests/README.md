@@ -35,6 +35,8 @@ Le programme se termine sur « Tout passe » ou sur la liste des échecs.
 
 Lot 23, dans la partie 8 : l'accueil en grille (une vignette par jeu, un seul écran en 1280 × 760, réglages et tournoi rangés sur leurs écrans), la file (ordre, présents, enregistrement, cadre de la manette qui suit le joueur déplacé), la file qui tourne après un match (le perdant au bout, le suivant qui entre, le gagnant qui garde son côté, la revanche, à trois, jamais contre l'ordi ni en tournoi), l'accueil sur un téléphone tenu droit. Dans la partie 3 : si le bloc du nouvel accueil casse, l'ancien accueil reste en place.
 
+Lot 24, dans la partie 8 : les écrans de sélection rangés en deux colonnes sur un écran (image et règle, « qui joue » en une ligne, « à trois » en un bouton, « Changer » qui déplie les boutons d'origine, circuits, mondes et lieux en vignettes), une partie lancée depuis l'écran rangé, l'ancienne forme gardée sur un téléphone.
+
 ## Vignettes de l'accueil
 
 `node vignettes.mjs <jeu> [secondes]` fait tourner un jeu tout seul et en tire l'image 640 × 360 de sa vignette. La ligne affichée se colle dans la table `VIG` du bloc « lot 23 » de `index.html`. Un jeu sans vignette s'affiche quand même, avec son initiale.
