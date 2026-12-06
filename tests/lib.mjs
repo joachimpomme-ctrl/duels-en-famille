@@ -25,7 +25,7 @@ export function variante(edit){
   const src=readFileSync(INDEX,'utf8'),out=edit(src);if(out===src)throw new Error('variante : rien n\'a été modifié, l\'ancre a changé');
   const f=resolve(mkdtempSync(resolve(tmpdir(),'duels-')),'index.html');writeFileSync(f,out);return pathToFileURL(f).href}
 export const bilan={ok:0,ko:[],
-  check(nom,cond,detail=''){if(cond){this.ok++;if(process.env.VERBEUX)console.log('   ok    '+nom)}else{this.ko.push(nom);console.log('   ÉCHEC '+nom+(detail?' : '+String(detail).slice(0,300):''))}},
+  check(nom,cond,detail=''){if(cond){this.ok++;if(process.env.VERBEUX)console.log('   ok    '+nom)}else{this.ko.push(nom);console.log('   ÉCHEC '+nom+(detail?' : '+String(detail).slice(0,900):''))}},
   t0:Date.now(),
   titre(t){console.log('\n'+t+'   ['+Math.round((Date.now()-this.t0)/1000)+' s]')},
   fin(){console.log('\nDurée : '+Math.round((Date.now()-this.t0)/1000)+' s');console.log((this.ko.length?this.ko.length+' échec(s) sur '+(this.ok+this.ko.length)+' vérifications':'Tout passe : '+this.ok+' vérifications'));process.exitCode=this.ko.length?1:0}};

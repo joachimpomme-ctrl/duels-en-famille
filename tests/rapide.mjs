@@ -65,7 +65,7 @@ for(const [quoi,pose] of[
   await close()}
 { // tournoi : le match est rejoué, puis change de jeu à la deuxième panne
   const {pg,close}=await open(b,{store:{'duels-famille-v2':reglages()}});
-  await pg.click('#start');await pg.waitForTimeout(1000);
+  await pg.evaluate(()=>ACCUEIL.vue('tour'));await pg.click('#start');await pg.waitForTimeout(1000);
   const g0=await pg.evaluate(()=>T.sched[0].g),autre=g0==='pong'?'tron':'pong';
   await pg.evaluate(g=>{GAMES[g].update=function(){throw new Error('panne en tournoi')}},g0);
   await pg.click('#panelBody [data-act="adv"]');await attendArret(pg);await pg.waitForTimeout(300);
@@ -98,6 +98,7 @@ for(const [nom,ancre,manque,essai] of[
   ['journal des manettes','const PADLOG=(function(){\n',null,'pong'],
   ['palmarès',"(function(){\n  const AL=['Aide : non'",null,'tron'],
   ['affichage carte graphique','const GX=(function(){\n',null,'boum'],
+  ['nouvel accueil',"if(!S||!W||!PB)return;\n",null,'pong'],
   ['son nouvelle génération',null,null,'pong']]){
   let url;
   if(ancre)url=variante(casse(ancre));
@@ -107,6 +108,7 @@ for(const [nom,ancre,manque,essai] of[
   bilan.check(nom+' en panne : le jeu démarre',st.boot&&st.phase==='setup'&&await vivant(pg),JSON.stringify(st).slice(0,200));
   bilan.check(nom+' en panne : signalé à l\'accueil et dans le journal',st.init>=1&&/ne s'est pas chargé/.test(st.ver)&&(await journal(pg)).some(e=>e.w==='chargement'),st.ver);
   if(manque)bilan.check(nom+' en panne : seul ce jeu manque',st.jeux===TOUS.filter(g=>g!==manque&&!(manque==='cuisine'&&g==='cuisined')).join(','),st.jeux);
+  if(nom==='nouvel accueil')bilan.check('nouvel accueil en panne : l\'ancien accueil reste en place',await pg.evaluate(()=>!document.querySelector('#stg')&&document.querySelectorAll('#free button').length===14&&/^▶ /.test(document.querySelector('#free button').textContent)&&document.querySelector('#players').offsetParent!==null));
   if(nom==='cuisine')bilan.check('cuisine en panne : la rubrique « Jouer ensemble » ne s\'affiche pas',await pg.evaluate(()=>document.querySelector('#teambox').style.display==='none'&&!document.querySelector('#teamgo')));
   await pg.evaluate(g=>partie(g,true),essai);const pret=await attendJeu(pg);
   bilan.check(nom+' en panne : on peut jouer à '+essai,pret&&await vivant(pg)&&await pg.evaluate(()=>phase==='play'));
@@ -152,7 +154,7 @@ for(const [nom,store] of Object.entries(cas)){
   let ok=st.boot&&st.phase==='setup'&&!st.xss&&await vivant(pg),fin='';
   if(/^tournoi|gagnant/.test(nom))ok=ok&&!st.T&&!st.reprise&&(await journal(pg)).some(e=>e.w==='données enregistrées');
   if(ok&&st.jeux){   // un tournoi complet d'un match : lancement, fin de match, écran de résultat
-    await pg.click('#start');await pg.waitForTimeout(1000);
+    await pg.evaluate(()=>ACCUEIL.vue('tour'));await pg.click('#start');await pg.waitForTimeout(1000);
     if(await pg.evaluate(()=>phase)==='intro'){await pg.click('#panelBody [data-act="adv"]');const pret=await attendJeu(pg);await pg.evaluate(()=>gagne());await attendArret(pg,40000);await pg.waitForTimeout(200);fin=await pg.evaluate(()=>phase);ok=ok&&pret&&fin==='result'&&await vivant(pg)}
     else{fin='pas lancé';ok=false}}
   bilan.check(nom,ok&&errs.length===0,JSON.stringify(st)+' fin='+fin+' '+(errs[0]||''));
@@ -940,20 +942,24 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     const B={up:12,down:13,left:14,right:15,a:0,start:9},pas=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)}},app=(q,n)=>{pad.buttons[B[q]].pressed=true;pas(n||1);pad.buttons[B[q]].pressed=false;pas(2)};
     const foc=r=>document.querySelector(r+' button.foc'),R=e=>e.getBoundingClientRect(),va=(sel)=>{const k=navEls().findIndex(sel);navFocus(k);pas(1);return k>=0};
     /* l'accueil : pas de cadre avant la première pression, qui ne déclenche rien */
-    pas(3);o.sansCadre=!foc('#setup');app('a');o.premier=phase==='setup'&&!!foc('#setup')&&foc('#setup').parentNode.id==='free';const e0=foc('#setup');
+    pas(3);o.sansCadre=!foc('#setup');app('a');o.premier=phase==='setup'&&!!foc('#setup')&&foc('#setup').id==='teamgo';const e0=foc('#setup');
     /* la croix va dans son sens */
     app('right');const e1=foc('#setup');o.droite=R(e1).left>R(e0).left&&Math.abs(R(e1).top-R(e0).top)<4;app('left');o.gauche=foc('#setup')===e0;
     app('down');const e2=foc('#setup');o.bas=R(e2).top>R(e0).bottom-2;app('up');o.haut=foc('#setup')===e0;
     /* maintenue, la croix se répète */
     const i0=navI;pad.buttons[15].pressed=true;pas(70);pad.buttons[15].pressed=false;pas(2);o.repete=navI-i0>=4;
     /* tous les boutons de l'accueil s'atteignent, sauf la croix qui retire un joueur */
-    const n=navEls().length,vus=new Set();for(let k=0;k<n*2+4;k++){vus.add(navI);app('right')}o.tous=vus.size===n&&n>30;o.sansRetrait=!navEls().some(e=>e.classList.contains('del'))&&document.querySelectorAll('#setup button.del').length===3;
+    const n=navEls().length,vus=new Set();for(let k=0;k<n*2+4;k++){vus.add(navI);app('right')}o.tous=vus.size===n&&n>=18;o.sansRetrait=!navEls().some(e=>e.classList.contains('del'))&&document.querySelectorAll('#setup button.del').length===3;
     /* le clavier ne pilote pas l'accueil : il sert à taper un prénom */
     const i1=navI;keys.KeyD=true;keys.Space=true;keys.Enter=true;pas(3);keys.KeyD=false;keys.Space=false;keys.Enter=false;pas(2);o.clavier=navI===i1&&phase==='setup';
     /* cocher un joueur, changer un réglage, sans perdre le cadre */
+    ACCUEIL.vue('regl');pas(2);o.reglages=!!foc('#setup')&&foc('#setup').classList.contains('rt');
     va(e=>e.classList.contains('tog'));app('a');o.decoche=cfg.players[0].on===false&&!!document.querySelector('#setup button.tog.foc');app('a');o.recoche=cfg.players[0].on===true;
-    va(e=>e.id==='snd');const m0=cfg.mute;app('a');o.son=cfg.mute!==m0&&foc('#setup').id==='snd';app('a');
-    va(e=>e.classList.contains('add'));app('a');o.invite=cfg.players.length===4&&foc('#setup').classList.contains('add');cfg.players.pop();save();renderSetup();pas(2);
+    va(e=>e.classList.contains('rt')&&/Manettes/.test(e.textContent));app('a');va(e=>e.id==='snd');const m0=cfg.mute;app('a');o.son=cfg.mute!==m0&&foc('#setup').id==='snd';app('a');
+    va(e=>e.classList.contains('rt')&&/Joueurs/.test(e.textContent));app('a');va(e=>e.classList.contains('add'));app('a');o.invite=cfg.players.length===4&&foc('#setup').classList.contains('add');cfg.players.pop();save();renderSetup();pas(2);
+    /* la file à la manette : le cadre arrive sur « C'est bon », et suit le joueur qu'on déplace */
+    ACCUEIL.vue('file');pas(2);o.file=foc('#setup').id==='fok';va(e=>e.dataset.p==='p2'&&e.dataset.k==='up');app('a');o.fileMonte=cfg.players.map(p=>p.id).join(',')==='p0,p2,p1'&&foc('#setup').dataset.p==='p2'&&foc('#setup').dataset.k==='up';
+    va(e=>e.dataset.p==='p2'&&e.dataset.k==='dn');app('a');o.fileDescend=cfg.players.map(p=>p.id).join(',')==='p0,p1,p2';va(e=>e.id==='fok');app('a');o.fileFerme=document.querySelector('#setup').dataset.vue==='home'&&foc('#setup').id==='bfile';
     /* choisir un jeu, régler la partie, revenir : le cadre revient sur ce jeu */
     va(e=>e.classList.contains('play')&&/Boum/.test(e.textContent));app('a');o.choix=phase==='pick'&&F.g==='boum';pas(30);o.jouer=foc('#panel')&&foc('#panel').dataset.act==='play';
     app('up');o.rangee=foc('#panel').dataset.act==='T3';app('a');o.troisieme=F.c==='p2'||F.c===null;const c1=F.c;app('right');app('a');o.autre=F.c!==c1;
@@ -962,9 +968,63 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     app('a');pas(30);o.repick=phase==='pick';va(e=>e.dataset.act==='play');app('a');o.partie=phase==='play';pas(60);app('start');o.pause=paused&&!!foc('#pause')&&foc('#pause').id==='unpause';
     app('down');o.pauseBas=foc('#pause').id!=='unpause'&&R(foc('#pause')).top>R(document.getElementById('unpause')).bottom-2;let gq=0;while(foc('#pause').id!=='quit'&&gq++<8)app('right');o.pauseQuit=foc('#pause').id==='quit';app('a');pas(30);o.menu=phase==='setup'&&!paused&&/Boum/.test(foc('#setup').textContent);
     /* le tournoi se lance à la manette */
-    va(e=>e.id==='start');app('a');pas(40);o.tournoi=phase==='intro'&&!!T;toSetup();return o});
-  bilan.check('menus à la manette : accueil sans clavier (croix dans son sens, répétition, tous les boutons, réglages), écrans de jeu, pause, tournoi',Object.values(h).every(Boolean)&&errs.length===0,JSON.stringify(h)+(errs[0]||''));
+    ACCUEIL.vue('tour');pas(2);o.tourCadre=foc('#setup').id==='start';va(e=>e.id==='start');app('a');pas(40);o.tournoi=phase==='intro'&&!!T;toSetup();return o});
+  bilan.check('menus à la manette : accueil sans clavier (croix dans son sens, répétition, tous les boutons), réglages, la file, écrans de jeu, pause, tournoi',Object.values(h).every(Boolean)&&errs.length===0,JSON.stringify(h)+(errs[0]||''));
   bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
+// w. lot 23 : l'accueil en grille, la file, les réglages et le tournoi sur leurs écrans
+{ const P4=[{id:'p0',n:'Ana',on:true,lvl:0},{id:'p1',n:'Bob',on:true,lvl:0},{id:'p2',n:'Cléo',on:true,lvl:0},{id:'p3',n:'Dan',on:false,lvl:0}];
+  const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:P4,games:{},mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}})}});
+  const a=await pg.evaluate(()=>{const o={},S=document.querySelector('#setup'),q=s=>document.querySelector(s),vis=e=>!!e&&e.offsetParent!==null;
+    const t=[...document.querySelectorAll('#grille button.play')];
+    o.grille=t.length===Object.keys(GAMES).length&&t.every(e=>e.dataset.g&&GAMES[e.dataset.g]&&e.querySelector('img')&&e.querySelector('.tn').textContent===GAMES[e.dataset.g].name);
+    o.premier=t[0].id==='teamgo'&&t[1].dataset.g==='cuisined';
+    o.etiquettes=q('#grille [data-g=boum] .tg').textContent==='2 ou 3 joueurs'&&q('#grille [data-g=volley] .tg').textContent==='2 joueurs'&&/équipe/.test(q('#teamgo .tg').textContent);
+    o.unEcran=S.scrollHeight<=innerHeight+1&&S.scrollWidth<=innerWidth+1&&t.every(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth});
+    o.range=!vis(q('#players'))&&!vis(q('#start'))&&!vis(q('#games'))&&vis(q('#fs'))&&vis(q('#ver'));
+    o.bande=['Ana','Bob','Cléo'].every(n=>q('#bfile').textContent.includes(n))&&!/Dan/.test(q('#bfile').textContent);
+    /* réglages : un onglet par rubrique */
+    q('#bregl').click();o.regl=S.dataset.vue==='regl'&&vis(q('#players'))&&!vis(q('#grille'));
+    const tabs=[...document.querySelectorAll('#rtabs button')];o.onglets=tabs.length>=3&&/Joueurs/.test(tabs[0].textContent)&&tabs.some(e=>/Manettes/.test(e.textContent))&&tabs.some(e=>/Palmarès/.test(e.textContent));
+    tabs.find(e=>/Manettes/.test(e.textContent)).click();o.son=vis(q('#snd'))&&vis(q('#pads'))&&!vis(q('#players'));q('#rback').click();o.retour=S.dataset.vue==='home'&&vis(q('#grille'));
+    /* tournoi */
+    q('#btour').click();o.tournoi=S.dataset.vue==='tour'&&vis(q('#start'))&&vis(q('#games'))&&vis(q('#modes'));q('#tback').click();
+    /* la file : ordre et présents */
+    q('#bfile').click();const ids=()=>cfg.players.filter(p=>p.on).map(p=>p.id).join(','),bt=(p,k)=>q('#frows button[data-p="'+p+'"][data-k="'+k+'"]');
+    o.file=S.dataset.vue==='file'&&document.querySelectorAll('#frows .fr').length===4&&ids()==='p0,p1,p2';
+    bt('p2','up').click();o.monte=ids()==='p0,p2,p1';bt('p0','dn').click();o.descend=ids()==='p2,p0,p1';bt('p2','up').click();o.butee=ids()==='p2,p0,p1';
+    bt('p3','on').click();o.present=ids()==='p2,p0,p1,p3';bt('p0','on').click();o.absent=ids()==='p2,p1,p3'&&pickList().join(',')==='p2,p1,p3';
+    o.sauve=JSON.parse(localStorage.getItem('duels-famille-v2')).cfg.players.filter(p=>p.on).map(p=>p.id).join(',')==='p2,p1,p3';
+    q('#fok').click();o.ferme=S.dataset.vue==='home'&&/Cléo/.test(q('#bfile .fc').textContent);
+    /* l'écran d'un jeu part des premiers de la file */
+    q('#grille [data-g=boum]').click();o.choix=phase==='pick'&&F.a==='p2'&&F.b==='p1';toSetup();o.accueil=S.dataset.vue==='home';
+    return o});
+  bilan.check('lot 23, accueil : une vignette par jeu sur un seul écran, réglages et tournoi sur leurs écrans, la file (ordre, présents, enregistrement)',Object.values(a).every(Boolean)&&errs.length===0,JSON.stringify(a)+(errs[0]||''));
+  const r=await pg.evaluate(()=>{rafOff();const o={},q=s=>document.querySelector(s),ids=()=>cfg.players.filter(p=>p.on).map(p=>p.id).join(','),on=(p,v)=>{cfg.players.find(x=>x.id===p).on=v};
+    const fin=sc=>{passe();M.score=sc;M.freeze=0;M.pending=false;point(sc.indexOf(Math.max.apply(null,sc)));endMatch()},msg=()=>q('#filemsg')?q('#filemsg').textContent:'';
+    /* Cléo bat Bob : Bob passe au bout, Dan entre */
+    startMatch({a:'p2',b:'p1',g:'pong'},true);fin([M.to-1,0]);const s=q('#panelBody [data-act="suiv"]'),re=q('#panelBody [data-act="rematch"]');
+    o.propose=phase==='result'&&!!s&&s.hasAttribute('data-main')&&!re.hasAttribute('data-main')&&/^Bob passe au bout de la file\. Dan entre/.test(msg());
+    s.click();o.suivant=phase==='play'&&M.a==='p2'&&M.b==='p3'&&M.free===true&&ids()==='p2,p3,p1';
+    /* le gagnant garde son côté : Dan, à droite, bat Cléo */
+    fin([0,M.to-1]);o.droite=/^Cléo passe au bout de la file\. Bob entre/.test(msg());q('#panelBody [data-act="suiv"]').click();o.cote=phase==='play'&&M.a==='p1'&&M.b==='p3'&&ids()==='p1,p3,p2';
+    /* revanche : les mêmes, la file ne bouge pas */
+    fin([M.to-1,0]);q('#panelBody [data-act="rematch"]').click();o.revanche=phase==='play'&&M.a==='p1'&&M.b==='p3'&&ids()==='p1,p3,p2';
+    /* personne n'attend, ou l'ordi joue : pas de « Match suivant » */
+    on('p2',false);fin([M.to-1,0]);o.sansAttente=phase==='result'&&!q('#panelBody [data-act="suiv"]')&&q('#panelBody [data-act="rematch"]').hasAttribute('data-main');
+    on('p2',true);startMatch({a:'p1',b:CPU,g:'pong'},true);fin([M.to-1,0]);o.ordi=phase==='result'&&!q('#panelBody [data-act="suiv"]');
+    /* à trois : le dernier sort, les deux autres gardent leur place */
+    on('p0',true);startMatch({a:'p1',b:'p3',c:'p2',g:'boum'},true);o.devant=ids()==='p1,p3,p2,p0';fin([M.to-1,0,1]);
+    o.trois=/^Dan passe au bout de la file\. Ana entre/.test(msg());q('#panelBody [data-act="suiv"]').click();o.troisSuite=phase==='play'&&M.a==='p1'&&M.b==='p0'&&M.c==='p2'&&ids()==='p1,p0,p2,p3';
+    /* un match de tournoi ne fait pas tourner la file */
+    toSetup();const avant=cfg.players.map(p=>p.id).join(',');startTournament();advance();fin([M.to-1,0]);o.tournoi=phase==='result'&&!q('#panelBody [data-act="suiv"]')&&cfg.players.map(p=>p.id).join(',')===avant;toSetup();return o});
+  bilan.check('lot 23, la file tourne : le perdant passe au bout, le suivant entre, le gagnant garde son côté, revanche, à trois, pas contre l\'ordi ni en tournoi',Object.values(r).every(Boolean)&&errs.length===0,JSON.stringify(r)+(errs[0]||''));
+  bilan.check('lot 23 : aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
+{ // téléphone tenu droit : la page défile, deux colonnes, les prénoms restent lisibles
+  const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':reglages()}});await pg.setViewportSize({width:412,height:915});await pg.waitForTimeout(300);
+  const t=await pg.evaluate(()=>{const o={},S=document.querySelector('#setup'),r=e=>e.getBoundingClientRect(),g=[...document.querySelectorAll('#grille button.play')];
+    o.etroit=S.classList.contains('pt')&&S.scrollWidth<=innerWidth+1;o.colonnes=Math.abs(r(g[0]).top-r(g[1]).top)<2&&r(g[2]).top>r(g[0]).bottom-2;o.lisible=r(g[0]).width>150;
+    ACCUEIL.vue('regl');o.prenom=r(document.querySelector('#players input')).width>200;ACCUEIL.vue('home');return o});
+  bilan.check('lot 23, téléphone : deux colonnes qui défilent, prénoms lisibles',Object.values(t).every(Boolean)&&errs.length===0,JSON.stringify(t)+(errs[0]||''));await close()}
 // g. records abîmés : ils sont écartés, le jeu démarre
 for(const [nom,val] of[['illisibles','{'],['en liste','[1,2]'],['au mauvais format','{"fete":7,"x":{"duo":{"s":"beaucoup"}}}'],['négatifs','{"fete":{"duo":{"s":-5,"n":"A"},"solo":{"s":120,"n":"B"}}}']]){
   const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':reglages(),duels_cuisine:val}});
