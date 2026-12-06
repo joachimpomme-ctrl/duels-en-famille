@@ -7919,7 +7919,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
    +'#stg #bfile{display:flex;align-items:center;gap:12px;height:68px;padding:0 22px;border-radius:34px;background:var(--panel);border:2px solid #3a4078;font-size:23px;min-width:0}'
    +'#bfile .fl{font-size:18px;font-weight:800;color:var(--mut);letter-spacing:2px;text-transform:uppercase;white-space:nowrap}'
    +'#bfile .fc{display:flex;align-items:center;gap:9px;height:48px;padding:0 16px 0 6px;border-radius:24px;background:var(--bg);border:2px solid;font-weight:800;white-space:nowrap}'
-   +'#bfile .fc i{width:36px;height:36px;border-radius:18px;color:#10142b;font-size:20px;font-weight:800;font-style:normal;display:flex;align-items:center;justify-content:center}'
+   +'#bfile .fc i{height:36px;padding:0 10px;border-radius:18px;color:#10142b;font-size:20px;font-weight:800;font-style:normal;display:flex;align-items:center;justify-content:center;gap:5px}#bfile .fc i svg{width:30px;height:19px}'
    +'#bfile .fp{color:var(--mut);font-size:19px;font-weight:700;white-space:nowrap}#bfile .fs{color:#c9cdf2;font-weight:700;white-space:nowrap}'
    +'#grille{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}#grille #teambox,#grille .chips{display:contents}#grille #teambox>h2,#grille #teambox>.note{display:none}'
    +'#grille button.play{position:relative;display:flex;flex-direction:column;padding:0;border-radius:16px;overflow:hidden;background:var(--panel);border:2px solid var(--line);text-align:left;font-size:24px;font-weight:800;color:var(--txt)}'
@@ -7927,7 +7927,12 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
    +'#grille button.play .ph{background:#252a55;display:flex;align-items:center;justify-content:center;font-size:80px;color:#6a70a8}'
    +'#grille .tn{display:block;height:52px;line-height:52px;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
    +'#grille .tg{position:absolute;top:10px;right:10px;font-size:16px;font-weight:700;padding:5px 11px;border-radius:13px;white-space:nowrap}'
-   +'#pied{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:30px;font-size:18px;color:var(--mut);font-weight:600}#pied #ver{margin:0;font-size:16px}'
+   +'#pied{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:52px;font-size:18px;color:var(--mut);font-weight:600}#pied #ver{margin:0;font-size:16px;flex:none}'
+   +'#mstrip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}#stg .mc{display:flex;align-items:center;gap:9px;height:52px;padding:0 16px 0 12px;border-radius:14px;background:var(--panel);border:2px solid #3a4078;font-size:21px;font-weight:700;color:var(--txt);white-space:nowrap}'
+   +'#stg .mc svg{width:38px;height:24px}#stg .mc b{font-size:24px;font-weight:800}#stg .mc span{color:#c9cdf2}#stg .mc.act{background:#fff;border-color:#fff;color:#07081a}#stg .mc.act span{color:#07081a}#mstrip .mt{margin-left:6px}'
+   +'#stg .ret{width:76px;height:76px;border-radius:38px;padding:0;display:flex;align-items:center;justify-content:center;flex:none;background:#252a55;border:2px solid #3a4078}#vFile{position:relative}#fback{position:absolute;top:44px;left:64px}'
+   +'.ret23{position:fixed;top:22px;left:22px;width:clamp(56px,4.4vw,84px);height:clamp(56px,4.4vw,84px);border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;z-index:2;border:2px solid #3a4078}.ret23 svg{width:52%;height:52%}'
+   +'@media(max-width:1000px){.ret23{position:static;margin:0 0 14px}}'
    +'#vFile{gap:22px}#fpan{width:1120px;max-width:100%;box-sizing:border-box;padding:40px 44px;border-radius:28px;background:var(--panel);border:2px solid #3a4078;display:flex;flex-direction:column;gap:20px}'
    +'#stg .vt{font-size:72px;font-weight:800;letter-spacing:-1.5px;line-height:1}#stg .vs{font-size:24px;color:#c9cdf2;margin:10px 0 0;line-height:1.4}'
    +'#fhd{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}#stg #fok{height:68px;padding:0 30px;font-size:28px}#frows{display:flex;flex-direction:column;gap:10px}'
@@ -7936,13 +7941,14 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
    +'.fr .fn{font-size:34px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:280px}.fr .fe{font-size:23px;font-weight:600;color:#c9cdf2;white-space:nowrap;flex:1;min-width:0;overflow:hidden}'
    +'#stg .fr button{height:60px;border-radius:14px;font-size:23px;font-weight:800;flex:none}#stg .fr .fm{width:60px;padding:0}#stg .fr .ft{width:170px}#stg .fr .ft.oui{background:#1d3b33;border-color:var(--ok);color:var(--ok)}'
    +'#ferr{font-size:22px;min-height:26px}'
-   +'#vRegl,#vTour{padding:44px 64px 24px;gap:30px}.vh{display:flex;align-items:center;justify-content:space-between;gap:24px;flex:none}'
+   +'#vRegl,#vTour{padding:44px 64px 24px;gap:30px}.vh{display:flex;align-items:center;justify-content:flex-start;gap:24px;flex:none}'
    +'#rbody{display:flex;gap:48px;align-items:flex-start;flex:1;min-height:0}#rtabs{width:380px;flex:none;display:flex;flex-direction:column;gap:10px}'
    +'#stg #rtabs button{height:88px;padding:0 28px;border-radius:16px;font-size:30px;font-weight:700;text-align:left;background:var(--panel)}#stg #rtabs button.sel{background:var(--c0);color:#06202b;border-color:var(--c0);font-weight:800}'
    +'#rpan{flex:1;min-width:0;max-height:100%;overflow:auto}.rsec{display:none;zoom:var(--rz,1.5)}.rsec.on{display:block}.rsec>h2:first-child{margin-top:0}'
    +'#tbody{zoom:var(--rz,1.5);max-width:760px}#tbody .box{padding:18px}'
    +'#toast23{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);background:#2b0f1c;border:2px solid var(--acc);color:#ffd9e6;font-size:24px;font-weight:700;padding:14px 22px;border-radius:14px;display:none;z-index:3}'
    /* écrans étroits ou bas (téléphone) : la page défile, moins de colonnes, les rubriques reprennent leur taille d'origine */
+   +'#setup.df #fback{position:static;align-self:flex-start;margin:0 0 4px}#setup.df #pied{flex-wrap:wrap}'
    +'#setup.df #stg{height:auto;width:1200px}#setup.df #hd{flex-wrap:wrap;gap:14px}#setup.df #stg #bfile{order:3;flex:1 1 100%;flex-wrap:wrap;height:auto;min-height:68px;padding:10px 16px;border-radius:24px}#setup.df .vue{height:auto;min-height:inherit}#setup.df #vHome{padding:22px 20px;justify-content:flex-start}#setup.df #vRegl,#setup.df #vTour{padding:22px 20px}'
    +'#setup.df #grille{grid-template-columns:repeat(4,minmax(0,1fr))}#setup.df #rpan{overflow:visible;max-height:none}#setup.df #tbody{max-width:none}'
    +'#setup.pt #stg{width:640px}#setup.pt #grille{grid-template-columns:repeat(2,minmax(0,1fr))}#setup.pt #logo{font-size:48px;line-height:56px}'
@@ -7952,16 +7958,21 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
   document.head.appendChild(st);
 
   /* ---------- la scène : quatre écrans dans l'accueil ---------- */
+  /* les pictogrammes : flèche de retour, manette, clavier */
+  const FL='<svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>',
+    PM='<svg aria-hidden="true" viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="1" y="3" width="30" height="14" rx="7"/><path d="M9 7v6M6 10h6"/><circle cx="21" cy="12" r="1.3" fill="currentColor"/><circle cx="25" cy="8" r="1.3" fill="currentColor"/></svg>',
+    KB='<svg aria-hidden="true" viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="1" y="2" width="30" height="16" rx="3"/><path d="M6 7h1M11 7h1M16 7h1M21 7h1M26 7h1M9 13h14"/></svg>',
+    retour=i=>'<button type="button" class="ret" id="'+i+'" aria-label="Retour à l\'accueil">'+FL+'</button>';
   const stg=mk('div');stg.id='stg';
   stg.innerHTML=
     '<div class="vue" id="vHome"><div id="hd"><div id="logo">Mash <span>Potes</span></div><button type="button" id="bfile"></button>'
    +'<div id="hdr"><button type="button" class="hb" id="btour">Tournoi</button><button type="button" class="hb" id="bregl">Réglages</button></div></div>'
-   +'<div id="grille"></div><div id="pied"><span>Croix : se déplacer. Un bouton : choisir. Start : pause.</span></div></div>'
-   +'<div class="vue" id="vFile"><div id="fpan"><div id="fhd"><div><div class="vt">La file</div><p class="vs">Les premiers jouent. Après un match, le perdant passe au bout.</p></div>'
+   +'<div id="grille"></div><div id="pied"><div id="mstrip"></div></div></div>'
+   +'<div class="vue" id="vFile">'+retour('fback')+'<div id="fpan"><div id="fhd"><div><div class="vt">La file</div><p class="vs">Les premiers jouent. Après un match, le perdant passe au bout.</p></div>'
    +'<button type="button" class="hb big" id="fok" data-main>C\'est bon</button></div><div id="frows"></div>'
    +'<p class="vs" style="margin:0;font-size:21px;color:var(--mut)">Flèches : avancer ou reculer dans la file. Dans un jeu à trois ou en équipe, les trois premiers jouent.</p><span class="err" id="ferr"></span></div></div>'
-   +'<div class="vue" id="vRegl"><div class="vh"><div class="vt">Réglages</div><button type="button" class="hb" id="rback">Retour à l\'accueil</button></div><div id="rbody"><div id="rtabs"></div><div id="rpan"></div></div></div>'
-   +'<div class="vue" id="vTour"><div class="vh"><div class="vt">Tournoi</div><button type="button" class="hb" id="tback">Retour à l\'accueil</button></div><div id="tbody"></div></div>'
+   +'<div class="vue" id="vRegl"><div class="vh">'+retour('rback')+'<div class="vt">Réglages</div></div><div id="rbody"><div id="rtabs"></div><div id="rpan"></div></div></div>'
+   +'<div class="vue" id="vTour"><div class="vh">'+retour('tback')+'<div class="vt">Tournoi</div></div><div id="tbody"></div></div>'
    +'<div id="toast23"></div>';
   const rebut=mk('div');rebut.id='rebut';
   const G=stg.querySelector('#grille'),TB=stg.querySelector('#tbody'),PIED=stg.querySelector('#pied'),RT=stg.querySelector('#rtabs'),RP=stg.querySelector('#rpan'),TOAST=stg.querySelector('#toast23');
@@ -7972,7 +7983,8 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     /* « Menu principal » de la pause appelait directement l'ancien retour au menu : il passe maintenant par le retour complet */
     const qb=id('quit');if(qb)qb.onclick=()=>toSetup();
     id('bfile').onclick=()=>vue('file');id('btour').onclick=()=>vue('tour');id('bregl').onclick=()=>vue('regl');
-    id('fok').onclick=()=>vue('home','bfile');id('rback').onclick=()=>vue('home','bregl');id('tback').onclick=()=>vue('home','btour');
+    id('fok').onclick=()=>vue('home','bfile');id('fback').onclick=()=>vue('home','bfile');
+    id('mstrip').onclick=e=>{if(!e.target.closest('.mc'))return;vue('regl');const m=secs.find(x=>/^Manettes/i.test(x.t));if(m){onglet(m);try{if(navOn){const k=navEls().indexOf(m.tab);if(k>=0)navFocus(k)}}catch(e){}}};id('rback').onclick=()=>vue('home','bregl');id('tback').onclick=()=>vue('home','btour');
     const er=id('err');if(er&&window.MutationObserver)new MutationObserver(toast).observe(er,{childList:true,characterData:true,subtree:true});
     if(window.MutationObserver)new MutationObserver(()=>{try{manettes()}catch(e){}}).observe(rebut,{childList:true});
     addEventListener('resize',fit);fit();pret=true}
@@ -8018,11 +8030,24 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
 
   /* ---------- la file ---------- */
   const COL=['var(--c0)','var(--c1)','#ff8fc7'];
-  function bande(){const b=id('bfile');if(!b)return;const L=humans();let h='<span class="fl">La file</span>';
-    L.slice(0,2).forEach((q,i)=>{h+='<span class="fc" style="border-color:'+COL[i]+'"><i style="background:'+COL[i]+'">'+(i+1)+'</i>'+esc(nm(q))+'</span>'});
+  /* qui tient quelle manette. S : l'état des trois emplacements (0 absente, 1 branchée, 2 un bouton vient d'être pressé).
+     map : la manette que prendra chacun des deux premiers de la file. qui : le joueur de chaque manette. */
+  let PADS={S:[0,0,0],L:[],map:[],qui:[null,null,null]},cle='';
+  function etatPads(){const now=performance.now(),St=[0,1,2].map(i=>{const s=PSL[i];return!s||s.lost>0?0:(s.act&&now-s.act<450?2:1)}),L=humans(),h=padHolders();
+    let map=[];try{if(L.length>=2)map=padPlan(L[0],L[1]).map.slice(0,2)}catch(e){}
+    return{S:St,L,map,qui:[0,1,2].map(i=>{const k=map.indexOf(i);return k>=0?L[k]:(h[i]&&!L.slice(0,2).includes(h[i])?h[i]:null)})}}
+  const aPad=(E,k)=>E.map[k]!=null&&E.S[E.map[k]]>0;      /* le joueur à la place k de la file a une manette branchée */
+  function bandeMan(E){const B=id('mstrip');if(!B)return;let h='';
+    E.S.forEach((s,i)=>{if(!s)return;const q=E.qui[i];h+='<button type="button" class="mc'+(s===2?' act':'')+'" aria-label="Manette '+(i+1)+(q?', tenue par '+esc(nm(q)):', libre')+'. Changer">'+PM+'<b>'+(i+1)+'</b><span>'+(q?esc(nm(q)):'libre')+'</span></button>'});
+    h+='<span class="mt">'+(E.S.some(Boolean)?'Pour repérer une manette : appuie sur un de ses boutons, elle s\'allume ici.':'Aucune manette reconnue : appuie sur un bouton de chacune. Sans manette, on joue au clavier.')+'</span>';B.innerHTML=h}
+  function majPads(force){const E=etatPads(),k=E.S.join('')+'/'+E.map.join(',')+'/'+E.qui.join(',')+'/'+cfg.players.map(p=>p.id+':'+p.n+':'+(p.on?1:0)).join('|')+'/'+(T?1:0);
+    if(k===cle&&!force)return;cle=k;PADS=E;bandeMan(E);bande();if(S.dataset.vue==='file')renderFile()}
+  function bande(){const b=id('bfile');if(!b)return;const E=PADS,L=humans();let h='<span class="fl">La file</span>';
+    L.slice(0,2).forEach((q,i)=>{const pad=L.length>1?aPad(E,i):E.S.some(Boolean);
+      h+='<span class="fc" style="border-color:'+COL[i]+'"><i style="background:'+COL[i]+'" title="'+(pad?(L.length>1?'Manette '+(E.map[i]+1):'À la manette'):'Au clavier')+'">'+(pad?PM+(L.length>1?'<b>'+(E.map[i]+1)+'</b>':''):KB)+'</i>'+esc(nm(q))+'</span>'});
     if(L.length>2)h+='<span class="fp">puis</span>'+L.slice(2,4).map(q=>'<span class="fs">'+esc(nm(q))+'</span>').join('')+(L.length>4?'<span class="fp">+'+(L.length-4)+'</span>':'');
     if(L.length===1)h+='<span class="fp">contre l\'ordi</span>';if(!L.length)h+='<span class="fp">personne</span>';
-    b.innerHTML=h;b.setAttribute('aria-label','La file : '+L.map(nm).join(', ')+'. Changer l\'ordre ou les présents');
+    b.innerHTML=h;b.setAttribute('aria-label','La file : '+L.map((q,i)=>nm(q)+(i<2&&L.length>1?(aPad(E,i)?', manette '+(E.map[i]+1):', au clavier'):'')).join(' ; ')+'. Changer l\'ordre ou les présents');
     const bt=id('btour');if(bt)bt.textContent=T?'Tournoi en cours':'Tournoi'}
   function suivre(pid,kind){try{const k=navEls().findIndex(e=>e.dataset.p===pid&&e.dataset.k===kind);if(k>=0){navI=k;if(navOn)navFocus(k)}}catch(e){}}
   function bouge(p,d){if(!p.on)return;const pres=cfg.players.filter(q=>q.on),o=pres[pres.indexOf(p)+d];if(!o)return;
@@ -8032,7 +8057,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     if(p.on&&humans().length<=1){E.textContent='Il faut au moins un joueur dans la file.';return}
     p.on=!p.on;save();renderSetup()}
   function renderFile(){const R=id('frows');if(!R)return;R.textContent='';
-    const pres=cfg.players.filter(p=>p.on),ETAT=['joue','joue','entre au prochain match'];
+    const pres=cfg.players.filter(p=>p.on),E=PADS,dev=k=>pres.length>1&&k<2?(aPad(E,k)?', manette '+(E.map[k]+1):', au clavier'):'',ETAT=['joue'+dev(0),'joue'+dev(1),'entre au prochain match'];
     pres.concat(cfg.players.filter(p=>!p.on)).forEach((p,k)=>{const on=p.on,r=mk('div','fr'+(on?'':' off'));if(on&&k<3)r.style.borderColor=COL[k];
       const i=mk('span','fi');i.textContent=on?k+1:'';i.style.background=on?(COL[k]||'#8087bd'):'transparent';
       const n=mk('span','fn');n.textContent=p.n;const e=mk('span','fe');e.textContent=on?(pres.length===1?'joue contre l\'ordi':ETAT[k]||'attend son tour'):'absent ce soir';
@@ -8047,7 +8072,12 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
   addEventListener('keydown',e=>{if(e.code==='Escape'&&pret&&phase==='setup'&&S.dataset.vue!=='home'&&!(e.target&&e.target.tagName==='INPUT'))vue('home')});
 
   /* ---------- branchements sur l'existant ---------- */
-  function apres(){if(!pret)installe();classer();tuiles();bande();if(S.dataset.vue==='file')renderFile()}
+  function apres(){if(!pret)installe();classer();tuiles();majPads(true)}
+  /* les manettes sont surveillées à chaque image : la bande suit quand on en branche une ou qu'on appuie dessus */
+  const pw0=padWatch;padWatch=function(){pw0();try{if(pret&&phase==='setup')majPads()}catch(e){}};
+  /* une flèche de retour, toujours au même endroit, sur chaque écran qui ramène à l'accueil */
+  const RET='<button type="button" class="ret23" data-act="menu" aria-label="Retour à l\'accueil">'+FL+'</button>';
+  const pn0=panel;panel=function(html,keep){return pn0(typeof html==='string'&&html.indexOf('data-act="menu"')>=0?RET+html:html,keep)};
   const rs0=renderSetup;renderSetup=function(f){rs0(f);try{apres()}catch(e){ERRS.add('accueil',e)}};
   /* le cadre de la manette démarre sur la première vignette, et revient sur le jeu qu'on quitte */
   const ni0=navInit;navInit=function(){ni0();try{if(pret&&phase==='setup'&&!paused&&S.dataset.vue==='home'){const k=navEls().findIndex(e=>e.classList.contains('play'));if(k>=0)navFocus(k)}}catch(e){}};

@@ -942,7 +942,10 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     const B={up:12,down:13,left:14,right:15,a:0,start:9},pas=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)}},app=(q,n)=>{pad.buttons[B[q]].pressed=true;pas(n||1);pad.buttons[B[q]].pressed=false;pas(2)};
     const foc=r=>document.querySelector(r+' button.foc'),R=e=>e.getBoundingClientRect(),va=(sel)=>{const k=navEls().findIndex(sel);navFocus(k);pas(1);return k>=0};
     /* l'accueil : pas de cadre avant la première pression, qui ne déclenche rien */
-    pas(3);o.sansCadre=!foc('#setup');app('a');o.premier=phase==='setup'&&!!foc('#setup')&&foc('#setup').id==='teamgo';const e0=foc('#setup');
+    pas(3);o.sansCadre=!foc('#setup');
+    /* qui tient quelle manette : une manette branchée, Ana la prend, Bob est au clavier */
+    renderSetup();{const mc=document.querySelectorAll('#mstrip .mc'),fc=document.querySelectorAll('#bfile .fc');o.manette=mc.length===1&&/1/.test(mc[0].textContent)&&/Ana/.test(mc[0].textContent)&&!!fc[0].querySelector('b')&&fc[0].querySelector('b').textContent==='1'&&!fc[1].querySelector('b')}
+   app('a');o.premier=phase==='setup'&&!!foc('#setup')&&foc('#setup').id==='teamgo';const e0=foc('#setup');
     /* la croix va dans son sens */
     app('right');const e1=foc('#setup');o.droite=R(e1).left>R(e0).left&&Math.abs(R(e1).top-R(e0).top)<4;app('left');o.gauche=foc('#setup')===e0;
     app('down');const e2=foc('#setup');o.bas=R(e2).top>R(e0).bottom-2;app('up');o.haut=foc('#setup')===e0;
@@ -982,6 +985,8 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     o.unEcran=S.scrollHeight<=innerHeight+1&&S.scrollWidth<=innerWidth+1&&t.every(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth});
     o.range=!vis(q('#players'))&&!vis(q('#start'))&&!vis(q('#games'))&&vis(q('#fs'))&&vis(q('#ver'));
     o.bande=['Ana','Bob','Cléo'].every(n=>q('#bfile').textContent.includes(n))&&!/Dan/.test(q('#bfile').textContent);
+    o.sansManette=!q('#mstrip .mc')&&/Aucune manette/.test(q('#mstrip').textContent)&&!q('#bfile .fc b')&&!!q('#bfile .fc svg');
+    o.fleches=['fback','rback','tback'].every(i=>q('#'+i)&&q('#'+i).classList.contains('ret')&&!!q('#'+i+' svg'));
     /* réglages : un onglet par rubrique */
     q('#bregl').click();o.regl=S.dataset.vue==='regl'&&vis(q('#players'))&&!vis(q('#grille'));
     const tabs=[...document.querySelectorAll('#rtabs button')];o.onglets=tabs.length>=3&&/Joueurs/.test(tabs[0].textContent)&&tabs.some(e=>/Manettes/.test(e.textContent))&&tabs.some(e=>/Palmarès/.test(e.textContent));
@@ -994,11 +999,13 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     bt('p2','up').click();o.monte=ids()==='p0,p2,p1';bt('p0','dn').click();o.descend=ids()==='p2,p0,p1';bt('p2','up').click();o.butee=ids()==='p2,p0,p1';
     bt('p3','on').click();o.present=ids()==='p2,p0,p1,p3';bt('p0','on').click();o.absent=ids()==='p2,p1,p3'&&pickList().join(',')==='p2,p1,p3';
     o.sauve=JSON.parse(localStorage.getItem('duels-famille-v2')).cfg.players.filter(p=>p.on).map(p=>p.id).join(',')==='p2,p1,p3';
-    q('#fok').click();o.ferme=S.dataset.vue==='home'&&/Cléo/.test(q('#bfile .fc').textContent);
+    q('#fok').click();o.ferme=S.dataset.vue==='home'&&/Cléo/.test(q('#bfile .fc').textContent);q('#bfile').click();o.fileEtat=/au clavier/.test(q('#frows .fe').textContent);q('#fback').click();o.flecheFile=S.dataset.vue==='home';
     /* l'écran d'un jeu part des premiers de la file */
-    q('#grille [data-g=boum]').click();o.choix=phase==='pick'&&F.a==='p2'&&F.b==='p1';toSetup();o.accueil=S.dataset.vue==='home';
+    q('#grille [data-g=boum]').click();o.choix=phase==='pick'&&F.a==='p2'&&F.b==='p1';
+    /* la flèche de retour : en premier sur l'écran d'un jeu, elle ramène à l'accueil */
+    const fl=q('#panelBody .ret23');o.fleche=!!fl&&fl===q('#panelBody').firstElementChild&&!!fl.querySelector('svg');if(fl)fl.click();o.accueil=phase==='setup'&&S.dataset.vue==='home';
     return o});
-  bilan.check('lot 23, accueil : une vignette par jeu sur un seul écran, réglages et tournoi sur leurs écrans, la file (ordre, présents, enregistrement)',Object.values(a).every(Boolean)&&errs.length===0,JSON.stringify(a)+(errs[0]||''));
+  bilan.check('lot 23, accueil : une vignette par jeu sur un seul écran, réglages et tournoi sur leurs écrans, la file (ordre, présents, enregistrement), flèches de retour, qui tient quelle manette',Object.values(a).every(Boolean)&&errs.length===0,JSON.stringify(a)+(errs[0]||''));
   const r=await pg.evaluate(()=>{rafOff();const o={},q=s=>document.querySelector(s),ids=()=>cfg.players.filter(p=>p.on).map(p=>p.id).join(','),on=(p,v)=>{cfg.players.find(x=>x.id===p).on=v};
     const fin=sc=>{passe();M.score=sc;M.freeze=0;M.pending=false;point(sc.indexOf(Math.max.apply(null,sc)));endMatch()},msg=()=>q('#filemsg')?q('#filemsg').textContent:'';
     /* Cléo bat Bob : Bob passe au bout, Dan entre */
