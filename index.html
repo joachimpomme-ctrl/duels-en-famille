@@ -132,7 +132,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 /* Chargé en premier, dans son propre bloc : il reste debout même si la suite casse.
    Il tient le numéro de version, le journal des erreurs et l'écran de secours si le jeu ne démarre pas.
    Le reste du code est découpé en blocs : un module qui échoue au chargement n'emporte plus les suivants. */
-const VERSION='6 déc. 2026, lot 24';
+const VERSION='7 déc. 2026, lot 25';
 const ERRS=(function(){
   const KEY='duels_erreurs',MAX=30,o={boot:false,core:false,init:0,on:null,t0:Date.now()};let L=[],wr=0,late=0;
   try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))L=v.filter(e=>e&&typeof e==='object'&&typeof e.m==='string'&&typeof e.t==='number').slice(-MAX)}catch(e){}
@@ -7878,7 +7878,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
 </script>
 <!--CUISINE1--><!--ACCUEIL0--><script>
 "use strict";
-/* ================= lot 23 : accueil en grille, la file, réglages et tournoi sur leurs écrans ================= */
+/* ================= lots 23 à 25 : accueil en grille, la file, écrans de sélection, fin de match et pause ================= */
 /* Avant : l'accueil empilait sept rubriques sur près de trois écrans, dans une colonne de 760 px qui ne grossissait pas avec l'écran.
    Maintenant : l'accueil tient sur un écran, dessiné pour 1920 x 1080 et mis à l'échelle comme le jeu. Une vignette par jeu.
    Les rubriques existantes ne sont pas réécrites : elles sont rangées telles quelles dans l'écran « Réglages » (un onglet par titre) ou « Tournoi ».
@@ -7962,6 +7962,13 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
    +'.p24 .g-left>button{align-self:flex-start}.p24 .ptiles>span{background:#151833;border:2px dashed #3a4078;color:#9aa0d0}.p24 [data-act=tMode]{font-size:26px;padding:16px 30px}'
    +'.p24 .g-left .g-og{margin-top:10px}.p24 .g-left .g-og .rule{font-size:34px;font-weight:800;margin:22px 0 6px !important}.p24 .g-left .g-og .note{font-size:22px !important;line-height:1.6 !important}.p24 .g-left .g-og h2{margin-top:22px}'
    +'.p24 .g-right.det-on .g-opt,.p24 .g-right.det-on .g-notes{display:none}.p24 .g-bas .note{margin:0 0 12px}'
+   +'.p24 .g-hint{margin-left:auto;font-size:19px;font-weight:600;color:var(--mut);white-space:nowrap}'
+   /* lot 25 : les autres écrans (présentation, fin de match, palmarès) et la pause grossissent avec l'écran */
+   +'#panel.c25{padding:0}#panel.c25.on{display:flex}#panel.c25>.wrap{margin:auto;flex:none;max-width:none}#panelBody.c25{width:800px;box-sizing:border-box;padding:24px 20px;text-align:center}'
+   +'.c25 .actions{justify-content:center}.c25 .ret23{position:fixed;top:12px;left:16px;width:40px;height:40px;margin:0}.c25 .chips{justify-content:center}'
+   +'#pause .actions{flex-direction:column;align-items:stretch;gap:10px}#pause .actions button{width:100%;padding:14px 18px;font-size:19px}#pause .actions button.big{font-size:26px;padding:20px 18px}'
+   +'#pause .p-sec,#pause .p-plus{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}#pause .p-plus{display:none}#pause .p-plus.on{display:flex}'
+   +'#pause.z25{padding:0}#pause.z25.on{display:flex}#pause.z25>.wrap{margin:auto;flex:none;width:480px;max-width:none;text-align:center;padding:20px;box-sizing:border-box}'
    +'.p24 .g-bas{margin-top:auto;padding-top:22px}.p24 .actions{margin-top:0;gap:14px}.p24 .actions [data-act=menu]{display:none}.p24 button.big{font-size:42px;padding:26px 70px;border-radius:20px;flex:1}'
    +'#vFile{gap:22px}#fpan{width:1120px;max-width:100%;box-sizing:border-box;padding:40px 44px;border-radius:28px;background:var(--panel);border:2px solid #3a4078;display:flex;flex-direction:column;gap:20px}'
    +'#stg .vt{font-size:72px;font-weight:800;letter-spacing:-1.5px;line-height:1}#stg .vs{font-size:24px;color:#c9cdf2;margin:10px 0 0;line-height:1.4}'
@@ -8021,7 +8028,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
   function toast(){const er=id('err'),t=er?er.textContent:'';TOAST.textContent=t;TOAST.style.display=t&&S.dataset.vue!=='tour'?'block':'none'}
   /* l'échelle : comme le jeu, l'accueil remplit l'écran. Sur un écran étroit ou bas, la page défile. */
   function fit(){const w=innerWidth,h=innerHeight;if(!w||!h)return;const pt=w/h<1.15,df=pt||h<560;S.classList.toggle('pt',pt);S.classList.toggle('df',df);
-    const z=pt?w/640:df?w/1200:Math.min(w/1920,h/1080);stg.style.zoom=z;ZZ=z;try{if(PB.classList.contains('p24'))PB.style.zoom=z}catch(e){}stg.style.setProperty('--rz',df?Math.max(1,1/z).toFixed(3):'1.5');stg.style.minHeight=df?(h/z)+'px':''}
+    const z=pt?w/640:df?w/1200:Math.min(w/1920,h/1080);stg.style.zoom=z;ZZ=z;try{if(PB.classList.contains('p24'))PB.style.zoom=z;else if(PB.classList.contains('c25'))PB.style.zoom=z25()}catch(e){}stg.style.setProperty('--rz',df?Math.max(1,1/z).toFixed(3):'1.5');stg.style.minHeight=df?(h/z)+'px':''}
 
   /* ---------- rangement des rubriques existantes ---------- */
   const secs=[];
@@ -8109,7 +8116,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
   const RET='<button type="button" class="ret23" data-act="menu" aria-label="Retour à l\'accueil">'+FL+'</button>';
   const pn0=panel;panel=function(html,keep){let fk=null;try{const f=keep&&PB.querySelector('button.foc');if(f)fk=cle24(f)}catch(e){}
     const r=pn0(typeof html==='string'&&html.indexOf('data-act="menu"')>=0?RET+html:html,keep);
-    try{if(ranger24()){const els=navEls();let k=fk?els.findIndex(e=>cle24(e)===fk):-1;if(k<0)k=els.findIndex(e=>e.hasAttribute('data-main'));
+    try{if(habille()){const els=navEls();let k=fk?els.findIndex(e=>cle24(e)===fk):-1;if(k<0)k=els.findIndex(e=>e.hasAttribute('data-main'));
       for(const e of PB.querySelectorAll('button.foc'))e.classList.remove('foc');navFocus(k<0?0:k)}}catch(e){ERRS.add('écran de sélection',e)}
     return r};
   const rs0=renderSetup;renderSetup=function(f){rs0(f);try{apres()}catch(e){ERRS.add('accueil',e)}};
@@ -8123,7 +8130,12 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
   /* ceux qui jouent passent en tête de file, dans l'ordre de leurs places */
   function devant(d){const ids=[d.a,d.b,d.c].filter(q=>q&&q!==CPU),ps=ids.map(q=>cfg.players.find(p=>p.id===q&&p.on)).filter(Boolean);if(!ps.length)return;
     const pres=cfg.players.filter(p=>p.on);if(ps.every((p,i)=>pres[i]===p))return;cfg.players=ps.concat(cfg.players.filter(p=>!ps.includes(p)));save()}
-  const sm0=startMatch;startMatch=function(d,free){try{if(free&&d&&GAMES[d.g]&&!GAMES[d.g].team)devant(d)}catch(e){}return sm0(d,free)};
+  /* la carte des commandes ne revient pas à chaque match : chaque joueur la voit une fois par jeu, tant que la page reste ouverte.
+     Elle reste disponible dans la pause, « Revoir les commandes ». */
+  const VU={};
+  function commandes(){if(!M||!M.cc||M.cc.done)return;const hs=[M.a,M.b,M.c].filter(q=>q&&q!==CPU),v=VU[M.g]||(VU[M.g]={});
+    if(hs.length&&hs.every(q=>v[q])){M.cc=null;if(!M.sel)ready(1.3);return}hs.forEach(q=>{v[q]=1})}
+  const sm0=startMatch;startMatch=function(d,free){try{if(free&&d&&GAMES[d.g]&&!GAMES[d.g].team)devant(d)}catch(e){}const r=sm0(d,free);try{commandes()}catch(e){ERRS.add('commandes',e)}return r};
   function tourne(){if(phase!=='result'||!M||!M.free||M.G.team||M.b===CPU)return;
     const ids=M.c?[M.a,M.b,M.c]:[M.a,M.b],att=humans().filter(q=>!ids.includes(q));if(!att.length)return;
     const ac=PB.querySelector('.actions'),re=ac&&ac.querySelector('[data-act="rematch"]');if(!re)return;
@@ -8160,7 +8172,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       if(!cur){left.append(n);continue}
       if(cur.pers&&n.tagName==='P'){notes.append(n);continue}
       cur.el.append(n)}
-    top.append(tt);
+    top.append(tt);{const hi=mk('span','g-hint');hi.textContent='Bouton 2 de la manette : retour';top.append(hi)}
     /* qui joue : une case par place, le troisième en un bouton, le détail derrière « Changer » */
     const P=G0.filter(g=>g.pers);
     if(P.length){const h=mk('h2');h.textContent='Qui joue';
@@ -8183,9 +8195,36 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       (equipe?left:opt).append(g.el)}
     if(!equipe){const im=img24(jeu);if(im){im.className='g-img';left.insertBefore(im,left.firstChild)}}
     right.append(opt,bas);PB.append(top,left,right);return true}
-  /* dans un écran rangé, la manette ne s'arrête que sur ce qui se voit */
-  const ne0=navEls;navEls=function(){const l=ne0();return phase==='pick'&&!paused&&PB.classList.contains('p24')?l.filter(e=>e.offsetParent!==null):l};
-  window.ACCUEIL={vue,fit,file:()=>humans(),suivant:()=>SUIV};      /* pour les tests */
+  /* ---------- lot 25 : fin de match, présentation d'un match, pause, carte des commandes, bouton 2 ---------- */
+  /* Les écrans qui ne sont pas des écrans de sélection gardent leur contenu, centré et agrandi d'un bloc avec l'écran. */
+  const z25=()=>Math.max(1,Math.min(innerWidth/800,innerHeight/470));
+  function habille(){const r=ranger24(),c=!r&&!S.classList.contains('df')&&(phase==='result'||phase==='intro'||phase==='final'||phase==='pick');
+    PB.classList.toggle('c25',c);PN.classList.toggle('c25',c);if(c)PB.style.zoom=z25();
+    if(c&&phase==='result'&&M&&M.free){const m=PB.querySelector('.actions [data-act="menu"]'),k=PB.querySelector('.actions [data-act="pick"]');if(m)m.textContent='Changer de jeu';if(k)k.textContent='Changer les joueurs'}
+    return r}
+  /* la pause : trois gros boutons, deux petits, le dépannage replié */
+  const PZ=id('pause'),PZA=PZ&&PZ.querySelector('.actions');let pSec=null,pPlus=null,pBtn=null;
+  function pause25(){if(!PZA)return;
+    if(!pSec){pSec=mk('div','p-sec');pPlus=mk('div','p-plus');pBtn=mk('button');pBtn.type='button';pBtn.textContent='Dépannage';pBtn.setAttribute('aria-expanded','false');
+      pBtn.onclick=()=>{const o=!pPlus.classList.contains('on');pPlus.classList.toggle('on',o);pBtn.setAttribute('aria-expanded',o?'true':'false');try{const k=navEls().indexOf(pBtn);if(k>=0)navFocus(k)}catch(e){}};
+      PZA.after(pSec,pPlus)}
+    for(const b of Array.from(PZA.children))if(b.tagName==='BUTTON'&&!/^(unpause|restart|quit)$/.test(b.id))(/commandes|plein écran|fenêtre/i.test(b.textContent)?pSec:pPlus).append(b);
+    for(const i of['unpause','restart','quit']){const b=id(i);if(b)PZA.append(b)}
+    let n=0;for(const b of pPlus.children){const course=/^Course/.test(b.textContent)&&!(M&&M.g==='race');b.style.display=course?'none':'';if(!course)n++}
+    pPlus.classList.remove('on');pBtn.setAttribute('aria-expanded','false');if(n)pSec.append(pBtn);else pBtn.remove();
+    const z=!S.classList.contains('df');PZ.classList.toggle('z25',z);PZ.querySelector('.wrap').style.zoom=z?Math.max(1,Math.min(innerWidth/760,innerHeight/470)):'';
+    try{for(const e of PZ.querySelectorAll('button.foc'))e.classList.remove('foc');const k=navEls().findIndex(e=>e.id==='unpause');if(k>=0)navFocus(k)}catch(e){}}
+  const tp0=togglePause;togglePause=function(){tp0();try{if(paused)pause25()}catch(e){ERRS.add('pause',e)}};
+  /* le bouton 2 de la manette revient en arrière : il ferme la pause, la file, les réglages, le tournoi et l'écran de sélection */
+  const ns0=navStep;navStep=function(dt){try{const home=phase==='setup'&&!paused,Pb=q=>home?!!NP.p[q]:!!(inp[0].p[q]||inp[1].p[q]||inp[2].p[q]);
+      if(guard<=0&&Pb('b')&&!Pb('x')){
+        if(paused){togglePause();return}
+        if(home&&pret&&S.dataset.vue!=='home'){vue('home',{file:'bfile',regl:'bregl',tour:'btour'}[S.dataset.vue]);return}
+        if(phase==='pick'&&!paused){toSetup();return}}}catch(e){}
+    return ns0(dt)};
+  /* dans un écran rangé ou dans la pause, la manette ne s'arrête que sur ce qui se voit */
+  const ne0=navEls;navEls=function(){const l=ne0();return paused||(phase==='pick'&&PB.classList.contains('p24'))?l.filter(e=>e.offsetParent!==null):l};
+  window.ACCUEIL={vue,fit,file:()=>humans(),suivant:()=>SUIV,oublie:()=>{for(const k in VU)delete VU[k]}};      /* pour les tests */
 })();
 </script>
 <!--ACCUEIL1--><script>

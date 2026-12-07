@@ -37,6 +37,8 @@ Lot 23, dans la partie 8 : l'accueil en grille (une vignette par jeu, un seul é
 
 Lot 24, dans la partie 8 : les écrans de sélection rangés en deux colonnes sur un écran (image et règle, « qui joue » en une ligne, « à trois » en un bouton, « Changer » qui déplie les boutons d'origine, circuits, mondes et lieux en vignettes), une partie lancée depuis l'écran rangé, l'ancienne forme gardée sur un téléphone.
 
+Lot 25, dans la partie 8 : la fin de match et la présentation d'un match agrandies avec l'écran, la pause rangée (trois gros boutons, deux petits, le dépannage replié), le bouton 2 de la manette qui revient en arrière (pause, file, réglages, écran de sélection), la carte des commandes montrée une fois par joueur et par jeu.
+
 ## Vignettes de l'accueil
 
 `node vignettes.mjs <jeu> [secondes]` fait tourner un jeu tout seul et en tire l'image 640 × 360 de sa vignette. La ligne affichée se colle dans la table `VIG` du bloc « lot 23 » de `index.html`. Un jeu sans vignette s'affiche quand même, avec son initiale.
