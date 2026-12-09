@@ -3,7 +3,7 @@
 import {launch,open,bilan} from './lib.mjs';
 const PAS=+(process.env.PAS||9000),GRAINES=+(process.env.GRAINES||2);
 const b=await launch(['--js-flags=--expose-gc','--enable-precise-memory-info']);
-const TOUS='pong,race,plane,fight,tron,stars,reflex,sumo,boum,golf,volley,artil,raid,cuisine,cuisined'.split(',');
+const TOUS='pong,race,plane,fight,tron,stars,reflex,sumo,boum,golf,volley,artil,raid,cuisine,cuisined,ride'.split(',');
 // JEUX=golf,race limite les tests à quelques jeux. PARTIES=1,3 choisit les parties du test.
 const JEUX=process.env.JEUX?TOUS.filter(g=>process.env.JEUX.split(',').includes(g)):TOUS,PARTIES=(process.env.PARTIES||'1,2,3').split(',');
 

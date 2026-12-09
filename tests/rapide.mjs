@@ -3,7 +3,7 @@
 import {launch,open,variante,bilan,vivant} from './lib.mjs';
 const b=await launch();
 const JEUX='pong,race,plane,fight,tron,stars,reflex,sumo,boum,golf,volley,artil,raid'.split(',');   // les duels d'origine
-const ENSEMBLE=['cuisine'],TOUS=JEUX.concat(ENSEMBLE,['cuisined']);                                  // la cuisine en équipe, puis son duel                                              // les jeux où l'on joue dans la même équipe
+const ENSEMBLE=['cuisine'],TOUS=JEUX.concat(ENSEMBLE,['cuisined','ride']);                           // la cuisine en équipe, son duel, puis Roues libres (lot 27)
 const P2=[{id:'p0',n:'Papa',on:true,lvl:0},{id:'p1',n:'Baptiste',on:true,lvl:0}];
 const seuls=(...g)=>Object.fromEntries(TOUS.filter(k=>k!=='cuisine').map(k=>[k,g.includes(k)]));   // tous les jeux du tournoi, la cuisine en équipe n'en fait pas partie
 const reglages=(extra={})=>JSON.stringify(Object.assign({cfg:{players:P2,games:seuls('pong','tron'),mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}},extra));
@@ -13,13 +13,13 @@ const journal=pg=>pg.evaluate(()=>ERRS.list());
 // PARTIES=2,4 ne lance que ces parties du test
 const P=n=>!process.env.PARTIES||process.env.PARTIES.split(',').includes(String(n));
 
-// ---------- 1. les 15 jeux se lancent, dans les deux affichages de la course ----------
+// ---------- 1. les 16 jeux se lancent, dans les deux affichages de la course ----------
 if(P(1)){
-bilan.titre('1. Lancement des 15 jeux');
+bilan.titre('1. Lancement des 16 jeux');
 for(const gl of['1','0']){
   const {pg,errs,close}=await open(b,{store:{duels_gl:gl}});
   bilan.check('démarrage ('+(gl==='1'?'carte graphique':'classique')+')',await pg.evaluate(()=>ERRS.boot&&phase==='setup')&&await vivant(pg));
-  bilan.check('les 15 jeux sont là',(await pg.evaluate(()=>Object.keys(GAMES).join(',')))===TOUS.join(','));
+  bilan.check('les 16 jeux sont là',(await pg.evaluate(()=>Object.keys(GAMES).join(',')))===TOUS.join(','));
   bilan.check('version affichée à l\'accueil',/Version du /.test(await pg.evaluate(()=>document.querySelector('#ver').textContent)));
   for(const g of gl==='1'?TOUS:['race','boum']){
     await pg.evaluate(g=>partie(g,true),g);const pret=await attendJeu(pg);await pg.waitForTimeout(400);
@@ -95,6 +95,7 @@ const casse=(ancre)=>s=>s.replace(ancre,ancre+'throw new Error("module en panne 
 for(const [nom,ancre,manque,essai] of[
   ['mini-golf','(function(){\n  const FX=','golf','boum'],
   ['cuisine','(function(){\n  const TS=60,','cuisine','pong'],
+  ['roues libres','(function(){\n  /* ----- réglages faciles à bouger ----- */\n','ride','pong'],
   ['journal des manettes','const PADLOG=(function(){\n',null,'pong'],
   ['palmarès',"(function(){\n  const AL=['Aide : non'",null,'tron'],
   ['affichage carte graphique','const GX=(function(){\n',null,'boum'],
@@ -108,7 +109,7 @@ for(const [nom,ancre,manque,essai] of[
   bilan.check(nom+' en panne : le jeu démarre',st.boot&&st.phase==='setup'&&await vivant(pg),JSON.stringify(st).slice(0,200));
   bilan.check(nom+' en panne : signalé à l\'accueil et dans le journal',st.init>=1&&/ne s'est pas chargé/.test(st.ver)&&(await journal(pg)).some(e=>e.w==='chargement'),st.ver);
   if(manque)bilan.check(nom+' en panne : seul ce jeu manque',st.jeux===TOUS.filter(g=>g!==manque&&!(manque==='cuisine'&&g==='cuisined')).join(','),st.jeux);
-  if(nom==='nouvel accueil')bilan.check('nouvel accueil en panne : l\'ancien accueil reste en place',await pg.evaluate(()=>!document.querySelector('#stg')&&document.querySelectorAll('#free button').length===14&&/^▶ /.test(document.querySelector('#free button').textContent)&&document.querySelector('#players').offsetParent!==null));
+  if(nom==='nouvel accueil')bilan.check('nouvel accueil en panne : l\'ancien accueil reste en place',await pg.evaluate(()=>!document.querySelector('#stg')&&document.querySelectorAll('#free button').length===15&&/^▶ /.test(document.querySelector('#free button').textContent)&&document.querySelector('#players').offsetParent!==null));
   if(nom==='cuisine')bilan.check('cuisine en panne : la rubrique « Jouer ensemble » ne s\'affiche pas',await pg.evaluate(()=>document.querySelector('#teambox').style.display==='none'&&!document.querySelector('#teamgo')));
   await pg.evaluate(g=>partie(g,true),essai);const pret=await attendJeu(pg);
   bilan.check(nom+' en panne : on peut jouer à '+essai,pret&&await vivant(pg)&&await pg.evaluate(()=>phase==='play'));
@@ -1091,6 +1092,134 @@ for(const [nom,val] of[['illisibles','{'],['en liste','[1,2]'],['au mauvais form
   const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':reglages(),duels_cuisine:val}});
   const r=await pg.evaluate(()=>({boot:ERRS.boot,init:ERRS.init,rec:JSON.stringify(GAMES.cuisine.rec())}));await pg.click('#teamgo');await pg.waitForTimeout(150);
   bilan.check('records '+nom+' : démarrage et écran de choix',r.boot&&!r.init&&errs.length===0&&!/-5|beaucoup/.test(r.rec)&&await pg.evaluate(()=>phase==='pick'),JSON.stringify(r)+(errs[0]||''));
+  await close()}
+}
+
+// ---------- 9. Roues libres : la course à figures ----------
+if(P(9)){
+bilan.titre('9. Roues libres');
+{ const P3=[{id:'p0',n:'Ana',on:true,lvl:0},{id:'p1',n:'Bob',on:true,lvl:0},{id:'p2',n:'Cléo',on:true,lvl:0}];
+  const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:P3,games:{},mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}})}});
+  await pg.evaluate(()=>{rafOff();window.G=GAMES.ride;
+    window.calme=()=>{for(let i=0;i<3;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}};
+    /* une manche prête à jouer, sans écran de choix ni rappel des commandes */
+    window.prep=(pv,pn,trois)=>{startMatch({a:'p0',b:'p1',c:trois?'p2':null,g:'ride'},true);M.sel=null;M.cc=null;M.pv=pv;M.pn=pn-1;G.reset(M);M.freeze=0;M.msg='';calme();return M.S};
+    window.pas=(n,f)=>{for(let k=0;k<n;k++){if(f)f(k);M.G.update(M,1/60)}};
+    window.mets=(p,x)=>{const T=M.S.T;p.x=x;p.y=G.sol(T,x);p.sp=p.E.v;p.mode=0;p.a=0;p.air=null;p.cb=null};
+    /* un saut : départ en x0, bouton de saut à partir de xj, puis les touches tenues pendant le vol (gauche, droite, b) jusqu'au temps t1 */
+    window.saut=(k,pn,x0,xj,tenu,t1)=>{const s=prep([k,k],pn),p=s.p[0],I=inp[0];mets(p,x0);mets(s.p[1],100);let vol=0,vu=false,rail=false,fini=false,n=0;
+      while(n<60*9&&!fini){n++;const j=xj!=null&&p.x>=xj&&p.mode===0&&!vu;I.p.x=j;I.x=j;const on=vu&&p.mode===1&&vol<(t1||0);I.left=on&&tenu==='left';I.right=on&&tenu==='right';I.b=on&&tenu==='b';
+        const m0=p.mode;M.G.update(M,1/60);if(p.mode===1){vu=true;vol+=1/60}if(p.mode===2)rail=true;if(vu&&m0!==0&&(p.mode===0||p.mode===3))fini=true}
+      calme();return{mode:p.mode,score:p.score,vol,rail,turbo:p.turbo,wob:p.wob,x:p.x,n:Object.assign({},s.n),p}}});
+  // les trois pistes
+  const pi=await pg.evaluate(()=>{const o={},DX=6;o.trois=G.pistes.length===3;
+    G.pistes.forEach((D,k)=>{const T=G.piste(k),q={};let nan=0,monte=0;for(let i=0;i<T.n;i++)if(!isFinite(T.gy[i]))nan++;
+      /* aucune marche à remonter, sauf la sortie d'un bassin */
+      for(let i=0;i<T.n-1;i++)if(T.gy[i]-T.gy[i+1]>2*DX&&!T.pits.some(z=>Math.abs((i+1)*DX-z.x1)<=DX))monte++;
+      q.sain=nan===0&&monte===0;q.long=T.fin>12000&&T.fin<18000&&T.len>T.fin+2000&&T.start<T.fin;
+      q.meme=G.piste(k)===T&&T.name===D.n;q.obst=T.kicks.length>=6&&T.pits.length>=4&&T.trig.length>=6&&T.pads.length>=1;
+      q.rails=T.rails.every(r=>{for(let x=r.x0+12;x<r.x1-12;x+=12)if(G.sol(T,x)-(r.y0+(r.y1-r.y0)*(x-r.x0)/(r.x1-r.x0))<8)return false;return true});
+      q.bassins=T.pits.every(z=>(!z.sg||Math.abs(G.sol(T,z.x0-1)-z.y)<1)&&Math.abs(G.sol(T,z.x1+1)-z.y)<1&&G.sol(T,(z.x0+z.x1)/2)>z.y+40);   /* un bassin signalé s'ouvre dans le plat, les autres au pied d'un tremplin */
+      o['p'+k]=Object.values(q).every(Boolean)?true:JSON.stringify(q)});
+    o.railsQuelquePart=G.piste(0).rails.length>=4&&G.piste(2).rails.length>=4;return o});
+  bilan.check('Roues libres : trois pistes saines (hauteurs finies, pas de marche à remonter, tremplins, bassins, rails au-dessus du sol, arrivée)',Object.values(pi).every(v=>v===true),JSON.stringify(pi));
+  // rouler, décoller, sauter
+  const ph=await pg.evaluate(()=>{const o={},T=G.piste(0),k1=T.kicks.find(q=>q.h>30),kr=T.kicks.find(q=>q.h<30),bas=T.pits.find(q=>q.sg);
+    { const s=prep([0,0],0),p=s.p[0];pas(90);o.roule=p.x>T.start+250&&p.mode===0&&p.score===0&&Math.abs(p.y-G.sol(T,p.x))<.01 }
+    { const r=saut(0,0,200,260,null);o.sautPlat=r.mode===0&&r.vol>.6&&r.vol<1.1&&r.score===0&&r.n.saut===1&&r.n.chute===0 }
+    { const r=saut(0,0,k1.x0-150,null,null);o.decolle=r.mode===0&&r.vol>.4&&r.n.saut===0&&r.n.chute===0&&r.x>k1.x1+60 }
+    { const a=saut(0,0,k1.x0-150,null,null),c=saut(0,0,k1.x0-150,k1.x1-16,null);o.sautTremplin=c.vol>a.vol+.4&&c.mode===0 }
+    { const r=saut(0,0,k1.x0-150,k1.x1-16,'left',.9);o.salto=r.mode===0&&r.score>=100&&r.n.flip===1&&r.n.bank===1&&r.turbo>0 }
+    { const r=saut(0,0,k1.x0-150,k1.x1-16,'right',.9);o.saltoAvant=r.mode===0&&r.score>=100&&r.n.flip===1 }
+    { const r=saut(0,0,k1.x0-150,k1.x1-16,'left',9);o.chute=r.mode===3&&r.score===0&&r.n.chute===1&&r.n.bank===0;
+      const p=r.p,x=p.x;pas(Math.ceil(G.tps.chute*60)+6);o.releve=p.mode===0&&p.x>=x&&M.S.n.chute===1 }
+    { const r=saut(0,0,k1.x0-150,k1.x1-16,'b',.8);o.figure=r.mode===0&&r.score>=G.engins[0].gp&&r.n.grab>=1&&r.n.flip===0 }
+    { const r=saut(0,0,200,260,'b',9);o.tenue=r.mode===0&&r.score===0&&r.n.tenu===1&&r.wob>0&&r.n.chute===0 }
+    { const s=prep([0,0],0),p=s.p[0];mets(p,bas.x0-200);pas(50);o.plouf=s.n.plouf===1&&p.mode===3&&p.score===0;pas(70);o.ressort=p.mode===0&&p.x>bas.x1&&Math.abs(p.y-G.sol(T,p.x))<.01 }
+    { const r=saut(0,0,bas.x0-200,bas.x0-70,null);o.franchit=r.mode===0&&r.n.plouf===0&&r.x>bas.x1 }
+    { const t=saut(0,0,kr.x0-150,null,null),k=saut(1,0,kr.x0-150,null,null);o.rail=t.rail&&k.rail&&t.n.rail===1;
+      /* on laisse glisser jusqu'au bout du rail, puis se poser */
+      const fin=kk=>{const s=prep([kk,kk],0),p=s.p[0];mets(p,kr.x0-150);mets(s.p[1],100);pas(60*4);return p.score};const st=fin(0),sk=fin(1);o.railPoints=st>0&&sk>st }
+    return o});
+  bilan.check('Roues libres : rouler, décoller d\'un tremplin, sauter, salto arrière et avant posés, chute et relevé, figure lâchée ou tenue trop longtemps, bassin, rail',Object.values(ph).every(Boolean)&&errs.length===0,JSON.stringify(ph)+(errs[0]||''));
+  // les trois engins
+  const en=await pg.evaluate(()=>{const o={},E=G.engins,T=G.piste(0),k1=T.kicks.find(q=>q.h>30);o.trois=E.length===3&&E.every(e=>e.n&&e.fig&&e.st.length===4);
+    o.reglages=E[2].v>E[0].v&&E[0].v>E[1].v&&E[1].rot>E[0].rot&&E[0].rot>E[2].rot&&E[0].tol>E[2].tol&&E[1].rail>E[0].rail&&E[2].j>E[0].j;
+    const tps=k=>{const s=prep([k,k],0),p=s.p[0];let n=0;while(p.x<T.start+900&&n<900){n++;pas(1)}return n};const t=[0,1,2].map(tps);o.vitesse=t[2]<t[0]&&t[0]<t[1];
+    /* salto arrière sur un simple saut à plat : le skate le boucle, la trottinette et le vélo non */
+    const plat=[0,1,2].map(k=>saut(k,0,200,260,'left',9));o.skateTourne=plat[1].mode===0&&plat[1].score>=100&&plat[0].mode===3&&plat[2].mode===3;
+    const haut=[0,1,2].map(k=>saut(k,0,k1.x0-150,k1.x1-16,null).vol);o.veloHaut=haut[2]>haut[0]&&haut[2]>haut[1];return o});
+  bilan.check('Roues libres : trois engins vraiment différents (vitesse, rotation, hauteur de saut, tolérance, rails)',Object.values(en).every(Boolean),JSON.stringify(en));
+  // le calcul des points
+  const pt=await pg.evaluate(()=>{const o={},p={E:G.engins[0]},q={E:G.engins[1]},c=(x,cb,pf)=>G.compte(x,Object.assign({av:0,ar:0,gr:0,rl:0},cb),pf).pts;
+    o.rien=c(p,{})===0;o.salto=c(p,{ar:1})===100;o.double=c(p,{ar:2})===250;o.figure=c(p,{gr:2})===2*G.engins[0].gp;o.combo=c(p,{ar:1,gr:1})===Math.round((100+G.engins[0].gp)*1.5/5)*5;
+    o.parfait=c(p,{ar:1},true)===125;o.rail=c(p,{rl:1})===G.pts.rail&&c(q,{rl:1})===Math.round(G.pts.rail*G.engins[1].rail/5)*5;o.railCourt=c(p,{rl:.1})===0;
+    const t=G.compte(p,{av:0,ar:2,gr:2,rl:0},false).txt;o.texte=t==='Double salto arrière + Tailwhip ×2';return o});
+  bilan.check('Roues libres : barème (salto, double, figure de l\'engin, rail, enchaînement, réception parfaite)',Object.values(pt).every(Boolean),JSON.stringify(pt));
+  // fin de manche : figures plus bonus d'arrivée
+  const fm=await pg.evaluate(()=>{const o={},B2=G.bonus[0];
+    const manche=(sc0,sc1,d0,d1)=>{const s=prep([0,1],0),T=s.T;mets(s.p[0],T.fin-d0);mets(s.p[1],T.fin-d1);s.p[0].score=sc0;s.p[1].score=sc1;let n=0;while(!s.fin&&n<60*40){n++;pas(1)}return s};
+    { const s=manche(0,0,300,60),R=s.res;o.ordre=s.p[1].rank===0&&s.p[0].rank===1&&R.rows[1].bonus===B2[0]&&R.rows[0].bonus===B2[1]&&R.w===1 }
+    { const s=manche(B2[0]-B2[1]+50,0,300,60),R=s.res;o.figuresGagnent=R.w===0&&R.rows[0].tot===B2[0]+50&&R.rows[1].tot===B2[0] }
+    { const s=manche(B2[0]-B2[1],0,300,60);o.egalite=s.res.rows[0].tot===s.res.rows[1].tot&&s.res.w===1 }
+    { const s=prep([0,1],0),T=s.T;mets(s.p[0],T.fin-60);mets(s.p[1],T.start);s.p[1].score=50;let n=0;while(!s.fin&&n<60*40){n++;pas(1,()=>{if(s.p[1].x>T.fin-3000)mets(s.p[1],T.start)})}
+      o.delai=s.fin&&!s.p[1].done&&s.res.rows[1].bonus===0&&s.res.rows[0].bonus===B2[0]&&Math.abs(s.t-s.p[0].tf-G.tps.attente)<.2&&s.res.w===0 }
+    { const s=manche(0,0,300,60);render();pas(60);o.attend=!M.pending&&M.score.join()==='0,0';pas(60);inp[0].p.a=true;pas(1);calme();o.point=M.score.join()==='0,1'&&M.pending&&/Manche pour Bob/.test(M.msg);
+      /* la manche suivante se joue sur la piste suivante */
+      for(let n=0;n<200&&M.pending;n++)step(1/60);o.suivante=M.S.T.k===1&&M.S.p.every(p=>p.score===0&&!p.done)&&M.S.p[0].k===0&&M.S.p[1].k===1 }
+    { const s=M.S,T=s.T;mets(s.p[0],T.fin-300);mets(s.p[1],T.fin-60);M.freeze=0;let n=0;while(!s.fin&&n<60*40){n++;pas(1)}pas(120);inp[1].p.a=true;pas(1);calme();o.match=M.done&&M.score.join()==='0,2';
+      for(let n=0;n<200&&phase==='play';n++)step(1/60);o.resultat=phase==='result'&&/Bob gagne 2 à 0/.test(document.querySelector('#panelBody').textContent) }
+    return o});
+  bilan.check('Roues libres : la manche au meilleur total (bonus d\'arrivée, figures qui l\'emportent, égalité au premier arrivé, délai après le premier, piste suivante, fin de match)',Object.values(fm).every(Boolean)&&errs.length===0,JSON.stringify(fm)+(errs[0]||''));
+  // le choix de l'engin
+  const ch=await pg.evaluate(()=>{const o={},adv=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok=[true,true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;const pl=poll;poll=function(){};step(1/60);poll=pl}},app=(i,q)=>{inp[i].p[q]=true;inp[i][q]=true;adv(1);inp[i].p[q]=false;inp[i][q]=false;adv(1)};
+    delete pById('p0').eg;delete pById('p1').eg;startMatch({a:'p0',b:'p1',g:'ride'},true);calme();o.ecran=!!M.sel&&M.sel.c.join()==='0,0'&&!M.S.p;render();adv(30);
+    app(0,'right');app(1,'left');o.bouge=M.sel.c.join()==='1,2';app(0,'a');o.pret=M.sel.ok[0]&&!M.sel.ok[1];app(0,'down');o.change=!M.sel.ok[0];app(0,'a');app(1,'a');render();adv(60);
+    o.lance=!M.sel&&M.pv.join()==='1,2'&&M.S.p[0].k===1&&M.S.p[1].k===2&&pById('p0').eg===1&&pById('p1').eg===2;
+    startMatch({a:'p0',b:'p1',g:'ride'},true);o.retenu=M.sel.c.join()==='1,2';
+    startMatch({a:'p0',b:CPU,g:'ride'},true);calme();adv(70);o.ordi=M.sel.ok[1]&&!M.sel.ok[0];app(0,'a');adv(60);o.ordiLance=!M.sel&&M.S.p.length===2;return o});
+  bilan.check('Roues libres : choix de l\'engin (curseurs, valider, changer d\'avis, choix retenu, l\'ordi choisit seul)',Object.values(ch).every(Boolean)&&errs.length===0,JSON.stringify(ch)+(errs[0]||''));
+  // à trois
+  const tr=await pg.evaluate(()=>{const o={},n=()=>document.querySelectorAll('#panelBody [data-act="T3"]').length,B3=G.bonus[1];
+    showPick('ride');o.propose=n()===2;document.querySelector('#panelBody [data-act="T3"][data-v="p2"]').click();o.note=/bandeau/.test(document.querySelector('#panelBody').textContent);
+    document.querySelector('#panelBody [data-act="R"][data-v="'+CPU+'"]').click();o.pasOrdi=n()===0&&F.c===null;
+    const s=prep([0,1,2],0,true),T=s.T;o.trois=s.p.length===3&&M.score.join()==='0,0,0'&&s.p.map(p=>p.k).join()==='0,1,2';render();G.hudx(M);
+    /* la troisième entrée fait sauter le troisième coureur, et lui seul */
+    pas(20);inp[2].p.x=true;pas(1);calme();pas(3);o.troisieme=s.p[2].mode===1&&s.p[0].mode===0&&s.p[1].mode===0;
+    mets(s.p[2],T.fin-60);mets(s.p[0],T.fin-250);mets(s.p[1],T.fin-450);s.p[1].score=B3[0];let k=0;while(!s.fin&&k<60*40){k++;pas(1)}
+    const R=s.res;o.bonus=R.rows[2].bonus===B3[0]&&R.rows[0].bonus===B3[1]&&R.rows[1].bonus===B3[2]&&R.w===1;render();
+    pas(120);inp[2].p.a=true;pas(1);calme();o.point=M.score.join()==='0,1,0';
+    prep([0,1],0);o.duel=M.S.p.length===2&&M.c===null;render();return o});
+  bilan.check('Roues libres à trois : le troisième joueur sur l\'écran du jeu, trois bandeaux, la troisième entrée, le bonus à trois, le point, le retour au duel',Object.values(tr).every(Boolean)&&errs.length===0,JSON.stringify(tr)+(errs[0]||''));
+  // l'ordi va au bout, à deux et à trois, aux trois niveaux
+  const bo=await pg.evaluate(()=>{const o={};
+    for(const lv of[0,1,2]){cfg.cpu=lv;const s=prep([lv,(lv+1)%3,(lv+2)%3],lv,true);let n=0;
+      while(!s.fin&&n<60*130){n++;for(let i=0;i<3;i++){const I=inp[i],b=G.bot(M,i)||{};for(const q of BT){const v=!!b[q];I.p[q]=v&&!I[q];I[q]=v}}M.G.update(M,1/60);if(n%20===0){render();G.hudx(M)}}
+      o['niveau'+lv]=s.fin&&s.p.every(p=>p.done)&&s.t<90&&s.p.every(p=>isFinite(p.x+p.y+p.score+p.cy+p.zm))?true:JSON.stringify({t:s.t,d:s.p.map(p=>p.done),n:s.n});
+      if(lv===2)o.figures=s.p.every(p=>p.score>500);calme()}
+    cfg.cpu=1;return o});
+  bilan.check('Roues libres : trois ordis vont au bout des trois pistes, aux trois niveaux',Object.values(bo).every(v=>v===true)&&errs.length===0,JSON.stringify(bo)+(errs[0]||''));
+  const b2=await pg.evaluate(()=>botsRun('ride',1,30,60*60*8));
+  bilan.check('Roues libres : un match complet entre ordis',b2.done===1&&!b2.err&&b2.journal===0,JSON.stringify(b2));
+  // entrées au hasard à trois, pas de temps variables
+  const fz=await pg.evaluate(()=>{let seed=4321;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296,dts=[1/60,1/60,1/30,1/144,.033,0],held=[{},{},{}];let bad=0,err=null,manches=0;
+    const e0=ERRS.list().reduce((a,e)=>a+(e.n||1),0),pl=poll;poll=function(){};
+    try{startMatch({a:'p0',b:'p1',c:'p2',g:'ride'},true);for(let n=0;n<6000;n++){if(phase!=='play'){startMatch({a:'p0',b:'p1',c:'p2',g:'ride'},true)}if(M.cc&&!M.cc.done){M.cc.ok=[true,true,true];M.cc.t=2}
+      for(let i=0;i<3;i++){const h=held[i],I=inp[i];for(const q of['up','down','left','right','x','b'])if(rnd()<(h[q]?.08:.04))h[q]=!h[q];const v=Object.assign({},h);v.a=v.x||v.b;for(const q of BT){const w=!!v[q];I.p[q]=w&&!I[q];I[q]=w}}
+      const dt=dts[(rnd()*dts.length)|0];PDT=dt;CLK+=dt;ptUpdate(dt);step(dt);if(n%8===0){render();ccTick()}
+      const s=M&&M.S;if(s&&s.p){if(s.fin)manches++;for(const p of s.p)if(!isFinite(p.x+p.y+p.a+p.sp+p.cy+p.zm+p.score+p.turbo))bad++}}}catch(e){err=String(e&&e.stack||e).split('\n').slice(0,3).join(' | ')}
+    poll=pl;calme();return{bad,err,manches:manches>0,journal:ERRS.list().reduce((a,e)=>a+(e.n||1),0)-e0}});
+  bilan.check('Roues libres à trois : entrées au hasard',fz.bad===0&&!fz.err&&fz.journal===0&&errs.length===0,JSON.stringify(fz)+(errs[0]||''));
+  bilan.check('Roues libres : journal des erreurs vide',(await journal(pg)).length===0,JSON.stringify((await journal(pg))[0]));
+  await close()}
+{ // l'accueil : la vignette du jeu, seize vignettes sur un écran
+  const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':reglages()}});
+  const a=await pg.evaluate(()=>{const o={},g=document.querySelector('#grille'),t=[...g.querySelectorAll('button.play')],r=document.querySelector('#grille [data-g=ride]');
+    o.seize=t.length===16;o.vignette=!!r&&!!r.querySelector('img')&&/Roues libres/.test(r.textContent)&&/2 ou 3/.test(r.textContent);
+    o.unEcran=document.documentElement.scrollHeight<=innerHeight&&g.getBoundingClientRect().bottom<innerHeight-40&&t.every(e=>{const b=e.getBoundingClientRect();return b.width>120&&b.right<=innerWidth});
+    o.noms=t.every(e=>{const n=e.querySelector('.tn');return n.scrollWidth<=n.clientWidth});
+    r.click();o.choix=phase==='pick'&&F.g==='ride'&&/Roues libres/.test(document.querySelector('#panelBody .title').textContent)&&!!document.querySelector('#panelBody .g-img');return o});
+  bilan.check('Roues libres : sa vignette à l\'accueil, seize jeux sur un seul écran sans nom coupé, son écran de sélection',Object.values(a).every(Boolean)&&errs.length===0,JSON.stringify(a)+(errs[0]||''));
   await close()}
 }
 

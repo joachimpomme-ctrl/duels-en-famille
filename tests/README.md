@@ -24,7 +24,7 @@ Le programme se termine sur « Tout passe » ou sur la liste des échecs.
 
 ## Ce que vérifie `rapide.mjs`
 
-1. Les 15 jeux se lancent, la course dans ses deux affichages.
+1. Les 16 jeux se lancent, la course dans ses deux affichages.
 2. Une erreur en pleine partie (dessin, calcul, ordi, préparation) n'arrête plus le jeu : message, journal, relance possible. En tournoi le match est rejoué, puis change de jeu à la deuxième panne.
 3. Un module qui casse au chargement n'emporte pas les autres. Si le cœur casse, l'écran de secours s'affiche.
 4. Vingt-trois jeux de données enregistrées abîmées : le jeu démarre et un match va au bout.
@@ -39,9 +39,11 @@ Lot 24, dans la partie 8 : les écrans de sélection rangés en deux colonnes su
 
 Lot 25, dans la partie 8 : la fin de match et la présentation d'un match agrandies avec l'écran, la pause rangée (trois gros boutons, deux petits, le dépannage replié), le bouton 2 de la manette qui revient en arrière (pause, file, réglages, écran de sélection), la carte des commandes montrée une fois par joueur et par jeu.
 
+Lot 27, partie 9 : Roues libres. Les trois pistes (hauteurs finies, pas de marche à remonter, rails au-dessus du sol, bassins, arrivée). La conduite : rouler, décoller d'un tremplin, sauter, salto arrière et avant posés, chute et relevé, figure lâchée à temps ou tenue trop longtemps, bassin, rail. Les trois engins vraiment différents. Le barème. La fin de manche (bonus d'arrivée, figures qui l'emportent sur l'arrivée, égalité, délai après le premier arrivé, piste suivante, fin de match). Le choix de l'engin. Le jeu à trois. Trois ordis au bout des trois pistes aux trois niveaux, un match complet entre ordis, des entrées au hasard à trois. La vignette à l'accueil et les seize jeux sur un écran. Dans la partie 3 : si le bloc de Roues libres casse, seul ce jeu manque.
+
 ## Vignettes de l'accueil
 
-`node vignettes.mjs <jeu> [secondes]` fait tourner un jeu tout seul et en tire l'image 640 × 360 de sa vignette. La ligne affichée se colle dans la table `VIG` du bloc « lot 23 » de `index.html`. Un jeu sans vignette s'affiche quand même, avec son initiale.
+`node vignettes.mjs <jeu> [secondes]` fait tourner un jeu tout seul et en tire l'image 640 × 360 de sa vignette. La ligne affichée se colle dans la table `VIG` du bloc « lot 23 » de `index.html`. Un jeu sans vignette s'affiche quand même, avec son initiale. La vignette de Roues libres est une image composée à la main (un vélo en plein saut, cadré serré), pas une capture de ce script : à cette taille, deux bandeaux entiers sont illisibles.
 
 ## Ce que vérifie `long.mjs`
 
