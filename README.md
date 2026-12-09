@@ -26,6 +26,12 @@ Lot 28, après la première soirée de jeu (« trop de chutes, trop difficile »
 - Trampolines (lettre I dans `PISTES`, `TRAMPO`), roue arrière au sol (`ROUE`), figure « sans les mains » (haut tenu en l'air), série de sauts posés d'affilée (`PTS.serie`), coup de pouce de vitesse au distancé (`ELAN`).
 - Bonus d'arrivée relevés (1000 et 400 à deux, 1000, 600 et 300 à trois), parce que les pièces et la série font monter les scores.
 
+Lot 29, après le deuxième essai (« là on ne chute absolument jamais », « quelques nouveaux mondes ») :
+
+- Chutes resserrées à mi-chemin : `REB.marge` 0,8 au lieu de 1,2, et `REDRESSE` (force avec laquelle l'engin se remet à plat tout seul) 4 et 2,6 au lieu de 5 et 3,4.
+- Trois mondes de plus dans `PISTES` : les pistes enneigées (`v` : tout va 8 % plus vite), le canyon, la base lunaire (`g` : pesanteur à 70 %). Un monde, c'est une ligne dans `PISTES`, une palette dans `TH` et un décor dans `fond`.
+- Choix du monde sur l'écran du jeu, par le même mécanisme que les circuits de la Course (`circuits`, `ckTitre`, `ckHasard`, `ckFixe` ; vignettes `ride#0` à `ride#5` dans `VIG`). Sinon tirage dans un paquet battu : jamais deux fois de suite le même monde.
+
 ## Robustesse
 
 - Une erreur dans un mini-jeu arrête le match et rend la main au joueur, au lieu de figer le jeu. Elle est notée dans le journal des erreurs, accessible en bas de l'accueil.

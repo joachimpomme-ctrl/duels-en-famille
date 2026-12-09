@@ -43,6 +43,8 @@ Lot 27, partie 9 : Roues libres. Les trois pistes (hauteurs finies, pas de march
 
 Lot 28, partie 9 : les réceptions (posé, rattrapé par un rebond à moitié prix, chute seulement à l'envers, pour les trois engins, l'engin qui se remet à plat tout seul), les pièces à chacun, l'aimant, les cinq caisses, l'éclair jamais pour celui qui est en tête, les points doublés, l'airbag au sol et sur l'eau, le trampoline, la roue arrière, la série, le coup de pouce au distancé. Dans ces tests, l'effet des caisses est fixé (`forceEffet`), pour que rien ne dépende d'un tirage au sort.
 
+Lot 29, partie 9 : six mondes sains, le choix du monde (sept boutons, monde gardé pour tout le match et pour la revanche), le tirage sans répétition, la Course qui garde son titre et ses boutons, la pesanteur de la base lunaire, la vitesse des pistes enneigées, trois ordis au bout des six mondes. Les vignettes des mondes sont des images composées comme celle du jeu.
+
 ## Vignettes de l'accueil
 
 `node vignettes.mjs <jeu> [secondes]` fait tourner un jeu tout seul et en tire l'image 640 × 360 de sa vignette. La ligne affichée se colle dans la table `VIG` du bloc « lot 23 » de `index.html`. Un jeu sans vignette s'affiche quand même, avec son initiale. La vignette de Roues libres est une image composée à la main (un vélo en plein saut, cadré serré), pas une capture de ce script : à cette taille, deux bandeaux entiers sont illisibles.

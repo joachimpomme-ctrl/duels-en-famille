@@ -1103,7 +1103,7 @@ bilan.titre('9. Roues libres');
   await pg.evaluate(()=>{rafOff();window.G=GAMES.ride;
     window.calme=()=>{for(let i=0;i<3;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}};
     /* une manche prête à jouer, sans écran de choix ni rappel des commandes */
-    window.prep=(pv,pn,trois)=>{startMatch({a:'p0',b:'p1',c:trois?'p2':null,g:'ride'},true);M.sel=null;M.cc=null;M.pv=pv;M.pn=pn-1;G.reset(M);M.freeze=0;M.msg='';M.S.forceEffet='aimant';calme();return M.S};
+    window.prep=(pv,pn,trois)=>{startMatch({a:'p0',b:'p1',c:trois?'p2':null,g:'ride'},true);M.sel=null;M.cc=null;M.pv=pv;M.pf=pn;G.reset(M);M.freeze=0;M.msg='';M.S.forceEffet='aimant';calme();return M.S};
     window.pas=(n,f)=>{for(let k=0;k<n;k++){if(f)f(k);M.G.update(M,1/60)}};
     window.mets=(p,x)=>{const T=M.S.T;p.x=x;p.y=G.sol(T,x);p.sp=p.E.v;p.mode=0;p.a=0;p.air=null;p.cb=null};
     /* un saut : départ en x0, bouton de saut à partir de xj, puis les touches tenues pendant le vol (gauche, droite, b) jusqu'au temps t1 */
@@ -1115,7 +1115,7 @@ bilan.titre('9. Roues libres');
     window.pose=(k,ecart,prep2)=>{const s=prep([k,k],0),p=s.p[0];mets(p,300);mets(s.p[1],100);p.mode=1;p.vx=300;p.vy=80;p.y-=12;p.a=ecart;p.w=0;p.air={t:.6,rot:ecart,a0:0,gr:0,g2:0,fig:0,hold:false,nt:0,reb:false};p.cb={av:1,ar:0,gr:0,g2:0,rl:0,wh:0,rat:false};if(prep2)prep2(p,s);
       let n=0;while(n<240&&(p.mode===1||n<2)){n++;pas(1)}return{mode:p.mode,score:p.score-G.pts.piece*p.np,n:Object.assign({},s.n),ser:p.ser,bulle:p.fx.bulle,p}}});
   // les trois pistes
-  const pi=await pg.evaluate(()=>{const o={},DX=6;o.trois=G.pistes.length===3;
+  const pi=await pg.evaluate(()=>{const o={},DX=6;o.six=G.pistes.length===6;o.mondes=G.piste(5).g<G.piste(0).g*.8&&G.piste(3).vk>1.04&&[0,1,2,4].every(k=>G.piste(k).g===G.piste(0).g&&G.piste(k).vk===1);
     G.pistes.forEach((D,k)=>{const T=G.piste(k),q={};let nan=0,monte=0;for(let i=0;i<T.n;i++)if(!isFinite(T.gy[i]))nan++;
       /* aucune marche à remonter, sauf la sortie d'un bassin */
       for(let i=0;i<T.n-1;i++)if(T.gy[i]-T.gy[i+1]>2*DX&&!T.pits.some(z=>Math.abs((i+1)*DX-z.x1)<=DX))monte++;
@@ -1127,7 +1127,7 @@ bilan.titre('9. Roues libres');
       q.bassins=T.pits.every(z=>(!z.sg||Math.abs(G.sol(T,z.x0-1)-z.y)<1)&&Math.abs(G.sol(T,z.x1+1)-z.y)<1&&G.sol(T,(z.x0+z.x1)/2)>z.y+40);   /* un bassin signalé s'ouvre dans le plat, les autres au pied d'un tremplin */
       o['p'+k]=Object.values(q).every(Boolean)?true:JSON.stringify(q)});
     o.railsQuelquePart=G.piste(0).rails.length>=4&&G.piste(2).rails.length>=4;return o});
-  bilan.check('Roues libres : trois pistes saines (hauteurs finies, pas de marche à remonter, tremplins, bassins, trampolines, rails, pièces et caisses au-dessus du sol, arrivée)',Object.values(pi).every(v=>v===true),JSON.stringify(pi));
+  bilan.check('Roues libres : six mondes sains (hauteurs finies, pas de marche à remonter, tremplins, bassins, trampolines, rails, pièces et caisses au-dessus du sol, arrivée)',Object.values(pi).every(v=>v===true),JSON.stringify(pi));
   // rouler, décoller, sauter
   const ph=await pg.evaluate(()=>{const o={},T=G.piste(0),k1=T.kicks.find(q=>q.h>30),kr=T.kicks.find(q=>q.h<30),bas=T.pits.find(q=>q.sg);
     { const s=prep([0,0],0),p=s.p[0];pas(90);o.roule=p.x>T.start+250&&p.mode===0&&p.score===G.pts.piece*p.np&&Math.abs(p.y-G.sol(T,p.x))<.01 }
@@ -1217,6 +1217,23 @@ bilan.titre('9. Roues libres');
       const v=loin=>{const s=prep([0,0],0),p=s.p[0],q=s.p[1];mets(q,170);mets(p,loin?1500:200);pas(60);return q.sp};const pres=v(false),loin=v(true);o.elan=loin>pres*1.05&&pres<G.engins[0].v*1.02 }
     return o});
   bilan.check('Roues libres, lot 28 : pièces à chacun, aimant, les cinq caisses, éclair jamais en tête, points doublés, airbag au sol et sur l\'eau, trampoline, roue arrière, série, coup de pouce au distancé',Object.values(bn).every(Boolean)&&errs.length===0,JSON.stringify(bn)+(errs[0]||''));
+  // lot 29 : six mondes, le choix du monde
+  const mo=await pg.evaluate(()=>{const o={},q=x=>document.querySelector('#panelBody '+x),nb=()=>document.querySelectorAll('#panelBody [data-act="CK"]').length;
+    showPick('ride');o.sept=nb()===7&&F.ck==null&&[...document.querySelectorAll('#panelBody h2')].some(e=>e.textContent==='Monde')&&/un monde différent/.test(document.querySelector('#panelBody').textContent);
+    o.noms=[...document.querySelectorAll('#panelBody [data-act="CK"]')].map(e=>(e.querySelector('.tl')||e).textContent).join('|')==='Au hasard|'+G.pistes.map(p=>p.n).join('|');
+    q('[data-act="CK"][data-v="4"]').click();o.choisi=F.ck===4&&/dans ce monde/.test(document.querySelector('#panelBody').textContent);
+    /* le monde choisi sert pour toutes les manches du match, et pour la revanche */
+    q('[data-act="play"]').click();M.sel=null;M.cc=null;M.pv=[0,0];G.reset(M);o.fixe=M.S.T.k===4&&M.pf===4;G.reset(M);G.reset(M);o.garde=M.S.T.k===4;
+    startMatch({a:F.a,b:F.b,g:'ride'},true);M.sel=null;M.pv=[0,0];G.reset(M);o.revanche=M.S.T.k===4;
+    /* au hasard : jamais deux fois de suite le même monde, et les six passent */
+    showPick('ride');o.retour=F.ck==null;startMatch({a:'p0',b:'p1',g:'ride'},true);M.sel=null;M.pv=[0,0];const vus=[];for(let n=0;n<24;n++){G.reset(M);vus.push(M.S.T.k)}
+    o.varie=vus.every((k,i)=>!i||k!==vus[i-1])&&new Set(vus.slice(0,12)).size===6;
+    /* la Course garde son titre et ses six boutons */
+    showPick('race');o.course=nb()===6&&[...document.querySelectorAll('#panelBody h2')].some(e=>e.textContent==='Circuit')&&/un circuit différent/.test(document.querySelector('#panelBody').textContent);
+    /* la base lunaire : on y vole plus longtemps. Les pistes enneigées : on y va plus vite */
+    const T0=G.piste(0),vol=w=>saut(0,w,200,260,null).vol,tps=w=>{const s=prep([0,0],w),p=s.p[0];let n=0;while(p.x<s.T.start+330&&n<900){n++;pas(1)}return n};
+    o.lune=vol(5)>vol(0)*1.25;o.neige=tps(3)<tps(0);return o});
+  bilan.check('Roues libres, lot 29 : le choix du monde (sept boutons, monde gardé pour le match et la revanche), le tirage sans répétition, la Course inchangée, pesanteur de la lune, vitesse de la neige',Object.values(mo).every(Boolean)&&errs.length===0,JSON.stringify(mo)+(errs[0]||''));
   // fin de manche : figures plus bonus d'arrivée
   const fm=await pg.evaluate(()=>{const o={},B2=G.bonus[0];
     const manche=(sc0,sc1,d0,d1)=>{const s=prep([0,1],0),T=s.T;mets(s.p[0],T.fin-d0);mets(s.p[1],T.fin-d1);s.p[0].score=sc0;s.p[1].score=sc1;let n=0;while(!s.fin&&n<60*40){n++;pas(1)}return s};
@@ -1225,9 +1242,9 @@ bilan.titre('9. Roues libres');
     { const s=manche(B2[0]-B2[1],0,300,60);o.egalite=s.res.rows[0].tot===s.res.rows[1].tot&&s.res.w===1 }
     { const s=prep([0,1],0),T=s.T;mets(s.p[0],T.fin-60);mets(s.p[1],T.start);s.p[1].score=50;let n=0;while(!s.fin&&n<60*40){n++;pas(1,()=>{if(s.p[1].x>T.fin-3000)mets(s.p[1],T.start)})}
       o.delai=s.fin&&!s.p[1].done&&s.res.rows[1].bonus===0&&s.res.rows[0].bonus===B2[0]&&Math.abs(s.t-s.p[0].tf-G.tps.attente)<.2&&s.res.w===0 }
-    { const s=manche(0,0,300,60);render();pas(60);o.attend=!M.pending&&M.score.join()==='0,0';pas(60);inp[0].p.a=true;pas(1);calme();o.point=M.score.join()==='0,1'&&M.pending&&/Manche pour Bob/.test(M.msg);
-      /* la manche suivante se joue sur la piste suivante */
-      for(let n=0;n<200&&M.pending;n++)step(1/60);o.suivante=M.S.T.k===1&&M.S.p.every(p=>p.score===0&&!p.done)&&M.S.p[0].k===0&&M.S.p[1].k===1 }
+    { const s=manche(0,0,300,60);render();pas(60);o.attend=!M.pending&&M.score.join()==='0,0';pas(60);M.pf=null;inp[0].p.a=true;pas(1);calme();o.point=M.score.join()==='0,1'&&M.pending&&/Manche pour Bob/.test(M.msg);
+      /* la manche suivante se joue dans un autre monde */
+      for(let n=0;n<200&&M.pending;n++)step(1/60);o.suivante=M.S.T.k!==0&&M.S.p.every(p=>p.score===0&&!p.done)&&M.S.p[0].k===0&&M.S.p[1].k===1 }
     { const s=M.S,T=s.T;mets(s.p[0],T.fin-300);mets(s.p[1],T.fin-60);M.freeze=0;let n=0;while(!s.fin&&n<60*40){n++;pas(1)}pas(120);inp[1].p.a=true;pas(1);calme();o.match=M.done&&M.score.join()==='0,2';
       for(let n=0;n<200&&phase==='play';n++)step(1/60);o.resultat=phase==='result'&&/Bob gagne 2 à 0/.test(document.querySelector('#panelBody').textContent) }
     return o});
@@ -1254,12 +1271,12 @@ bilan.titre('9. Roues libres');
   bilan.check('Roues libres à trois : le troisième joueur sur l\'écran du jeu, trois bandeaux, la troisième entrée, le bonus à trois, le point, le retour au duel',Object.values(tr).every(Boolean)&&errs.length===0,JSON.stringify(tr)+(errs[0]||''));
   // l'ordi va au bout, à deux et à trois, aux trois niveaux
   const bo=await pg.evaluate(()=>{const o={};
-    for(const lv of[0,1,2]){cfg.cpu=lv;const s=prep([lv,(lv+1)%3,(lv+2)%3],lv,true);let n=0;
+    for(const w of[0,1,2,3,4,5]){const lv=w%3;cfg.cpu=lv;const s=prep([lv,(lv+1)%3,(lv+2)%3],w,true);let n=0;
       while(!s.fin&&n<60*130){n++;for(let i=0;i<3;i++){const I=inp[i],b=G.bot(M,i)||{};for(const q of BT){const v=!!b[q];I.p[q]=v&&!I[q];I[q]=v}}M.G.update(M,1/60);if(n%20===0){render();G.hudx(M)}}
-      o['niveau'+lv]=s.fin&&s.p.every(p=>p.done)&&s.t<90&&s.p.every(p=>isFinite(p.x+p.y+p.score+p.cy+p.zm))?true:JSON.stringify({t:s.t,d:s.p.map(p=>p.done),n:s.n});
-      if(lv===2)o.figures=s.p.every(p=>p.score>500);calme()}
+      o['monde'+w]=s.fin&&s.T.k===w&&s.p.every(p=>p.done)&&s.t<100&&s.p.every(p=>isFinite(p.x+p.y+p.score+p.cy+p.zm))?true:JSON.stringify({t:s.t,d:s.p.map(p=>p.done),n:s.n});
+      if(lv===2)o['figures'+w]=s.p.every(p=>p.score>500);calme()}
     cfg.cpu=1;return o});
-  bilan.check('Roues libres : trois ordis vont au bout des trois pistes, aux trois niveaux',Object.values(bo).every(v=>v===true)&&errs.length===0,JSON.stringify(bo)+(errs[0]||''));
+  bilan.check('Roues libres : trois ordis vont au bout des six mondes, aux trois niveaux',Object.values(bo).every(v=>v===true)&&errs.length===0,JSON.stringify(bo)+(errs[0]||''));
   const b2=await pg.evaluate(()=>botsRun('ride',1,30,60*60*8));
   bilan.check('Roues libres : un match complet entre ordis',b2.done===1&&!b2.err&&b2.journal===0,JSON.stringify(b2));
   // entrées au hasard à trois, pas de temps variables
@@ -1279,7 +1296,9 @@ bilan.titre('9. Roues libres');
     o.seize=t.length===16;o.vignette=!!r&&!!r.querySelector('img')&&/Roues libres/.test(r.textContent)&&/2 ou 3/.test(r.textContent);
     o.unEcran=document.documentElement.scrollHeight<=innerHeight&&g.getBoundingClientRect().bottom<innerHeight-40&&t.every(e=>{const b=e.getBoundingClientRect();return b.width>120&&b.right<=innerWidth});
     o.noms=t.every(e=>{const n=e.querySelector('.tn');return n.scrollWidth<=n.clientWidth});
-    r.click();o.choix=phase==='pick'&&F.g==='ride'&&/Roues libres/.test(document.querySelector('#panelBody .title').textContent)&&!!document.querySelector('#panelBody .g-img');return o});
+    r.click();o.choix=phase==='pick'&&F.g==='ride'&&/Roues libres/.test(document.querySelector('#panelBody .title').textContent)&&!!document.querySelector('#panelBody .g-img');
+    /* les six mondes en vignettes, plus « Au hasard » */
+    o.mondes=document.querySelectorAll('#panelBody .tu').length===7&&document.querySelectorAll('#panelBody .tu img').length===6;return o});
   bilan.check('Roues libres : sa vignette à l\'accueil, seize jeux sur un seul écran sans nom coupé, son écran de sélection',Object.values(a).every(Boolean)&&errs.length===0,JSON.stringify(a)+(errs[0]||''));
   await close()}
 }
