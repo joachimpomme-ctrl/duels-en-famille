@@ -8156,11 +8156,12 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     for(const q of s.p)if(q!==p&&q.x>cx-60&&q.x<cx+vw+60){coureur(q,.5,s.t);if(!(q.mode===3&&q.spl)){ctx.globalAlpha=.8;text(nm(ids[q.i]),q.x,q.y-56-(6+q.i*12)*kz,13*kz,COL[q.i]);ctx.globalAlpha=1}}
     coureur(p,1,s.t);ptDraw(L7);
     if(p.mode===3&&p.spl){const q=p.spl,u=1-p.ct;ctx.strokeStyle='rgba(255,255,255,'+clamp(1-u,0,1).toFixed(2)+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,q.y+EAU+2,10+u*30,3+u*5,0,0,TAU);ctx.stroke()}
-    /* figure en cours, puis les annonces */
+    /* figure en cours, puis les annonces : au-dessus du coureur, ou à sa droite quand il vole tout en haut du bandeau */
+    const cote=(p.y-cy)*z<122*k,ax0=cote?p.x+34*kz:p.x,al=cote?'left':'center';
     if(p.cb&&(p.mode===1||p.mode===2)){const A=p.air,cb={av:p.cb.av,ar:p.cb.ar,gr:p.cb.gr,rl:p.cb.rl};if(A){const n=Math.floor((Math.abs(A.rot)+.5)/TAU);if(A.rot>0)cb.av+=n;else cb.ar+=n;cb.gr+=Math.floor(A.gr/PTS.grabT)}
-      const r=compte(p,cb,false);if(r.pts){ctx.globalAlpha=.92;text(r.txt,p.x,p.y-70-14*kz,14*kz,'#ffe45c');ctx.globalAlpha=1}}
-    p.pop.forEach((q,j)=>{const u=1-q.t/q.max,y=p.y-64-((q.big?40:16)+u*26+(p.pop.length-1-j)*4)*kz;ctx.globalAlpha=clamp(q.t*2.5,0,1);const sz=(q.big?24+8*Math.max(0,1-u*6):15)*kz;
-      ctx.font='800 '+sz+FT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=4*kz;ctx.strokeStyle='rgba(8,10,28,.85)';ctx.lineJoin='round';ctx.strokeText(q.txt,p.x+20,y);ctx.fillStyle=q.c;ctx.fillText(q.txt,p.x+20,y)});ctx.globalAlpha=1;
+      const r=compte(p,cb,false);if(r.pts){ctx.globalAlpha=.92;text(r.txt,ax0,cote?p.y+2*kz:p.y-70-14*kz,14*kz,'#ffe45c',al);ctx.globalAlpha=1}}
+    p.pop.forEach((q,j)=>{const u=1-q.t/q.max,dy=(q.big?40:16)+u*26+(p.pop.length-1-j)*4,y=cote?p.y-64+(q.big?26:48)*kz-u*10*kz:p.y-64-dy*kz;ctx.globalAlpha=clamp(q.t*2.5,0,1);const sz=(q.big?24+8*Math.max(0,1-u*6):15)*kz;
+      ctx.font='800 '+sz+FT;ctx.textAlign=al;ctx.textBaseline='middle';ctx.lineWidth=4*kz;ctx.strokeStyle='rgba(8,10,28,.85)';ctx.lineJoin='round';ctx.strokeText(q.txt,ax0+(cote?0:20),y);ctx.fillStyle=q.c;ctx.fillText(q.txt,ax0+(cote?0:20),y)});ctx.globalAlpha=1;
     ctx.restore();ctx.restore();
     /* affichage du bandeau : nom, points, turbo, rang */
     ctx.save();ctx.beginPath();ctx.rect(0,by,W,bh);ctx.clip();
