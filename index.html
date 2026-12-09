@@ -132,7 +132,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 /* Chargé en premier, dans son propre bloc : il reste debout même si la suite casse.
    Il tient le numéro de version, le journal des erreurs et l'écran de secours si le jeu ne démarre pas.
    Le reste du code est découpé en blocs : un module qui échoue au chargement n'emporte plus les suivants. */
-const VERSION='9 déc. 2026, lot 27';
+const VERSION='9 déc. 2026, lot 28';
 const ERRS=(function(){
   const KEY='duels_erreurs',MAX=30,o={boot:false,core:false,init:0,on:null,t0:Date.now()};let L=[],wr=0,late=0;
   try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))L=v.filter(e=>e&&typeof e==='object'&&typeof e.m==='string'&&typeof e.t==='number').slice(-MAX)}catch(e){}
@@ -7882,24 +7882,32 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
 /* ================= ROUES LIBRES : la course à figures, vue de profil (lot 27, idée de Paul) ================= */
 /* Chacun choisit sa trottinette, son skate ou son vélo et dévale la même piste, dans son bandeau d'écran.
    On avance tout seul. Un bouton pour sauter, gauche et droite en l'air pour les saltos, l'autre bouton pour la figure de l'engin.
-   La manche se gagne au total : les figures posées, plus un bonus selon l'ordre d'arrivée. */
+   La manche se gagne au total : les points gagnés en route, plus un bonus selon l'ordre d'arrivée.
+   Lot 28 : réceptions rattrapées par un rebond, pièces et caisses surprise, trampolines, roue arrière, sans les mains, série. */
 (function(){
   /* ----- réglages faciles à bouger ----- */
   /* v : vitesse de croisière, j : force du saut, rot : vitesse de rotation en l'air (radians par seconde),
-     tol : écart d'angle pardonné à la réception (radians), rail : points multipliés sur les rails, gp : points de la figure de l'engin,
-     st : les quatre barres de l'écran de choix */
+     tol : écart d'angle posé sans souci à la réception (radians), rail : points multipliés sur les rails, gp : points de la figure de l'engin,
+     wn : nom de la roue arrière, st : les quatre barres de l'écran de choix */
   const ENGINS=[
-    {n:'Trottinette',tag:'Équilibrée',d:'Facile à poser : elle pardonne les réceptions de travers',fig:'Tailwhip',v:330,j:275,rot:6.4,tol:.9,rail:1,gp:50,st:[.6,.6,.6,1]},
-    {n:'Skate',tag:'Figures',d:'Tourne très vite et marque plus sur les rails, mais c\'est le plus lent',fig:'Kickflip',v:318,j:268,rot:8.3,tol:.62,rail:1.6,gp:50,st:[.45,.55,1,.5]},
-    {n:'Vélo',tag:'Rapide',d:'Le plus rapide, et il saute le plus haut. Mais il tourne lentement',fig:'Superman',v:346,j:290,rot:5.6,tol:.68,rail:1,gp:55,st:[1,.9,.4,.6]}];
-  const PTS={flip:[0,100,250,450,700],grabT:.42,rail:70,parfait:1.25,multi:.5},   /* points des figures */
-    BONUS2=[500,200],BONUS3=[500,300,150],          /* bonus d'arrivée, à deux et à trois */
+    {n:'Trottinette',tag:'Équilibrée',d:'Facile à poser : elle pardonne les réceptions de travers',fig:'Tailwhip',wn:'Roue arrière',v:330,j:275,rot:6.4,tol:.95,rail:1,gp:50,st:[.6,.6,.6,1]},
+    {n:'Skate',tag:'Figures',d:'Tourne très vite et marque plus sur les rails, mais c\'est le plus lent',fig:'Kickflip',wn:'Manual',v:318,j:268,rot:8.3,tol:.72,rail:1.6,gp:50,st:[.45,.55,1,.5]},
+    {n:'Vélo',tag:'Rapide',d:'Le plus rapide, et il saute le plus haut. Mais il tourne lentement',fig:'Superman',wn:'Roue arrière',v:346,j:290,rot:5.6,tol:.78,rail:1,gp:55,st:[1,.9,.4,.6]}];
+  /* points : saltos, figure tenue (par tranche de grabT), sans les mains (par tranche de mainsT), rail et roue arrière (par seconde), pièce,
+     réception parfaite, sorte de figure en plus, série (par saut posé d'affilée), part gardée après un rattrapage */
+  const PTS={flip:[0,100,250,450,700],grabT:.42,mains:30,mainsT:.35,rail:70,roue:60,piece:10,parfait:1.25,multi:.5,serie:.05,serieMax:10,rattrape:.5},
+    REB={marge:1.2,saut:170,frein:.8},               /* rebond : écart d'angle encore rattrapé au-delà de la tolérance, élan du rebond, part de vitesse gardée */
+    ROUE={monte:1.3,descend:1.8,min:.25,max:1.1},   /* roue arrière : vitesse à laquelle l'avant se lève et retombe, zone qui compte, limite au-delà de laquelle on bascule */
+    EFFETS={fusee:2.8,aimant:7,x2:8,eclair:2.5},    /* durée des bonus des caisses, en secondes */
+    ELAN=[[300,1.05],[800,1.1]],                    /* coup de pouce au distancé : à partir de tant de pixels de retard, vitesse multipliée */
+    TRAMPO=480,                                     /* élan donné par un trampoline */
+    BONUS2=[1000,400],BONUS3=[1000,600,300],        /* bonus d'arrivée, à deux et à trois */
     TURBO={k:1.35,s:.006,max:3.5,tapis:1.3},        /* vitesse en turbo, secondes gagnées par point, réserve maximale, élan donné par un tapis de turbo */
-    CHUTE=1.15,ATTENTE=12,DUREE=120,                 /* temps perdu par chute, délai laissé après le premier arrivé, durée maximale d'une manche */
-    PISTES=[{n:'Le skatepark',th:0,seed:11,seq:'ABFDGBCFEHGAFBDGCFHB'},
-            {n:'La piste des pins',th:1,seed:23,seq:'AEBCAHDEBACEHBADECHB'},
-            {n:'Le front de mer',th:2,seed:37,seq:'BFCADGCFHEBGCAFDBGHC'}];
-  const TAU=Math.PI*2,GR=650,DX=6,ZH=245,FOND=70,EAU=13,SC=1.15,L7=7,
+    CHUTE=.85,ATTENTE=12,DUREE=130,                   /* temps perdu par chute, délai laissé après le premier arrivé, durée maximale d'une manche */
+    PISTES=[{n:'Le skatepark',th:0,seed:11,seq:'ABIFDGBCFEHIGAFBDGCFHB'},
+            {n:'La piste des pins',th:1,seed:23,seq:'AEBICAHDEBAICEHBADECHB'},
+            {n:'Le front de mer',th:2,seed:37,seq:'BFCIADGCFHEBIGCAFDBGHC'}];
+  const TAU=Math.PI*2,GR=650,DX=6,ZH=245,FOND=70,EAU=13,SC=1.15,L7=7,HC=24,
     FT='px "Avenir Next","Trebuchet MS",system-ui,sans-serif';
   const TH=[
     {ciel:['#262a6e','#8a4f9e','#ff9a62'],sol:['#8b91a8','#4c5068'],bord:'#e3e7f4',bord2:'#5a5f78',bois:'#c98b4a',bois2:'#8a5a2b',rail:'#f2f5ff',eau:'#49b6ea',eau2:'#1f6fb0'},
@@ -7909,30 +7917,38 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
   /* ----- la piste : une suite de hauteurs, un point tous les 6 pixels ----- */
   const CACHE={};
   function piste(k){if(CACHE[k])return CACHE[k];
-    const D=PISTES[k],R=rng(D.seed),gy=[0],kicks=[],pits=[],rails=[],signs=[],pads=[];let Y=0;
+    const D=PISTES[k],R=rng(D.seed),gy=[0],kicks=[],pits=[],rails=[],signs=[],pads=[],tramps=[],coins=[],boxes=[],cSol=[],bSol=[];let Y=0;
     const X=()=>(gy.length-1)*DX,ez=t=>t*t*(3-2*t),rnd=(a,b)=>a+R()*(b-a);
     const add=(L,f)=>{const n=Math.max(1,Math.round(L/DX)),y0=Y;for(let i=1;i<=n;i++)gy.push(y0+f(i/n));Y=y0+f(1)};
     const plat=L=>add(L,()=>0),desc=(L,d)=>add(L,t=>d*ez(t)),bosse=(L,h)=>add(L,t=>-h*Math.pow(Math.sin(Math.PI*t),2));
     const tremplin=(L,h)=>{const x0=X(),y=Y;add(L,t=>-h*t*t);kicks.push({x0,x1:X(),h,y});Y=y};
     const trou=(L,sg)=>{const x0=X(),y=Y;if(sg)signs.push({x:x0-190,y});add(L,()=>FOND);pits.push({x0,x1:X()+DX,y,sg:!!sg});Y=y};
+    /* pièces et caisses. Leur hauteur est celle du milieu du coureur (HC au-dessus des roues).
+       arc : le long d'un saut parti de (x0,y0) à la vitesse (vx,vy). rang : au ras du sol, hauteur calculée une fois la piste finie */
+    const arc=(x0,y0,vx,vy,ts,caisse)=>ts.forEach((t,i)=>(i===caisse?boxes:coins).push({x:x0+vx*t,y:y0-HC+vy*t+.5*GR*t*t}));
+    const rang=(x0,n)=>{for(let i=0;i<n;i++)cSol.push(x0+i*34)};
     const MOD={
-      A(){for(let i=0;i<3;i++)bosse(rnd(170,200),rnd(20,27));plat(140)},                                   /* les trois bosses */
-      B(){plat(150);tremplin(110,rnd(36,44));plat(50);desc(230,rnd(40,60));plat(130)},                     /* le tremplin */
-      C(){plat(140);tremplin(110,40);trou(rnd(76,92));desc(210,45);plat(120)},                             /* le tremplin par-dessus le bassin */
-      D(){plat(260);trou(rnd(80,100),1);plat(190)},                                                        /* le bassin à sauter */
-      E(){plat(150);Y+=rnd(70,100);desc(250,rnd(50,70));plat(130)},                                        /* la marche */
-      F(){plat(130);tremplin(72,22);const x0=X(),y=Y;rails.push({x0:x0+2,x1:x0+rnd(330,400),y0:y-21,y1:y-21,k:1});plat(470)},   /* le rail au bout d'un petit tremplin */
-      G(){plat(190);const x0=X(),y=Y;add(330,t=>120*t);rails.push({x0:x0-30,x1:X()+30,y0:y-24,y1:Y-24,k:0});plat(170)},    /* la rampe d'escalier : une pente droite, la rampe au-dessus */
-      H(){plat(260);pads.push({x0:X()-200,x1:X()-110});tremplin(170,68);trou(104);desc(400,130);plat(280)}   /* le grand saut, lancé par un tapis de turbo */
+      A(){for(let i=0;i<3;i++){const L=rnd(170,200),h=rnd(20,27);bosse(L,h);coins.push({x:X()-L/2+14,y:Y-h-44})}plat(140);rang(X()-120,2);bSol.push(X()-30)},   /* les trois bosses */
+      B(){plat(150);rang(X()-130,3);const h=rnd(36,44);tremplin(110,h);arc(X(),Y-h,235,-410,[.3,.5,.7,.9,1.1]);plat(50);desc(230,rnd(40,60));plat(130)},   /* le tremplin */
+      C(){plat(140);tremplin(110,40);arc(X(),Y-40,235,-410,[.25,.45,.65,.85]);trou(rnd(76,92));desc(210,45);plat(120);rang(X()-90,2)},   /* le tremplin par-dessus le bassin */
+      D(){plat(260);rang(X()-240,3);arc(X()-64,Y,330,-275,[.2,.42,.64]);trou(rnd(80,100),1);plat(190);bSol.push(X()-90)},   /* le bassin à sauter */
+      E(){plat(150);rang(X()-130,3);arc(X()-12,Y,330,-275,[.25,.5,.75]);Y+=rnd(70,100);desc(250,rnd(50,70));plat(130)},   /* la marche */
+      F(){plat(130);bSol.push(X()-80);tremplin(72,22);const x0=X(),y=Y,r={x0:x0+2,x1:x0+rnd(330,400),y0:y-21,y1:y-21,k:1};rails.push(r);for(let x=r.x0+90;x<r.x1-10;x+=48)coins.push({x,y:r.y0-HC});plat(470)},   /* le rail au bout d'un petit tremplin */
+      G(){plat(190);const x0=X(),y=Y;add(330,t=>120*t);const r={x0:x0-30,x1:X()+30,y0:y-24,y1:Y-24,k:0};rails.push(r);for(let x=r.x0+70;x<r.x1-10;x+=56)coins.push({x,y:r.y0+(r.y1-r.y0)*(x-r.x0)/(r.x1-r.x0)-HC});plat(170);bSol.push(X()-70)},   /* la rampe d'escalier : une pente droite, la rampe au-dessus */
+      H(){plat(260);pads.push({x0:X()-200,x1:X()-110});tremplin(170,68);arc(X(),Y-68,330,-520,[.3,.55,.8,1.05,1.3],2);trou(104);desc(400,130);plat(280)},   /* le grand saut, lancé par un tapis de turbo. Une caisse tout en haut */
+      I(){plat(150);rang(X()-120,2);const x0=X();plat(72);tramps.push({x0:x0+4,x1:x0+68,y:Y});arc(x0+36,Y,330,-TRAMPO,[.3,.55,.8,1.05,1.3]);plat(400)}   /* le trampoline */
     };
     plat(520);for(const c of D.seq)MOD[c]();plat(380);const fin=X();plat(2600);
+    const sol=x=>{const f=x/DX,i=Math.min(gy.length-2,Math.max(0,f|0));return gy[i]+(gy[i+1]-gy[i])*(f-i)};
+    for(const x of cSol)coins.push({x,y:sol(x)-HC});for(const x of bSol)boxes.push({x,y:sol(x)-HC-4});
+    coins.sort((a,b)=>a.x-b.x);boxes.sort((a,b)=>a.x-b.x);
     /* où l'ordi appuie sur le bouton de saut : au bout des tremplins, avant les bassins, avant les rampes */
     const trig=[];
     for(const q of kicks)if(q.h>30)trig.push({x:q.x1-16,p:[.4,.85,.97]});
     for(const q of pits)if(q.sg)trig.push({x:q.x0-70,p:[.9,1,1]});
     for(const q of rails)if(!q.k)trig.push({x:q.x0-150,p:[.3,.8,.95]});
     trig.sort((a,b)=>a.x-b.x);
-    return CACHE[k]={k,th:D.th,name:D.n,gy:Float32Array.from(gy),n:gy.length,len:X(),start:150,fin,kicks,pits,rails,signs,pads,trig}}
+    return CACHE[k]={k,th:D.th,name:D.n,gy:Float32Array.from(gy),n:gy.length,len:X(),start:150,fin,kicks,pits,rails,signs,pads,tramps,coins,boxes,trig}}
   const gnd=(T,x)=>{const f=x/DX,i=f|0;if(f<=0)return T.gy[0];if(i>=T.n-1)return T.gy[T.n-1];return T.gy[i]+(T.gy[i+1]-T.gy[i])*(f-i)};
   /* le sol est fait de segments de 6 pixels. Une paroi (bord d'un tremplin, d'une marche, d'un bassin) est un segment presque vertical : elle ne compte pas dans la pente */
   const mur=(T,i)=>Math.abs(T.gy[i+1]-T.gy[i])>2*DX,angS=(T,i)=>Math.atan2(T.gy[i+1]-T.gy[i],DX);
@@ -7941,12 +7957,15 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     if(mur(T,i))return!mur(T,i-1)?angS(T,i-1):!mur(T,i+1)?angS(T,i+1):0;
     const a=angS(T,i);return mur(T,v)?a:a+(angS(T,v)-a)*Math.abs(u-.5)};
   const dansTrou=(T,x)=>{for(const q of T.pits)if(x>q.x0+2&&x<q.x1-2)return q;return null};
+  const surTrampo=(T,x)=>{for(let k=0;k<T.tramps.length;k++)if(x>T.tramps[k].x0&&x<T.tramps[k].x1)return k;return -1};
   const railY=(r,x)=>r.y0+(r.y1-r.y0)*(x-r.x0)/(r.x1-r.x0),railA=r=>Math.atan2(r.y1-r.y0,r.x1-r.x0);
 
   /* ----- les coureurs ----- */
   const defE=id=>{const p=pById(id);return p&&Number.isInteger(p.eg)&&p.eg>=0?p.eg%3:0};
+  const cbNew=()=>({av:0,ar:0,gr:0,g2:0,rl:0,wh:0,rat:false}),airNew=(p,reb)=>({t:0,rot:0,a0:p.a,gr:0,g2:0,fig:0,hold:false,nt:0,reb:!!reb});
   const rider=(i,k,T,aid)=>{const x=T.start-i*18,y=gnd(T,x);
-    return{i,k,E:ENGINS[k],aid,x,y,vx:0,vy:0,a:0,w:0,sp:0,mode:0,air:null,cb:null,rl:null,ct:0,spl:null,jb:0,turbo:0,score:0,done:false,rank:-1,tf:0,cy:y-ZH*.78,zm:1,pop:[],roll:0,wob:0,gs:0,sq:0,bot:null}};
+    return{i,k,E:ENGINS[k],aid,x,y,vx:0,vy:0,a:0,w:0,sp:0,mode:0,air:null,cb:null,rl:null,ct:0,spl:null,jb:0,turbo:0,score:0,done:false,rank:-1,tf:0,cy:y-ZH*.78,zm:1,pop:[],roll:0,wob:0,gs:0,sq:0,bot:null,
+      ci:0,bi:0,got:new Uint8Array(T.coins.length),gotB:new Uint8Array(T.boxes.length),np:0,ser:0,wh:0,whT:0,fx:{aimant:0,x2:0,bulle:0,zap:0}}};
   const pop=(p,txt,c,big)=>{p.pop.push({txt,c:c||'#fff',t:big?2.1:1.4,max:big?2.1:1.4,big:!!big});if(p.pop.length>3)p.pop.shift()};
   const pous=(x,y,n,c)=>{for(let k=0;k<n;k++)part(x+(Math.random()-.5)*14,y-2,(Math.random()-.7)*90,-Math.random()*70,.35+Math.random()*.3,2.5+Math.random()*2.5,c,{g:160,drag:2,layer:L7})};
   const son={
@@ -7954,34 +7973,58 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     tour(n){tone(560+140*n,.12,'triangle',.06,0,1100+140*n)},
     rail(){tone(1500+Math.random()*500,.05,'square',.018);fnoise(.07,.05,7000,3500,'highpass')},
     plouf(){fnoise(.55,.24,1900,180);tone(320,.3,'sine',.1,0,90)},
+    boing(k){tone(150*(k||1),.22,'sine',.13,0,430*(k||1));tone(300*(k||1),.12,'triangle',.05,.02,620*(k||1))},
+    piece(n){tone(988+(n%6)*110,.06,'square',.03);tone(1480+(n%6)*110,.09,'triangle',.035,.04)},
+    eclair(){fnoise(.3,.2,5000,300);tone(900,.25,'sawtooth',.06,0,120)},
     fin(){seq([784,988,1175,1568],'triangle',.07,.08)}};
-  function decolle(p,a,j){p.vx=p.sp*Math.cos(a);p.vy=p.sp*Math.sin(a)-j;p.mode=1;p.w=0;p.air={t:0,rot:0,a0:p.a,gr:0,hold:false,nt:0};if(!p.cb)p.cb={av:0,ar:0,gr:0,rl:0}}
+  function decolle(p,a,j){p.vx=p.sp*Math.cos(a);p.vy=p.sp*Math.sin(a)-j;p.mode=1;p.w=0;p.air=airNew(p);if(!p.cb)p.cb=cbNew();
+    /* une roue arrière tenue jusqu'au décollage entre dans l'enchaînement */
+    if(p.whT>.3)p.cb.wh+=p.whT;p.whT=0;p.wh=0}
   /* fin d'un vol : on compte les tours complets et les figures tenues */
-  function finVol(p,aLand){const A=p.air,cb=p.cb||(p.cb={av:0,ar:0,gr:0,rl:0}),n=Math.round((A.rot-wrapA(aLand-A.a0))/TAU);
-    if(n>0)cb.av+=n;else if(n<0)cb.ar-=n;cb.gr+=Math.floor(A.gr/PTS.grabT)}
+  function finVol(p,aLand){const A=p.air,cb=p.cb||(p.cb=cbNew()),n=Math.round((A.rot-wrapA(aLand-A.a0))/TAU);
+    if(n>0)cb.av+=n;else if(n<0)cb.ar-=n;cb.gr+=Math.floor(A.gr/PTS.grabT);cb.g2+=Math.floor(A.g2/PTS.mainsT)}
   const NB=['','','Double ','Triple ','Quadruple '],fp=n=>PTS.flip[Math.min(n,4)]+(n>4?(n-4)*300:0);
-  function compte(p,cb,parfait){const E=p.E,l=[];let pts=fp(cb.av)+fp(cb.ar)+cb.gr*E.gp,types=(cb.av>0)+(cb.ar>0)+(cb.gr>0);
+  function compte(p,cb,parfait){const E=p.E,l=[],g2=cb.g2||0,wh=cb.wh||0;let pts=fp(cb.av)+fp(cb.ar)+cb.gr*E.gp+g2*PTS.mains,types=(cb.av>0)+(cb.ar>0)+(cb.gr>0)+(g2>0);
+    if(wh>.3){pts+=Math.round(wh*PTS.roue);types++;l.push(E.wn)}
     if(cb.ar)l.push(NB[Math.min(cb.ar,4)]+'salto arrière');if(cb.av)l.push(NB[Math.min(cb.av,4)]+'salto avant');
-    if(cb.gr)l.push(E.fig+(cb.gr>1?' ×'+cb.gr:''));
+    if(cb.gr)l.push(E.fig+(cb.gr>1?' ×'+cb.gr:''));if(g2)l.push('Sans les mains'+(g2>1?' ×'+g2:''));
     if(cb.rl>.25){pts+=Math.round(cb.rl*PTS.rail*E.rail);types++;l.push('Rail')}
     if(!pts)return{pts:0,txt:''};
-    pts*=1+PTS.multi*(types-1);if(parfait)pts*=PTS.parfait;pts=Math.round(pts/5)*5;
+    pts*=1+PTS.multi*(types-1);if(parfait&&!cb.rat)pts*=PTS.parfait;if(cb.rat)pts*=PTS.rattrape;pts=Math.round(pts/5)*5;
     let txt=l.join(' + ');txt=txt.charAt(0).toUpperCase()+txt.slice(1);return{pts,txt,types}}
-  function encaisse(s,p,parfait){const cb=p.cb;p.cb=null;if(!cb)return;const r=compte(p,cb,parfait);if(!r.pts)return;
-    p.score+=r.pts;p.turbo=Math.min(TURBO.max,p.turbo+r.pts*TURBO.s+(parfait?.3:0));s.n.bank++;if(parfait)s.n.parf++;s.n.flip+=cb.av+cb.ar;s.n.grab+=cb.gr;
-    pop(p,r.txt+(parfait?', parfait !':''),'#fff');pop(p,'+'+r.pts,'#ffe45c',1);
-    if(r.pts>=150)SFX.boost();SFX.bonus();
+  /* les points d'un enchaînement posé. La série (sauts posés d'affilée sans rattrapage ni chute) et la caisse « points doublés » s'ajoutent ici */
+  function encaisse(s,p,parfait,sansSerie){const cb=p.cb;p.cb=null;if(!cb)return;const rat=!!cb.rat,r=compte(p,cb,parfait);if(!r.pts){if(rat)p.ser=0;return}
+    const dbl=p.fx.x2>0,pts=Math.round(r.pts*(1+PTS.serie*Math.min(p.ser,PTS.serieMax))*(dbl?2:1)/5)*5;parfait=parfait&&!rat;
+    p.score+=pts;if(rat)p.ser=0;else{if(!sansSerie)p.ser++;p.turbo=Math.min(TURBO.max,p.turbo+r.pts*TURBO.s+(parfait?.3:0))}
+    s.n.bank++;if(parfait)s.n.parf++;s.n.flip+=cb.av+cb.ar;s.n.grab+=cb.gr+cb.g2;
+    pop(p,r.txt+(rat?', rattrapé':parfait?', parfait !':''),'#fff');pop(p,'+'+pts+(dbl?' (doublés)':''),'#ffe45c',1);
+    if(pts>=150&&!rat)SFX.boost();SFX.bonus();
     for(let k=0;k<10;k++)part(p.x,p.y-20,(Math.random()-.5)*160,-60-Math.random()*140,.5+Math.random()*.4,2.5,pick(['#ffe45c','#fff',COL[p.i]]),{g:260,layer:L7,sq:true})}
-  function chute(s,p){p.mode=3;p.ct=CHUTE*(1-.2*p.aid);p.spl=null;p.cb=null;p.air=null;p.rl=null;p.sp=0;p.cw=(p.w<0?-1:1)*9;p.turbo=Math.max(0,p.turbo-1);
+  function chute(s,p){p.mode=3;p.ct=CHUTE*(1-.2*p.aid);p.spl=null;p.cb=null;p.air=null;p.rl=null;p.sp=0;p.cw=(p.w<0?-1:1)*9;p.turbo=Math.max(0,p.turbo-1);p.ser=0;p.wh=0;p.whT=0;
     pop(p,'Aïe !',PINK,1);SFX.bad();SFX.thud();pous(p.x,p.y,12,'#fff');s.n.chute++}
-  function plouf(s,p,pit){p.mode=3;p.ct=1;p.spl=pit;p.cb=null;p.air=null;p.rl=null;p.sp=0;p.y=pit.y+EAU;p.turbo=Math.max(0,p.turbo-1);
+  /* réception de travers : l'engin tape sur une roue, rebondit et se remet droit. L'enchaînement est gardé, à moitié prix */
+  function rebond(s,p,a,g,txt,c){finVol(p,a);p.cb.rat=true;p.y=g-1;p.vx=Math.max(140,p.vx*REB.frein);p.vy=-REB.saut;p.w=0;p.air=airNew(p,true);p.mode=1;p.sq=.16;
+    pop(p,txt,c||ORANGE);son.boing(1.3);SFX.thud();pous(p.x,g,8,'rgba(255,255,255,.85)');s.n.reb++}
+  function plouf(s,p,pit){
+    /* l'airbag fait rebondir sur l'eau */
+    if(p.fx.bulle>0){p.fx.bulle=0;if(p.mode!==1){p.vx=Math.max(200,p.sp);p.air=airNew(p,true);if(!p.cb)p.cb=cbNew()}p.mode=1;p.y=pit.y+EAU-2;p.vy=-430;pop(p,'Airbag !',GREEN,1);son.boing(1);s.n.airbag++;
+      for(let k=0;k<12;k++)part(p.x+(Math.random()-.5)*20,pit.y+EAU,(Math.random()-.5)*160,-80-Math.random()*160,.5,2.5,pick(['#dff6ff','#8fd6f5']),{g:700,layer:L7});return}
+    p.mode=3;p.ct=1;p.spl=pit;p.cb=null;p.air=null;p.rl=null;p.sp=0;p.y=pit.y+EAU;p.turbo=Math.max(0,p.turbo-1);p.ser=0;p.wh=0;p.whT=0;
     pop(p,'Plouf !','#9fe8ff',1);son.plouf();s.n.plouf++;
     for(let k=0;k<22;k++)part(p.x+(Math.random()-.5)*20,pit.y+EAU,(Math.random()-.5)*200,-120-Math.random()*220,.6+Math.random()*.4,2.5+Math.random()*2.5,pick(['#dff6ff','#8fd6f5','#fff']),{g:700,layer:L7})}
-  function auSol(s,p,I,h){const T=s.T,E=p.E,a=incl(T,p.x),vt=p.done?0:E.v*(p.turbo>0?TURBO.k:1)*(p.wob>0?.6:1);
+  const elan=(s,p)=>{const d=(s.tete||0)-p.x;let k=1;for(const q of ELAN)if(d>q[0])k=q[1];return k};
+  function auSol(s,p,I,h){const T=s.T,E=p.E,a=incl(T,p.x),
+      vt=p.done?0:E.v*(p.turbo>0?TURBO.k:1)*(p.wob>0?.6:1)*(p.fx.zap>0?.6:1)*(p.wh>ROUE.min?.96:1)*elan(s,p);
     p.sp+=((vt-p.sp)*(p.done?3:1.5)+(p.done?0:GR*.7*Math.sin(a)))*h;p.sp=clamp(p.sp,p.done?0:40,E.v*2);
     const pit=dansTrou(T,p.x);if(pit&&p.y>=pit.y+EAU){plouf(s,p,pit);return}
     if(!p.done)for(const q of T.pads)if(p.x>q.x0&&p.x<q.x1){if(p.turbo<1.2){p.turbo=1.2;SFX.boost()}p.sp=Math.max(p.sp,E.v*TURBO.tapis)}
+    const tr=p.done?-1:surTrampo(T,p.x);if(tr>=0){const k=p.jb>0?1.25:1;p.jb=0;decolle(p,a,TRAMPO*k);s.tr[tr]=s.t;s.n.tramp++;son.boing(k);return}
     if(p.jb>0&&!p.done&&p.wob<=0){p.jb=0;decolle(p,a,E.j);s.n.saut++;son.saut();return}
+    /* roue arrière : gauche tenu lève l'avant, relâché il retombe. Elle compte tant que l'avant reste en l'air sans basculer */
+    if(!p.done&&p.wob<=0&&I.left&&!I.right)p.wh=Math.min(ROUE.max+.05,p.wh+ROUE.monte*h);else p.wh=Math.max(0,p.wh-ROUE.descend*h);
+    if(p.wh>=ROUE.max){p.wh=0;p.whT=0;p.wob=.45;pop(p,'Trop cabré !',PINK);SFX.bad();s.n.cabre++}
+    else if(p.wh>ROUE.min)p.whT+=h;
+    else if(p.whT>0&&p.wh<=.02){if(p.whT>.3){p.cb=cbNew();p.cb.wh=p.whT;s.n.roue++;p.whT=0;encaisse(s,p,false,true)}else p.whT=0}
     /* décollage naturel, regardé à chaque changement de segment : une paroi qui tombe, ou un sol qui se dérobe plus vite que la pesanteur ne ramène les roues dessus */
     const nx=Math.min(T.len-30,p.x+p.sp*Math.cos(a)*h),i=Math.floor(p.x/DX),j=Math.floor(nx/DX);
     if(j>i&&j>1&&j<T.n-3){
@@ -7990,44 +8033,67 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
         if(p.sp*p.sp*(av-ar)/(2*DX)>GR*Math.cos(ar)){decolle(p,ar,0);return}}}
     p.x=nx;p.y=gnd(T,p.x);p.a+=wrapA(a-p.a)*Math.min(1,16*h);p.roll+=p.sp*h;
     if(p.turbo>0&&!p.done&&Math.random()<40*h)part(p.x-14,p.y-6,-80-Math.random()*60,-Math.random()*30,.3,3,pick(['#ffb347','#ffe45c','#ff7a3d']),{layer:L7,add:true})}
-  function enVol(s,p,I,h){const T=s.T,E=p.E,A=p.air,d=p.done?0:ax(I,'right','left'),px=p.x,py=p.y;
+  function enVol(s,p,I,h){const T=s.T,E=p.E,A=p.air,d=p.done||A.reb?0:ax(I,'right','left'),px=p.x,py=p.y;
     A.t+=h;p.vy+=GR*h;p.x+=p.vx*h;p.y+=p.vy*h;
-    /* sans rien toucher, l'engin revient doucement à plat : un coup de main, pas un pilote automatique */
-    let wt=d*E.rot;if(!d)wt=clamp(wrapA(incl(T,p.x)-p.a)*2.6,-1.5,1.5)*(1+.5*p.aid);
+    /* sans rien toucher, l'engin revient à plat tout seul. Après un rebond, il se redresse d'un coup */
+    let wt=d*E.rot;if(A.reb)wt=clamp(wrapA(incl(T,p.x)-p.a)*10,-7,7);else if(!d)wt=clamp(wrapA(incl(T,p.x)-p.a)*5,-3.4,3.4)*(1+.5*p.aid);
     p.w+=(wt-p.w)*Math.min(1,14*h);p.a=wrapA(p.a+p.w*h);A.rot+=p.w*h;
     const nt=Math.floor((Math.abs(A.rot)+.5)/TAU);if(nt>A.nt){A.nt=nt;son.tour(nt)}
-    A.hold=!p.done&&!!I.b&&A.t>.1;if(A.hold)A.gr+=h;
+    /* bouton 2 : la figure de l'engin. Haut : sans les mains. L'une ou l'autre */
+    const ok=!p.done&&!A.reb&&A.t>.1,fb=ok&&!!I.b,fu=ok&&!fb&&!!I.up;A.fig=fb?1:fu?2:0;A.hold=fb||fu;if(fb)A.gr+=h;if(fu)A.g2+=h;
     if(p.vy>0)for(const r of T.rails){if(p.x<r.x0||p.x>r.x1)continue;const ry=railY(r,p.x);
       if(py<=railY(r,px)+3&&p.y>=ry-1){const ra=railA(r);
         if(!A.hold&&Math.abs(wrapA(p.a-ra))<E.tol+.12*p.aid){finVol(p,ra);p.air=null;p.mode=2;p.rl=r;p.y=ry;p.a=ra;p.sp=Math.max(170,p.vx);s.n.rail++;son.rail();return}}}
     const pit=dansTrou(T,p.x);if(pit&&p.y>=pit.y+EAU){plouf(s,p,pit);return}
     const g=gnd(T,p.x);if(p.y<g)return;
-    /* réception : l'angle de l'engin est comparé à la pente */
-    const a=incl(T,p.x),ec=Math.abs(wrapA(p.a-a)),v=p.vx*Math.cos(a)+p.vy*Math.sin(a);p.y=g;
-    if(ec>E.tol+.12*p.aid){chute(s,p);return}
-    p.mode=0;p.sp=Math.max(90,v);p.sq=.16;pous(p.x,p.y,6,'rgba(255,255,255,.8)');
-    if(A.hold){p.air=null;p.cb=null;p.wob=.55;p.sp*=.6;pop(p,'Lâche avant d\'atterrir !',PINK);SFX.bad();s.n.tenu++}
-    else{finVol(p,a);p.air=null;SFX.thud();encaisse(s,p,ec<.14)}}
+    /* le trampoline renvoie toujours en l'air, quel que soit l'angle, et l'enchaînement continue */
+    const tr=p.done?-1:surTrampo(T,p.x);if(tr>=0){const k=p.jb>0?1.25:1;p.jb=0;p.y=g-1;p.vy=-TRAMPO*k;A.reb=false;s.tr[tr]=s.t;s.n.tramp++;son.boing(k);return}
+    /* réception : l'angle de l'engin est comparé à la pente. Posé, rattrapé par un rebond, ou chute si on retombe vraiment à l'envers */
+    const a=incl(T,p.x),ec=Math.abs(wrapA(p.a-a)),v=p.vx*Math.cos(a)+p.vy*Math.sin(a),lim=E.tol+.12*p.aid;
+    if(ec>lim+REB.marge){if(p.fx.bulle>0){p.fx.bulle=0;s.n.airbag++;rebond(s,p,a,g,'Airbag !',GREEN)}else{p.y=g;chute(s,p)}return}
+    if(ec>lim&&!A.reb){rebond(s,p,a,g,'Rattrapé !');return}
+    p.y=g;p.mode=0;p.sp=Math.max(90,v);p.sq=.16;pous(p.x,p.y,6,'rgba(255,255,255,.8)');finVol(p,a);
+    /* figure pas lâchée à temps : posé quand même, mais l'enchaînement vaut moitié */
+    if(A.hold){p.cb.rat=true;p.wob=.3;pop(p,'Figure pas lâchée',PINK);s.n.tenu++}
+    p.air=null;SFX.thud();encaisse(s,p,ec<.14)}
   function surRail(s,p,I,h){const r=p.rl,E=p.E,ra=railA(r);
-    p.sp+=(GR*.5*Math.sin(ra)+(E.v*.95-p.sp)*.6)*h;p.x+=p.sp*Math.cos(ra)*h;p.y=railY(r,p.x);p.a=ra;p.cb.rl+=h;p.roll+=p.sp*h;
+    p.sp+=(GR*.5*Math.sin(ra)+(E.v*.95*elan(s,p)-p.sp)*.6)*h;p.x+=p.sp*Math.cos(ra)*h;p.y=railY(r,p.x);p.a=ra;p.cb.rl+=h;p.roll+=p.sp*h;
     p.gs-=h;if(p.gs<=0){p.gs=.09;son.rail()}
     if(Math.random()<70*h)part(p.x-6,p.y-1,-60-Math.random()*120,-20-Math.random()*90,.25+Math.random()*.2,2,pick(['#ffe45c','#fff','#ffb347']),{g:500,layer:L7,add:true});
     if(p.jb>0&&!p.done){p.jb=0;p.rl=null;decolle(p,ra,E.j*.92);s.n.saut++;son.saut();return}
     if(p.x>=r.x1){p.rl=null;decolle(p,ra,0)}}
-  function avance(s,p,I,dt){const T=s.T;
+  /* une caisse surprise. L'éclair ne sort jamais pour celui qui est en tête */
+  function caisse(s,p){const tete=s.p.every(q=>q===p||q.done||q.x<=p.x),L=['fusee','aimant','x2','bulle'].concat(tete?[]:['eclair','eclair']),e=s.forceEffet||L[Math.random()*L.length|0];
+    s.n.caisse++;SFX.bonus();
+    if(e==='fusee'){p.turbo=Math.max(p.turbo,EFFETS.fusee);SFX.boost();pop(p,'Fusée !',ORANGE,1)}
+    else if(e==='aimant'){p.fx.aimant=EFFETS.aimant;pop(p,'Aimant à pièces !','#6fb6ff',1)}
+    else if(e==='x2'){p.fx.x2=EFFETS.x2;pop(p,'Points doublés !','#ffe45c',1)}
+    else if(e==='bulle'){p.fx.bulle=1;pop(p,'Airbag !',GREEN,1)}
+    else{pop(p,'Éclair !','#ffe45c',1);son.eclair();for(const q of s.p)if(q!==p&&!q.done){if(q.fx.bulle>0){q.fx.bulle=0;pop(q,'Éclair paré par l\'airbag',GREEN)}else{q.fx.zap=EFFETS.eclair;pop(q,'Éclair de '+nm(s.ids[p.i])+' !','#ffe45c',1)}}}
+    return e}
+  function ramasse(s,p){const T=s.T,C=T.coins,B=T.boxes,cx=p.x,cy=p.y-HC,R=p.fx.aimant>0?150:30;
+    while(p.ci<C.length&&C[p.ci].x<cx-170)p.ci++;
+    for(let k=p.ci;k<C.length&&C[k].x<cx+170;k++){if(p.got[k])continue;const dx=C[k].x-cx,dy=C[k].y-cy;
+      if(dx*dx+dy*dy<R*R){p.got[k]=1;p.np++;p.score+=PTS.piece;s.n.piece++;son.piece(p.np);for(let j=0;j<4;j++)part(C[k].x,C[k].y,(Math.random()-.5)*120,(Math.random()-.5)*120,.3,2,'#ffe45c',{layer:L7,add:true,sq:true})}}
+    while(p.bi<B.length&&B[p.bi].x<cx-60)p.bi++;
+    for(let k=p.bi;k<B.length&&B[k].x<cx+60;k++){if(p.gotB[k])continue;const dx=B[k].x-cx,dy=B[k].y-cy;
+      if(dx*dx+dy*dy<38*38){p.gotB[k]=1;caisse(s,p);for(let j=0;j<12;j++)part(B[k].x,B[k].y,(Math.random()-.5)*220,(Math.random()-.5)*220,.45,3,pick(['#ff7ab8','#39d3ff','#ffe45c','#5be39a']),{layer:L7,sq:true})}}}
+  function avance(s,p,I,dt){const T=s.T,F=p.fx;
     p.jb=Math.max(0,p.jb-dt);if(I.p&&I.p.x&&!p.done)p.jb=.14;p.wob=Math.max(0,p.wob-dt);p.sq=Math.max(0,p.sq-dt);
+    F.aimant=Math.max(0,F.aimant-dt);F.x2=Math.max(0,F.x2-dt);F.zap=Math.max(0,F.zap-dt);
     for(let k=p.pop.length-1;k>=0;k--){p.pop[k].t-=dt;if(p.pop[k].t<=0)p.pop.splice(k,1)}
     if(p.mode===3){p.ct-=dt;if(!p.spl){p.cw*=Math.exp(-2.2*dt);p.a=wrapA(p.a+p.cw*dt)}
       if(p.ct<=0){if(p.spl)p.x=p.spl.x1+30;p.spl=null;p.mode=0;p.y=gnd(T,p.x);p.a=incl(T,p.x);p.sp=110;p.w=0}}
     else{const n=Math.max(1,Math.ceil(dt*120)),h=dt/n;
       for(let k=0;k<n;k++){if(p.mode===0)auSol(s,p,I,h);else if(p.mode===1)enVol(s,p,I,h);else if(p.mode===2)surRail(s,p,I,h);else break}
-      if(p.turbo>0&&!p.done)p.turbo=Math.max(0,p.turbo-dt)}
-    if(!p.done&&p.x>=T.fin){p.done=true;p.tf=s.t;p.rank=s.nf++;pop(p,['1er','2e','3e'][p.rank]+' à l\'arrivée !',COL[p.i],1);son.fin()}
+      if(p.turbo>0&&!p.done)p.turbo=Math.max(0,p.turbo-dt);
+      if(!p.done&&p.mode!==3)ramasse(s,p)}
+    if(!p.done&&p.x>=T.fin){p.done=true;p.tf=s.t;p.rank=s.nf++;p.wh=0;p.whT=0;pop(p,['1er','2e','3e'][p.rank]+' à l\'arrivée !',COL[p.i],1);son.fin()}
     /* la caméra suit le sol devant le coureur. S'il vole haut, elle recule pour garder le sol à l'image */
     const g1=gnd(T,p.x+90),gf=Math.max(g1,(g1+gnd(T,p.x+320))/2),zc=clamp(ZH*.56/(Math.max(0,gf-p.y)+1),.6,1);p.zm+=(zc-p.zm)*Math.min(1,4*dt);
     const vh=ZH/p.zm,cible=Math.min(gf-vh*.78,p.y-vh*.3);p.cy+=(cible-p.cy)*Math.min(1,6*dt);
     p.cy=clamp(p.cy,p.y-vh+24/p.zm,p.y-62-34/p.zm)}   /* le coureur ne sort jamais de son bandeau, ni par le haut ni par le bas */
-  /* fin de manche : figures posées, plus le bonus d'arrivée */
+  /* fin de manche : points gagnés en route, plus le bonus d'arrivée */
   function cloture(m,s){const n=s.p.length,B=n>2?BONUS3:BONUS2,ord=s.p.slice().sort((a,b)=>(a.done?a.rank:99)-(b.done?b.rank:99)||b.x-a.x);
     const rows=s.p.map(p=>{const rg=ord.indexOf(p),bonus=p.done?B[p.rank]||0:0;return{i:p.i,fig:p.score,rg,done:p.done,bonus,tot:p.score+bonus}});
     const w=rows.slice().sort((a,b)=>b.tot-a.tot||a.rg-b.rg)[0].i;s.res={rows,w};s.fin=true;s.over=0;SFX.bonus()}
@@ -8035,18 +8101,21 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
   /* ----- l'ordi ----- */
   function atterr(T,p){let x=p.x,y=p.y,vy=p.vy,t=0;const h=.03;while(t<3){vy+=GR*h;x+=p.vx*h;y+=vy*h;t+=h;if(y>=gnd(T,x))break}return{t,a:incl(T,x)}}
   function ordi(m,i){const s=m.S,p=s.p&&s.p[i],o={};if(!p||s.fin||p.done||p.mode===3)return o;
-    const T=s.T,lv=cfg.cpu,E=p.E,B=p.bot||(p.bot={plan:null,ti:0,rj:.6});
+    const T=s.T,lv=cfg.cpu,E=p.E,B=p.bot||(p.bot={plan:null,ti:0,rj:.6,rt:0,ro:false});
     if(p.mode===0){B.plan=null;while(B.ti<T.trig.length&&T.trig[B.ti].x+26<p.x)B.ti++;
       const g=T.trig[B.ti];if(g&&p.x>=g.x){if(B.dec!==B.ti){B.dec=B.ti;B.oui=Math.random()<g.p[lv]}if(B.oui)o.x=!B.px;else B.ti++}
-      B.px=!!o.x;return o}
+      B.px=!!o.x;
+      /* une roue arrière de temps en temps, sur le plat, loin du prochain obstacle */
+      if(lv>0&&!o.x&&(!g||g.x-p.x>260)){if(s.t>B.rt){B.rt=s.t+1.2+Math.random()*2;B.ro=Math.random()<[0,.45,.8][lv]}if(B.ro&&Math.abs(incl(T,p.x))<.12&&p.wh<.72)o.left=true}
+      return o}
     B.px=false;
     if(p.mode===2){if(B.rl!==p.rl){B.rl=p.rl;B.rj=.45+Math.random()*.45}if(lv>0&&p.x>p.rl.x0+(p.rl.x1-p.rl.x0)*B.rj)o.x=true;return o}
-    const A=p.air,q=atterr(T,p);
+    const A=p.air;if(A.reb)return o;const q=atterr(T,p);
     if(!B.plan){let n=Math.floor((q.t-[.5,.3,.16][lv])*E.rot/TAU);n=clamp(n,0,[1,2,3][lv]);if(Math.random()<[.6,.12,0][lv])n=0;
-      B.plan={n,dir:Math.random()<.7?-1:1,gr:Math.random()<[.2,.6,.85][lv],err:(Math.random()-.5)*[1.1,.5,.12][lv]}}
+      B.plan={n,dir:Math.random()<.7?-1:1,gr:Math.random()<[.2,.6,.85][lv],k:Math.random()<.6?'b':'up',err:(Math.random()-.5)*[1.4,.6,.12][lv]}}
     const r=B.plan.dir*B.plan.n*TAU+wrapA(q.a-A.a0)+B.plan.err-A.rot;
     if(Math.abs(r)>.14)o[r>0?'right':'left']=true;
-    if(B.plan.gr&&A.t>.12&&q.t>[.5,.38,.3][lv])o.b=true;
+    if(B.plan.gr&&A.t>.12&&q.t>[.5,.38,.3][lv])o[B.plan.k]=true;
     return o}
 
   /* ----- dessin : traits, engins, décors ----- */
@@ -8056,21 +8125,21 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
   const PEAU='#ffd9b3',JEAN='#2c3158';
   function tete(x,y,col){disc(x,y,5.2,PEAU);ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y-.6,5.9,Math.PI*1.02,TAU*1.0);ctx.closePath();ctx.fill();ctx.fillStyle=shade(col,-.35);ctx.fillRect(x+1.5,y-1.6,5.6,1.7);disc(x+2.6,y+1,.9,'#222')}
   /* l'engin et son pilote, roues posées en (0,0), tournés vers la droite. f : avancement de la figure (-1 : aucune) */
-  function engin(k,col,roll,f,acc){const c2=shade(col,-.3),gris='#cfd4ea',noir='#1b1d2e',fig=f>=0,c=Math.cos(f*TAU),sn=Math.sin(f*TAU),bas=acc?3:0;
+  function engin(k,col,roll,f,acc,mains){const c2=shade(col,-.3),gris='#cfd4ea',noir='#1b1d2e',fig=f>=0,c=Math.cos(f*TAU),sn=Math.sin(f*TAU),bas=acc?3:0;
     if(k===0){
       const rx=fig?12-25*c:-13,ry=fig?-4+3*sn:-4;
       ln(12,-5,fig?12-21*c:-11,fig?-5+3*sn:-5,3.4,c2);disc(rx,ry,4.2,noir);disc(rx,ry,1.5,gris);disc(13,-4,4.2,noir);disc(13,-4,1.5,gris);
       ln(12,-6,15,-28,2.6,gris);ln(12.5,-28.5,18,-29.5,3.2,noir);
       const hx=-1,hy=-22+bas,fy=fig?-14:-7;
       ln(hx,hy,-5,fy,3.8,JEAN);ln(hx,hy,4,fy,3.8,JEAN);ln(-5,fy,-2,fy,3.2,noir);ln(4,fy,7.5,fy,3.2,noir);
-      ln(hx,hy,3,-34+bas,5.6,col);ln(3,-33+bas,15,-28.5,2.8,PEAU);tete(5,-40.5+bas,col)}
+      ln(hx,hy,3,-34+bas,5.6,col);if(mains){ln(3,-33+bas,11,-47+bas,2.8,PEAU);ln(3,-33+bas,-5,-46+bas,2.8,PEAU)}else ln(3,-33+bas,15,-28.5,2.8,PEAU);tete(5,-40.5+bas,col)}
     else if(k===1){
       const by=fig?-3:-5.4;
       if(fig){ctx.fillStyle=c>0?noir:c2;rr(ctx,-15,by-1-Math.abs(c)*2.2,30,2+Math.abs(c)*4.4,1.4);ctx.fill();if(c<0){disc(-9,by-3.4,2.2,gris);disc(9,by-3.4,2.2,gris)}else if(Math.abs(c)<.9){disc(-9,by+2.4*sn,2.2,gris);disc(9,by+2.4*sn,2.2,gris)}}
       else{ln(-13,by,13,by,3.2,c2);ln(-13,by,-16.5,by-2.4,3.2,c2);ln(13,by,16.5,by-2.4,3.2,c2);ln(-12,by-1.7,12,by-1.7,1.2,noir);disc(-9,-2.5,2.5,gris);disc(9,-2.5,2.5,gris)}
       const hx=0,hy=-21+bas,fy=fig?-13:-8.2;
       ln(hx,hy,-7,fy,3.8,JEAN);ln(hx,hy,7,fy,3.8,JEAN);ln(-9,fy,-5,fy,3.2,noir);ln(5.5,fy,9.5,fy,3.2,noir);
-      ln(hx,hy,1.5,-33+bas,5.6,col);ln(1,-31.5+bas,-10,fig?-34:-25+bas,2.8,PEAU);ln(1.5,-31.5+bas,12,fig?-35:-24+bas,2.8,PEAU);tete(3,-39.5+bas,col)}
+      ln(hx,hy,1.5,-33+bas,5.6,col);ln(1,-31.5+bas,mains?-8:-10,mains?-46+bas:fig?-34:-25+bas,2.8,PEAU);ln(1.5,-31.5+bas,mains?10:12,mains?-47+bas:fig?-35:-24+bas,2.8,PEAU);tete(3,-39.5+bas,col)}
     else{
       for(const wx of[-14,14]){ctx.strokeStyle=noir;ctx.lineWidth=2.6;ctx.beginPath();ctx.arc(wx,-8.5,7.6,0,TAU);ctx.stroke();const ra=roll/8.5;
         ln(wx-Math.cos(ra)*6.4,-8.5-Math.sin(ra)*6.4,wx+Math.cos(ra)*6.4,-8.5+Math.sin(ra)*6.4,.9,gris);ln(wx+Math.sin(ra)*6.4,-8.5-Math.cos(ra)*6.4,wx-Math.sin(ra)*6.4,-8.5+Math.cos(ra)*6.4,.9,gris);disc(wx,-8.5,1.6,gris)}
@@ -8079,11 +8148,16 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       if(fig){ln(11,-28.4,1,-31,2.8,PEAU);ln(1,-31,-13,-33,5.6,col);ln(-13,-33,-26,-34+2*sn,3.8,JEAN);ln(-13,-33,-25,-31-2*sn,3.8,JEAN);tete(5.5,-35.5,col)}
       else{const pa=roll/14,px=1+Math.cos(pa)*3.4,py=-9+Math.sin(pa)*3.4,hx=-3.5,hy=-25+bas;
         ln(hx,hy,3.5,-17+bas*.5,3.8,JEAN);ln(3.5,-17+bas*.5,px,py,3.6,JEAN);ln(px-2,py,px+2.5,py,3,noir);
-        ln(hx,hy,5,-36+bas,5.6,col);ln(5,-35+bas,11,-28.4,2.8,PEAU);tete(8,-42+bas,col)}}}
-  function coureur(p,alpha,t){if(p.mode===3&&p.spl)return;const A=p.air,pv=p.mode===1?19*Math.min(1,A.t/.15):p.mode===3?12:0,f=p.mode===1&&A.hold?(A.gr/PTS.grabT)%1:-1;
+        ln(hx,hy,5,-36+bas,5.6,col);if(mains){ln(5,-35+bas,13,-49+bas,2.8,PEAU);ln(5,-35+bas,-3,-48+bas,2.8,PEAU)}else ln(5,-35+bas,11,-28.4,2.8,PEAU);tete(8,-42+bas,col)}}}
+  function coureur(p,alpha,t){if(p.mode===3&&p.spl)return;const A=p.air,pv=p.mode===1?19*Math.min(1,A.t/.15):p.mode===3?12:0,f=p.mode===1&&A.fig===1?(A.gr/PTS.grabT)%1:-1,mains=p.mode===1&&A.fig===2;
     ctx.save();ctx.globalAlpha=alpha;ctx.translate(p.x,p.y);ctx.scale(SC,SC);ctx.translate(0,-pv);ctx.rotate(p.a);ctx.translate(0,pv);
+    /* roue arrière : l'engin pivote autour de sa roue arrière */
+    if(p.mode===0&&p.wh>0){ctx.translate(-13,-4);ctx.rotate(-p.wh*.72);ctx.translate(13,4)}
     if(p.sq>0){const q=p.sq/.16;ctx.scale(1+.12*q,1-.16*q)}
-    engin(p.k,COL[p.i],p.roll,f,p.sq>0||p.wob>0);ctx.restore();
+    engin(p.k,COL[p.i],p.roll,f,p.sq>0||p.wob>0,mains);
+    if(p.fx.bulle>0){ctx.strokeStyle=GREEN;ctx.lineWidth=2;ctx.globalAlpha=alpha*(.55+.25*Math.sin(t*6));ctx.beginPath();ctx.arc(1,-21,29,0,TAU);ctx.stroke();ctx.fillStyle='rgba(91,227,154,.12)';ctx.fill()}
+    ctx.restore();
+    if(p.fx.zap>0&&alpha===1){ctx.strokeStyle='#ffe45c';ctx.lineWidth=2.5;ctx.lineJoin='miter';for(let k=0;k<2;k++){const x=p.x-10+k*20+Math.sin(t*30+k)*3,y=p.y-74;ctx.beginPath();ctx.moveTo(x+4,y);ctx.lineTo(x-3,y+9);ctx.lineTo(x+3,y+9);ctx.lineTo(x-4,y+19);ctx.stroke()}}
     if(p.mode===3&&alpha===1){for(let k=0;k<3;k++){const a=t*6+k*TAU/3;ctx.save();ctx.translate(p.x+Math.cos(a)*15,p.y-48+Math.sin(a)*4);star(0,0,4.5,a);ctx.restore()}}}
   function ombre(T,p){if(p.mode===3)return;const g=gnd(T,p.x),hh=Math.max(0,g-p.y),k=clamp(1-hh/170,.25,1);ctx.fillStyle='rgba(0,0,0,'+(.28*k).toFixed(3)+')';ctx.beginPath();ctx.ellipse(p.x,g+1.5,19*k,3.6*k,0,0,TAU);ctx.fill()}
   function nuage(x,y,k,c){ctx.fillStyle=c;for(const q of[[0,0,16],[16,-7,19],[36,-2,15],[20,5,17],[-2,6,11]]){ctx.beginPath();ctx.arc(x+q[0]*k,y+q[1]*k,q[2]*k,0,TAU);ctx.fill()}}
@@ -8117,7 +8191,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
         ctx.fillStyle=c;ctx.beginPath();ctx.arc(bx,by-34,27,Math.PI,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(bx,by-34);ctx.arc(bx,by-34,27,Math.PI*1.25,Math.PI*1.5);ctx.fill();ctx.beginPath();ctx.moveTo(bx,by-34);ctx.arc(bx,by-34,27,Math.PI*1.75,TAU);ctx.fill()});
       per(.58,230,(x,k)=>{const bx=x+90+hz(k,5)*80,hh=120+hz(k,6)*40,tx=bx+16,ty=ZH-hh;ctx.strokeStyle='#7a5632';ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(bx,ZH+4);ctx.quadraticCurveTo(bx-6,ZH-hh*.5,tx,ty);ctx.stroke();
         ctx.strokeStyle='#2f9a58';ctx.lineWidth=6;for(const q of[[-46,10],[-34,-20],[-6,-32],[28,-24],[46,4],[20,22],[-22,22]]){ctx.beginPath();ctx.moveTo(tx,ty);ctx.quadraticCurveTo(tx+q[0]*.5,ty+q[1]-12,tx+q[0],ty+q[1]+Math.sin(t*1.3+k)*2);ctx.stroke()}disc(tx+3,ty+5,4,'#6a4320');disc(tx-4,ty+6,4,'#6a4320')})}}
-  function terrain(T,cx,cy,vw,vh,t){const P=TH[T.th],i0=Math.max(0,Math.floor(cx/DX)-2),i1=Math.min(T.n-1,Math.ceil((cx+vw)/DX)+2),bot=cy+vh+12;
+  function terrain(T,cx,cy,vw,vh,t,p,s){const P=TH[T.th],i0=Math.max(0,Math.floor(cx/DX)-2),i1=Math.min(T.n-1,Math.ceil((cx+vw)/DX)+2),bot=cy+vh+12;
     const trace=()=>{ctx.beginPath();ctx.moveTo(i0*DX,T.gy[i0]);for(let i=i0+1;i<=i1;i++)ctx.lineTo(i*DX,T.gy[i])};
     const g=ctx.createLinearGradient(0,cy+vh*.6,0,bot);g.addColorStop(0,P.sol[0]);g.addColorStop(1,P.sol[1]);
     trace();ctx.lineTo(i1*DX,bot);ctx.lineTo(i0*DX,bot);ctx.closePath();ctx.fillStyle=g;ctx.fill();
@@ -8138,6 +8212,17 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     /* tapis de turbo : des chevrons qui défilent */
     for(const q of T.pads){if(q.x1<cx-20||q.x0>cx+vw+20)continue;const y=gnd(T,q.x0);ctx.fillStyle='#ff7a1a';ctx.fillRect(q.x0,y-3,q.x1-q.x0,6);ctx.save();ctx.beginPath();ctx.rect(q.x0,y-3,q.x1-q.x0,6);ctx.clip();ctx.fillStyle='#ffe45c';
       for(let x=q.x0-16+((t*90)%16);x<q.x1;x+=16){ctx.beginPath();ctx.moveTo(x,y-3);ctx.lineTo(x+6,y-3);ctx.lineTo(x+10,y);ctx.lineTo(x+6,y+3);ctx.lineTo(x,y+3);ctx.lineTo(x+4,y);ctx.fill()}ctx.restore()}
+    /* trampolines : la toile s'enfonce quand on vient de rebondir dessus */
+    T.tramps.forEach((q,k)=>{if(q.x1<cx-20||q.x0>cx+vw+20)return;const u=s&&s.tr[k]!=null?clamp((s.t-s.tr[k])/.35,0,1):1,cr=(1-u)*Math.sin(u*9)*7+ (u<.12?7:0),mx=(q.x0+q.x1)/2;
+      ctx.fillStyle='#2a2f55';ctx.fillRect(q.x0+2,q.y-13,4,13);ctx.fillRect(q.x1-6,q.y-13,4,13);ctx.strokeStyle='#c9cee8';ctx.lineWidth=1.6;for(let x=q.x0+12;x<q.x1-8;x+=9){ctx.beginPath();ctx.moveTo(x,q.y-12);ctx.lineTo(x+4,q.y-2);ctx.stroke()}
+      ctx.strokeStyle='#ff4f8b';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(q.x0,q.y-14);ctx.quadraticCurveTo(mx,q.y-14+cr*2,q.x1,q.y-14);ctx.stroke();ctx.strokeStyle='#39d3ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(q.x0+6,q.y-15);ctx.quadraticCurveTo(mx,q.y-15+cr*2,q.x1-6,q.y-15);ctx.stroke()});
+    /* pièces et caisses que ce coureur n'a pas encore prises */
+    if(p){const C=T.coins,B=T.boxes;let lo=0,hi=C.length;while(lo<hi){const m=(lo+hi)>>1;if(C[m].x<cx-20)lo=m+1;else hi=m}
+      for(let k=lo;k<C.length&&C[k].x<cx+vw+20;k++){if(p.got[k])continue;const c=C[k],w=Math.abs(Math.cos(t*4+k*.7)),y=c.y+Math.sin(t*3+k)*1.5;
+        ctx.fillStyle='#c98a12';ctx.beginPath();ctx.ellipse(c.x,y,7.5*Math.max(.18,w),7.5,0,0,TAU);ctx.fill();ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.ellipse(c.x,y,5.8*Math.max(.14,w),5.8,0,0,TAU);ctx.fill();
+        if(w>.5){ctx.fillStyle='#fff3b0';ctx.fillRect(c.x-1.2*w,y-3.4,2.4*w,6.8)}}
+      for(let k=0;k<B.length;k++){const b=B[k];if(p.gotB[k]||b.x<cx-30||b.x>cx+vw+30)continue;const y=b.y+Math.sin(t*3+k)*3,g=ctx.createLinearGradient(b.x-13,y-13,b.x+13,y+13);
+        g.addColorStop(0,'#ff7ab8');g.addColorStop(.5,'#ffd23f');g.addColorStop(1,'#39d3ff');glow(b.x,y,30,'#ffe9a8',.35);ctx.fillStyle=g;rr(ctx,b.x-13,y-13,26,26,6);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();text('?',b.x,y+1,19,'#1b1d2e')}}
     /* panneaux avant les bassins à sauter */
     for(const q of T.signs){if(q.x<cx-40||q.x>cx+vw+40)continue;ctx.fillStyle='#3a3f5c';ctx.fillRect(q.x-2,q.y-52,4,52);ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.moveTo(q.x,q.y-86);ctx.lineTo(q.x+22,q.y-48);ctx.lineTo(q.x-22,q.y-48);ctx.closePath();ctx.fill();ctx.strokeStyle='#1b1d2e';ctx.lineWidth=3;ctx.lineJoin='round';ctx.stroke();text('!',q.x,q.y-60,22,'#1b1d2e')}
     /* départ et arrivée */
@@ -8151,16 +8236,16 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
   function bande(m,s,i,by,bh){const p=s.p[i],T=s.T,z=bh/ZH*p.zm,vw=W/z,vh=bh/z,cx=p.x-vw*.27,cy=p.cy,ids=[m.a,m.b,m.c],k=bh>200?1:.84,kz=1/p.zm;
     ctx.save();ctx.beginPath();ctx.rect(0,by,W,bh);ctx.clip();ctx.translate(0,by);ctx.scale(z,z);
     ctx.save();ctx.translate(0,vh-ZH);ctx.fillStyle=TH[T.th].ciel[0];ctx.fillRect(0,ZH-vh-1,vw,vh-ZH+2);fond(T.th,cx,vw,s.t);ctx.restore();
-    ctx.save();ctx.translate(-cx,-cy);terrain(T,cx,cy,vw,vh,s.t);
+    ctx.save();ctx.translate(-cx,-cy);terrain(T,cx,cy,vw,vh,s.t,p,s);
     for(const q of s.p)ombre(T,q);
     for(const q of s.p)if(q!==p&&q.x>cx-60&&q.x<cx+vw+60){coureur(q,.5,s.t);if(!(q.mode===3&&q.spl)){ctx.globalAlpha=.8;text(nm(ids[q.i]),q.x,q.y-56-(6+q.i*12)*kz,13*kz,COL[q.i]);ctx.globalAlpha=1}}
     coureur(p,1,s.t);ptDraw(L7);
     if(p.mode===3&&p.spl){const q=p.spl,u=1-p.ct;ctx.strokeStyle='rgba(255,255,255,'+clamp(1-u,0,1).toFixed(2)+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,q.y+EAU+2,10+u*30,3+u*5,0,0,TAU);ctx.stroke()}
     /* figure en cours, puis les annonces : au-dessus du coureur, ou à sa droite quand il vole tout en haut du bandeau */
     const cote=(p.y-cy)*z<122*k,ax0=cote?p.x+34*kz:p.x,al=cote?'left':'center';
-    if(p.cb&&(p.mode===1||p.mode===2)){const A=p.air,cb={av:p.cb.av,ar:p.cb.ar,gr:p.cb.gr,rl:p.cb.rl};if(A){const n=Math.floor((Math.abs(A.rot)+.5)/TAU);if(A.rot>0)cb.av+=n;else cb.ar+=n;cb.gr+=Math.floor(A.gr/PTS.grabT)}
+    if(p.cb&&(p.mode===1||p.mode===2)&&!(p.air&&p.air.reb)){const A=p.air,cb={av:p.cb.av,ar:p.cb.ar,gr:p.cb.gr,g2:p.cb.g2,rl:p.cb.rl,wh:p.cb.wh,rat:p.cb.rat};if(A){const n=Math.floor((Math.abs(A.rot)+.5)/TAU);if(A.rot>0)cb.av+=n;else cb.ar+=n;cb.gr+=Math.floor(A.gr/PTS.grabT);cb.g2+=Math.floor(A.g2/PTS.mainsT)}
       const r=compte(p,cb,false);if(r.pts){ctx.globalAlpha=.92;text(r.txt,ax0,cote?p.y+2*kz:p.y-70-14*kz,14*kz,'#ffe45c',al);ctx.globalAlpha=1}}
-    p.pop.forEach((q,j)=>{const u=1-q.t/q.max,dy=(q.big?40:16)+u*26+(p.pop.length-1-j)*4,y=cote?p.y-64+(q.big?26:48)*kz-u*10*kz:p.y-64-dy*kz;ctx.globalAlpha=clamp(q.t*2.5,0,1);const sz=(q.big?24+8*Math.max(0,1-u*6):15)*kz;
+    p.pop.forEach((q,j)=>{const u=1-q.t/q.max,dy=(q.big?40:16)+u*26+(p.pop.length-1-j)*13,y=cote?p.y-64+(q.big?26:48)*kz-u*10*kz:p.y-64-dy*kz;ctx.globalAlpha=clamp(q.t*2.5,0,1);const sz=(q.big?24+8*Math.max(0,1-u*6):15)*kz;
       ctx.font='800 '+sz+FT;ctx.textAlign=al;ctx.textBaseline='middle';ctx.lineWidth=4*kz;ctx.strokeStyle='rgba(8,10,28,.85)';ctx.lineJoin='round';ctx.strokeText(q.txt,ax0+(cote?0:20),y);ctx.fillStyle=q.c;ctx.fillText(q.txt,ax0+(cote?0:20),y)});ctx.globalAlpha=1;
     ctx.restore();ctx.restore();
     /* affichage du bandeau : nom, points, turbo, rang */
@@ -8170,16 +8255,21 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     text(nom,x0+nw/2,y0+hh/2+.5,15*k,'#07081a');text(fmt(p.score)+' pts',x0+nw+10*k,y0+hh/2+.5,16*k,'#fff','left');
     const tw=96*k,ty=y0+hh+5*k;ctx.fillStyle='rgba(8,10,28,.62)';rr(ctx,x0,ty,tw+56*k,11*k,5.5*k);ctx.fill();text('TURBO',x0+8*k,ty+5.5*k+.5,8.5*k,p.turbo>0?'#ffe45c':'#9aa0d0','left');
     ctx.fillStyle='#252a55';ctx.fillRect(x0+48*k,ty+3.5*k,tw,4*k);if(p.turbo>0){ctx.fillStyle=ORANGE;ctx.fillRect(x0+48*k,ty+3.5*k,tw*p.turbo/TURBO.max,4*k)}
+    /* bonus en cours et série */
+    { const L=[];if(p.ser>0)L.push(['Série ×'+(1+PTS.serie*Math.min(p.ser,PTS.serieMax)).toFixed(2).replace(/0$/,'').replace('.',','),'#ffe45c']);if(p.fx.x2>0)L.push(['Points ×2  '+Math.ceil(p.fx.x2)+' s','#ffd23f']);if(p.fx.aimant>0)L.push(['Aimant  '+Math.ceil(p.fx.aimant)+' s','#6fb6ff']);
+      if(p.fx.bulle>0)L.push(['Airbag',GREEN]);if(p.fx.zap>0)L.push(['Ralenti !',PINK]);if(p.wh>ROUE.min&&p.mode===0)L.push([p.E.wn,'#fff']);
+      /* rangés à droite, sous le rang : le côté gauche reste libre pour les annonces près du coureur */
+      let x=W-10;const y=ty-1*k;ctx.font='800 '+(10*k)+FT;for(const q of L){const w=ctx.measureText(q[0]).width+14*k;x-=w;ctx.fillStyle='rgba(8,10,28,.7)';rr(ctx,x,y,w,15*k,7.5*k);ctx.fill();text(q[0],x+w/2,y+7.5*k+.5,10*k,q[1]);x-=5*k} }
     const rg=s.p.filter(q=>q!==p&&(q.done&&!p.done||q.done===p.done&&(p.done?q.rank<p.rank:q.x>p.x))).length,rt=['1er','2e','3e'][rg];
     ctx.fillStyle='rgba(8,10,28,.62)';rr(ctx,W-10-112*k,y0,112*k,hh,hh/2);ctx.fill();text(rt,W-10-98*k,y0+hh/2+.5,17*k,rg?'#fff':'#ffe45c','left');text(p.E.n,W-18,y0+hh/2+.5,11*k,'#c9cdf2','right');
     if(p.done)text('Arrivé !',W/2,y0+hh/2,18*k,COL[i]);
     else if(s.t1>=0&&!s.fin)text('Fin de la manche dans '+Math.max(0,Math.ceil(ATTENTE-(s.t-s.t1)))+' s',W/2,y0+hh/2,15*k,'#ffe45c');
-    else if(p.wob>0)text('Figure pas lâchée : points perdus',W/2,y0+hh/2,14*k,PINK);
+    
     ctx.restore()}
   function bilan(m,s){const R=s.res,n=R.rows.length,ids=[m.a,m.b,m.c],pw=600,ph=96+n*46+52,x=(W-pw)/2,y=PY+(PH-ph)/2,u=s.over,rows=R.rows.slice().sort((a,b)=>b.tot-a.tot||a.rg-b.rg);
     ctx.fillStyle='rgba(6,8,24,.6)';ctx.fillRect(0,PY,W,PH);ctx.fillStyle='#151a3c';rr(ctx,x,y,pw,ph,18);ctx.fill();ctx.strokeStyle='#3a4078';ctx.lineWidth=2;ctx.stroke();
     text(s.T.name,W/2,y+26,22,'#fff');const cols=[x+28,x+282,x+430,x+pw-28];
-    text('Figures',cols[1],y+58,12,'#9aa0d0','right');text('Arrivée',cols[2],y+58,12,'#9aa0d0','right');text('Total',cols[3],y+58,12,'#9aa0d0','right');
+    text('Points',cols[1],y+58,12,'#9aa0d0','right');text('Arrivée',cols[2],y+58,12,'#9aa0d0','right');text('Total',cols[3],y+58,12,'#9aa0d0','right');
     rows.forEach((r,j)=>{const ry=y+90+j*46,gagne=r.i===R.w&&u>1.5;if(gagne){ctx.fillStyle='rgba(255,228,92,.14)';rr(ctx,x+12,ry-19,pw-24,38,10);ctx.fill()}
       disc(cols[0]+7,ry,7,COL[r.i]);text(nm(ids[r.i]),cols[0]+24,ry,19,'#fff','left');
       text(fmt(r.fig*clamp(u/.6,0,1)),cols[1],ry,19,'#fff','right');
@@ -8220,14 +8310,14 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       76,0,79,0,84,0,79,0,88,0,86,0,84,0,79,0, 78,0,81,0,86,0,81,0,90,0,88,0,86,0,81,78]};
 
   GAMES.ride={name:'Roues libres',to:2,trois:1,n3:'À trois, chacun a son bandeau d\'écran. Le meilleur total de la manche marque le point.',
-    keys:{d:'En l\'air : gauche pour un salto arrière, droite pour un salto avant',x:'Sauter',b:'En l\'air, maintenu : la figure de ton engin. Lâche avant d\'atterrir'},
-    rule:'Choisis ta trottinette, ton skate ou ton vélo, puis dévale la piste : on avance tout seul. Un bouton pour sauter. En l\'air, gauche fait un salto arrière, droite un salto avant, et l\'autre bouton lance la figure de ton engin : lâche-le avant de toucher le sol. Pose-toi sur tes roues pour encaisser les points. De travers, c\'est la chute : les points du saut sont perdus, et du temps avec. Les figures posées donnent du turbo. Glisse sur les rails, saute par-dessus les bassins. À l\'arrivée, un bonus s\'ajoute selon l\'ordre. La manche va au meilleur total, figures plus bonus. Trois pistes tournent : le skatepark, la piste des pins, le front de mer.',
-    engins:ENGINS,pistes:PISTES,piste,sol:gnd,pts:PTS,bonus:[BONUS2,BONUS3],compte,tps:{chute:CHUTE,attente:ATTENTE,duree:DUREE},   /* pour les vérifications */
+    keys:{d:'En l\'air : gauche salto arrière, droite salto avant, haut sans les mains. Au sol : gauche pour la roue arrière',x:'Sauter',b:'En l\'air, maintenu : la figure de ton engin. Lâche avant d\'atterrir'},
+    rule:'Choisis ta trottinette, ton skate ou ton vélo, puis dévale la piste : on avance tout seul. Un bouton pour sauter. En l\'air, gauche fait un salto arrière, droite un salto avant. L\'autre bouton lance la figure de ton engin, et haut lâche les mains : relâche avant de toucher le sol. Posé sur tes roues, tu encaisses les points et du turbo. Posé de travers, l\'engin rebondit et se rattrape, pour la moitié des points. Il n\'y a chute que si tu retombes à l\'envers. Au sol, gauche lève la roue avant : la roue arrière rapporte tant que tu ne bascules pas. Ramasse les pièces, glisse sur les rails, rebondis sur les trampolines, saute par-dessus les bassins. Les caisses à point d\'interrogation donnent une fusée, un aimant à pièces, des points doublés, un airbag ou un éclair qui ralentit les autres. Chaque saut posé d\'affilée fait monter la série, et les points avec. À l\'arrivée, un bonus s\'ajoute selon l\'ordre. La manche va au meilleur total. Trois pistes tournent : le skatepark, la piste des pins, le front de mer.',
+    engins:ENGINS,pistes:PISTES,piste,sol:gnd,pts:PTS,bonus:[BONUS2,BONUS3],compte,tps:{chute:CHUTE,attente:ATTENTE,duree:DUREE},reb:REB,roue:ROUE,effets:EFFETS,trampo:TRAMPO,caisse,   /* pour les vérifications */
     reset(m){const s=m.S;if(!m.pv&&!m.sel){m.sel={c:[defE(m.a),defE(m.b)].concat(m.c?[defE(m.c)]:[]),ok:m.c?[false,false,false]:[false,false],t:0,done:0};return}if(m.sel)return;
       for(const k in s)delete s[k];PT.length=0;m.pn=m.pn==null?0:(m.pn+1)%PISTES.length;const T=piste(m.pn),n=m.pv.length;
-      Object.assign(s,{T,t:0,nf:0,t1:-1,fin:false,over:0,sent:false,res:null,n:{saut:0,flip:0,grab:0,rail:0,bank:0,parf:0,chute:0,plouf:0,tenu:0},
+      Object.assign(s,{T,t:0,nf:0,t1:-1,fin:false,over:0,sent:false,res:null,tr:[],tete:0,ids:[m.a,m.b,m.c],n:{saut:0,flip:0,grab:0,rail:0,bank:0,parf:0,chute:0,plouf:0,tenu:0,reb:0,piece:0,caisse:0,tramp:0,roue:0,cabre:0,airbag:0},
         p:m.pv.map((k,i)=>rider(i,k,T,n===2?AID(i):0))})},
-    update(m,dt){if(m.sel){selU(m,dt);return}const s=m.S,vide={};s.t+=dt;
+    update(m,dt){if(m.sel){selU(m,dt);return}const s=m.S,vide={};s.t+=dt;s.tete=Math.max.apply(null,s.p.map(p=>p.x));
       for(const p of s.p)avance(s,p,s.fin?vide:inp[p.i],dt);
       if(s.fin){s.over+=dt;if(!s.sent&&(s.over>7||(s.over>1.8&&s.p.some(p=>inp[p.i].p.a)))){s.sent=true;point(s.res.w,false,'Manche pour '+nm([m.a,m.b,m.c][s.res.w]))}return}
       if(s.nf>0&&s.t1<0)s.t1=s.t;

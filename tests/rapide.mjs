@@ -1103,29 +1103,34 @@ bilan.titre('9. Roues libres');
   await pg.evaluate(()=>{rafOff();window.G=GAMES.ride;
     window.calme=()=>{for(let i=0;i<3;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}};
     /* une manche prête à jouer, sans écran de choix ni rappel des commandes */
-    window.prep=(pv,pn,trois)=>{startMatch({a:'p0',b:'p1',c:trois?'p2':null,g:'ride'},true);M.sel=null;M.cc=null;M.pv=pv;M.pn=pn-1;G.reset(M);M.freeze=0;M.msg='';calme();return M.S};
+    window.prep=(pv,pn,trois)=>{startMatch({a:'p0',b:'p1',c:trois?'p2':null,g:'ride'},true);M.sel=null;M.cc=null;M.pv=pv;M.pn=pn-1;G.reset(M);M.freeze=0;M.msg='';M.S.forceEffet='aimant';calme();return M.S};
     window.pas=(n,f)=>{for(let k=0;k<n;k++){if(f)f(k);M.G.update(M,1/60)}};
     window.mets=(p,x)=>{const T=M.S.T;p.x=x;p.y=G.sol(T,x);p.sp=p.E.v;p.mode=0;p.a=0;p.air=null;p.cb=null};
     /* un saut : départ en x0, bouton de saut à partir de xj, puis les touches tenues pendant le vol (gauche, droite, b) jusqu'au temps t1 */
     window.saut=(k,pn,x0,xj,tenu,t1)=>{const s=prep([k,k],pn),p=s.p[0],I=inp[0];mets(p,x0);mets(s.p[1],100);let vol=0,vu=false,rail=false,fini=false,n=0;
-      while(n<60*9&&!fini){n++;const j=xj!=null&&p.x>=xj&&p.mode===0&&!vu;I.p.x=j;I.x=j;const on=vu&&p.mode===1&&vol<(t1||0);I.left=on&&tenu==='left';I.right=on&&tenu==='right';I.b=on&&tenu==='b';
+      while(n<60*9&&!fini){n++;const j=xj!=null&&p.x>=xj&&p.mode===0&&!vu;I.p.x=j;I.x=j;const on=vu&&p.mode===1&&vol<(t1||0);I.left=on&&tenu==='left';I.right=on&&tenu==='right';I.b=on&&tenu==='b';I.up=on&&tenu==='up';
         const m0=p.mode;M.G.update(M,1/60);if(p.mode===1){vu=true;vol+=1/60}if(p.mode===2)rail=true;if(vu&&m0!==0&&(p.mode===0||p.mode===3))fini=true}
-      calme();return{mode:p.mode,score:p.score,vol,rail,turbo:p.turbo,wob:p.wob,x:p.x,n:Object.assign({},s.n),p}}});
+      calme();return{mode:p.mode,score:p.score-G.pts.piece*p.np,vol,rail,turbo:p.turbo,wob:p.wob,x:p.x,n:Object.assign({},s.n),p}};
+    /* une réception : le coureur est lâché juste au-dessus du plat, penché de « ecart » radians, avec un salto déjà compté */
+    window.pose=(k,ecart,prep2)=>{const s=prep([k,k],0),p=s.p[0];mets(p,300);mets(s.p[1],100);p.mode=1;p.vx=300;p.vy=80;p.y-=12;p.a=ecart;p.w=0;p.air={t:.6,rot:ecart,a0:0,gr:0,g2:0,fig:0,hold:false,nt:0,reb:false};p.cb={av:1,ar:0,gr:0,g2:0,rl:0,wh:0,rat:false};if(prep2)prep2(p,s);
+      let n=0;while(n<240&&(p.mode===1||n<2)){n++;pas(1)}return{mode:p.mode,score:p.score-G.pts.piece*p.np,n:Object.assign({},s.n),ser:p.ser,bulle:p.fx.bulle,p}}});
   // les trois pistes
   const pi=await pg.evaluate(()=>{const o={},DX=6;o.trois=G.pistes.length===3;
     G.pistes.forEach((D,k)=>{const T=G.piste(k),q={};let nan=0,monte=0;for(let i=0;i<T.n;i++)if(!isFinite(T.gy[i]))nan++;
       /* aucune marche à remonter, sauf la sortie d'un bassin */
       for(let i=0;i<T.n-1;i++)if(T.gy[i]-T.gy[i+1]>2*DX&&!T.pits.some(z=>Math.abs((i+1)*DX-z.x1)<=DX))monte++;
       q.sain=nan===0&&monte===0;q.long=T.fin>12000&&T.fin<18000&&T.len>T.fin+2000&&T.start<T.fin;
-      q.meme=G.piste(k)===T&&T.name===D.n;q.obst=T.kicks.length>=6&&T.pits.length>=4&&T.trig.length>=6&&T.pads.length>=1;
+      q.meme=G.piste(k)===T&&T.name===D.n;q.obst=T.kicks.length>=6&&T.pits.length>=4&&T.trig.length>=6&&T.pads.length>=1&&T.tramps.length>=2;
+      /* pièces et caisses : assez nombreuses, rangées par abscisse, toutes au-dessus du sol et avant l'arrivée */
+      q.bonus=T.coins.length>=60&&T.boxes.length>=6&&T.coins.concat(T.boxes).every(c=>isFinite(c.x+c.y)&&c.x>T.start&&c.x<T.fin&&c.y<G.sol(T,c.x)-8)&&T.coins.every((c,i)=>!i||c.x>=T.coins[i-1].x)&&T.boxes.every((c,i)=>!i||c.x>=T.boxes[i-1].x);
       q.rails=T.rails.every(r=>{for(let x=r.x0+12;x<r.x1-12;x+=12)if(G.sol(T,x)-(r.y0+(r.y1-r.y0)*(x-r.x0)/(r.x1-r.x0))<8)return false;return true});
       q.bassins=T.pits.every(z=>(!z.sg||Math.abs(G.sol(T,z.x0-1)-z.y)<1)&&Math.abs(G.sol(T,z.x1+1)-z.y)<1&&G.sol(T,(z.x0+z.x1)/2)>z.y+40);   /* un bassin signalé s'ouvre dans le plat, les autres au pied d'un tremplin */
       o['p'+k]=Object.values(q).every(Boolean)?true:JSON.stringify(q)});
     o.railsQuelquePart=G.piste(0).rails.length>=4&&G.piste(2).rails.length>=4;return o});
-  bilan.check('Roues libres : trois pistes saines (hauteurs finies, pas de marche à remonter, tremplins, bassins, rails au-dessus du sol, arrivée)',Object.values(pi).every(v=>v===true),JSON.stringify(pi));
+  bilan.check('Roues libres : trois pistes saines (hauteurs finies, pas de marche à remonter, tremplins, bassins, trampolines, rails, pièces et caisses au-dessus du sol, arrivée)',Object.values(pi).every(v=>v===true),JSON.stringify(pi));
   // rouler, décoller, sauter
   const ph=await pg.evaluate(()=>{const o={},T=G.piste(0),k1=T.kicks.find(q=>q.h>30),kr=T.kicks.find(q=>q.h<30),bas=T.pits.find(q=>q.sg);
-    { const s=prep([0,0],0),p=s.p[0];pas(90);o.roule=p.x>T.start+250&&p.mode===0&&p.score===0&&Math.abs(p.y-G.sol(T,p.x))<.01 }
+    { const s=prep([0,0],0),p=s.p[0];pas(90);o.roule=p.x>T.start+250&&p.mode===0&&p.score===G.pts.piece*p.np&&Math.abs(p.y-G.sol(T,p.x))<.01 }
     { const r=saut(0,0,200,260,null);o.sautPlat=r.mode===0&&r.vol>.6&&r.vol<1.1&&r.score===0&&r.n.saut===1&&r.n.chute===0 }
     { const r=saut(0,0,k1.x0-150,null,null);o.decolle=r.mode===0&&r.vol>.4&&r.n.saut===0&&r.n.chute===0&&r.x>k1.x1+60 }
     { const a=saut(0,0,k1.x0-150,null,null),c=saut(0,0,k1.x0-150,k1.x1-16,null);o.sautTremplin=c.vol>a.vol+.4&&c.mode===0 }
@@ -1134,28 +1139,84 @@ bilan.titre('9. Roues libres');
     { const r=saut(0,0,k1.x0-150,k1.x1-16,'left',9);o.chute=r.mode===3&&r.score===0&&r.n.chute===1&&r.n.bank===0;
       const p=r.p,x=p.x;pas(Math.ceil(G.tps.chute*60)+6);o.releve=p.mode===0&&p.x>=x&&M.S.n.chute===1 }
     { const r=saut(0,0,k1.x0-150,k1.x1-16,'b',.8);o.figure=r.mode===0&&r.score>=G.engins[0].gp&&r.n.grab>=1&&r.n.flip===0 }
-    { const r=saut(0,0,200,260,'b',9);o.tenue=r.mode===0&&r.score===0&&r.n.tenu===1&&r.wob>0&&r.n.chute===0 }
-    { const s=prep([0,0],0),p=s.p[0];mets(p,bas.x0-200);pas(50);o.plouf=s.n.plouf===1&&p.mode===3&&p.score===0;pas(70);o.ressort=p.mode===0&&p.x>bas.x1&&Math.abs(p.y-G.sol(T,p.x))<.01 }
+    { const r=saut(0,0,200,260,'b',9);o.tenue=r.mode===0&&r.score===G.engins[0].gp*G.pts.rattrape&&r.n.tenu===1&&r.n.chute===0 }   /* figure pas lâchée : posé, moitié des points */
+    { const r=saut(0,0,k1.x0-150,k1.x1-16,'up',.8);o.sansMains=r.mode===0&&r.score>=G.pts.mains&&r.n.grab>=1&&r.n.flip===0&&r.n.tenu===0 }
+    { const s=prep([0,0],0),p=s.p[0];mets(p,bas.x0-200);pas(50);o.plouf=s.n.plouf===1&&p.mode===3&&p.score===G.pts.piece*p.np&&p.ser===0;pas(70);o.ressort=p.mode===0&&p.x>bas.x1&&Math.abs(p.y-G.sol(T,p.x))<.01 }
     { const r=saut(0,0,bas.x0-200,bas.x0-70,null);o.franchit=r.mode===0&&r.n.plouf===0&&r.x>bas.x1 }
     { const t=saut(0,0,kr.x0-150,null,null),k=saut(1,0,kr.x0-150,null,null);o.rail=t.rail&&k.rail&&t.n.rail===1;
       /* on laisse glisser jusqu'au bout du rail, puis se poser */
       const fin=kk=>{const s=prep([kk,kk],0),p=s.p[0];mets(p,kr.x0-150);mets(s.p[1],100);pas(60*4);return p.score};const st=fin(0),sk=fin(1);o.railPoints=st>0&&sk>st }
     return o});
-  bilan.check('Roues libres : rouler, décoller d\'un tremplin, sauter, salto arrière et avant posés, chute et relevé, figure lâchée ou tenue trop longtemps, bassin, rail',Object.values(ph).every(Boolean)&&errs.length===0,JSON.stringify(ph)+(errs[0]||''));
+  bilan.check('Roues libres : rouler, décoller d\'un tremplin, sauter, salto arrière et avant posés, chute et relevé, figure lâchée ou tenue trop longtemps, sans les mains, bassin, rail',Object.values(ph).every(Boolean)&&errs.length===0,JSON.stringify(ph)+(errs[0]||''));
   // les trois engins
   const en=await pg.evaluate(()=>{const o={},E=G.engins,T=G.piste(0),k1=T.kicks.find(q=>q.h>30);o.trois=E.length===3&&E.every(e=>e.n&&e.fig&&e.st.length===4);
     o.reglages=E[2].v>E[0].v&&E[0].v>E[1].v&&E[1].rot>E[0].rot&&E[0].rot>E[2].rot&&E[0].tol>E[2].tol&&E[1].rail>E[0].rail&&E[2].j>E[0].j;
     const tps=k=>{const s=prep([k,k],0),p=s.p[0];let n=0;while(p.x<T.start+900&&n<900){n++;pas(1)}return n};const t=[0,1,2].map(tps);o.vitesse=t[2]<t[0]&&t[0]<t[1];
     /* salto arrière sur un simple saut à plat : le skate le boucle, la trottinette et le vélo non */
-    const plat=[0,1,2].map(k=>saut(k,0,200,260,'left',9));o.skateTourne=plat[1].mode===0&&plat[1].score>=100&&plat[0].mode===3&&plat[2].mode===3;
+    const plat=[0,1,2].map(k=>saut(k,0,200,260,'left',9));o.skateTourne=plat[1].mode===0&&plat[1].score>=100&&plat[1].n.reb===0&&[0,2].every(k=>plat[k].n.reb+plat[k].n.chute===1&&plat[k].score<plat[1].score);
     const haut=[0,1,2].map(k=>saut(k,0,k1.x0-150,k1.x1-16,null).vol);o.veloHaut=haut[2]>haut[0]&&haut[2]>haut[1];return o});
   bilan.check('Roues libres : trois engins vraiment différents (vitesse, rotation, hauteur de saut, tolérance, rails)',Object.values(en).every(Boolean),JSON.stringify(en));
   // le calcul des points
   const pt=await pg.evaluate(()=>{const o={},p={E:G.engins[0]},q={E:G.engins[1]},c=(x,cb,pf)=>G.compte(x,Object.assign({av:0,ar:0,gr:0,rl:0},cb),pf).pts;
     o.rien=c(p,{})===0;o.salto=c(p,{ar:1})===100;o.double=c(p,{ar:2})===250;o.figure=c(p,{gr:2})===2*G.engins[0].gp;o.combo=c(p,{ar:1,gr:1})===Math.round((100+G.engins[0].gp)*1.5/5)*5;
-    o.parfait=c(p,{ar:1},true)===125;o.rail=c(p,{rl:1})===G.pts.rail&&c(q,{rl:1})===Math.round(G.pts.rail*G.engins[1].rail/5)*5;o.railCourt=c(p,{rl:.1})===0;
+    o.parfait=c(p,{ar:1},true)===125;o.mains=c(p,{g2:2})===2*G.pts.mains;o.roue=c(p,{wh:1})===G.pts.roue&&c(p,{wh:.2})===0;o.rattrape=c(p,{ar:1,rat:true})===100*G.pts.rattrape&&c(p,{ar:1,rat:true},true)===100*G.pts.rattrape;o.rail=c(p,{rl:1})===G.pts.rail&&c(q,{rl:1})===Math.round(G.pts.rail*G.engins[1].rail/5)*5;o.railCourt=c(p,{rl:.1})===0;
     const t=G.compte(p,{av:0,ar:2,gr:2,rl:0},false).txt;o.texte=t==='Double salto arrière + Tailwhip ×2';return o});
-  bilan.check('Roues libres : barème (salto, double, figure de l\'engin, rail, enchaînement, réception parfaite)',Object.values(pt).every(Boolean),JSON.stringify(pt));
+  bilan.check('Roues libres : barème (salto, double, figure de l\'engin, sans les mains, roue arrière, rail, enchaînement, réception parfaite, rattrapage à moitié prix)',Object.values(pt).every(Boolean),JSON.stringify(pt));
+  // lot 28 : réceptions rattrapées
+  const rc=await pg.evaluate(()=>{const o={},E=G.engins;
+    for(const k of[0,1,2]){const a=pose(k,.3),b=pose(k,E[k].tol+.35),c=pose(k,E[k].tol+G.reb.marge+.35),d=pose(k,Math.PI);
+      o['pose'+k]=a.mode===0&&a.n.reb===0&&a.n.chute===0&&a.score===100&&a.ser===1;
+      /* de travers : un rebond, puis posé, la moitié des points, la série repart de zéro */
+      o['rebond'+k]=b.mode===0&&b.n.reb===1&&b.n.chute===0&&b.score===100*G.pts.rattrape&&b.ser===0;
+      o['chute'+k]=c.mode===3&&c.n.chute===1&&c.score===0&&d.mode===3}
+    /* penché vers l'arrière comme vers l'avant */
+    { const b=pose(0,-(E[0].tol+.35));o.arriere=b.mode===0&&b.n.reb===1&&b.n.chute===0 }
+    /* la tolérance : trottinette, puis vélo, puis skate. La marge du rebond s'y ajoute */
+    o.ordre=E[0].tol>E[2].tol&&E[2].tol>E[1].tol&&G.reb.marge>=.6;
+    /* l'engin se remet à plat tout seul : lâché à 0,8 radian au sommet d'un saut de tremplin, il est posé sans rebond */
+    { const T=G.piste(0),k1=T.kicks.find(q=>q.h>30),s=prep([1,1],0),p=s.p[0];mets(p,k1.x0-150);mets(s.p[1],100);let n=0,haut=false;
+      while(n<400){n++;const j=p.x>=k1.x1-16&&p.mode===0&&!haut;inp[0].p.x=j;inp[0].x=j;pas(1);if(p.mode===1&&!haut&&p.vy>-40){haut=true;p.a=.8}if(haut&&p.mode!==1)break}
+      calme();o.redresse=haut&&p.mode===0&&s.n.reb===0&&s.n.chute===0 }
+    return o});
+  bilan.check('Roues libres, réceptions : posé, rattrapé par un rebond à moitié prix, chute seulement à l\'envers, pour les trois engins ; l\'engin se remet à plat tout seul',Object.values(rc).every(Boolean)&&errs.length===0,JSON.stringify(rc)+(errs[0]||''));
+  // lot 28 : pièces, caisses, trampolines, roue arrière, série
+  const bn=await pg.evaluate(()=>{const o={},T=G.piste(0);
+    { /* pièces : chacun ramasse les siennes, une pièce prise par l'un reste pour l'autre */
+      const s=prep([0,0],0),p=s.p[0],q=s.p[1],c=T.coins.find(c=>Math.abs(c.y-(G.sol(T,c.x)-24))<1);mets(p,c.x-60);mets(q,100);pas(25);
+      o.piece=p.np>=1&&p.score===G.pts.piece*p.np&&q.np===0&&s.n.piece===p.np;const k=T.coins.indexOf(c);o.aSoi=p.got[k]===1&&q.got[k]===0;mets(q,c.x-60);pas(25);o.autre=q.got[k]===1&&q.np>=1 }
+    { /* l'aimant attire les pièces hautes, hors de portée en roulant */
+      const haute=T.coins.find(c=>{const d=G.sol(T,c.x)-c.y;return d>70&&d<130&&c.x>1500&&!T.pits.some(z=>c.x>z.x0-20&&c.x<z.x1+20)&&!T.tramps.some(z=>c.x>z.x0-40&&c.x<z.x1+40)}),k=T.coins.indexOf(haute),
+        essai=aim=>{const s=prep([0,0],0),p=s.p[0];mets(p,haute.x-8);mets(s.p[1],100);if(aim)p.fx.aimant=5;pas(2);return p.got[k]===1};
+      o.aimant=!!haute&&!essai(false)&&essai(true) }
+    { /* les caisses, effet par effet */
+      const b=T.boxes.find(q=>Math.abs(q.y-(G.sol(T,q.x)-28))<1),prise=(e,avant)=>{const s=prep([0,1],0),p=s.p[0],q=s.p[1];mets(p,b.x-50);s.forceEffet=e;mets(q,b.x+300);if(avant)avant(p,q,s);pas(20);return{s,p,q}};
+      let r=prise('fusee');o.caisse=r.p.gotB[T.boxes.indexOf(b)]===1&&r.s.n.caisse===1&&r.q.gotB[T.boxes.indexOf(b)]===0;o.fusee=r.p.turbo>G.effets.fusee-1;
+      r=prise('aimant');o.cAimant=r.p.fx.aimant>G.effets.aimant-1;r=prise('x2');o.cDouble=r.p.fx.x2>G.effets.x2-1;r=prise('bulle');o.cAirbag=r.p.fx.bulle===1;
+      r=prise('eclair');o.eclair=r.q.fx.zap>G.effets.eclair-1&&r.p.fx.zap===0;
+      { const s=prep([0,0],0),p=s.p[0],q=s.p[1];mets(p,200);mets(q,260);s.forceEffet='eclair';G.caisse(s,p);pas(50);o.ralenti=q.sp<q.E.v*.8&&p.sp>p.E.v*.95 }
+      r=prise('eclair',(p,q)=>{q.fx.bulle=1});o.pare=r.q.fx.zap===0&&r.q.fx.bulle===0;
+      /* l'éclair ne sort jamais pour celui qui est en tête */
+      const s=prep([0,1],0);s.forceEffet=null;mets(s.p[0],2000);mets(s.p[1],500);const tir=new Set();for(let n=0;n<200;n++)tir.add(G.caisse(s,s.p[0]));const tir2=new Set();for(let n=0;n<200;n++)tir2.add(G.caisse(s,s.p[1]));
+      o.pasEnTete=!tir.has('eclair')&&tir.size===4&&tir2.has('eclair') }
+    { /* points doublés, airbag */
+      const a=pose(0,.3,p=>{p.fx.x2=5});o.double=a.score===200;
+      const b=pose(0,Math.PI,p=>{p.fx.bulle=1});o.airbag=b.mode===0&&b.n.chute===0&&b.n.airbag===1&&b.bulle===0&&b.score===100*G.pts.rattrape;
+      const bas=T.pits.find(q=>q.sg),s=prep([0,0],0),p=s.p[0];mets(p,bas.x0-200);mets(s.p[1],100);p.fx.bulle=1;pas(150);o.airbagEau=s.n.plouf===0&&s.n.airbag===1&&p.x>bas.x1&&p.mode!==3 }
+    { /* trampoline : il renvoie haut, même si on arrive dessus à l'envers */
+      const tr=T.tramps[0],s=prep([0,0],0),p=s.p[0];mets(p,tr.x0-120);mets(s.p[1],100);let vol=0,n=0,vy=0;while(n<400){n++;pas(1);if(p.mode===1){if(!vol)vy=p.vy;vol+=1/60}else if(vol)break}
+      o.trampo=s.n.tramp===1&&vy<-G.trampo*.9&&vol>1.2&&p.mode===0&&s.n.chute===0;
+      const s2=prep([0,0],0),q=s2.p[0];mets(q,(tr.x0+tr.x1)/2-30);mets(s2.p[1],100);q.mode=1;q.vx=120;q.vy=200;q.y-=30;q.a=3;q.air={t:.5,rot:3,a0:0,gr:0,g2:0,fig:0,hold:false,nt:0,reb:false};q.cb={av:0,ar:0,gr:0,g2:0,rl:0,wh:0,rat:false};pas(20);
+      o.trampoEnvers=s2.n.tramp===1&&s2.n.chute===0&&q.mode===1&&q.vy<0 }
+    { /* roue arrière : gauche tenu un instant puis relâché, les points tombent. Tenu trop longtemps : on bascule, rien */
+      const roue=(sec)=>{const s=prep([0,0],0),p=s.p[0];mets(p,T.tramps[0].x1+30);mets(s.p[1],100);for(let n=0;n<sec*60;n++){inp[0].left=true;pas(1)}inp[0].left=false;pas(30);calme();   /* sur le long plat qui suit le premier trampoline */
+        return{sc:p.score-G.pts.piece*p.np,n:s.n,ser:p.ser,wob:p.wob}};
+      const a=roue(.7),b=roue(1);o.roue=a.sc>=15&&a.n.roue===1&&a.n.cabre===0&&a.ser===0;o.cabre=b.n.cabre===1&&b.sc===0&&b.n.roue===0 }
+    { /* la série : un saut posé d'affilée vaut 5 % de plus, un rattrapage la remet à zéro */
+      const a=pose(0,.3,p=>{p.ser=2});o.serie=a.score===110&&a.ser===3;const b=pose(0,G.engins[0].tol+.35,p=>{p.ser=4});o.serieCasse=b.ser===0&&b.score===100*G.pts.rattrape*1.2 }
+    { /* coup de pouce au distancé */
+      const v=loin=>{const s=prep([0,0],0),p=s.p[0],q=s.p[1];mets(q,170);mets(p,loin?1500:200);pas(60);return q.sp};const pres=v(false),loin=v(true);o.elan=loin>pres*1.05&&pres<G.engins[0].v*1.02 }
+    return o});
+  bilan.check('Roues libres, lot 28 : pièces à chacun, aimant, les cinq caisses, éclair jamais en tête, points doublés, airbag au sol et sur l\'eau, trampoline, roue arrière, série, coup de pouce au distancé',Object.values(bn).every(Boolean)&&errs.length===0,JSON.stringify(bn)+(errs[0]||''));
   // fin de manche : figures plus bonus d'arrivée
   const fm=await pg.evaluate(()=>{const o={},B2=G.bonus[0];
     const manche=(sc0,sc1,d0,d1)=>{const s=prep([0,1],0),T=s.T;mets(s.p[0],T.fin-d0);mets(s.p[1],T.fin-d1);s.p[0].score=sc0;s.p[1].score=sc1;let n=0;while(!s.fin&&n<60*40){n++;pas(1)}return s};

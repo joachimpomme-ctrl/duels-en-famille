@@ -19,6 +19,13 @@ Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier
 - Une piste est une suite de lettres dans `PISTES` : A bosses, B tremplin, C tremplin par-dessus un bassin, D bassin à sauter, E marche, F rail au bout d'un petit tremplin, G rampe d'escalier, H grand saut lancé par un tapis de turbo.
 - L'accueil passe de cinq à six colonnes pour garder seize jeux sur un écran.
 
+Lot 28, après la première soirée de jeu (« trop de chutes, trop difficile ») :
+
+- Réceptions : posé, rattrapé par un rebond (moitié des points), ou chute seulement si on retombe vraiment à l'envers. Réglages : `tol` de chaque engin, `REB` (marge du rebond), et la force avec laquelle l'engin se remet à plat tout seul.
+- Pièces à ramasser (`PTS.piece`) et caisses surprise (`EFFETS`) : fusée, aimant, points doublés, airbag, éclair. Chacun a les siennes : une pièce prise par l'un reste pour l'autre. L'éclair ne sort jamais pour celui qui est en tête.
+- Trampolines (lettre I dans `PISTES`, `TRAMPO`), roue arrière au sol (`ROUE`), figure « sans les mains » (haut tenu en l'air), série de sauts posés d'affilée (`PTS.serie`), coup de pouce de vitesse au distancé (`ELAN`).
+- Bonus d'arrivée relevés (1000 et 400 à deux, 1000, 600 et 300 à trois), parce que les pièces et la série font monter les scores.
+
 ## Robustesse
 
 - Une erreur dans un mini-jeu arrête le match et rend la main au joueur, au lieu de figer le jeu. Elle est notée dans le journal des erreurs, accessible en bas de l'accueil.
