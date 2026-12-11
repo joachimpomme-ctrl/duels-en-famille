@@ -1185,7 +1185,8 @@ bilan.titre('9. Roues libres');
       const s=prep([0,0],0),p=s.p[0],q=s.p[1],c=T.coins.find(c=>Math.abs(c.y-(G.sol(T,c.x)-24))<1);mets(p,c.x-60);mets(q,100);pas(25);
       o.piece=p.np>=1&&p.score===G.pts.piece*p.np&&q.np===0&&s.n.piece===p.np;const k=T.coins.indexOf(c);o.aSoi=p.got[k]===1&&q.got[k]===0;mets(q,c.x-60);pas(25);o.autre=q.got[k]===1&&q.np>=1 }
     { /* l'aimant attire les pièces hautes, hors de portée en roulant */
-      const haute=T.coins.find(c=>{const d=G.sol(T,c.x)-c.y;return d>70&&d<130&&c.x>1500&&!T.pits.some(z=>c.x>z.x0-20&&c.x<z.x1+20)&&!T.tramps.some(z=>c.x>z.x0-40&&c.x<z.x1+40)}),k=T.coins.indexOf(haute),
+      const loin=(c,L,a,b)=>!L.some(z=>c.x>a(z)&&c.x<b(z)),haute=T.coins.find(c=>{const d=G.sol(T,c.x)-c.y;return d>70&&d<130&&c.x>1500&&!T.pits.some(z=>c.x>z.x0-20&&c.x<z.x1+20)&&!T.tramps.some(z=>c.x>z.x0-40&&c.x<z.x1+40)
+          &&loin(c,T.loops,z=>z.cx-120,z=>z.cx+120)&&loin(c,T.canons,z=>z.x0-60,z=>z.x0+2000)&&loin(c,T.zips,z=>z.x0-60,z=>z.x1+200)&&loin(c,T.rocks,z=>z.x-60,z=>z.x+60)}),k=T.coins.indexOf(haute),
         essai=aim=>{const s=prep([0,0],0),p=s.p[0];mets(p,haute.x-8);mets(s.p[1],100);if(aim)p.fx.aimant=5;pas(2);return p.got[k]===1};
       o.aimant=!!haute&&!essai(false)&&essai(true) }
     { /* les caisses, effet par effet */
@@ -1196,8 +1197,10 @@ bilan.titre('9. Roues libres');
       { const s=prep([0,0],0),p=s.p[0],q=s.p[1];mets(p,200);mets(q,260);s.forceEffet='eclair';G.caisse(s,p);pas(50);o.ralenti=q.sp<q.E.v*.8&&p.sp>p.E.v*.95 }
       r=prise('eclair',(p,q)=>{q.fx.bulle=1});o.pare=r.q.fx.zap===0&&r.q.fx.bulle===0;
       /* l'éclair ne sort jamais pour celui qui est en tête */
-      const s=prep([0,1],0);s.forceEffet=null;mets(s.p[0],2000);mets(s.p[1],500);const tir=new Set();for(let n=0;n<200;n++)tir.add(G.caisse(s,s.p[0]));const tir2=new Set();for(let n=0;n<200;n++)tir2.add(G.caisse(s,s.p[1]));
-      o.pasEnTete=!tir.has('eclair')&&tir.size===4&&tir2.has('eclair') }
+      /* lot 30 : en tête, ni éclair ni missile, mais flaque et fausse caisse ; dernier, l'inverse ; un objet en main, aucun objet de plus */
+      const s=prep([0,1],0);s.forceEffet=null;mets(s.p[0],2000);mets(s.p[1],500);const tir=new Set(),tir2=new Set(),tir3=new Set();
+      for(let n=0;n<300;n++){s.p[0].obj=null;tir.add(G.caisse(s,s.p[0]));s.p[1].obj=null;tir2.add(G.caisse(s,s.p[1]));s.p[1].obj='huile';tir3.add(G.caisse(s,s.p[1]))}
+      o.pasEnTete=!tir.has('eclair')&&!tir.has('missile')&&tir.has('huile')&&tir.has('piege')&&tir.size===6&&tir2.has('eclair')&&tir2.has('missile')&&!tir2.has('huile')&&!tir2.has('piege')&&tir2.size===6&&!tir3.has('missile')&&!tir3.has('piege')&&tir3.size===5 }
     { /* points doublés, airbag */
       const a=pose(0,.3,p=>{p.fx.x2=5});o.double=a.score===200;
       const b=pose(0,Math.PI,p=>{p.fx.bulle=1});o.airbag=b.mode===0&&b.n.chute===0&&b.n.airbag===1&&b.bulle===0&&b.score===100*G.pts.rattrape;
@@ -1217,6 +1220,50 @@ bilan.titre('9. Roues libres');
       const v=loin=>{const s=prep([0,0],0),p=s.p[0],q=s.p[1];mets(q,170);mets(p,loin?1500:200);pas(60);return q.sp};const pres=v(false),loin=v(true);o.elan=loin>pres*1.05&&pres<G.engins[0].v*1.02 }
     return o});
   bilan.check('Roues libres, lot 28 : pièces à chacun, aimant, les cinq caisses, éclair jamais en tête, points doublés, airbag au sol et sur l\'eau, trampoline, roue arrière, série, coup de pouce au distancé',Object.values(bn).every(Boolean)&&errs.length===0,JSON.stringify(bn)+(errs[0]||''));
+  // lot 30 : les objets qui gênent
+  const oj=await pg.evaluate(()=>{const o={},app=(i,q)=>{inp[i].p[q]=true;inp[i][q]=true;pas(1);calme()};
+    { /* la caisse donne l'objet ; on le garde ; le bouton 2 au sol tire le missile vers celui de devant, qui tombe */
+      const s=prep([0,0],0),p=s.p[0],q=s.p[1];mets(p,1200);mets(q,600);s.forceEffet='missile';G.caisse(s,q);o.garde=q.obj==='missile'&&s.mis.length===0;
+      app(1,'b');o.tire=q.obj===null&&s.mis.length===1&&s.mis[0].c===0&&s.n.obj===1;let n=0,tombe=false;while(n<400&&!tombe){n++;pas(1);if(p.mode===3)tombe=true}
+      o.touche=s.n.touche===1&&tombe&&s.mis.length===0 }
+    { /* en tête, personne à viser : on garde le missile */
+      const s=prep([0,0],0),p=s.p[0];mets(p,1200);mets(s.p[1],600);p.obj='missile';app(0,'b');o.personne=p.obj==='missile'&&s.mis.length===0 }
+    { /* en l'air, le bouton 2 fait la figure et ne lance rien */
+      const s=prep([0,0],0),p=s.p[0];mets(p,300);mets(s.p[1],100);p.obj='huile';p.mode=1;p.vx=300;p.vy=-250;p.air={t:.3,rot:0,a0:0,gr:0,g2:0,fig:0,hold:false,nt:0,reb:false,boum:false};p.cb={av:0,ar:0,gr:0,g2:0,rl:0,wh:0,lp:0,zl:0,rat:false};
+      app(0,'b');o.enLair=p.obj==='huile'&&s.obs.length===0 }
+    /* la flaque, posée derrière : celui qui roule dessus glisse et ralentit ; celui qui saute passe */
+    const flaque=(saute,bulle)=>{const s=prep([0,0],0),p=s.p[0],q=s.p[1];mets(p,470);mets(q,180);if(bulle)q.fx.bulle=1;p.obj='huile';G.lance(s,p);const ob=s.obs[0];let n=0,v=1e9,sauté=false;
+      while(n<200&&q.x<ob.x+80){n++;const j=saute&&!sauté&&q.x>ob.x-62;if(j){sauté=true;inp[1].p.x=true;inp[1].x=true}pas(1);calme();v=Math.min(v,q.sp)}return{s,ob,q,v}};
+    { const r=flaque(false);o.pose=r.ob.k==='huile'&&r.ob.x<470-40;o.glisse=r.s.n.glisse===1&&r.s.obs.length===0&&r.v<r.q.E.v*.6&&r.q.mode===0 }
+    { const r=flaque(true);o.sauteFlaque=r.s.n.glisse===0&&r.s.obs.length===1 }
+    { const r=flaque(false,true);o.pareFlaque=r.s.n.glisse===0&&r.s.n.pare===1&&r.q.fx.bulle===0&&r.s.obs.length===0 }
+    { /* la fausse caisse : celui qui la prend tombe ; l'airbag la pare ; on peut la sauter */
+      const fausse=(saute,bulle)=>{const s=prep([0,0],0),p=s.p[0],q=s.p[1];mets(p,470);mets(q,180);if(bulle)q.fx.bulle=1;p.obj='piege';G.lance(s,p);const ob=s.obs[0];let n=0,tombe=false,sauté=false;
+        while(n<200&&q.x<ob.x+80&&!tombe){n++;const j=saute&&!sauté&&q.x>ob.x-62;if(j){sauté=true;inp[1].p.x=true;inp[1].x=true}pas(1);calme();if(q.mode===3)tombe=true}return{s,q,tombe}};
+      let r=fausse(false);o.fausse=r.tombe&&r.s.n.touche===1&&r.s.obs.length===0;r=fausse(true);o.sauteFausse=!r.tombe&&r.s.n.touche===0&&r.s.obs.length===1;
+      r=fausse(false,true);o.pareFausse=!r.tombe&&r.s.n.pare===1&&r.q.fx.bulle===0 }
+    { /* touché en l'air : soufflé, puis par terre en touchant le sol */
+      const s=prep([0,0],0),p=s.p[0],q=s.p[1];mets(p,300);mets(q,100);p.mode=1;p.vx=300;p.vy=-300;p.y-=20;p.air={t:.3,rot:0,a0:0,gr:0,g2:0,fig:0,hold:false,nt:0,reb:false,boum:false};p.cb={av:0,ar:0,gr:0,g2:0,rl:0,wh:0,lp:0,zl:0,rat:false};
+      s.mis.push({x:p.x-20,y:p.y-24,v:500,c:0,by:1,t:0});pas(2);const souffle=p.mode===1&&p.air.boum;let n=0;while(n<200&&p.mode===1){n++;pas(1)}o.enVolTouche=souffle&&p.mode===3&&s.n.touche===1 }
+    return o});
+  bilan.check('Roues libres, lot 30 : les objets (garder, tirer au bouton 2 au sol, missile vers celui de devant, flaque qui fait glisser, fausse caisse qui fait tomber, sauter par-dessus, airbag qui pare, rien en l\'air, rien sans cible)',Object.values(oj).every(Boolean)&&errs.length===0,JSON.stringify(oj)+(errs[0]||''));
+  // lot 30 : looping, canon, tyrolienne, obstacles
+  const el=await pg.evaluate(()=>{const o={};
+    for(const w of[0,1,2,3,4,5]){const T=G.piste(w);o['elements'+w]=T.loops.length===1&&T.canons.length===1&&T.zips.length===1&&T.rocks.length===4}
+    { const T=G.piste(0),q=T.loops[0],s=prep([0,0],0),p=s.p[0];mets(p,q.cx-200);mets(s.p[1],100);let vu=false,n=0,haut=0;
+      while(n<400&&!(vu&&p.mode===0)){n++;pas(1);if(p.mode===4){vu=true;haut=Math.max(haut,q.y-p.y)}}
+      o.boucle=vu&&p.mode===0&&s.n.loop===1&&p.x>q.cx+10&&haut>2*q.R-5&&Math.abs(p.y-G.sol(T,p.x))<.5&&p.score-G.pts.piece*p.np===G.pts.loop }
+    for(const w of[0,5]){const T=G.piste(w),q=T.canons[0],s=prep([0,0],w),p=s.p[0];mets(p,q.x0-150);mets(s.p[1],100);let vu=false,n=0,haut=0,vol=0;
+      while(n<60*7){n++;pas(1);if(p.mode===5)vu=true;if(vu&&p.mode===1){vol+=1/60;haut=Math.max(haut,q.y-p.y)}if(vu&&vol>0&&p.mode!==1)break}
+      const pit=T.pits.find(z=>z.x0>q.x0&&z.x0<q.x0+100);o['canon'+w]=vu&&s.n.canon===1&&s.n.plouf===0&&p.x>pit.x1&&haut>250&&vol>1.5&&p.mode!==3}
+    { const T=G.piste(0),z=T.zips[0],s=prep([0,0],0),p=s.p[0];mets(p,z.x0-150);mets(s.p[1],100);let vu=false,n=0;
+      while(n<60*7){n++;pas(1);if(p.mode===6)vu=true;if(vu&&p.mode===0)break}
+      o.tyro=vu&&s.n.zip===1&&s.n.plouf===0&&p.x>z.x1&&p.mode===0&&p.score-G.pts.piece*p.np>=G.pts.zip }
+    const roc=(saute,bulle)=>{const T=G.piste(0),r=T.rocks[0],s=prep([0,0],0),p=s.p[0];mets(p,r.x-150);mets(s.p[1],100);if(bulle)p.fx.bulle=1;let n=0,v=1e9,sauté=false;
+      while(n<200&&p.x<r.x+40){n++;if(saute&&!sauté&&p.x>r.x-60){sauté=true;inp[0].p.x=true;inp[0].x=true}pas(1);calme();v=Math.min(v,p.sp)}return{s,p,v}};
+    { let r=roc(false);o.rocher=r.s.n.rocher===1&&r.v<r.p.E.v*.6;r=roc(true);o.sauteRocher=r.s.n.rocher===0;r=roc(false,true);o.pareRocher=r.s.n.rocher===0&&r.s.n.pare===1 }
+    return o});
+  bilan.check('Roues libres, lot 30 : looping, canon (piste et lune), tyrolienne, obstacles à sauter, un de chaque dans les six mondes',Object.values(el).every(Boolean)&&errs.length===0,JSON.stringify(el)+(errs[0]||''));
   // lot 29 : six mondes, le choix du monde
   const mo=await pg.evaluate(()=>{const o={},q=x=>document.querySelector('#panelBody '+x),nb=()=>document.querySelectorAll('#panelBody [data-act="CK"]').length;
     showPick('ride');o.sept=nb()===7&&F.ck==null&&[...document.querySelectorAll('#panelBody h2')].some(e=>e.textContent==='Monde')&&/un monde différent/.test(document.querySelector('#panelBody').textContent);
@@ -1271,10 +1318,11 @@ bilan.titre('9. Roues libres');
   bilan.check('Roues libres à trois : le troisième joueur sur l\'écran du jeu, trois bandeaux, la troisième entrée, le bonus à trois, le point, le retour au duel',Object.values(tr).every(Boolean)&&errs.length===0,JSON.stringify(tr)+(errs[0]||''));
   // l'ordi va au bout, à deux et à trois, aux trois niveaux
   const bo=await pg.evaluate(()=>{const o={};
-    for(const w of[0,1,2,3,4,5]){const lv=w%3;cfg.cpu=lv;const s=prep([lv,(lv+1)%3,(lv+2)%3],w,true);let n=0;
+    let objets=0;for(const w of[0,1,2,3,4,5]){const lv=w%3;cfg.cpu=lv;const s=prep([lv,(lv+1)%3,(lv+2)%3],w,true);s.forceEffet=null;let n=0;
       while(!s.fin&&n<60*130){n++;for(let i=0;i<3;i++){const I=inp[i],b=G.bot(M,i)||{};for(const q of BT){const v=!!b[q];I.p[q]=v&&!I[q];I[q]=v}}M.G.update(M,1/60);if(n%20===0){render();G.hudx(M)}}
       o['monde'+w]=s.fin&&s.T.k===w&&s.p.every(p=>p.done)&&s.t<100&&s.p.every(p=>isFinite(p.x+p.y+p.score+p.cy+p.zm))?true:JSON.stringify({t:s.t,d:s.p.map(p=>p.done),n:s.n});
-      if(lv===2)o['figures'+w]=s.p.every(p=>p.score>500);calme()}
+      if(lv===2)o['figures'+w]=s.p.every(p=>p.score>500);o['passages'+w]=s.n.canon===3&&s.n.zip===3&&s.n.loop>=1;objets+=s.n.obj;calme()}
+    o.objets=objets>0;
     cfg.cpu=1;return o});
   bilan.check('Roues libres : trois ordis vont au bout des six mondes, aux trois niveaux',Object.values(bo).every(v=>v===true)&&errs.length===0,JSON.stringify(bo)+(errs[0]||''));
   const b2=await pg.evaluate(()=>botsRun('ride',1,30,60*60*8));

@@ -32,6 +32,11 @@ Lot 29, après le deuxième essai (« là on ne chute absolument jamais », « q
 - Trois mondes de plus dans `PISTES` : les pistes enneigées (`v` : tout va 8 % plus vite), le canyon, la base lunaire (`g` : pesanteur à 70 %). Un monde, c'est une ligne dans `PISTES`, une palette dans `TH` et un décor dans `fond`.
 - Choix du monde sur l'écran du jeu, par le même mécanisme que les circuits de la Course (`circuits`, `ckTitre`, `ckHasard`, `ckFixe` ; vignettes `ride#0` à `ride#5` dans `VIG`). Sinon tirage dans un paquet battu : jamais deux fois de suite le même monde.
 
+Lot 30, demande du 11 décembre (« les caisses qui gênent et de nouveaux éléments ») :
+
+- Objets à garder, sortis des caisses, lancés au bouton 2 sur le sol : missile vers le coureur de devant, flaque d'huile et fausse caisse (point d'interrogation à l'envers) laissées derrière soi. On saute par-dessus les pièges. L'airbag pare tout. En tête, pas de missile ni d'éclair ; dernier, pas de flaque ni de fausse caisse ; un objet en main, pas d'autre. Réglages : `OBJ`.
+- Nouvelles lettres de `PISTES` : L looping (`BOUCLE`), K canon (`CANON`), Z tyrolienne (`TYRO`), O deux obstacles à sauter, dessinés selon le monde (cône, tronc, château de sable, bonhomme de neige, rochers). Chaque monde a un looping, un canon, une tyrolienne et quatre obstacles.
+
 ## Robustesse
 
 - Une erreur dans un mini-jeu arrête le match et rend la main au joueur, au lieu de figer le jeu. Elle est notée dans le journal des erreurs, accessible en bas de l'accueil.

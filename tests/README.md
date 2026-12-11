@@ -45,6 +45,8 @@ Lot 28, partie 9 : les réceptions (posé, rattrapé par un rebond à moitié pr
 
 Lot 29, partie 9 : six mondes sains, le choix du monde (sept boutons, monde gardé pour tout le match et pour la revanche), le tirage sans répétition, la Course qui garde son titre et ses boutons, la pesanteur de la base lunaire, la vitesse des pistes enneigées, trois ordis au bout des six mondes. Les vignettes des mondes sont des images composées comme celle du jeu.
 
+Lot 30, partie 9 : les objets (garder, tirer au bouton 2 au sol, missile, flaque, fausse caisse, les sauter, l'airbag qui pare, rien en l'air, rien sans cible, tirage selon la place), le looping, le canon sur la piste et sur la lune, la tyrolienne, les obstacles, un de chaque dans les six mondes, et les ordis qui passent tout et tirent des objets.
+
 ## Vignettes de l'accueil
 
 `node vignettes.mjs <jeu> [secondes]` fait tourner un jeu tout seul et en tire l'image 640 × 360 de sa vignette. La ligne affichée se colle dans la table `VIG` du bloc « lot 23 » de `index.html`. Un jeu sans vignette s'affiche quand même, avec son initiale. La vignette de Roues libres est une image composée à la main (un vélo en plein saut, cadré serré), pas une capture de ce script : à cette taille, deux bandeaux entiers sont illisibles.
