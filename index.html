@@ -5705,10 +5705,12 @@ function bigPlane(L,S,col,eng){return layer(L+20,S+20,g=>{g.translate((L+20)/2,(
       const ex=op.x-me.x,ey=op.y-me.y,dd=Math.hypot(ex,ey)||1,dm=Math.hypot(me.x-CX,me.y-CY),aim=(me.fx*ex+me.fy*ey)/dd;
       if(me.gr){const ux=op.x-CX,uy=op.y-CY;return{left:ux<-14,right:ux>14,up:uy<-14,down:uy>14}}
       /* lot 32 : sur le chemin du taureau, il s'écarte (souvent au niveau facile, presque toujours au difficile) */
-      if(s.tau){const q=s.tau;if(B.tau!==q){B.tau=q;B.esq=Math.random()<[.45,.8,.97][lv]}
-        const px=-q.dy,py=q.dx,lat=(me.x-q.x)*px+(me.y-q.y)*py,av=(me.x-q.x)*q.dx+(me.y-q.y)*q.dy;
-        if(B.esq&&av>-20&&Math.abs(lat)<me.r+TAU.r+34){let sd=Math.sign(lat)||1;const cl=(CX-me.x)*px+(CY-me.y)*py;if(Math.abs(lat)<20&&cl)sd=Math.sign(cl);
-          const ex2=px*sd,ey2=py*sd;return{left:ex2<-.3,right:ex2>.3,up:ey2<-.3,down:ey2>.3,x:me.ch>=0}}}
+      if(s.tau){const q=s.tau;if(B.tau!==q){B.tau=q;B.esq=Math.random()<[.45,.8,.97][lv];B.sd=0}
+        const px=-q.dy,py=q.dx,lat=(me.x-q.x)*px+(me.y-q.y)*py,av=(me.x-q.x)*q.dx+(me.y-q.y)*q.dy,mg=me.r+TAU.r+34;
+        /* il choisit un côté une fois pour toutes, s'écarte, puis attend que le taureau soit passé sans revenir sur son chemin */
+        if(B.esq&&av>-20&&Math.abs(lat)<mg+70){if(!B.sd){const ca=sd=>{const d=sd*(mg+30)-lat;return Math.hypot(me.x+px*d-CX,me.y+py*d-CY)};B.sd=q.ph==='avert'?(ca(1)<=ca(-1)?1:-1):(Math.sign(lat)||1)}   /* pendant qu'il gratte le sol : le côté qui garde le plus loin du bord */
+          if(Math.abs(lat)<mg||Math.sign(lat)!==B.sd){const ex2=px*B.sd,ey2=py*B.sd;return{left:ex2<-.3,right:ex2>.3,up:ey2<-.3,down:ey2>.3,x:me.ch>=0}}
+          return{x:me.ch>=0}}}
       if(lv>0&&me.tcd<=0&&me.atk<=0&&me.st<=0&&dd<me.r+op.r+10&&op.st<=0&&Math.random()<[0,.004,.01][lv]*(op.g>0||Math.hypot(op.x-CX,op.y-CY)>R0*.6?2.5:1))return{x:true,b:true};
       let tx=op.x,ty=op.y,chase=true;
       if(s.it&&s.it.t>.3&&lv>0){const di=Math.hypot(s.it.x-me.x,s.it.y-me.y),dj=Math.hypot(s.it.x-op.x,s.it.y-op.y);if(di<dj+50||(lv===2&&di<170)){tx=s.it.x;ty=s.it.y;chase=false}}
