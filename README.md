@@ -48,6 +48,12 @@ Lot 31, Volley (réglages au début du module, après `VP`) :
 - Terrains piégés : un piège par point, jamais le même deux fois de suite. Le filet qui monte et descend (`FIL`), deux trampolines qui renvoient le ballon et font sauter les joueurs très haut (`TRP`, jamais sous un joueur au service), le sol glacé (`GLACE`).
 - Au hasard : la variante change avec le terrain, tous les deux points.
 
+Lot 32, Sumo (réglages au début du module, après `lab`) :
+
+- Sur la glace : on démarre lentement, on freine mal, une charge ratée emmène loin (`GLA` : frottement 1,15 au lieu de 2,7, accélération et élan des charges réduits). L'anneau gelé, des flocons. L'ordi revient plus tôt vers le centre.
+- Taureau : il arrive au bout de 1,2 à 2,2 s, puis toutes les 4 à 6,5 s (`TAU`). Il gratte le sol 1,35 s pendant qu'une ligne rouge montre son chemin, à peu près à l'horizontale, sur un lutteur tiré au sort, puis il charge et bouscule ceux qu'il touche. La garde amortit le choc, la garde de fer encore plus. L'ordi s'écarte de son chemin (presque toujours au niveau difficile, moins souvent au facile).
+- Au hasard : une variante différente à chaque manche.
+
 ## Robustesse
 
 - Une erreur dans un mini-jeu arrête le match et rend la main au joueur, au lieu de figer le jeu. Elle est notée dans le journal des erreurs, accessible en bas de l'accueil.

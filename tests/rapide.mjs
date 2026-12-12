@@ -1437,4 +1437,75 @@ bilan.titre('10. Volley : les variantes');
   await close()}
 }
 
+// ---------- 11. Sumo : les variantes (lot 32) ----------
+if(P(11)){
+bilan.titre('11. Sumo : les variantes');
+{ const P3=[{id:'p0',n:'Ana',on:true,lvl:0},{id:'p1',n:'Bob',on:true,lvl:0},{id:'p2',n:'Cléo',on:true,lvl:0}];
+  const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:P3,games:{},mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}})}});
+  await pg.evaluate(()=>{rafOff();window.G=GAMES.sumo;
+    window.calme=()=>{for(let i=0;i<3;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}};
+    /* une manche prête à jouer : variante v, sans écran de choix des lutteurs ni rappel des commandes */
+    window.prep=(v,trois)=>{window.SUMV=v;startMatch({a:'p0',b:'p1',c:trois?'p2':null,g:'sumo'},true);M.cc=null;M.to=99;M.sel=null;M.sb=trois?[2,2,2]:[2,2];G.reset(M);M.freeze=0;M.msg='';calme();return M.S};
+    window.pas=(n,f)=>{for(let k=0;k<n;k++){if(f)f(k);M.G.update(M,1/60);if(M.pending)break}};
+    window.bots=n=>{for(let k=0;k<n;k++){const s=M.S;for(let i=0;i<s.p.length;i++){const I=inp[i],o=G.bot(M,i)||{};for(const q of BT){const v=!!o[q];I.p[q]=v&&!I[q];I[q]=v}}M.G.update(M,1/60);if(M.pending)return true}return false};
+    window.suivant=()=>{M.freeze=0;M.pending=false;M.msg='';G.reset(M);calme();return M.S}});
+
+  // le choix sur l'écran du jeu, et le hasard
+  const c=await pg.evaluate(()=>{const o={};window.SUMV=null;
+    o.liste=G.circuits.join()==='Classique,Sur la glace,Taureau'&&G.ckTitre==='Variante';
+    showPick('sumo');o.boutons=document.querySelectorAll('#panelBody [data-act="CK"]').length===4;
+    document.querySelector('#panelBody [data-act="CK"][data-v="2"]').click();o.note=/taureau traverse/.test(document.querySelector('#panelBody').textContent);
+    document.querySelector('#panelBody [data-act="play"]').click();M.cc=null;o.choixLutteur=!!M.sel;M.sel=null;M.sb=[0,1];G.reset(M);let vs=[];for(let k=0;k<5;k++){vs.push(M.S.vr);M.freeze=0;M.pending=false;G.reset(M)}o.fixe=vs.every(v=>v===2);toSetup();
+    showPick('sumo');document.querySelector('#panelBody [data-act="play"]').click();M.cc=null;M.sel=null;M.sb=[0,1];G.reset(M);vs=[];for(let k=0;k<12;k++){vs.push(M.S.vr);M.freeze=0;M.pending=false;G.reset(M)}
+    o.trois=new Set(vs.slice(0,3)).size===3;o.jamaisDeuxFois=vs.every((v,k)=>k===0||v!==vs[k-1]);o.seq=vs.join('');toSetup();
+    startMatch({a:'p0',b:'p1',g:'sumo'},false);M.cc=null;M.sel=null;M.sb=[0,1];G.reset(M);o.tournoi=M.vf===-1;toSetup();return o});
+  bilan.check('Sumo : variante choisie sur l\'écran du jeu, ou au hasard à chaque manche',Object.values(c).every(v=>v===true||typeof v==='string'),JSON.stringify(c));
+
+  // la glace : on part plus lentement, on glisse plus loin
+  const g=await pg.evaluate(()=>{const o={},essai=v=>{const s=prep(v),p=s.p[0],q=s.p[1];q.x=W/2+150;q.y=PY+PH/2+120;p.x=W/2-150;p.y=PY+PH/2-60;
+      pas(12,()=>{inp[0].right=true});const v1=p.vx;inp[0].right=false;p.vx=380;p.vy=0;const x0=p.x;pas(36);return{v1,d:p.x-x0}};
+    const a=essai(0),b=essai(1);o.demarre=b.v1<a.v1*.75;o.glisse=b.d>a.d*1.3;o.v=[Math.round(a.v1),Math.round(b.v1),Math.round(a.d),Math.round(b.d)].join();
+    /* sur la glace, l'élan d'une charge est un peu moindre */
+    const s=prep(1),p=s.p[0];p.x=W/2-150;p.y=PY+PH/2;p.fx=1;p.fy=0;p.cd=0;s.p[1].x=W/2+150;pas(10,()=>{inp[0].x=true});inp[0].x=false;const vx0=p.vx;pas(1);o.charge=p.vx-vx0>200&&p.vx-vx0<(300+380*(10/60/.75))*.9;
+    return o});
+  bilan.check('Sumo sur la glace : on démarre lentement, on glisse plus loin',Object.values(g).every(v=>v===true||typeof v==='string'),JSON.stringify(g));
+
+  // le taureau
+  const t=await pg.evaluate(()=>{const o={};let s=prep(2);o.attend=!s.tau&&s.tauT>=1.2&&s.tauT<=2.2;
+    s.tauT=0;pas(1);const q=s.tau;o.avert=!!q&&q.ph==='avert';
+    /* son chemin traverse l'anneau, à peu près à l'horizontale, et il part de dehors */
+    o.chemin=Math.abs(q.dy)<Math.sin(.65)&&Math.hypot(q.x0-W/2,q.y0-(PY+PH/2))>196+100&&q.len>392;
+    pas(Math.ceil(1.35*60)+2);o.charge=s.tau&&s.tau.ph==='charge';
+    /* un lutteur sur son chemin est bousculé ; il repart tout seul de l'autre côté */
+    s=prep(2);s.tauT=0;pas(1);let Q=s.tau;const L=s.p[0];L.x=Q.x0+Q.dx*300;L.y=Q.y0+Q.dy*300;s.p[1].x=Q.x0+Q.dx*300-Q.dy*150;s.p[1].y=Q.y0+Q.dy*300+Q.dx*150;
+    pas(Math.ceil((1.35+300/560)*60)+4,()=>{if(!s.n.tau){L.x=Q.x0+Q.dx*300;L.y=Q.y0+Q.dy*300;L.vx=L.vy=0}});const vt=Math.hypot(L.vx,L.vy);o.bouscule=s.n.tau===1&&L.st>0&&vt>250;o.vt=Math.round(vt);
+    let n=0;while(s.tau&&n++<600&&!M.pending)M.G.update(M,1/60);o.repart=!s.tau&&s.tauT>=4&&s.tauT<=6.5&&s.n.tau===1;
+    /* la garde amortit le choc */
+    s=prep(2);s.tauT=0;pas(1);Q=s.tau;const L2=s.p[0];L2.x=Q.x0+Q.dx*300;L2.y=Q.y0+Q.dy*300;s.p[1].x=Q.x0+Q.dx*300-Q.dy*150;s.p[1].y=Q.y0+Q.dy*300+Q.dx*150;
+    pas(Math.ceil((1.35+300/560)*60)+4,()=>{if(!s.n.tau){L2.x=Q.x0+Q.dx*300;L2.y=Q.y0+Q.dy*300;L2.vx=L2.vy=0;L2.g=.5;L2.gt=1}});o.garde=s.n.tau===1&&Math.hypot(L2.vx,L2.vy)<vt*.7;
+    /* pas de taureau dans les autres variantes */
+    o.ailleurs=[0,1].every(v=>{const r=prep(v);pas(60*8,()=>{for(const p of r.p){p.x=W/2+(p===r.p[0]?-90:90);p.y=PY+PH/2;p.vx=p.vy=0}});return!r.tau&&r.n.tau===0});
+    return o});
+  bilan.check('Sumo, taureau : il prévient, trace son chemin, charge, bouscule, la garde amortit, puis il revient',Object.values(t).every(v=>v===true||typeof v==='number'),JSON.stringify(t));
+
+  // l'ordi s'écarte du chemin du taureau
+  const e=await pg.evaluate(()=>{cfg.cpu=2;let ok=0,N=6;for(let k=0;k<N;k++){const s=prep(2);s.tauT=0;pas(1);const q=s.tau,B=s.p[1];B.x=q.x0+q.dx*(320+k*20);B.y=q.y0+q.dy*(320+k*20);B.vx=B.vy=0;const A=s.p[0];A.out=1;A.x=60;A.y=PY+40;
+      const lat=()=>Math.abs((B.x-q.x)*-q.dy+(B.y-q.y)*q.dx);const l0=lat();
+      for(let n=0;n<70;n++){const o=G.bot(M,1)||{};for(const z of BT){const v=!!o[z];inp[1].p[z]=v&&!inp[1][z];inp[1][z]=v}M.G.update(M,1/60);A.x=60;A.y=PY+40;A.vx=A.vy=0}
+      if(lat()>l0+40)ok++}cfg.cpu=1;return{ok,N}});
+  bilan.check('Sumo, taureau : l\'ordi difficile s\'écarte de son chemin',e.ok>=5,JSON.stringify(e));
+
+  // ordi contre ordi dans chaque variante, à deux et à trois
+  const bt=await pg.evaluate(()=>{const o={};for(const v of[0,1,2])for(const tr of[false,true])for(const lv of[0,2]){cfg.cpu=lv;let s=prep(v,tr),fin=0,nan=0;
+      for(let k=0;k<3;k++){if(bots(60*90))fin++;for(const p of s.p)if(!isFinite(p.x+p.y+p.vx+p.vy))nan++;s=suivant()}
+      o[v+(tr?'t':'d')+lv]=fin===3&&nan===0?1:fin+'/'+nan}
+    cfg.cpu=1;window.SUMV=null;return o});
+  bilan.check('Sumo : ordi contre ordi dans chaque variante, à deux et à trois, les manches se terminent',Object.values(bt).every(v=>v===1),JSON.stringify(bt));
+
+  // dessin
+  const de=await pg.evaluate(()=>{let n=0;for(const v of[1,2])for(const tr of[false,true]){const s=prep(v,tr);if(v===2)s.tauT=0;bots(40);render();bots(60);render();n++}window.SUMV=null;return n});
+  bilan.check('Sumo : chaque variante se dessine, aucune erreur',de===4&&errs.length===0&&(await journal(pg)).length===0,(errs[0]||'')+JSON.stringify((await journal(pg))[0]));
+  await close()}
+}
+
 await b.close();bilan.fin();
