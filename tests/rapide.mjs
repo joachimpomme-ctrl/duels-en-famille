@@ -3,7 +3,7 @@
 import {launch,open,variante,bilan,vivant} from './lib.mjs';
 const b=await launch();
 const JEUX='pong,race,plane,fight,tron,stars,reflex,sumo,boum,golf,volley,artil,raid'.split(',');   // les duels d'origine
-const ENSEMBLE=['cuisine'],TOUS=JEUX.concat(ENSEMBLE,['cuisined','ride']);                           // la cuisine en équipe, son duel, puis Roues libres (lot 27)
+const ENSEMBLE=['cuisine'],TOUS=JEUX.concat(ENSEMBLE,['cuisined','ride','td']);                      // la cuisine en équipe, son duel, Roues libres (lot 27), Tours de garde (lot 34)
 const P2=[{id:'p0',n:'Papa',on:true,lvl:0},{id:'p1',n:'Baptiste',on:true,lvl:0}];
 const seuls=(...g)=>Object.fromEntries(TOUS.filter(k=>k!=='cuisine').map(k=>[k,g.includes(k)]));   // tous les jeux du tournoi, la cuisine en équipe n'en fait pas partie
 const reglages=(extra={})=>JSON.stringify(Object.assign({cfg:{players:P2,games:seuls('pong','tron'),mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}},extra));
@@ -13,13 +13,13 @@ const journal=pg=>pg.evaluate(()=>ERRS.list());
 // PARTIES=2,4 ne lance que ces parties du test
 const P=n=>!process.env.PARTIES||process.env.PARTIES.split(',').includes(String(n));
 
-// ---------- 1. les 16 jeux se lancent, dans les deux affichages de la course ----------
+// ---------- 1. les 17 jeux se lancent, dans les deux affichages de la course ----------
 if(P(1)){
-bilan.titre('1. Lancement des 16 jeux');
+bilan.titre('1. Lancement des 17 jeux');
 for(const gl of['1','0']){
   const {pg,errs,close}=await open(b,{store:{duels_gl:gl}});
   bilan.check('démarrage ('+(gl==='1'?'carte graphique':'classique')+')',await pg.evaluate(()=>ERRS.boot&&phase==='setup')&&await vivant(pg));
-  bilan.check('les 16 jeux sont là',(await pg.evaluate(()=>Object.keys(GAMES).join(',')))===TOUS.join(','));
+  bilan.check('les 17 jeux sont là',(await pg.evaluate(()=>Object.keys(GAMES).join(',')))===TOUS.join(','));
   bilan.check('version affichée à l\'accueil',/Version du /.test(await pg.evaluate(()=>document.querySelector('#ver').textContent)));
   for(const g of gl==='1'?TOUS:['race','boum']){
     await pg.evaluate(g=>partie(g,true),g);const pret=await attendJeu(pg);await pg.waitForTimeout(400);
@@ -109,7 +109,7 @@ for(const [nom,ancre,manque,essai] of[
   bilan.check(nom+' en panne : le jeu démarre',st.boot&&st.phase==='setup'&&await vivant(pg),JSON.stringify(st).slice(0,200));
   bilan.check(nom+' en panne : signalé à l\'accueil et dans le journal',st.init>=1&&/ne s'est pas chargé/.test(st.ver)&&(await journal(pg)).some(e=>e.w==='chargement'),st.ver);
   if(manque)bilan.check(nom+' en panne : seul ce jeu manque',st.jeux===TOUS.filter(g=>g!==manque&&!(manque==='cuisine'&&g==='cuisined')).join(','),st.jeux);
-  if(nom==='nouvel accueil')bilan.check('nouvel accueil en panne : l\'ancien accueil reste en place',await pg.evaluate(()=>!document.querySelector('#stg')&&document.querySelectorAll('#free button').length===15&&/^▶ /.test(document.querySelector('#free button').textContent)&&document.querySelector('#players').offsetParent!==null));
+  if(nom==='nouvel accueil')bilan.check('nouvel accueil en panne : l\'ancien accueil reste en place',await pg.evaluate(()=>!document.querySelector('#stg')&&document.querySelectorAll('#free button').length===16&&/^▶ /.test(document.querySelector('#free button').textContent)&&document.querySelector('#players').offsetParent!==null));
   if(nom==='cuisine')bilan.check('cuisine en panne : la rubrique « Jouer ensemble » ne s\'affiche pas',await pg.evaluate(()=>document.querySelector('#teambox').style.display==='none'&&!document.querySelector('#teamgo')));
   await pg.evaluate(g=>partie(g,true),essai);const pret=await attendJeu(pg);
   bilan.check(nom+' en panne : on peut jouer à '+essai,pret&&await vivant(pg)&&await pg.evaluate(()=>phase==='play'));
@@ -1338,16 +1338,16 @@ bilan.titre('9. Roues libres');
   bilan.check('Roues libres à trois : entrées au hasard',fz.bad===0&&!fz.err&&fz.journal===0&&errs.length===0,JSON.stringify(fz)+(errs[0]||''));
   bilan.check('Roues libres : journal des erreurs vide',(await journal(pg)).length===0,JSON.stringify((await journal(pg))[0]));
   await close()}
-{ // l'accueil : la vignette du jeu, seize vignettes sur un écran
+{ // l'accueil : la vignette du jeu, dix-sept vignettes sur un écran (Tours de garde, lot 34)
   const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':reglages()}});
   const a=await pg.evaluate(()=>{const o={},g=document.querySelector('#grille'),t=[...g.querySelectorAll('button.play')],r=document.querySelector('#grille [data-g=ride]');
-    o.seize=t.length===16;o.vignette=!!r&&!!r.querySelector('img')&&/Roues libres/.test(r.textContent)&&/2 ou 3/.test(r.textContent);
+    o.dixsept=t.length===17;o.vignette=!!r&&!!r.querySelector('img')&&/Roues libres/.test(r.textContent)&&/2 ou 3/.test(r.textContent);
     o.unEcran=document.documentElement.scrollHeight<=innerHeight&&g.getBoundingClientRect().bottom<innerHeight-40&&t.every(e=>{const b=e.getBoundingClientRect();return b.width>120&&b.right<=innerWidth});
     o.noms=t.every(e=>{const n=e.querySelector('.tn');return n.scrollWidth<=n.clientWidth});
     r.click();o.choix=phase==='pick'&&F.g==='ride'&&/Roues libres/.test(document.querySelector('#panelBody .title').textContent)&&!!document.querySelector('#panelBody .g-img');
     /* les six mondes en vignettes, plus « Au hasard » */
     o.mondes=document.querySelectorAll('#panelBody .tu').length===7&&document.querySelectorAll('#panelBody .tu img').length===6;return o});
-  bilan.check('Roues libres : sa vignette à l\'accueil, seize jeux sur un seul écran sans nom coupé, son écran de sélection',Object.values(a).every(Boolean)&&errs.length===0,JSON.stringify(a)+(errs[0]||''));
+  bilan.check('Roues libres : sa vignette à l\'accueil, dix-sept jeux sur un seul écran sans nom coupé, son écran de sélection',Object.values(a).every(Boolean)&&errs.length===0,JSON.stringify(a)+(errs[0]||''));
   await close()}
 }
 
@@ -1587,6 +1587,125 @@ bilan.titre('12. Artillerie : équipes de chars');
   const de=await pg.evaluate(()=>{let s=prep(3,true);render();for(let k=0;k<30;k++){inp[s.p[s.turn].tm].x=true;adv(1)}calme();adv(5);render();let n=0;while(s.ph!=='aim'&&n++<1500&&!M.pending){adv(1);if(n%40===0)render()}render();window.ARTN=null;return true});
   bilan.check('Artillerie en équipes : tout se dessine, aucune erreur',de&&errs.length===0&&(await journal(pg)).length===0,(errs[0]||'')+JSON.stringify((await journal(pg))[0]));
   await close()}
+}
+
+// ---------- 13. Tours de garde : défense de tours, tous ensemble (lot 34) ----------
+if(P(13)){
+bilan.titre('13. Tours de garde');
+{ const P3=[{id:'p0',n:'Ana',on:true,lvl:0},{id:'p1',n:'Bob',on:true,lvl:0},{id:'p2',n:'Cléo',on:true,lvl:0}];
+  const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:P3,games:{},mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}})}});
+  await pg.evaluate(()=>{rafOff();window.poll0=poll;poll=function(){};window.G=GAMES.td;
+    window.calme=()=>{for(let i=0;i<3;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}};
+    window.adv=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok=[true,true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;for(let i=0;i<3;i++)for(const q of BT)inp[i].p[q]=false;step(1/60)}};
+    window.go=()=>{let n=0;while(M&&(M.freeze>0||(M.cc&&!M.cc.done))&&n++<900)adv(1);return M&&M.S};
+    /* un appui bref : enfoncé une image, relâché trois */
+    window.appui=(i,q)=>{if(M&&M.cc&&!M.cc.done)go();inp[i][q]=true;inp[i].p[q]=true;PDT=1/60;CLK+=PDT;step(1/60);inp[i][q]=false;adv(3)};
+    window.tient=(i,qs,n)=>{for(let k=0;k<n;k++){for(const q of qs){inp[i].p[q]=!inp[i][q];inp[i][q]=true}PDT=1/60;CLK+=PDT;step(1/60)}for(const q of qs){inp[i][q]=false;inp[i].p[q]=false}};
+    window.prep=(k,b,c)=>{G.TDC.m=0;G.TDC.k=k;startMatch({a:'p0',b:b===undefined?'p1':b,c:c||null,g:'td'},true);calme();const s=go();s.cd=999;for(const h of s.h){h.x=40+h.i*30;h.y=500}return s};
+    /* un monstre posé à une distance donnée du départ ; immobile si fixe */
+    window.monstre=(k,d,fixe,p)=>{const s=M.S,T=G.EN[k],e={k,T,p:p||0,d,hp:T.hp,hm:T.hp,sl:fixe?1e9:0,sf:fixe?1:0,off:0,x:0,y:0,a:0,fl:0,an:0,bt:3,mort:false};s.e.push(e);return e};
+    window.pres=(j,p)=>{const s=M.S,c=s.C[p||0],P=s.pads[j];let bd=1e9,bd0=0;for(let d=0;d<c.len;d+=4){const q=G.pos(c,d),r=Math.hypot(q.x-P.x,q.y-P.y);if(r<bd){bd=r;bd0=d}}return bd0}});
+
+  // a. les cinq niveaux du château : emplacements hors du chemin et dans l'écran, chemins qui finissent au château, vagues valides
+  const st=await pg.evaluate(()=>{const o={},Mo=G.MONDES[0],bad=[];o.jeu=!!G&&!!G.coop&&G.name==='Tours de garde'&&!G.team;o.cinq=Mo.niv.length===5;
+    const dS=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/l));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)};
+    Mo.niv.forEach((L,k)=>{const dR=(x,y)=>{let m=1e9;for(const c of L.ch)for(let j=1;j<c.length;j++)m=Math.min(m,dS(x,y,c[j-1],c[j]));return m};
+      L.pads.forEach((p,i)=>{if(dR(p[0],p[1])<46||p[0]<30||p[0]>930||p[1]<75||p[1]>515||Math.hypot(p[0]-L.cas[0],p[1]-L.cas[1])<85)bad.push(k+':'+i);L.pads.slice(0,i).forEach(q=>{if(Math.hypot(p[0]-q[0],p[1]-q[1])<72)bad.push(k+':'+i+'~')})});
+      for(const c of L.ch){const e=c[c.length-1];if(Math.hypot(e[0]-L.cas[0],e[1]-L.cas[1])>60)bad.push(k+':fin')}
+      for(const V of L.v)for(const g of V)if(!G.EN[g[0]]||!(g[1]>=1)||(g[4]||0)>=L.ch.length)bad.push(k+':vague')});
+    o.cartes=bad.length===0;o.bad=bad.join(' ');
+    o.dragon=Mo.niv.every((L,k)=>L.v.every((V,j)=>V.some(g=>g[0]==='dra')===(k===4&&j===L.v.length-1)));
+    o.tournoi=![...document.querySelectorAll('#games button')].some(e=>/Tours de garde/.test(e.textContent));
+    const t=document.querySelector('#grille [data-g=td]');o.tuile=!!t&&!!t.querySelector('img')&&/1 à 3/.test(t.textContent);return o});
+  bilan.check('Tours de garde : cinq niveaux bien dessinés, le dragon à la toute fin, une vignette à l\'accueil, hors du tournoi',Object.values(st).every(v=>v===true||v===''),JSON.stringify(st));
+
+  // b. l'écran de choix : joueurs, monde, niveau ; seul le premier niveau est ouvert au début
+  const ch=await pg.evaluate(()=>{const o={},tx=()=>document.querySelector('#panelBody').textContent,cl=(a,v)=>{const e=document.querySelector('#panelBody [data-act="'+a+'"]'+(v!=null?'[data-v="'+v+'"]':''));if(e)e.click();return!!e};
+    localStorage.removeItem('duels_td');showPick('td');o.titre=/Tours de garde/.test(tx())&&/La route du village/.test(tx())&&/En garde/.test(tx());
+    o.ferme=document.querySelectorAll('#panelBody [data-act="dNiv"]').length===1&&/2 · fermé/.test(tx());o.monde=!!document.querySelector('#panelBody [data-act="dMonde"] img')&&/bientôt/.test(tx());
+    o.ordi=cl('dR','cpu')&&G.TDC.b==='cpu'&&/Niveau de l'ordi/.test(tx());o.seul=cl('dR','__seul')&&G.TDC.b==='__seul';
+    cl('dR','p1');cl('dC','p2');o.trois=G.TDC.c==='p2';cl('dplay');o.lance=phase==='play'&&M.g==='td'&&M.c==='p2'&&M.S.h.length===3&&M.S.L.t==='La route du village';
+    toSetup();showPick('td');cl('dC','');cl('dR','__seul');cl('dplay');o.solo=phase==='play'&&M.b===CPU&&M.S.h.length===1;
+    toSetup();showPick('td');cl('dR','cpu');cl('dplay');o.avecOrdi=M.b===CPU&&M.S.h.length===2&&M.S.h[1].ai&&M.S.h[1].id===CPU;toSetup();G.TDC.b='p1';return o});
+  bilan.check('Tours de garde : écran de choix, à un, à deux, à trois ou avec l\'ordi, niveaux suivants fermés',Object.values(ch).every(Boolean),JSON.stringify(ch));
+
+  // c. construire, améliorer, vendre, avec l'or commun ; pas assez d'or : rien ne se fait
+  const cv=await pg.evaluate(()=>{const o={},s=prep(0),h=s.h[0],p=s.pads[0],or0=s.or;h.x=p.x;h.y=p.y;adv(1);
+    appui(0,'b');o.menu=!!h.menu&&h.menu.pad===0;appui(0,'up');o.archers=!!p.t&&p.t.k==='arc'&&s.or===or0-70&&!h.menu;
+    appui(0,'b');appui(0,'up');o.amel=p.t.lv===1&&s.or===or0-130;
+    appui(0,'b');appui(0,'down');o.attend=!!p.t&&!!h.menu;appui(0,'down');o.vendu=!p.t&&s.or===or0-130+78&&!h.menu;
+    s.or=50;appui(0,'b');appui(0,'right');o.pauvre=!p.t&&s.or===50&&!!h.menu&&h.menu.non>0;appui(0,'b');o.ferme=!h.menu;
+    s.or=500;const h2=s.h[1],p2=s.pads[1];h2.x=p2.x;h2.y=p2.y;adv(1);appui(1,'b');appui(1,'left');o.joueur2=!!p2.t&&p2.t.k==='ecl'&&s.or===370;
+    h.x=p2.x+3;h.y=p2.y;adv(1);appui(0,'b');appui(0,'up');o.commun=p2.t.lv===1&&s.or===270;
+    const h3=s.h[0];h3.x=p.x;h3.y=p.y;adv(1);appui(0,'b');appui(0,'down');o.glace=!!p.t&&p.t.k==='gla';appui(0,'b');appui(0,'right');
+    o.n=s.n.construit===3&&s.n.ameliore===2&&s.n.vendu===1;toSetup();return o});
+  bilan.check('Tours de garde : construire, améliorer, vendre (deux fois en bas), l\'or commun, pas assez d\'or',Object.values(cv).every(Boolean),JSON.stringify(cv));
+
+  // d. les tours : le canon ne touche pas les volants, la glace ralentit, l'éclair saute d'un monstre à l'autre, les archers touchent tout
+  const tw=await pg.evaluate(()=>{const o={},s=prep(0);const pose=(j,k,lv)=>{const p=s.pads[j];p.t={k,lv,x:p.x,y:p.y,cd:0,a:0,inv:100,feu:0,tir:0,neuf:0};return p.t};
+    const d2=pres(2),t=pose(2,'can',2),ch=monstre('cha',d2,1),orc=monstre('orc',d2,1);adv(200);o.canon=ch.hp===ch.hm&&(orc.hp<orc.hm||orc.mort);s.pads[2].t=null;s.e.length=0;
+    const d8=pres(8),g=pose(8,'gla',1),gb=monstre('gob',d8,0);gb.hp=gb.hm=1e6;adv(90);o.glace=gb.sl>0&&gb.sf===G.TT.gla.sl[1];const v=gb.d;adv(60);const v2=gb.d-v;o.lent=v2>0&&v2<G.EN.gob.v*(1-G.TT.gla.sl[1])+3;s.pads[8].t=null;s.e.length=0;
+    const d5=pres(5),e=pose(5,'ecl',2),a1=monstre('orc',d5,1),a2=monstre('orc',d5+30,1),a3=monstre('orc',d5+60,1);for(const q of[a1,a2,a3])q.hp=q.hm=1e4;adv(3);o.eclair=[a1,a2,a3].filter(q=>q.hp<q.hm).length>=2;s.pads[5].t=null;s.e.length=0;
+    const ar=pose(2,'arc',0),bat=monstre('cha',d2,1);bat.hp=bat.hm=1e4;adv(120);o.archers=bat.hp<bat.hm;s.pads[2].t=null;s.e.length=0;
+    const k0=s.n.kills,or0=s.or,gob=monstre('gob',d2,1);gob.hp=1;pose(2,'arc',0);adv(120);o.prime=s.n.kills===k0+1&&s.or===or0+G.EN.gob.or;toSetup();return o});
+  bilan.check('Tours de garde : canon au sol seulement, glace qui ralentit, éclair en chaîne, archers sur les volants, or par monstre',Object.values(tw).every(Boolean),JSON.stringify(tw));
+
+  // e. le héros frappe, se fait mordre, tombe et revient au château ; les sacs d'or se ramassent
+  const he=await pg.evaluate(()=>{const o={},s=prep(0),h=s.h[0],e=monstre('orc',300,1);e.hp=e.hm=1e4;adv(1);h.x=e.x+10;h.y=e.y;const hp0=e.hp;appui(0,'x');
+    o.frappe=Math.abs(hp0-e.hp-G.HERO.dmg*(1-G.EN.orc.ar))<.01&&s.n.coups===1;adv(60);o.mord=h.hp<G.HERO.hp&&h.hp>G.HERO.hp-G.HERO.mord*1.4;
+    h.hp=.1;adv(2);o.ko=h.ko>4.5&&s.n.ko===1;adv(60*5+10);o.retour=h.ko<=0&&h.hp===G.HERO.hp&&Math.hypot(h.x-e.x,h.y-e.y)>60;
+    s.e.length=0;const or0=s.or;s.sacs.push({x:h.x+40,y:h.y,t:9});tient(0,['right'],20);adv(2);o.sac=s.or===or0+15&&s.sacs.length===0;toSetup();return o});
+  bilan.check('Tours de garde : le héros frappe, se fait mordre, tombe et revient ; les sacs d\'or',Object.values(he).every(Boolean),JSON.stringify(he));
+
+  // f. appeler la vague : les deux boutons maintenus, pas un simple appui ; l'or en plus
+  const ap=await pg.evaluate(()=>{const o={},s=prep(0);s.cd=20;const or0=s.or;tient(0,['x','b'],10);adv(1);o.bref=s.wi===-1&&s.or===or0;
+    tient(0,['x','b'],60);o.appel=s.wi===0&&s.or>or0+30&&s.n.appel===1&&s.cd<0;adv(120);o.monstres=s.e.length>0;toSetup();return o});
+  bilan.check('Tours de garde : appeler la vague en maintenant les deux boutons, avec de l\'or en plus',Object.values(ap).every(Boolean),JSON.stringify(ap));
+
+  // g. le dragon met une tour en feu : elle ne tire plus pendant trois secondes
+  const dr=await pg.evaluate(()=>{const o={},s=prep(4),p=s.pads[1],d=pres(1);p.t={k:'arc',lv:0,x:p.x,y:p.y,cd:99,a:0,inv:70,feu:0,tir:0,neuf:0};const dg=monstre('dra',d,1);dg.bt=.02;dg.hp=dg.hm=1e5;adv(3);
+    o.feu=p.t.feu>2.5&&s.n.feu===1;p.t.cd=0;const h0=dg.hp;adv(90);o.muette=dg.hp===h0;adv(150);o.repart=p.t.feu<=0&&dg.hp<h0;toSetup();return o});
+  bilan.check('Tours de garde : le feu du dragon arrête une tour trois secondes',Object.values(dr).every(Boolean),JSON.stringify(dr));
+
+  // h. les monstres qui passent coûtent des vies ; à zéro, le château tombe, aucune étoile
+  const df=await pg.evaluate(()=>{const o={},s=prep(0);s.vies=4;const c=s.C[0];monstre('orc',c.len-2,0);adv(10);o.vie=s.vies===3&&s.n.fuites===1;
+    monstre('gea',c.len-2,0);adv(10);o.tombe=s.vies===0&&M.done&&/tombé/.test(M.msg);let n=0;while(phase==='play'&&n++<400)adv(1);
+    const tx=document.querySelector('#panelBody').textContent;o.fin=phase==='result'&&/Le château est tombé/.test(tx)&&!!document.querySelector('#panelBody [data-act="dagain"][data-main]');
+    o.rien=G.eto(0,0)===0&&!G.nOuvert(0,1);toSetup();return o});
+  bilan.check('Tours de garde : vies perdues, le château tombe, aucune étoile',Object.values(df).every(Boolean),JSON.stringify(df));
+
+  // i. la victoire : étoiles selon les vies, gardées (jamais perdues), niveau suivant ouvert, bouton « Niveau suivant »
+  const vi=await pg.evaluate(()=>{const o={},gagne=(k,v)=>{const s=prep(k);s.vies=v;s.wi=s.L.v.length-1;s.cd=-1;s.q=[];s.e=[];let n=0;adv(2);while(phase==='play'&&n++<400)adv(1);return document.querySelector('#panelBody').textContent};
+    let tx=gagne(0,20);o.trois=/Victoire/.test(tx)&&G.eto(0,0)===3&&JSON.parse(localStorage.getItem('duels_td')).e['0-0']===3&&G.nOuvert(0,1);
+    o.suivant=!!document.querySelector('#panelBody [data-act="dnext"][data-main]');document.querySelector('#panelBody [data-act="dnext"]').click();o.niv2=phase==='play'&&M.S.L.t==='Le pont';toSetup();
+    tx=gagne(1,12);o.deux=G.eto(0,1)===2&&/troisième étoile/.test(tx);gagne(1,5);o.garde=G.eto(0,1)===2;gagne(1,19);o.mieux=G.eto(0,1)===3;
+    showPick('td');o.choix=G.TDC.k===2&&document.querySelectorAll('#panelBody [data-act="dNiv"]').length===3;toSetup();return o});
+  bilan.check('Tours de garde : étoiles selon les vies, gardées, niveau suivant ouvert et proposé',Object.values(vi).every(Boolean),JSON.stringify(vi));
+
+  // j. plus on est, plus les monstres sont solides ; l'ordi coéquipier construit tout seul
+  const eq=await pg.evaluate(()=>{const o={},hp=n=>{const s=prep(0,n>1?'p1':CPU,n>2?'p2':null);s.cd=.01;adv(3);const e=s.e[0];toSetup();return e&&e.hm};
+    G.TDC.b='__seul';const h1=hp(1);G.TDC.b='p1';const h2=hp(2),h3=hp(3);o.pv=Math.abs(h1-40)<.01&&Math.abs(h2-40*1.22)<.01&&Math.abs(h3-40*1.44)<.01;
+    G.TDC.b='cpu';cfg.cpu=2;const s=prep(0,CPU);s.cd=30;poll=poll0;adv(60*12);poll=function(){};o.ordi=s.h.length===2&&s.n.construit>=1&&s.pads.some(p=>p.t);toSetup();G.TDC.b='p1';return o});
+  bilan.check('Tours de garde : monstres plus solides à deux et à trois, l\'ordi coéquipier construit',Object.values(eq).every(Boolean),JSON.stringify(eq));
+
+  // k. un niveau joué en entier par un héros de l'ordi : il gagne
+  const bo=await pg.evaluate(()=>{const s=prep(0,CPU);G.TDC.b='__seul';cfg.cpu=1;s.cd=8;let n=0;
+    while(!M.done&&n++<60*60*8){for(const h of s.h){const I=inp[h.i],q=G.bot(M,h.i)||{};for(const k of BT){const v=!!q[k];I.p[k]=v&&!I[k];I[k]=v}}G.update(M,1/60);if(n%300===0)render()}
+    const r={win:!!(s.fin&&s.fin.win),vies:s.vies,min:+(s.t/60).toFixed(1),tours:s.n.construit};calme();toSetup();G.TDC.b='p1';return r});
+  bilan.check('Tours de garde : l\'ordi seul gagne le premier niveau',bo.win&&bo.vies>=15,JSON.stringify(bo));
+
+  // l. tout se dessine : chaque niveau, menus ouverts, héros à terre, feu, tirs
+  const de=await pg.evaluate(()=>{try{for(let k=0;k<5;k++){const s=prep(k,'p1','p2');s.cd=.01;s.or=2000;adv(240);const P=s.pads;['arc','can','gla','ecl'].forEach((t,j)=>{P[j].t={k:t,lv:j%3,x:P[j].x,y:P[j].y,cd:0,a:0,inv:90,feu:j===1?2:0,tir:0,neuf:.2}});
+      s.h[0].x=P[5].x;s.h[0].y=P[5].y;s.h[1].x=P[0].x;s.h[1].y=P[0].y;adv(1);appui(0,'b');appui(1,'b');s.h[2].ko=3;monstre('dra',300,1);monstre('cha',350,1);adv(30);render();
+      s.h[0].menu=null;s.h[1].menu=null;s.ban={t:1,txt:'test',c:'#fff'};render();toSetup()}return true}catch(e){return String(e)}});
+  bilan.check('Tours de garde : tout se dessine, aucune erreur',de===true&&errs.length===0&&(await journal(pg)).length===0,String(de)+(errs[0]||'')+JSON.stringify((await journal(pg))[0]));
+  await close()}
+{ // une sauvegarde abîmée ne casse rien
+  for(const v of['pas du json','{"e":{"0-0":"x","0-1":99,"0-2":2},"z":1}','{"e":null}','[]']){
+    const {pg,errs,close}=await open(b,{store:{duels_td:v}});
+    const r=await pg.evaluate(()=>{rafOff();const G=GAMES.td,S=G.SAV();showPick('td');document.querySelector('#panelBody [data-act="dplay"]').click();return{ok:!!S&&typeof S.e==='object'&&Object.values(S.e).every(x=>x>=0&&x<=3),joue:phase==='play'&&M.g==='td'}});
+    bilan.check('Tours de garde : sauvegarde abîmée ('+v.slice(0,12)+') sans conséquence',r.ok&&r.joue&&errs.length===0,JSON.stringify(r)+(errs[0]||''));await close()}
+}
 }
 
 await b.close();bilan.fin();

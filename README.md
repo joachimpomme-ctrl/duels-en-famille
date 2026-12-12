@@ -64,6 +64,20 @@ Lot 33, Artillerie :
 - L'ordi joue le char de son équipe qui a la main, ne vise pas ses équipiers, et prend un simple obus quand une grosse arme les toucherait.
 - Le cœur sait maintenant afficher des options à boutons propres à un jeu sur l'écran de sélection (`G.opts` : id, titre, choix, get, set, note).
 
+## Tours de garde (lot 34)
+
+Demande du 12 décembre : un jeu de défense de tours. Choix faits avec Joachim : tous ensemble (1 à 3 joueurs contre les vagues, un seul château), un héros par joueur sur la carte, quatre mondes à terme (château, jardin, base spatiale, île de pirates), des niveaux à débloquer avec jusqu'à trois étoiles. Ce lot fait le moteur et le premier monde, le château. Le module est entre `<!--TD0-->` et `<!--TD1-->`, réglages en tête (`HERO`, `VIES`, `ETO`, `PAUSE`, `BOURSE`, `PVJ`, `VENTE`, `APPEL`, `TT`, `EN`, `MONDES`).
+
+- Le jeu : les monstres suivent le chemin jusqu'au château ; chacun qui arrive coûte des vies (1, 3 pour un géant, 10 pour le dragon). 20 vies. Une étoile pour la victoire, deux à 10 vies restantes, trois à 18.
+- Le héros : il court, frappe les monstres proches (bouton 1), construit et améliore (bouton 2 sur un emplacement de pierre). Les monstres au sol le mordent ; à terre, il revient au château 5 s plus tard. Il ramasse les sacs d'or que laissent parfois les monstres.
+- Les tours, choisies avec la croix dans le menu de l'emplacement : en haut les archers, à droite le canon (dégâts de zone, ne touche pas les volants), en bas la glace (ralentit), à gauche l'éclair (saute de monstre en monstre). Trois niveaux chacune. Sur une tour : en haut améliorer, deux fois en bas vendre (60 % rendus). Près d'un bord, le menu se décale pour rester dans l'écran.
+- L'or est commun. Entre deux vagues, les deux boutons maintenus un instant appellent la vague suivante et rapportent 2 pièces par seconde gagnée.
+- Les monstres : gobelin, orc (armure), loup (rapide), chauve-souris (vole), géant (très solide, armure), dragon (vole, crache du feu sur la tour la plus proche toutes les 5 s, elle s'arrête 3 s). Ils sont 22 % plus solides par joueur en plus.
+- Les cinq niveaux : la route du village, le pont, la forêt (deux chemins), les deux portes (château attaqué des deux côtés), le dragon. Le champ `hp` d'un niveau rend ses monstres plus solides (1,5 pour les niveaux 2, 3 et 5), réglé sur des parties jouées par l'ordi.
+- L'écran de choix : joueurs (le joueur 2 peut être l'ordi, ou personne), monde, niveau. Les étoiles sont gardées dans le navigateur (`duels_td`). Les trois autres mondes sont affichés « bientôt ».
+- L'ordi coéquipier construit sur les emplacements qui couvrent le plus de chemin, améliore, se bat devant le château et ramasse l'or.
+- Hors du tournoi, comme la cuisine en équipe.
+
 ## Robustesse
 
 - Une erreur dans un mini-jeu arrête le match et rend la main au joueur, au lieu de figer le jeu. Elle est notée dans le journal des erreurs, accessible en bas de l'accueil.
