@@ -840,7 +840,7 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
 { // t. Mini-golf et Artillerie à trois
   const P3=[{id:'p0',n:'Ana',on:true,lvl:0},{id:'p1',n:'Bob',on:true,lvl:0},{id:'p2',n:'Cléo',on:true,lvl:0}];
   const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:P3,games:{},mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}})}});
-  await pg.evaluate(()=>{rafOff();poll=function(){};window.ARTNOBOX=1;
+  await pg.evaluate(()=>{rafOff();poll=function(){};window.ARTNOBOX=1;window.ARTN=1;   /* lot 33 : un char par joueur, comme au lot 20 */
     window.calme=()=>{for(let i=0;i<3;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}};
     window.adv=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)}};
     window.go=()=>{let n=0;while((M.freeze>0||M.pending)&&n++<900)adv(1);return M.S};
@@ -850,7 +850,7 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
       poll=function(){};calme();return{n,bad,phase,score:M?M.score.join():'',j:ERRS.list().length}}});
   const u=await pg.evaluate(()=>{const o={},n=()=>document.querySelectorAll('#panelBody [data-act="T3"]').length,tx=()=>document.querySelector('#panelBody').textContent;
     showPick('golf');o.golf=n()===2;document.querySelector('#panelBody [data-act="T3"][data-v="p2"]').click();o.noteGolf=/premier dans le trou/.test(tx());
-    showPick('artil');o.artil=n()===2;document.querySelector('#panelBody [data-act="T3"][data-v="p2"]').click();o.noteArtil=/dernier char debout/.test(tx());toSetup();return o});
+    showPick('artil');o.artil=n()===2;document.querySelector('#panelBody [data-act="T3"][data-v="p2"]').click();o.noteArtil=/dernière équipe/.test(tx());toSetup();return o});
   bilan.check('Mini-golf et Artillerie : le troisième joueur se choisit sur l\'écran du jeu, avec sa règle',Object.values(u).every(Boolean),JSON.stringify(u));
   const g=await pg.evaluate(()=>{const o={},FX=30,FY=PY+30,GC=10,GW=90,GH=43,BR=9;startMatch({a:'p0',b:'p1',c:'p2',g:'golf'},true);calme();
     /* sur tous les trous : trois balles, écartées, posées sur le terrain */
@@ -1505,6 +1505,86 @@ bilan.titre('11. Sumo : les variantes');
   // dessin
   const de=await pg.evaluate(()=>{let n=0;for(const v of[1,2])for(const tr of[false,true]){const s=prep(v,tr);if(v===2)s.tauT=0;bots(40);render();bots(60);render();n++}window.SUMV=null;return n});
   bilan.check('Sumo : chaque variante se dessine, aucune erreur',de===4&&errs.length===0&&(await journal(pg)).length===0,(errs[0]||'')+JSON.stringify((await journal(pg))[0]));
+  await close()}
+}
+
+// ---------- 12. Artillerie : 1 à 3 chars par joueur (lot 33) ----------
+if(P(12)){
+bilan.titre('12. Artillerie : équipes de chars');
+{ const P3=[{id:'p0',n:'Ana',on:true,lvl:0},{id:'p1',n:'Bob',on:true,lvl:0},{id:'p2',n:'Cléo',on:true,lvl:0}];
+  const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:P3,games:{},mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}})}});
+  await pg.evaluate(()=>{rafOff();poll=function(){};window.G=GAMES.artil;window.ARTNOBOX=1;
+    window.calme=()=>{for(let i=0;i<3;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}};
+    window.adv=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok=[true,true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)}};
+    window.go=()=>{let n=0;while((M.freeze>0||M.pending)&&n++<900)adv(1);return M.S};
+    window.prep=(nc,trois)=>{window.ARTN=nc;startMatch({a:'p0',b:'p1',c:trois?'p2':null,g:'artil'},true);calme();return go()};
+    window.tour=()=>{const s=M.S;s.ph='boom';s.pt=0;adv(2);return s.turn};
+    window.qui=()=>{const p=M.S.p[M.S.turn];return p.tm+'.'+p.k}});
+
+  // l'option sur l'écran du jeu
+  const o1=await pg.evaluate(()=>{const o={},sel=()=>{const e=document.querySelector('#panelBody [data-act="OPT"].sel');return e&&e.dataset.v},tx=()=>document.querySelector('#panelBody').textContent;window.ARTN=null;
+    showPick('artil');o.trois=document.querySelectorAll('#panelBody [data-act="OPT"]').length===3&&/Chars par joueur/.test(tx());o.defaut=sel()==='nch:1'&&/char suivant/.test(tx());
+    document.querySelector('#panelBody [data-act="OPT"][data-v="nch:2"]').click();o.choisi=sel()==='nch:2'&&localStorage.getItem('duels_artil_chars')==='3';
+    document.querySelector('#panelBody [data-act="OPT"][data-v="nch:0"]').click();o.un=sel()==='nch:0'&&/Un char chacun/.test(tx());
+    document.querySelector('#panelBody [data-act="OPT"][data-v="nch:2"]').click();document.querySelector('#panelBody [data-act="play"]').click();o.joue=M&&M.S.nc===3&&M.S.p.length===6;toSetup();
+    showPick('artil');o.retenu=sel()==='nch:2';document.querySelector('#panelBody [data-act="OPT"][data-v="nch:1"]').click();toSetup();return o});
+  bilan.check('Artillerie : 1, 2 ou 3 chars par joueur au choix sur l\'écran du jeu, choix retenu',Object.values(o1).every(Boolean),JSON.stringify(o1));
+
+  // les chars posés sur les huit terrains
+  const pl=await pg.evaluate(()=>{const o={},WW=2200,WL0=704,bad=[];
+    for(const [nc,tr] of[[2,false],[3,false],[3,true]]){let gardes=0;for(let k=0;k<8;k++){window.ARTTPL=k;const s=prep(nc,tr),P=s.p,np=tr?3:2;if(s.tp===k)gardes++;let ok=P.length===np*nc;
+        P.forEach((p,i)=>{if(p.tm!==i%np||p.k!==Math.floor(i/np)||p.hp!==[0,100,70,55][nc]||p.hm!==p.hp||!isFinite(p.x+p.y)||p.x<24||p.x>WW-24||p.y>WL0-50)ok=false});
+        for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)if(Math.abs(P[i].x-P[j].x)<100&&Math.abs(P[i].y-P[j].y)<60)ok=false;
+        const xs=t=>P.filter(p=>p.tm===t).map(p=>p.x);if(np===2){if(Math.max(...xs(0))>=WW/2||Math.min(...xs(1))<=WW/2)ok=false}else if(Math.max(...xs(0))>=Math.min(...xs(2))||Math.max(...xs(2))>=Math.min(...xs(1)))ok=false;
+        if(!ok)bad.push(nc+(tr?'t':'d')+k)}
+      o['garde'+nc+(tr?'t':'d')]=gardes>=6}
+    window.ARTTPL=null;o.places=bad.length===0;o.bad=bad.join();return o});
+  bilan.check('Artillerie : chars de chaque équipe de son côté, espacés, hors de l\'eau, sur les huit terrains, à deux et à trois',Object.values(pl).every(v=>v===true||v===''),JSON.stringify(pl));
+
+  // les tours : les équipes alternent, et dans une équipe c'est le char suivant
+  const tr=await pg.evaluate(()=>{const o={};window.ARTTPL=0;let s=prep(2,false);const t0=M.S.p[s.turn].tm,a=[qui()];for(let k=0;k<5;k++){tour();a.push(qui())}
+    const e=[t0+'.0',(1-t0)+'.0',t0+'.1',(1-t0)+'.1',t0+'.0',(1-t0)+'.0'];o.ordre=a.join()===e.join();o.a=a.join();
+    /* un char détruit : son équipe joue avec ceux qui restent ; la manche continue tant qu'une équipe a un char */
+    s=prep(2,false);const T=M.S.p[s.turn].tm,O=1-T;s.p[2+T].hp=0;const b=[];for(let k=0;k<6;k++){b.push(qui());tour()}o.saute=b.filter(q=>q[0]===String(T)).every(q=>q===T+'.0');
+    s.p[O].hp=0;adv(3);o.continue=s.ph==='aim'&&!M.pending&&M.score.join()==='0,0';
+    s.p[2+O].hp=0;adv(2);s.ph='boom';s.pt=0;adv(3);o.point=M.pending&&M.score[T]===1&&M.score[O]===0;
+    /* à trois, avec trois chars */
+    s=prep(3,true);const c=[qui()];for(let k=0;k<8;k++){tour();c.push(qui())}o.trois=c.slice(0,3).map(q=>q[2]).join()==='0,0,0'&&c.slice(3,6).map(q=>q[2]).join()==='1,1,1'&&new Set(c.slice(0,3).map(q=>q[0])).size===3;o.c=c.join();
+    window.ARTTPL=null;return o});
+  bilan.check('Artillerie : les équipes jouent chacune leur tour, avec à chaque fois le char suivant, un char détruit est sauté, la dernière équipe debout marque',Object.values(tr).every(v=>v===true||typeof v==='string'),JSON.stringify(tr));
+
+  // commandes, munitions communes, réparation, montée des eaux, cadrage
+  const cm=await pg.evaluate(()=>{const o={};window.ARTTPL=0;let s=prep(2,false);const p=s.p[s.turn],t=p.tm,am=s.p.find(q=>q.tm===t&&q!==p);
+    const a0=p.a,b0=am.a;for(let k=0;k<20;k++){inp[1-t].up=true;adv(1)}calme();o.autreManette=p.a===a0;for(let k=0;k<20;k++){inp[t].up=true;adv(1)}calme();o.saManette=p.a>a0&&am.a===b0;
+    o.communes=p.am===am.am&&s.p.find(q=>q.tm!==t).am!==p.am;const g0=p.am[1];p.wp=1;s.chg=false;for(let k=0;k<30;k++){inp[t].x=true;inp[t].p.x=k===0;adv(1)}calme();let n=0;while(s.ph==='aim'&&n++<60)adv(1);o.tireGrappe=am.am[1]===g0-1&&s.n.shots===1;
+    n=0;while(s.ph!=='aim'&&n++<1500&&!M.pending)adv(1);
+    /* réparation : jusqu'aux points de vie de départ du char */
+    s=prep(2,false);const q=s.p[s.turn];q.hp=40;s.cr=[{x:q.x,y:q.y,k:0,land:true,t:0,gone:false}];adv(2);o.repare=q.hp===70;
+    /* montée des eaux selon le nombre de chars */
+    o.eau=[1,2,3].map(nc=>prep(nc,false).sd).join()==='13,21,29';
+    /* cadrage : le char qui joue et tous les chars adverses à l'écran */
+    s=prep(3,false);for(let k=0;k<200;k++)G.draw(M);const C=s.cam,vw=960/C.z,a=s.p[s.turn],v=s.p.filter(x=>x===a||x.tm!==a.tm&&x.hp>0);o.cadre=v.every(x=>Math.abs(x.x-C.x)<vw/2+2);
+    /* un char par joueur : comme avant */
+    s=prep(1,false);o.unChar=s.p.length===2&&s.p[0].am!==s.p[1].am&&s.p[0].hp===100&&s.sd===13;window.ARTTPL=null;return o});
+  bilan.check('Artillerie : seule la manette de l\'équipe qui joue commande, munitions communes, réparation, montée des eaux, cadrage, un char comme avant',Object.values(cm).every(Boolean),JSON.stringify(cm));
+
+  // l'ordi : il joue le char de son équipe qui a la main et ne vise pas ses équipiers
+  const bo=await pg.evaluate(()=>{const o={};for(const [nc,tr,lv] of[[2,false,1],[3,false,2],[3,true,1]]){cfg.cpu=lv;window.ARTN=nc;startMatch({a:'p0',b:'p1',c:tr?'p2':null,g:'artil'},true);M.cc=null;M.to=99;M.freeze=0;const s=M.S,np=tr?3:2;let n=0,nan=0;
+      while(!M.pending&&n<60*60*12){n++;for(let i=0;i<np;i++){const I=inp[i],q=G.bot(M,i)||{};for(const z of BT){const v=!!q[z];I.p[z]=v&&!I[z];I[z]=v}}G.update(M,1/60);if(n%600===0)for(const p of s.p)if(!isFinite(p.x+p.y+p.hp))nan++}
+      o[nc+(tr?'t':'d')]={fin:M.pending,tours:s.tn,tirs:s.n.shots,ami:s.n.ami,nan}}
+    cfg.cpu=1;calme();return o});
+  bilan.check('Artillerie : ordi contre ordi en équipes, la manche se termine, il ne tire pas sur ses équipiers',Object.values(bo).every(r=>r.fin&&r.nan===0&&r.tirs>=r.tours*.6&&r.ami<=(r===bo['3t']?60:10)),JSON.stringify(bo));
+
+  // entrées au hasard à trois, trois chars chacun
+  const fz=await pg.evaluate(()=>{let seed=97;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;let bad=0;window.ARTN=3;startMatch({a:'p0',b:'p1',c:'p2',g:'artil'},true);calme();
+    const pl=poll;poll=function(){for(let i=0;i<3;i++){const I=inp[i];for(const q of BT){if(q==='start')continue;const v=rnd()<(q==='b'?.04:.25);I.p[q]=v&&!I[q];I[q]=v}I.a=I.x||I.b;I.p.a=I.p.x||I.p.b}};
+    let n=0;for(;n<6000&&phase==='play';n++){if(M.cc&&!M.cc.done){M.cc.ok=[true,true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60);if(n%30===0)render();for(const p of M.S.p||[])if(!isFinite(p.x)||!isFinite(p.y))bad++}
+    poll=function(){};calme();return{n,bad,phase,j:ERRS.list().length}});
+  bilan.check('Artillerie : entrées au hasard à trois, trois chars chacun',fz.bad===0&&fz.j===0&&(fz.n===6000||fz.phase==='result'),JSON.stringify(fz));
+
+  // dessin : visée, tir, panneaux des équipes
+  const de=await pg.evaluate(()=>{let s=prep(3,true);render();for(let k=0;k<30;k++){inp[s.p[s.turn].tm].x=true;adv(1)}calme();adv(5);render();let n=0;while(s.ph!=='aim'&&n++<1500&&!M.pending){adv(1);if(n%40===0)render()}render();window.ARTN=null;return true});
+  bilan.check('Artillerie en équipes : tout se dessine, aucune erreur',de&&errs.length===0&&(await journal(pg)).length===0,(errs[0]||'')+JSON.stringify((await journal(pg))[0]));
   await close()}
 }
 

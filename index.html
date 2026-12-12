@@ -132,7 +132,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 /* Chargé en premier, dans son propre bloc : il reste debout même si la suite casse.
    Il tient le numéro de version, le journal des erreurs et l'écran de secours si le jeu ne démarre pas.
    Le reste du code est découpé en blocs : un module qui échoue au chargement n'emporte plus les suivants. */
-const VERSION='12 déc. 2026, lot 32';
+const VERSION='12 déc. 2026, lot 33';
 const ERRS=(function(){
   const KEY='duels_erreurs',MAX=30,o={boot:false,core:false,init:0,on:null,t0:Date.now()};let L=[],wr=0,late=0;
   try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))L=v.filter(e=>e&&typeof e==='object'&&typeof e.m==='string'&&typeof e.t==='number').slice(-MAX)}catch(e){}
@@ -917,6 +917,8 @@ function renderPick(keep){
       (F.c?'<p class="note">'+esc(G.n3||'À trois, c\'est chacun pour soi : le dernier debout marque le point.')+' '+esc(nm(F.c))+' joue avec la troisième manette, ou au clavier : U, H, J, K pour bouger, Y et I pour les boutons.</p>':''):'')+
     (G.circuits?'<h2>'+esc(G.ckTitre||'Circuit')+'</h2><div class="chips"><button data-act="CK" data-v=""'+(F.ck==null?' class="sel"':'')+'>Au hasard</button>'+G.circuits.map((n,k)=>'<button data-act="CK" data-v="'+k+'"'+(F.ck===k?' class="sel"':'')+'>'+esc(n)+'</button>').join('')+'</div>'+
       '<p class="note">'+esc(F.ck==null?(G.ckHasard||'Au hasard : un circuit différent à chaque course.'):(G.ckFixe||'Toutes les courses du match se jouent sur ce circuit.'))+'</p>':'')+
+    /* lot 33 : des options à boutons propres à un jeu (G.opts : id, titre, choix, get, set, note) */
+    (G.opts?G.opts.map(o=>'<h2>'+esc(o.titre)+'</h2><div class="chips">'+o.choix.map((n,k)=>'<button data-act="OPT" data-v="'+esc(o.id)+':'+k+'"'+(o.get()===k?' class="sel"':'')+'>'+esc(n)+'</button>').join('')+'</div>'+(o.note?'<p class="note">'+esc(o.note())+'</p>':'')).join(''):'')+
     '<div class="actions"><button class="big" data-act="play" data-main>Jouer</button><button data-act="menu">Menu principal</button></div>',keep);
 }
 
@@ -971,6 +973,7 @@ $('#panelBody').addEventListener('click',e=>{
     F.t={};renderPick(true)}
   else if(a==='T3'){F.c=v||null;F.t={};renderPick(true)}
   else if(a==='CK'){F.ck=v===''?null:+v;renderPick(true)}
+  else if(a==='OPT'){const q=String(v).split(':'),o=((GAMES[F.g]||{}).opts||[]).find(x=>x.id===q[0]);if(o)o.set(+q[1]);renderPick(true)}
 });
 function toSetup(){const lg=M?M.g:F?F.g:null;phase='setup';M=null;paused=false;renderSetup();show('setup');guard=.3;navHold.q='';
   /* une manette a déjà servi : le cadre est là dès l'arrivée, sur le jeu qu'on vient de quitter */
@@ -4727,6 +4730,8 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
       {n:'Dynamite',r:82,d:75,kb:800},{n:'Méga-bombe',r:90,d:85,kb:740},{n:'Raid aérien',r:30,d:24,kb:290},{n:'Téléporteur'},{n:'Moteur'}],   /* r : rayon du trou ; d : dégâts au centre ; kb : souffle, la vitesse donnée à un char touché de plein fouet */
     SHC=['#ffe45c','#b48cff','#ff5a3d','#5be39a','#c9cee8','#ff5a5a','#ff3d8a','#ff8a3d','#7df9ff'],
     MINE={r:40,d:34,kb:440},BARL={r:58,d:42,kb:540},
+    /* lot 33 : chars par joueur. PVE : points de vie d'un char, SDE : tour où l'eau commence à monter, selon le nombre de chars */
+    PVE=[0,100,70,55],SDE=[0,13,21,29],
     LOOT=[['pv',3],['mega',2],['raid',2],['obus',2],['bouclier',2],['fore',2],['dyn',2],['tp',1]],
     /* far : les reliefs du fond, toujours bien plus clairs que le terrain, pour qu'un trou se lise d'un coup d'œil */
     TH=[{n:'Collines',wat:['#4aa3ee','#1d4f9e'],sky:['#3d8fe0','#cfeaff'],far:'#c4e6d2',g:['#62a544','#3f7532'],top:'#9bdc72',sub:'#6b4a2c'},
@@ -4737,6 +4742,8 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
     nz=L=>{const P=L.map(q=>[q[0],q[1],R()*6.3]);return x=>{let v=0;for(const q of P)v+=q[0]*Math.sin(x*q[1]+q[2]);return v}},
     spd=pw=>260+740*pw,ctr=p=>p.y-9*KS;
   const TS=(navigator.deviceMemory&&navigator.deviceMemory<=4)?1:2;
+  /* lot 33 : le nombre de chars par joueur, choisi sur l'écran du jeu et retenu d'une fois sur l'autre */
+  let NCH=2;try{const q=+localStorage.getItem('duels_artil_chars');if(q>=1&&q<=3)NCH=q}catch(e){}
   let MK=null,TC=null,TG=null,TM=null,TMG=null,MC=null,MCG=null;
   function cvs(){if(TC)return;MK=new Uint8Array(WW*WH);const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
     TC=mk(WW*TS,WH*TS);TG=TC.getContext('2d');TM=mk(WW*TS,WH*TS);TMG=TM.getContext('2d');MC=mk(WW,WH);MCG=MC.getContext('2d',{willReadFrequently:true})}
@@ -4807,18 +4814,28 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
     MCG.globalCompositeOperation='destination-out';MCG.beginPath();MCG.arc(x,y,r,0,7);MCG.fill();MCG.globalCompositeOperation='source-over'}
   function build(s,m){cvs();if(!m.tq||!m.tq.length)m.tq=shuffle(TPL.map((q,k)=>k));let k=window.ARTTPL!=null?window.ARTTPL:m.tq.pop(),D=null;const X=[],Y=[];
     for(let n=0;n<10;n++){if(n===9)k=0;const d=TPL[k].f();rd(d);let ok=true;
-      for(let i=0;i<s.p.length;i++){const z=d.sp[i]||{x0:WW*.42,x1:WW*.58};X[i]=Math.round(z.x0+R()*(z.x1-z.x0));Y[i]=drop(X[i],z.y0||0);if(Y[i]>WL0-70||Y[i]<110)ok=false}
+      for(let i=0;i<s.p.length;i++){if(s.p[i].k)continue;const z=d.sp[s.p[i].tm]||{x0:WW*.42,x1:WW*.58};X[i]=Math.round(z.x0+R()*(z.x1-z.x0));Y[i]=drop(X[i],z.y0||0);if(Y[i]>WL0-70||Y[i]<110)ok=false}
+      if(ok&&s.nc>1&&!place(s,X,Y,n===9))ok=false;
       if(ok||n===9){D=d;break}}
     /* un replat sous chaque char, et un dégagement en V au-dessus : jamais de fosse aux parois raides autour du départ */
-    for(let i=0;i<s.p.length;i++)D.ops.push({t:'r',x:X[i]-40,y:Y[i],w:80,h:40,r:8},{c:1,pad:1,t:'p',p:[[X[i]-40,Y[i]],[X[i]+40,Y[i]],[X[i]+280,Y[i]-240],[X[i]-280,Y[i]-240]]});
+    for(let i=0;i<s.p.length;i++){const e=s.p[i].k?150:280;D.ops.push({t:'r',x:X[i]-40,y:Y[i],w:80,h:40,r:8},{c:1,pad:1,t:'p',p:[[X[i]-40,Y[i]],[X[i]+40,Y[i]],[X[i]+e,Y[i]-e*.86],[X[i]-e,Y[i]-e*.86]]})}   /* lot 33 : un dégagement plus petit pour les chars en plus */
     rd(D);paint(D,TH[s.th]);s.tp=k;for(let i=0;i<s.p.length;i++){s.p[i].x=X[i];s.p[i].y=drop(X[i],Y[i]-30)}}
+  /* lot 33 : les chars en plus, du côté de leur équipe, sur le dessus du terrain, à plat, hors de l'eau, à bonne distance de tous les autres. force : dernier essai, on pose quand même. */
+  function place(s,X,Y,force){const np=s.np,B=np>2?[[130,WW*.33],[WW*.67,WW-130],[WW*.36,WW*.64]]:[[130,WW/2-140],[WW/2+140,WW-130]];
+    for(let i=0;i<s.p.length;i++)if(s.p[i].k){X[i]=null;Y[i]=null}   /* rien d'un essai précédent */
+    for(let i=0;i<s.p.length;i++){const p=s.p[i];if(!p.k)continue;const b=B[p.tm];let ok=false;
+      for(const gap of[150,105])for(let n=0;n<90&&!ok;n++){const x=Math.round(b[0]+R()*(b[1]-b[0])),y=drop(x,0);
+        if(y<110||y>WL0-70||Math.abs(drop(x+14,0)-drop(x-14,0))>26)continue;let bon=true;for(let j=0;j<s.p.length;j++)if(X[j]!=null&&j!==i&&Math.abs(X[j]-x)<gap)bon=false;
+        if(bon){X[i]=x;Y[i]=y;ok=true}}
+      if(!ok){if(!force)return false;const t=s.p.find(q=>q.tm===p.tm&&!q.k),j=s.p.indexOf(t),x=clamp(X[j]+(p.tm===1?-1:1)*110*p.k,60,WW-60);X[i]=x;Y[i]=Math.min(drop(x,0),WL0-80)}}
+    return true}
   /* mines et barils : sur le dessus du terrain, loin des chars et pas trop en pente */
   function props(s){const L=[],ok=x=>{const y=drop(x,0);return y<WL0-30&&Math.abs(drop(x+9,0)-drop(x-9,0))<22&&s.p.every(p=>Math.abs(p.x-x)>190)&&L.every(q=>Math.abs(q-x)>100)?y:0},
       put=(A,n)=>{for(let k=0,t=0;k<n&&t<80;t++){const x=Math.round(150+R()*(WW-300)),y=ok(x);if(y){A.push({x,y,arm:-1,gone:false});L.push(x);k++}}};
     if(window.ARTNOPROP)return;put(s.mi,3+(R()*3|0));put(s.ba,2+(R()*3|0))}
 
   /* ---------- chars ---------- */
-  const mkTank=i=>({x:0,y:0,a:52,dir:i?-1:1,hp:100,fuel:FREE,run:RUN,go:0,acc:0,wp:0,w0:0,am:[99,2,1,2,1,0,0,0,1],last:null,li:null,hold:0,rc:0,fl:0,dm:null,msg:null,shd:false,shu:false,sn:0,cn:0,ok:0,tilt:0,vx:0,vy:0,air:false,top:0,spn:0,sunk:false});
+  const mkTank=i=>({tm:i,k:0,hm:100,x:0,y:0,a:52,dir:i?-1:1,hp:100,fuel:FREE,run:RUN,go:0,acc:0,wp:0,w0:0,am:[99,2,1,2,1,0,0,0,1],last:null,li:null,hold:0,rc:0,fl:0,dm:null,msg:null,shd:false,shu:false,sn:0,cn:0,ok:0,tilt:0,vx:0,vy:0,air:false,top:0,spn:0,sunk:false});
   function splash(s,x,k){burst(x,s.wl,Math.round(14*k),170*k,.7,3.2,['#fff','#cfeaff','#7fc4ff'],{g:520,drag:.8});fnoise(.4,.16*k,1400,220);tone(300,.22,'sine',.05*k,0,90)}
   function sink(s,p){p.sunk=true;p.hp=0;p.shd=false;p.air=false;s.n.sunk++;splash(s,p.x,1.6);SFX.crash()}
   /* un char touche le sol après une chute : au-delà de FT pixels, il perd des points de vie. Le bouclier n'y peut rien. */
@@ -4841,7 +4858,7 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
   /* les chenilles : un pixel à la fois. Une montée coûte du temps et de l'essence, une marche de plus de CL pixels arrête le char, un vide le fait basculer. */
   function walk(s,p,e,lr,b){p.acc+=b;let c=0;
     for(let n=0;n<8;n++){const nx=p.x+lr;if(nx<24||nx>WW-24){p.acc=0;break}
-      if(!e.sunk&&Math.abs(nx-e.x)<46&&Math.abs(p.y-e.y)<46&&Math.abs(nx-e.x)<Math.abs(p.x-e.x)){p.acc=0;break}   /* les chars ne se traversent pas */
+      let bl=false;for(const o of s.p)if(o!==p&&!o.sunk&&Math.abs(nx-o.x)<46&&Math.abs(p.y-o.y)<46&&Math.abs(nx-o.x)<Math.abs(p.x-o.x)){bl=true;break}if(bl){p.acc=0;break}   /* les chars ne se traversent pas, ni ennemis ni équipiers */
       if(sol(nx,p.y-CL)){p.acc=0;break}
       const ny=drop(nx,p.y-CL),k=1+Math.max(0,p.y-ny)*1.1;if(p.acc<k)break;p.acc-=k;c+=k;p.x=nx;
       if(ny>p.y+12){p.air=true;p.vx=lr*45;p.vy=60;p.top=p.y;p.acc=0;break}
@@ -4855,16 +4872,16 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
 
   /* ---------- tirs ---------- */
   /* vol d'un obus sans effets, pour la visée de l'ordi : rend le point d'impact */
-  function shot(s,x,y,vx,vy,T){const h=1/110;for(let n=0;n<1000;n++){vy+=G0*h;vx+=s.wind*h;x+=vx*h;y+=vy*h;if(x<-220||x>WW+220||y>WH+80)return{x,y,out:true};
-      if(Math.hypot(x-T.x,y-T.y)<T.r)return{x,y,hit:true};if(y>=s.wl&&!sol(x,y))return{x,y,out:true};if(y>0&&sol(x,y))return{x,y}}return{x,y,out:true}}
-  function solve(s,i,T){const p=s.p[i];let best={a:55,pw:.6,c:1e9};
-    for(let a=10;a<=88;a+=2)for(let pw=.14;pw<=1;pw+=.03){const r=a*Math.PI/180,v=spd(pw),c0=Math.cos(r)*p.dir,q=shot(s,p.x+c0*22*KS,p.y-14*KS-Math.sin(r)*22*KS,c0*v,-Math.sin(r)*v,T);
-      let c=q.out?2000+Math.abs(q.x-T.x):Math.hypot(q.x-T.x,q.y-T.y);if(q.hit)c=0;if(Math.hypot(q.x-p.x,q.y-p.y)<105)c+=1500;c+=Math.abs(a-58)*.15;if(c<best.c)best={a,pw,c}}
+  function shot(s,x,y,vx,vy,T,A){const h=1/110;for(let n=0;n<1000;n++){vy+=G0*h;vx+=s.wind*h;x+=vx*h;y+=vy*h;if(x<-220||x>WW+220||y>WH+80)return{x,y,out:true};
+      if(Math.hypot(x-T.x,y-T.y)<T.r)return{x,y,hit:true};if(A)for(const f of A)if(Math.hypot(x-f.x,y-ctr(f))<HR)return{x,y,ami:true};if(y>=s.wl&&!sol(x,y))return{x,y,out:true};if(y>0&&sol(x,y))return{x,y}}return{x,y,out:true}}
+  function solve(s,i,T){const p=s.p[i],A=s.p.filter(t=>t!==p&&t.tm===p.tm&&t.hp>0&&!t.sunk);let best={a:55,pw:.6,c:1e9};
+    for(let a=10;a<=88;a+=2)for(let pw=.14;pw<=1;pw+=.03){const r=a*Math.PI/180,v=spd(pw),c0=Math.cos(r)*p.dir,q=shot(s,p.x+c0*22*KS,p.y-14*KS-Math.sin(r)*22*KS,c0*v,-Math.sin(r)*v,T,A.length?A:null);
+      let c=q.out?2000+Math.abs(q.x-T.x):Math.hypot(q.x-T.x,q.y-T.y);if(q.hit)c=0;if(q.ami)c+=2500;else for(const f of A)if(Math.hypot(q.x-f.x,q.y-ctr(f))<75)c+=1200;   /* lot 33 : jamais sur un équipier */if(Math.hypot(q.x-p.x,q.y-p.y)<105)c+=1500;c+=Math.abs(a-58)*.15;if(c<best.c)best={a,pw,c,x:q.x,y:q.y}}
     return best}
   function boom(s,x,y,w,own){const r=w.r;carve(x,y,r);
     for(let j=0;j<s.p.length;j++){const t=s.p[j];if(t.sunk)continue;const d=Math.hypot(t.x-x,ctr(t)-y),dm=Math.round(w.d*clamp(1-(d-12)/(r*1.7),0,1));
       if(dm>0&&t.shd&&j!==own){t.shu=true;t.fl=.3;t.msg={v:'Bloqué',t:1.6};tone(1250,.16,'triangle',.06,0,820);s.n.blk++;continue}
-      if(dm>0&&t.hp>0){t.hp=Math.max(0,t.hp-dm);t.fl=.5;t.dm={v:dm,t:1.3};s.n.hit++;if(own>=0&&j!==own)s.p[own].ok=1}
+      if(dm>0&&t.hp>0){t.hp=Math.max(0,t.hp-dm);t.fl=.5;t.dm={v:dm,t:1.3};s.n.hit++;if(own>=0&&j!==own){s.p[own].ok=1;if(s.p[own].tm===t.tm)s.n.ami+=dm}}   /* lot 33 : dégâts sur un équipier, comptés pour les tests */
       push(s,t,x,y,r,w.kb)}
     /* une caisse prise dans l'explosion est perdue ; mines et barils voisins partent à leur tour */
     for(const c of s.cr)if(!c.gone&&Math.hypot(c.x-x,c.y-11-y)<r*.5+8){c.gone=true;s.n.lost++;burst(c.x,c.y-11,12,170,.7,4,['#c98b4a','#a56e35','#e8c48a'],{g:520,drag:.6,sq:true})}
@@ -4909,8 +4926,8 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
   /* fin d'un tour passé à rouler : pas de tir. Les repères de visée des deux chars ne valent plus. */
   function endMove(s){const p=s.p[s.turn];if(p.go>40)for(const q of s.p)q.cn=0;s.n.runs++;s.ph='boom';s.pt=.35;s.chg=false}
   const sel=(p,k)=>{if(p.wp===MOT)p.w0=k;else p.wp=k};
-  function take(s,j,c){const p=s.p[j];let k=LOOT[c.k][0],m;if(k==='pv'&&p.hp>=100)k='bouclier';
-    if(k==='pv'){const g=Math.min(40,100-p.hp);p.hp+=g;m='Réparation +'+g}
+  function take(s,j,c){const p=s.p[j];let k=LOOT[c.k][0],m;if(k==='pv'&&p.hp>=p.hm)k='bouclier';
+    if(k==='pv'){const g=Math.min(40,p.hm-p.hp);p.hp+=g;m='Réparation +'+g}
     else if(k==='mega'){p.am[MEG]++;sel(p,MEG);m='Méga-bombe'}
     else if(k==='raid'){p.am[RAI]++;sel(p,RAI);m='Raid aérien'}
     else if(k==='obus'){p.am[GRO]++;p.am[GRA]++;sel(p,GRO);m='Gros calibre et grappe'}
@@ -4920,7 +4937,7 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
     else{p.shd=true;p.shu=false;m='Bouclier'}
     /* attrapée en roulant au moteur : le tour n'est pas perdu, le char peut encore tirer, mais ne roule plus */
     if(s.ph==='aim'&&j===s.turn&&s.com){s.com=false;p.run=0;p.fuel=0;if(p.go>40)for(const q of s.p)q.cn=0;p.wp=p.am[p.w0]>0?p.w0:0;s.tt=Math.max(s.tt,12);s.h3=2.6;s.n.free++}
-    p.msg={v:m,t:2.4};c.gone=true;s.n.box++;s.n.got[j]++;SFX.bonus();burst(c.x,c.y-11,16,170,.55,3.2,['#ffe45c','#fff','#c98b4a'],{drag:2})}
+    p.msg={v:m,t:2.4};c.gone=true;s.n.box++;s.n.got[p.tm]++;SFX.bonus();burst(c.x,c.y-11,16,170,.55,3.2,['#ffe45c','#fff','#c98b4a'],{drag:2})}
   /* une caisse tombe à portée de moteur du char qui ne joue pas, du côté de l'autre : celui qui joue a la main, l'autre a le chemin le plus court */
   function cdrop(s){if(s.tn<s.nd||s.cr.length>=3||window.ARTNOBOX)return;const A=s.p[s.turn],B=enn(s,s.turn),d=Math.sign(A.x-B.x)||1;let x=0,ok=false;
     for(let n=0;n<16&&!ok;n++){x=Math.round(clamp(B.x+d*(120+R()*260)*(n>9?-1:1),60,WW-60));const y=drop(x,0);
@@ -4944,7 +4961,7 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
     ctx.fillStyle=OL;rr(ctx,q.x-11,q.y-28,22,29,4);ctx.fill();ctx.fillStyle=hot?'#fff':'#e2362c';rr(ctx,q.x-9.5,q.y-26.5,19,26,3);ctx.fill();ctx.fillStyle=hot?'#ffd9d0':'#a8241c';ctx.fillRect(q.x-9.5,q.y-21,19,2.4);ctx.fillRect(q.x-9.5,q.y-8,19,2.4);
     ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(q.x-7.5,q.y-25,3,23);
     ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.moveTo(q.x,q.y-19);ctx.bezierCurveTo(q.x+6,q.y-14,q.x+4.5,q.y-9,q.x,q.y-9);ctx.bezierCurveTo(q.x-4.5,q.y-9,q.x-6,q.y-14,q.x,q.y-19);ctx.fill()}
-  function tankB(s,i){const p=s.p[i],c=COL[i],dk=shade(c,-.35),lt=shade(c,.4),dir=p.dir,dead=p.hp<=0;
+  function tankB(s,i){const p=s.p[i],c=COL[p.tm],dk=shade(c,-.35),lt=shade(c,.4),dir=p.dir,dead=p.hp<=0;
     ctx.save();ctx.translate(p.x,p.y);if(p.air){ctx.translate(0,-10*KS);ctx.rotate(p.spn);ctx.translate(0,10*KS)}else ctx.rotate(p.tilt||0);ctx.scale(KS,KS);if(p.fl>0&&Math.floor(p.fl*20)%2)ctx.globalAlpha=.55;
     if(!p.air){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,1,20,4,0,0,7);ctx.fill()}
     /* canon */
@@ -4958,28 +4975,36 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
     if(p.shd){const y=p.y-13*KS,a=.75+.2*Math.sin(CLK*5);ctx.fillStyle='rgba(120,215,255,.16)';ctx.beginPath();ctx.arc(p.x,y,38,0,7);ctx.fill();ctx.globalAlpha=a;ctx.strokeStyle='#9be2ff';ctx.lineWidth=2.5;ctx.stroke();ctx.globalAlpha=1}}
   /* cadrage : les deux chars, les obus en vol, les explosions. Jamais plus large que le monde, jamais sous son fond. */
   function camT(s){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const inc=(x,y,m)=>{x0=Math.min(x0,x-m);x1=Math.max(x1,x+m);y0=Math.min(y0,y-m);y1=Math.max(y1,y+m)};
-    for(const p of s.p)if(!p.sunk&&(p.hp>0||s.p.length<3))inc(p.x,p.y-24,170);for(const b of s.sh)inc(clamp(b.x,-100,WW+100),Math.max(b.y,-700),110);for(const e of s.ex)inc(e.x,e.y,150);
+    if(s.nc>1){const a=s.p[s.turn];for(const p of s.p)if(!p.sunk&&(p===a||p.air||p.hp>0&&p.tm!==a.tm))inc(p.x,p.y-24,170)}
+    else for(const p of s.p)if(!p.sunk&&(p.hp>0||s.p.length<3))inc(p.x,p.y-24,170);for(const b of s.sh)inc(clamp(b.x,-100,WW+100),Math.max(b.y,-700),110);for(const e of s.ex)inc(e.x,e.y,150);
     if(x0>x1){x0=0;x1=WW;y0=200;y1=WH}
     const z=clamp(Math.min(W/(x1-x0),PH/(y1-y0)),W/WW,1.1),vw=W/z,vh=PH/z;
     return{x:vw>=WW?WW/2:clamp((x0+x1)/2,vw/2,WW-vw/2),y:Math.min((y0+y1)/2,WH+14-vh/2),z}}
 
   /* lot 20 : Artillerie à trois */
   /* l'adversaire d'un char : le char encore debout le plus proche */
-  const enn=(s,i)=>{const p=s.p[i];let b=null,bd=1e12;for(let k=0;k<s.p.length;k++){if(k===i)continue;const q=s.p[k],d=Math.abs(q.x-p.x)+(q.hp>0&&!q.sunk?0:1e7);if(d<bd){bd=d;b=q}}return b};
-  GAMES.artil={name:'Artillerie',to:2,trois:1,n3:'À trois, chacun joue à son tour. Le dernier char debout marque le point.',
+  const enn=(s,i)=>{const p=s.p[i];let b=null,bd=1e12;for(let k=0;k<s.p.length;k++){if(k===i||s.p[k].tm===p.tm)continue;const q=s.p[k],d=Math.abs(q.x-p.x)+(q.hp>0&&!q.sunk?0:1e7);if(d<bd){bd=d;b=q}}return b};
+  /* lot 33 : les équipes encore debout, et le char qui jouera pour une équipe (celui qui joue, ou son suivant encore debout) */
+  const equipes=s=>{const r=[];for(const p of s.p)if(p.hp>0&&!r.includes(p.tm))r.push(p.tm);return r.sort((a,b)=>a-b)};
+  function suiv(s,t){const a=s.p[s.turn];if(a&&a.tm===t)return s.turn;let k=s.lk?s.lk[t]:-1;for(let h=0;h<s.nc;h++){k=(k+1)%s.nc;const j=k*s.np+t;if(s.p[j]&&s.p[j].hp>0)return j}return t}
+  GAMES.artil={name:'Artillerie',to:2,trois:1,n3:'À trois, chacun joue à son tour. La dernière équipe qui a encore un char marque le point.',
+    opts:[{id:'nch',titre:'Chars par joueur',choix:['1 char','2 chars','3 chars'],get:()=>NCH-1,set:k=>{NCH=clamp(k+1,1,3);try{localStorage.setItem('duels_artil_chars',String(NCH))}catch(e){}},
+      note:()=>NCH>1?'Chacun son tour, et à chaque fois le char suivant de l\'équipe. Munitions communes à l\'équipe.':'Un char chacun.'}],
     keys:{d:'Haut et bas : angle du canon. Gauche et droite : déplacer le char',x:'Maintenir : la puissance monte. Relâcher : feu',b:'Changer d\'arme, ou choisir « Moteur » pour rouler loin sans tirer'},
-    rule:'Chacun joue à son tour : tirer, ou rouler. Le terrain est grand et change à chaque manche : vallons, archipel, canyon et son pont, grottes, îles flottantes, pitons, grand lac, forteresses. La caméra cadre toujours les deux chars et suit les obus. Pour tirer, règle l\'angle, maintiens le bouton principal pour faire monter la puissance, relâche. L\'autre bouton change d\'arme : obus, grappe, gros calibre, grenade qui rebondit et explose au bout de trois secondes, foreuse qui creuse un tunnel avant d\'exploser, dynamite (courte portée, énorme explosion), téléporteur (ton char va là où il tombe), et « Moteur » pour rouler loin sans tirer. Avant de tirer, le char peut avancer un peu. Les explosions creusent le terrain et projettent les chars : un char qui retombe de haut perd des points de vie, un char qui tombe à l\'eau perd la manche. Attention aux mines, qui clignotent, et aux barils rouges, qui explosent en chaîne : rouler sur une mine fait perdre le tour. Des caisses tombent en parachute : réparation, bouclier, armes. Le bouclier arrête le prochain tir adverse qui te touche. Le vent change à chaque tour et dévie l\'obus. Si la manche traîne, l\'eau monte. Les pointillés montrent le départ de la trajectoire à la puissance de ton tir précédent, et une croix marque l\'endroit où il est tombé. À plusieurs : faites deux équipes et passez-vous la manette à chaque tour.',
+    rule:'Chacun joue à son tour : tirer, ou rouler. Le terrain est grand et change à chaque manche : vallons, archipel, canyon et son pont, grottes, îles flottantes, pitons, grand lac, forteresses. La caméra cadre le char qui joue, ses adversaires, et suit les obus. Pour tirer, règle l\'angle, maintiens le bouton principal pour faire monter la puissance, relâche. L\'autre bouton change d\'arme : obus, grappe, gros calibre, grenade qui rebondit et explose au bout de trois secondes, foreuse qui creuse un tunnel avant d\'exploser, dynamite (courte portée, énorme explosion), téléporteur (ton char va là où il tombe), et « Moteur » pour rouler loin sans tirer. Avant de tirer, le char peut avancer un peu. Les explosions creusent le terrain et projettent les chars : un char qui retombe de haut perd des points de vie, un char qui tombe à l\'eau est perdu. Attention aux mines, qui clignotent, et aux barils rouges, qui explosent en chaîne : rouler sur une mine fait perdre le tour. Des caisses tombent en parachute : réparation, bouclier, armes. Le bouclier arrête le prochain tir adverse qui te touche. Le vent change à chaque tour et dévie l\'obus. Si la manche traîne, l\'eau monte. Les pointillés montrent le départ de la trajectoire à la puissance de ton tir précédent, et une croix marque l\'endroit où il est tombé. Sur l\'écran du jeu, choisis 1, 2 ou 3 chars par joueur. À plusieurs chars, les joueurs jouent chacun leur tour, et c\'est à chaque fois le char suivant de leur équipe qui joue. Les munitions sont communes à l\'équipe. La dernière équipe qui a encore un char marque le point. À plusieurs sur une manette : faites deux équipes et passez-vous la manette à chaque tour.',
     reset(m){const s=m.S;for(const k in s)delete s[k];PT.length=0;m.pn=m.pn==null?0:m.pn+1;if(m.v0==null)m.v0=R()*3|0;
       Object.assign(s,{th:(m.v0+m.pn)%3,tp:0,t:0,ph:'aim',pt:0,tt:TURN,tn:0,turn:m.c?(m.last>=0?(m.last+1)%3:R()*3|0):m.last===0?1:m.last===1?0:(R()<.5?0:1),chg:false,com:false,pw:0,cd:1,wind:(R()*2-1)*WMAX,wl:WL0,wlT:WL0,sh:[],ex:[],cr:[],mi:[],ba:[],nd:1,h1:0,h2:0,h3:0,h4:0,h5:0,bb:null,
-        n:{shots:0,hit:0,box:0,drop:0,lost:0,runs:0,free:0,blk:0,fall:0,falls:0,sunk:0,kb:0,mine:0,barl:0,tp:0,got:[0,0,0]},p:[mkTank(0),mkTank(1)].concat(m.c?[mkTank(2)]:[])});
-      build(s,m);props(s);for(let i=0;i<s.p.length;i++)s.p[i].dir=Math.sign(enn(s,i).x-s.p[i].x)||(i?-1:1);
+        n:{shots:0,hit:0,box:0,drop:0,lost:0,runs:0,free:0,blk:0,fall:0,falls:0,sunk:0,kb:0,mine:0,barl:0,tp:0,ami:0,got:[0,0,0]},p:[]});
+      {const np=m.c?3:2,nc=clamp(window.ARTN||NCH,1,3),am=[0,1,2].map(()=>[99,2,1,2,1,0,0,0,1]);s.np=np;s.nc=nc;s.sd=SDE[nc];s.lk=[-1,-1,-1];
+        for(let k=0;k<nc;k++)for(let t=0;t<np;t++){const p=mkTank(t);p.k=k;p.hp=p.hm=PVE[nc];if(nc>1)p.am=am[t];s.p.push(p)}}   /* munitions communes à l'équipe quand elle a plusieurs chars */
+      build(s,m);props(s);for(let i=0;i<s.p.length;i++)s.p[i].dir=Math.sign(enn(s,i).x-s.p[i].x)||(s.p[i].tm?-1:1);
       s.cam={x:WW/2,y:WH+14-PH/(W/WW)/2,z:W/WW}},
     next(s){const q=s.p[s.turn];if(q.wp===MOT)q.wp=q.am[q.w0]>0?q.w0:0;
-      {const n=s.p.length;let g=0;do{s.turn=(s.turn+1)%n}while(s.p[s.turn].hp<=0&&g++<n)}s.tn++;s.ph='aim';s.tt=TURN;s.chg=false;s.com=false;s.pw=0;const p=s.p[s.turn];p.fuel=FREE;p.run=RUN;p.go=0;p.acc=0;p.w0=p.wp;if(p.shu){p.shd=false;p.shu=false}   /* w0 : l'arme en main au début du tour, reprise après un passage par le moteur */
+      {s.lk[q.tm]=q.k;let t=q.tm,g=0;do{t=(t+1)%s.np}while(!s.p.some(p=>p.tm===t&&p.hp>0)&&g++<s.np);s.turn=suiv(s,t)}s.tn++;s.ph='aim';s.tt=TURN;s.chg=false;s.com=false;s.pw=0;const p=s.p[s.turn];p.fuel=FREE;p.run=RUN;p.go=0;p.acc=0;p.w0=p.wp;if(p.shu){p.shd=false;p.shu=false}   /* w0 : l'arme en main au début du tour, reprise après un passage par le moteur */
       /* chaque char regarde l'autre : s'ils se sont croisés, les repères de visée ne valent plus */
       for(let i=0;i<s.p.length;i++){const t=s.p[i];if(t.hp<=0)continue;const d=Math.sign(enn(s,i).x-t.x)||t.dir;if(d!==t.dir){t.dir=d;t.cn=0;t.last=null;t.li=null}}
       s.wind=clamp(s.wind+(R()*2-1)*WMAX*.8,-WMAX,WMAX);
-      if(s.tn>=SD){s.wlT=WL0-(s.tn-SD+1)*RISE;if(s.tn===SD){s.h4=4;seq([330,0,330,0,262],'sawtooth',.05,.16)}}
+      if(s.tn>=s.sd){s.wlT=WL0-(s.tn-s.sd+1)*RISE;if(s.tn===s.sd){s.h4=4;seq([330,0,330,0,262],'sawtooth',.05,.16)}}
       SFX.click();cdrop(s)},
     update(m,dt){const s=m.S;s.t+=dt;s.h1-=dt;s.h2-=dt;s.h3-=dt;s.h4-=dt;s.h5-=dt;
       if(s.wl>s.wlT)s.wl=Math.max(s.wlT,s.wl-22*dt);
@@ -5002,8 +5027,8 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
         else{q.arm-=dt;if(q.arm<=0){q.gone=true;s.n.mine++;boom(s,q.x,q.y-6,MINE,-1)}}}
       for(const q of s.ba){if(q.gone)continue;sag(q);if(q.gone)continue;if(q.arm>=0){q.arm-=dt;if(q.arm<=0){q.gone=true;s.n.barl++;boom(s,q.x,q.y-14,BARL,-1)}}}
       if(s.cr.some(c=>c.gone))s.cr=s.cr.filter(c=>!c.gone);if(s.mi.some(c=>c.gone))s.mi=s.mi.filter(c=>!c.gone);if(s.ba.some(c=>c.gone))s.ba=s.ba.filter(c=>!c.gone);
-      if(s.ph==='aim'&&(s.p.length<3?s.p.some(p=>p.hp<=0):s.p[s.turn].hp<=0||s.p.filter(p=>p.hp>0).length<2)){s.ph='boom';s.pt=.9;s.chg=false}
-      if(s.ph==='aim'){const i=s.turn,p=s.p[i],e=enn(s,i),I=inp[i],mot=p.wp===MOT;s.tt-=dt;
+      if(s.ph==='aim'&&(s.p[s.turn].hp<=0||equipes(s).length<2)){s.ph='boom';s.pt=.9;s.chg=false}
+      if(s.ph==='aim'){const i=s.turn,p=s.p[i],e=enn(s,i),I=inp[p.tm],mot=p.wp===MOT;s.tt-=dt;
         const ud=ax(I,'up','down');if(ud){p.hold+=dt;p.a=clamp(p.a+ud*(16+70*Math.min(1,p.hold/.7))*dt,4,176)}else p.hold=0;
         const lr=ax(I,'right','left');
         if(lr&&!s.chg&&!p.air){if(mot?p.run>0:p.fuel>0){const c=walk(s,p,e,lr,(mot?130:50)*dt);
@@ -5021,8 +5046,8 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
         for(const b of s.sh)if(!b.st){b.tr.push(b.x,b.y);if(b.tr.length>40)b.tr.splice(0,2)}
         if(!s.sh.length){s.ph='boom';s.pt=Math.max(s.pt,.95)}}
       else if(s.ph==='boom'){s.pt-=dt;
-        if(s.pt<=0&&!s.p.some(p=>p.air)&&!s.mi.some(q=>q.arm>=0)&&!s.ba.some(q=>q.arm>=0)&&s.wl<=s.wlT+.5){const al=[];s.p.forEach((p,i)=>{if(p.hp>0)al.push(i)});   /* à trois, un char détruit ne finit pas la manche : le dernier debout marque */
-          if(al.length<2||(s.p.length<3&&al.length<s.p.length)){s.ph='end';if(!al.length)drawRound();else point(al[0])}else this.next(s)}}},
+        if(s.pt<=0&&!s.p.some(p=>p.air)&&!s.mi.some(q=>q.arm>=0)&&!s.ba.some(q=>q.arm>=0)&&s.wl<=s.wlT+.5){const al=equipes(s);   /* à trois, ou avec plusieurs chars, un char détruit ne finit pas la manche : la dernière équipe debout marque */
+          if(al.length<2){s.ph='end';if(!al.length)drawRound();else point(al[0])}else this.next(s)}}},
     draw(m){const s=m.S;if(!s.p||!TC)return;const T=TH[s.th],C=s.cam,ct=camT(s),kk=1-Math.exp(-PDT*3.2);C.x+=(ct.x-C.x)*kk;C.y+=(ct.y-C.y)*kk;C.z+=(ct.z-C.z)*kk;
       const z=C.z,u=1/z,vw=W/z,vh=PH/z,X0=C.x-vw/2,Y0=C.y-vh/2,sx=x=>(x-C.x)*z+W/2,sy=y=>(y-C.y)*z+PY+PH/2;
       ctx.save();ctx.beginPath();ctx.rect(0,PY,W,PH);ctx.clip();
@@ -5033,7 +5058,7 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
       {const a0=clamp(Math.floor(X0)-8,0,WW),a1=clamp(Math.ceil(X0+vw)+8,0,WW),b0=clamp(Math.floor(Y0)-8,0,WH),b1=clamp(Math.ceil(Y0+vh)+8,0,WH);if(a1>a0&&b1>b0){ctx.drawImage(MC,a0,b0,a1-a0,b1-b0,a0,b0,a1-a0,b1-b0);ctx.drawImage(TC,a0*TS,b0*TS,(a1-a0)*TS,(b1-b0)*TS,a0,b0,a1-a0,b1-b0)}}
       for(const q of s.mi)mine(q);for(const q of s.ba)barrel(q);
       /* repères du tir précédent, visée */
-      for(let i=0;i<s.p.length;i++){const li=s.p[i].li;if(li){const k=Math.max(1,u*.8);ctx.strokeStyle=COL[i];ctx.lineWidth=3*k;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(li.x-6*k,li.y-12*k);ctx.lineTo(li.x+6*k,li.y);ctx.moveTo(li.x+6*k,li.y-12*k);ctx.lineTo(li.x-6*k,li.y);ctx.stroke()}}
+      for(let i=0;i<s.p.length;i++){const li=s.p[i].li;if(li){const k=Math.max(1,u*.8);ctx.strokeStyle=COL[s.p[i].tm];ctx.lineWidth=3*k;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(li.x-6*k,li.y-12*k);ctx.lineTo(li.x+6*k,li.y);ctx.moveTo(li.x+6*k,li.y-12*k);ctx.lineTo(li.x-6*k,li.y);ctx.stroke()}}
       if(s.ph==='aim'&&s.p[s.turn].wp!==MOT&&!s.p[s.turn].air){const p=s.p[s.turn],r=p.a*Math.PI/180,v=spd(s.chg?s.pw:p.last?p.last.pw:.5)*(p.wp===DYN?.5:1),wf=p.wp===GRE||p.wp===DYN?.4:1,k=Math.max(1,u*.85);let x=p.x+Math.cos(r)*22*KS*p.dir,y=p.y-14*KS-Math.sin(r)*22*KS,vx=Math.cos(r)*v*p.dir,vy=-Math.sin(r)*v;
         for(let n=0;n<10;n++){for(let q=0;q<4;q++){vy+=G0/60;vx+=s.wind*wf/60;x+=vx/60;y+=vy/60}ctx.globalAlpha=.9-n*.075;disc(x,y,(4-n*.2)*k,OL);disc(x,y,(2.8-n*.2)*k,'#fff')}ctx.globalAlpha=1}
       for(const c of s.cr)crate(c);
@@ -5050,10 +5075,10 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
       ptDraw(1);ctx.restore();
       /* par-dessus, à taille fixe quel que soit le zoom : points de vie, messages, compte à rebours des grenades */
       for(let i=0;i<s.p.length;i++){const p=s.p[i];if(p.hp<=0)continue;const X=sx(p.x),by=sy(p.y-34*KS)-14,bw=50,bx=X-bw/2,act=s.ph==='aim'&&s.turn===i;
-        ctx.fillStyle=OL;rr(ctx,bx-2,by-2,bw+4,10,4);ctx.fill();ctx.fillStyle='#2a2f4a';rr(ctx,bx,by,bw,6,3);ctx.fill();ctx.fillStyle=p.hp>50?'#5be39a':p.hp>25?'#ffd23f':'#ff5a5a';rr(ctx,bx,by,Math.max(5,bw*p.hp/100),6,3);ctx.fill();
+        ctx.fillStyle=OL;rr(ctx,bx-2,by-2,bw+4,10,4);ctx.fill();ctx.fillStyle='#2a2f4a';rr(ctx,bx,by,bw,6,3);ctx.fill();ctx.fillStyle=p.hp>p.hm*.5?'#5be39a':p.hp>p.hm*.25?'#ffd23f':'#ff5a5a';rr(ctx,bx,by,Math.max(5,bw*p.hp/p.hm),6,3);ctx.fill();
         if(p.dm&&p.dm.t>0)text('-'+p.dm.v,X,by-14-(1.3-p.dm.t)*18,17,'#ff8a7a');
         if(p.msg&&p.msg.t>0){const x=clamp(X,90,W-90),y=by-34-(2.4-p.msg.t)*7;ctx.globalAlpha=Math.min(1,p.msg.t*2.5);text(p.msg.v,x+1,y+1.5,17,OL);text(p.msg.v,x,y,17,'#ffe45c');ctx.globalAlpha=1}
-        if(act){const y=by-13+Math.sin(CLK*6)*2.5;ctx.fillStyle=COL[i];ctx.beginPath();ctx.moveTo(X-7,y-9);ctx.lineTo(X+7,y-9);ctx.lineTo(X,y);ctx.closePath();ctx.fill();ctx.strokeStyle=OL;ctx.lineWidth=1.5;ctx.stroke()}
+        if(act){const y=by-13+Math.sin(CLK*6)*2.5;ctx.fillStyle=COL[p.tm];ctx.beginPath();ctx.moveTo(X-7,y-9);ctx.lineTo(X+7,y-9);ctx.lineTo(X,y);ctx.closePath();ctx.fill();ctx.strokeStyle=OL;ctx.lineWidth=1.5;ctx.stroke()}
         if(act){const mot=p.wp===MOT,Y=sy(p.y)+9;if(mot){ctx.fillStyle='rgba(6,8,20,.7)';rr(ctx,X-32,Y,64,8,4);ctx.fill();if(p.run>0){ctx.fillStyle=ORANGE;rr(ctx,X-31,Y+1,Math.max(3,62*p.run/RUN),6,3);ctx.fill()}}
           else if(p.fuel<FREE&&p.fuel>0){ctx.fillStyle='rgba(6,8,20,.6)';rr(ctx,X-22,Y,44,7,3);ctx.fill();ctx.fillStyle='#8fd8ff';rr(ctx,X-21,Y+1,Math.max(3,42*p.fuel/FREE),5,2.5);ctx.fill()}}}
       for(const b of s.sh)if(b.fz&&(b.k===GRE||b.st)){const X=sx(b.x),Y=sy(b.y)-18;disc(X,Y,10,OL);text(String(Math.ceil(b.fz)),X,Y+1,13,b.fz<1?'#ff8a7a':'#fff')}
@@ -5062,30 +5087,34 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
       {const w=s.wind/WMAX,x=W/2,y=PY+26;ctx.fillStyle='rgba(6,8,20,.72)';rr(ctx,x-92,y-15,184,30,15);ctx.fill();text('Vent',x-66,y+.5,13,'#c9cee8');ctx.fillStyle='#1c2140';rr(ctx,x-38,y-4,116,8,4);ctx.fill();
         ctx.fillStyle=Math.abs(w)>.6?ORANGE:'#6fd0ff';const L=56*Math.abs(w);if(L>2){ctx.fillRect(w>0?x+20:x+20-L,y-3,L,6);ctx.beginPath();const ex=x+20+56*w,sg=Math.sign(w);ctx.moveTo(ex+sg*9,y);ctx.lineTo(ex,y-8);ctx.lineTo(ex,y+8);ctx.closePath();ctx.fill()}ctx.fillStyle='#fff';ctx.fillRect(x+19,y-7,2,14)}
       /* joueurs : arme choisie, angle, puissance */
-      for(let i=0;i<s.p.length;i++){const p=s.p[i],act=s.ph==='aim'&&s.turn===i,x=i===2?W/2-135:i?W-284:14,y=H-22,mot=p.wp===MOT;ctx.globalAlpha=act?1:.6;ctx.fillStyle='rgba(6,8,20,.78)';rr(ctx,x,y-15,270,32,12);ctx.fill();if(act){ctx.strokeStyle=COL[i];ctx.lineWidth=2;ctx.stroke()}
+      for(let i=0;i<s.np;i++){const p=s.p[suiv(s,i)],act=s.ph==='aim'&&s.p[s.turn].tm===i,x=i===2?W/2-135:i?W-284:14,y=H-22,mot=p.wp===MOT;   /* lot 33 : un panneau par joueur, pour le char qui joue ou jouera */ctx.globalAlpha=act?1:.6;ctx.fillStyle='rgba(6,8,20,.78)';rr(ctx,x,y-15,270,32,12);ctx.fill();if(act){ctx.strokeStyle=COL[i];ctx.lineWidth=2;ctx.stroke()}
         if(mot){text('Moteur',x+12,y+1,13,'#8fd8ff','left');text('rouler, sans tirer',x+258,y+1,12,'#c9cee8','right')}
         else{disc(x+16,y+.5,5.5,OL);disc(x+16,y+.5,4,SHC[p.wp]);text(WP[p.wp].n+(p.wp?' ×'+p.am[p.wp]:''),x+27,y+1,13,p.wp?'#ffe45c':'#fff','left');text(Math.round(p.a>90?180-p.a:p.a)+'°',x+172,y+1,14,'#fff','right');
           ctx.fillStyle='#1c2140';rr(ctx,x+180,y-4,80,9,4);ctx.fill();const pw=act&&s.chg?s.pw:0;if(pw>0){ctx.fillStyle=pw>.85?'#ff5a3d':ORANGE;rr(ctx,x+180,y-4,Math.max(6,80*pw),9,4);ctx.fill()}
           if(p.last){ctx.fillStyle='#fff';ctx.fillRect(x+180+80*p.last.pw-1,y-7,2,15)}}
         /* armes en réserve : une pastille de sa couleur par munition, hors obus */
-        {let k=0;for(let w=1;w<=TEL;w++)for(let n=0;n<Math.min(3,p.am[w]);n++){if(k>19)break;const px=i===1?x+260-k*12:x+10+k*12;disc(px,y-23,5,OL);disc(px,y-23,3.6,SHC[w]);k++}}
+        {let k=0;for(let w=1;w<=TEL;w++)for(let n=0;n<Math.min(3,p.am[w]);n++){if(k>(s.nc>1?13:19))break;const px=i===1?x+260-k*12:x+10+k*12;disc(px,y-23,5,OL);disc(px,y-23,3.6,SHC[w]);k++}}
+        /* lot 33 : les chars de l'équipe, de l'autre côté du panneau : couleur et points de vie, le char qui joue entouré */
+        if(s.nc>1)s.p.filter(q=>q.tm===i).forEach((q,k)=>{const px=i===1?x+12+k*21:x+258-k*21,py=y-23,al=q.hp>0&&!q.sunk;ctx.fillStyle=OL;rr(ctx,px-9,py-5,18,10,3);ctx.fill();ctx.fillStyle='#3a3d4a';rr(ctx,px-7.5,py-3.5,15,7,2);ctx.fill();
+          if(al){ctx.fillStyle=COL[i];rr(ctx,px-7.5,py-3.5,Math.max(3,15*q.hp/q.hm),7,2);ctx.fill()}else{ctx.strokeStyle='#ff5a5a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(px-5,py-3);ctx.lineTo(px+5,py+3);ctx.moveTo(px+5,py-3);ctx.lineTo(px-5,py+3);ctx.stroke()}
+          if(q===p&&al){ctx.strokeStyle='#fff';ctx.lineWidth=1.6;rr(ctx,px-10.5,py-6.5,21,13,4);ctx.stroke()}});
         ctx.globalAlpha=1}
-      if(s.ph==='aim'){const i=s.turn,p=s.p[i],mot=p.wp===MOT;if(s.t<1.6||s.tn&&s.tt>TURN-1.4){ctx.globalAlpha=Math.min(1,(s.tn?s.tt-(TURN-1.4):1.6-s.t)*3);text('À '+nm([M.a,M.b,M.c][i])+' de jouer',W/2,PY+66,22,COL[i]);ctx.globalAlpha=1}
+      if(s.ph==='aim'){const i=s.turn,p=s.p[i],mot=p.wp===MOT;if(s.t<1.6||s.tn&&s.tt>TURN-1.4){ctx.globalAlpha=Math.min(1,(s.tn?s.tt-(TURN-1.4):1.6-s.t)*3);text('À '+nm([M.a,M.b,M.c][p.tm])+' de jouer'+(s.nc>1?', char '+(p.k+1):''),W/2,PY+66,22,COL[p.tm]);ctx.globalAlpha=1}
         if(s.tt<10)text(Math.ceil(s.tt)+'',W/2,PY+66,26,s.tt<4?'#ff5a5a':'#fff');
-        if(s.tn>=SD&&s.tt<TURN-1.5&&s.tt>=10){const t='Mort subite : l\'eau monte',w=t.length*7.6+26;ctx.fillStyle='rgba(6,8,20,.72)';rr(ctx,W/2-w/2,PY+50,w,26,13);ctx.fill();text(t,W/2,PY+63.5,14,'#ff8a7a')}
+        if(s.tn>=s.sd&&s.tt<TURN-1.5&&s.tt>=10){const t='Mort subite : l\'eau monte',w=t.length*7.6+26;ctx.fillStyle='rgba(6,8,20,.72)';rr(ctx,W/2-w/2,PY+50,w,26,13);ctx.fill();text(t,W/2,PY+63.5,14,'#ff8a7a')}
         const hint=s.h3>0?'Caisse attrapée : tu peux encore tirer':s.com?'Bouton principal : fin du tour':mot?(s.h1>0?'Roule d\'abord, avec gauche ou droite':'Gauche ou droite pour rouler loin. Pas de tir ce tour, sauf si tu attrapes une caisse.'):s.h2>0?'Pour aller plus loin : choisis « Moteur » avec l\'autre bouton':'';
         if(hint&&(s.tt<TURN-1.5||s.h3>0)){const y=PY+94,w=hint.length*7.4+26;ctx.fillStyle='rgba(6,8,20,.72)';rr(ctx,W/2-w/2,y-13,w,26,13);ctx.fill();text(hint,W/2,y+.5,14,'#8fd8ff')}}
       if(s.h5>0){const hint='Mine ! Le tour est perdu',y=PY+94,w=hint.length*7.4+26;ctx.fillStyle='rgba(6,8,20,.72)';rr(ctx,W/2-w/2,y-13,w,26,13);ctx.fill();text(hint,W/2,y+.5,14,'#ff8a7a')}
       if(s.h4>0){ctx.globalAlpha=Math.min(1,s.h4);text('L\'eau monte !',W/2+2,PY+142,32,OL);text('L\'eau monte !',W/2,PY+140,32,'#9fd6ff');ctx.globalAlpha=1}
-      if(s.p.length>2)text(TH[s.th].n+' · '+TPL[s.tp].n,14,PY+16,12,'rgba(230,236,255,.8)','left');else text(TH[s.th].n+' · '+TPL[s.tp].n,W/2,H-21,12,'rgba(230,236,255,.8)')},
+      if(s.np>2)text(TH[s.th].n+' · '+TPL[s.tp].n,14,PY+16,12,'rgba(230,236,255,.8)','left');else text(TH[s.th].n+' · '+TPL[s.tp].n,W/2,H-21,12,'rgba(230,236,255,.8)')},
     /* l'ordi : s'il y a une caisse à sa portée, il pèse s'il va la chercher (et y laisse son tir quand elle est loin). Les pieds dans l'eau, il se téléporte en hauteur. Sinon il cherche l'angle et la puissance qui tombent le plus près, puis se trompe plus ou moins selon son niveau. Il se règle au fil de ses tirs, et repart de zéro quand un char a bougé. */
-    bot(m,i){const s=m.S,o={};if(s.ph!=='aim'||s.turn!==i)return o;const p=s.p[i],e=enn(s,i),lv=cfg.cpu,B=s.bb||(s.bb={n:-1});if(p.air)return o;
+    bot(m,i){const s=m.S,o={};if(s.ph!=='aim'||!s.p[s.turn]||s.p[s.turn].tm!==i)return o;const pi=i;i=s.turn;const p=s.p[i],e=enn(s,i),lv=cfg.cpu,B=s.bb||(s.bb={n:-1});if(p.air)return o;   /* lot 33 : i devient le char qui joue, pi reste le joueur */
       if(B.n!==s.tn){B.n=s.tn;B.w=.7+R()*.7;B.f=0;B.q=false;B.go=null;B.st=0;B.px=p.x;B.tp=null;
-        if(p.am[TEL]>0&&p.y>s.wl-56-(s.tn>=SD-1?RISE*2:0)){let bx=-1,bd=1e9;for(let x=60;x<=WW-60;x+=30){const y=drop(x,0);if(y<s.wl-170&&Math.abs(x-e.x)>150&&Math.abs(x-p.x)>120&&Math.abs(x-p.x)<bd){bd=Math.abs(x-p.x);bx=x}}
+        if(p.am[TEL]>0&&p.y>s.wl-56-(s.tn>=s.sd-1?RISE*2:0)){let bx=-1,bd=1e9;for(let x=60;x<=WW-60;x+=30){const y=drop(x,0);if(y<s.wl-170&&Math.abs(x-e.x)>150&&Math.abs(x-p.x)>120&&Math.abs(x-p.x)<bd){bd=Math.abs(x-p.x);bx=x}}
           if(bx>=0){const d=Math.sign(bx-p.x)||p.dir;if(d!==p.dir){p.dir=d;p.last=null}B.tp={x:bx,y:drop(bx,0)-8,r:16}}}
-        if(!B.tp&&!(window.ARTNOMOVE&&window.ARTNOMOVE[i])){let c=null,bd=1e9;for(const q of s.cr){const d=Math.abs(q.x-p.x);if(!q.land||(e.x-p.x)*(q.x-p.x)>0&&d>Math.abs(e.x-p.x)-50)continue;
+        if(!B.tp&&!(window.ARTNOMOVE&&window.ARTNOMOVE[pi])){let c=null,bd=1e9;for(const q of s.cr){const d=Math.abs(q.x-p.x);if(!q.land||(e.x-p.x)*(q.x-p.x)>0&&d>Math.abs(e.x-p.x)-50)continue;
             if(d<=RUN*2&&!reach(s,p,q.x))continue;if(d<bd){bd=d;c=q}}
-          if(c){const kill=lv>0&&e.hp<=30&&p.cn>=1||lv>1&&p.cn>=2&&p.hp>e.hp,r=R();   /* il préfère tirer quand il peut achever, ou qu'il mène et qu'il est réglé */
+          if(c){const kill=lv>0&&e.hp<=e.hm*.3&&p.cn>=1||lv>1&&p.cn>=2&&p.hp>e.hp,r=R();   /* il préfère tirer quand il peut achever, ou qu'il mène et qu'il est réglé */
             if(bd<=FREE*.7){if(r<[.6,.9,1][lv])B.go={c,free:true}}
             else if(kill){}
             else if(bd<=RUN*.8){if(r<[.3,.6,.85][lv])B.go={c}}}}}
@@ -5101,7 +5130,9 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
         if(B.tp){const q=solve(s,i,B.tp);B.a=q.a;B.pw=q.pw;B.wp=TEL}
         else{const q=solve(s,i,{x:e.x,y:ctr(e),r:HR}),k=Math.pow([.9,.8,.65][lv],p.cn),D=Math.abs(e.x-p.x),near=q.c<50;B.a=clamp(q.a+g3()*[12,7,3][lv]*k,8,88);B.pw=clamp(q.pw+g3()*[.15,.09,.04][lv]*k,.1,1);
           /* contre un bouclier : un obus simple, pour ne rien gâcher. Derrière un obstacle : la foreuse. */
-          B.wp=lv&&e.shd?OB:p.am[MEG]>0&&D>260&&near&&(!lv||p.cn>=1)?MEG:p.am[RAI]>0&&near&&(!lv||p.cn>=1)?RAI:lv&&!near&&q.c<190&&p.am[FOR]>0?FOR:lv&&p.cn>=1&&p.ok&&p.am[GRO]>0&&D>190?GRO:lv&&p.cn>=2&&p.am[GRA]>0&&R()<.5?GRA:OB}}
+          B.wp=lv&&e.shd?OB:p.am[MEG]>0&&D>260&&near&&(!lv||p.cn>=1)?MEG:p.am[RAI]>0&&near&&(!lv||p.cn>=1)?RAI:lv&&!near&&q.c<190&&p.am[FOR]>0?FOR:lv&&p.cn>=1&&p.ok&&p.am[GRO]>0&&D>190?GRO:lv&&p.cn>=2&&p.am[GRA]>0&&R()<.5?GRA:OB;
+          /* lot 33 : une grosse arme qui toucherait un équipier : un simple obus à la place */
+          if(B.wp!==OB&&q.x!=null&&s.p.some(t=>t!==p&&t.tm===p.tm&&t.hp>0&&!t.sunk&&Math.hypot(t.x-q.x,ctr(t)-q.y)<(B.wp===RAI?120:(WP[B.wp].r||36)*1.8+14)))B.wp=OB}}
       if(!s.chg){if(p.wp!==B.wp&&p.am[B.wp]>0){if(B.f%8===0)o.b=true;return o}
         if(p.wp===MOT){if(B.f%8===0)o.b=true;return o}
         const da=B.a-p.a;if(Math.abs(da)>.9){if(Math.abs(da)>5||B.f%2)o[da>0?'up':'down']=true;return o}

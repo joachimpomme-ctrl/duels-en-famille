@@ -51,6 +51,8 @@ Lot 31, partie 10 : le choix de la variante du Volley (gardée pour tout le matc
 
 Lot 32, partie 11 : le choix de la variante du Sumo (gardée, ou au hasard à chaque manche, au hasard en tournoi), la glace (départ plus lent, glissade plus longue), le taureau (avertissement, chemin, charge, choc, garde, retour), l'ordi qui s'écarte, les ordis dans chaque variante à deux et à trois. `SUMV` fixe la variante.
 
+Lot 33, partie 12 : l'option « Chars par joueur » (trois boutons, choix retenu), les chars posés sur les huit terrains à deux et à trois, l'ordre des tours (équipes, puis char suivant), un char détruit sauté, la dernière équipe debout, la manette de l'équipe qui joue, les munitions communes, la réparation, la montée des eaux, le cadrage, les ordis en équipes, les entrées au hasard à trois avec trois chars. `ARTN` fixe le nombre de chars ; la partie 8 le met à 1 pour garder ses tests du lot 20.
+
 ## Vignettes de l'accueil
 
 `node vignettes.mjs <jeu> [secondes]` fait tourner un jeu tout seul et en tire l'image 640 × 360 de sa vignette. La ligne affichée se colle dans la table `VIG` du bloc « lot 23 » de `index.html`. Un jeu sans vignette s'affiche quand même, avec son initiale. La vignette de Roues libres est une image composée à la main (un vélo en plein saut, cadré serré), pas une capture de ce script : à cette taille, deux bandeaux entiers sont illisibles.

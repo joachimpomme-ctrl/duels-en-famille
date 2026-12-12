@@ -54,6 +54,16 @@ Lot 32, Sumo (réglages au début du module, après `lab`) :
 - Taureau : il arrive au bout de 1,2 à 2,2 s, puis toutes les 4 à 6,5 s (`TAU`). Il gratte le sol 1,35 s pendant qu'une ligne rouge montre son chemin, à peu près à l'horizontale, sur un lutteur tiré au sort, puis il charge et bouscule ceux qu'il touche. La garde amortit le choc, la garde de fer encore plus. L'ordi s'écarte de son chemin (presque toujours au niveau difficile, moins souvent au facile).
 - Au hasard : une variante différente à chaque manche.
 
+Lot 33, Artillerie :
+
+- 1, 2 ou 3 chars par joueur, au choix sur l'écran du jeu (« Chars par joueur »), retenu d'une fois sur l'autre dans le navigateur (`duels_artil_chars`). 2 par défaut.
+- Les équipes jouent chacune leur tour ; dans une équipe, c'est à chaque fois le char suivant encore debout. La dernière équipe qui a un char marque le point.
+- Munitions communes à l'équipe. Points de vie et tour de la montée des eaux selon le nombre de chars (`PVE` : 100, 70, 55 ; `SDE` : tours 13, 21, 29).
+- Placement : le premier char de chaque équipe dans la zone de départ du terrain, les autres de son côté, sur le dessus, à plat, hors de l'eau, espacés (`place`).
+- Cadrage : le char qui joue, les chars adverses, les chars en l'air, les obus. En bas, chaque panneau montre les chars de l'équipe (couleur, points de vie, celui qui joue entouré).
+- L'ordi joue le char de son équipe qui a la main, ne vise pas ses équipiers, et prend un simple obus quand une grosse arme les toucherait.
+- Le cœur sait maintenant afficher des options à boutons propres à un jeu sur l'écran de sélection (`G.opts` : id, titre, choix, get, set, note).
+
 ## Robustesse
 
 - Une erreur dans un mini-jeu arrête le match et rend la main au joueur, au lieu de figer le jeu. Elle est notée dans le journal des erreurs, accessible en bas de l'accueil.
