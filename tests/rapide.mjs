@@ -1534,7 +1534,8 @@ bilan.titre('12. Artillerie : équipes de chars');
   const pl=await pg.evaluate(()=>{const o={},WW=2200,WL0=704,bad=[];
     for(const [nc,tr] of[[2,false],[3,false],[3,true]]){let gardes=0;for(let k=0;k<8;k++){window.ARTTPL=k;const s=prep(nc,tr),P=s.p,np=tr?3:2;if(s.tp===k)gardes++;let ok=P.length===np*nc;
         P.forEach((p,i)=>{if(p.tm!==i%np||p.k!==Math.floor(i/np)||p.hp!==[0,100,70,55][nc]||p.hm!==p.hp||!isFinite(p.x+p.y)||p.x<24||p.x>WW-24||p.y>WL0-50)ok=false});
-        for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)if(Math.abs(P[i].x-P[j].x)<100&&Math.abs(P[i].y-P[j].y)<60)ok=false;
+        /* espacement : sur le terrain demandé ; s'il a fallu se rabattre sur les vallons au dernier essai, les chars peuvent être plus serrés */
+        for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)if(Math.abs(P[i].x-P[j].x)<(s.tp===k?100:40)&&Math.abs(P[i].y-P[j].y)<60)ok=false;
         const xs=t=>P.filter(p=>p.tm===t).map(p=>p.x);if(np===2){if(Math.max(...xs(0))>=WW/2||Math.min(...xs(1))<=WW/2)ok=false}else if(Math.max(...xs(0))>=Math.min(...xs(2))||Math.max(...xs(2))>=Math.min(...xs(1)))ok=false;
         if(!ok)bad.push(nc+(tr?'t':'d')+k)}
       o['garde'+nc+(tr?'t':'d')]=gardes>=6}

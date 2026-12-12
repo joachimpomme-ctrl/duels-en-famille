@@ -4814,20 +4814,22 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
     MCG.globalCompositeOperation='destination-out';MCG.beginPath();MCG.arc(x,y,r,0,7);MCG.fill();MCG.globalCompositeOperation='source-over'}
   function build(s,m){cvs();if(!m.tq||!m.tq.length)m.tq=shuffle(TPL.map((q,k)=>k));let k=window.ARTTPL!=null?window.ARTTPL:m.tq.pop(),D=null;const X=[],Y=[];
     for(let n=0;n<10;n++){if(n===9)k=0;const d=TPL[k].f();rd(d);let ok=true;
-      for(let i=0;i<s.p.length;i++){if(s.p[i].k)continue;const z=d.sp[s.p[i].tm]||{x0:WW*.42,x1:WW*.58};X[i]=Math.round(z.x0+R()*(z.x1-z.x0));Y[i]=drop(X[i],z.y0||0);if(Y[i]>WL0-70||Y[i]<110)ok=false}
-      if(ok&&s.nc>1&&!place(s,X,Y,n===9))ok=false;
+      for(let i=0;i<s.p.length;i++){if(s.p[i].k)continue;const z=d.sp[s.p[i].tm]||{x0:WW*.42,x1:WW*.58};let t=0;   /* lot 33 : plusieurs essais dans la zone de départ */
+        do{X[i]=Math.round(z.x0+R()*(z.x1-z.x0));Y[i]=drop(X[i],z.y0||0)}while((Y[i]>WL0-70||Y[i]<110)&&++t<12);if(Y[i]>WL0-70||Y[i]<110)ok=false}
+      if((ok||n===9)&&(s.nc>1||!ok)&&!place(s,X,Y,n===9))ok=false;
       if(ok||n===9){D=d;break}}
     /* un replat sous chaque char, et un dégagement en V au-dessus : jamais de fosse aux parois raides autour du départ */
     for(let i=0;i<s.p.length;i++){const e=s.p[i].k?150:280;D.ops.push({t:'r',x:X[i]-40,y:Y[i],w:80,h:40,r:8},{c:1,pad:1,t:'p',p:[[X[i]-40,Y[i]],[X[i]+40,Y[i]],[X[i]+e,Y[i]-e*.86],[X[i]-e,Y[i]-e*.86]]})}   /* lot 33 : un dégagement plus petit pour les chars en plus */
     rd(D);paint(D,TH[s.th]);s.tp=k;for(let i=0;i<s.p.length;i++){s.p[i].x=X[i];s.p[i].y=drop(X[i],Y[i]-30)}}
   /* lot 33 : les chars en plus, du côté de leur équipe, sur le dessus du terrain, à plat, hors de l'eau, à bonne distance de tous les autres. force : dernier essai, on pose quand même. */
   function place(s,X,Y,force){const np=s.np,B=np>2?[[130,WW*.33],[WW*.67,WW-130],[WW*.36,WW*.64]]:[[130,WW/2-140],[WW/2+140,WW-130]];
+    const bad=i=>X[i]==null||Y[i]>WL0-70||Y[i]<110;
     for(let i=0;i<s.p.length;i++)if(s.p[i].k){X[i]=null;Y[i]=null}   /* rien d'un essai précédent */
-    for(let i=0;i<s.p.length;i++){const p=s.p[i];if(!p.k)continue;const b=B[p.tm];let ok=false;
-      for(const gap of[150,105])for(let n=0;n<90&&!ok;n++){const x=Math.round(b[0]+R()*(b[1]-b[0])),y=drop(x,0);
+    for(let i=0;i<s.p.length;i++){const p=s.p[i];if(!p.k&&!(force&&bad(i)))continue;if(!p.k){X[i]=null;Y[i]=null}const b=B[p.tm]||[130,WW-130];let ok=false;   /* au dernier essai, un premier char mal placé est replacé aussi */
+      for(const gap of force?[150,105,70,0]:[150,105])for(let n=0;n<90&&!ok;n++){const x=Math.round(b[0]+R()*(b[1]-b[0])),y=drop(x,0);
         if(y<110||y>WL0-70||Math.abs(drop(x+14,0)-drop(x-14,0))>26)continue;let bon=true;for(let j=0;j<s.p.length;j++)if(X[j]!=null&&j!==i&&Math.abs(X[j]-x)<gap)bon=false;
         if(bon){X[i]=x;Y[i]=y;ok=true}}
-      if(!ok){if(!force)return false;const t=s.p.find(q=>q.tm===p.tm&&!q.k),j=s.p.indexOf(t),x=clamp(X[j]+(p.tm===1?-1:1)*110*p.k,60,WW-60);X[i]=x;Y[i]=Math.min(drop(x,0),WL0-80)}}
+      if(!ok){if(!force)return false;const t=s.p.find((q,j)=>q.tm===p.tm&&q!==p&&X[j]!=null),j=t?s.p.indexOf(t):-1,x=clamp((j>=0?X[j]:(b[0]+b[1])/2)+(p.tm===1?-1:1)*110*Math.max(1,p.k),60,WW-60);X[i]=x;Y[i]=drop(x,0)}}
     return true}
   /* mines et barils : sur le dessus du terrain, loin des chars et pas trop en pente */
   function props(s){const L=[],ok=x=>{const y=drop(x,0);return y<WL0-30&&Math.abs(drop(x+9,0)-drop(x-9,0))<22&&s.p.every(p=>Math.abs(p.x-x)>190)&&L.every(q=>Math.abs(q-x)>100)?y:0},
