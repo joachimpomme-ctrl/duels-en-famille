@@ -1351,4 +1351,90 @@ bilan.titre('9. Roues libres');
   await close()}
 }
 
+// ---------- 10. Volley : les variantes (lot 31) ----------
+if(P(10)){
+bilan.titre('10. Volley : les variantes');
+{ const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':reglages()}});
+  await pg.evaluate(()=>{rafOff();window.G=GAMES.volley;
+    window.calme=()=>{for(let i=0;i<3;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}};
+    /* un point prêt à jouer : variante v, piège t, sans rappel des commandes */
+    window.prep=(v,t,fn)=>{window.VOLV=v;window.VOLT=t;window.VOLB=null;startMatch({a:'p0',b:'p1',g:'volley'},true);M.cc=null;M.to=99;M.freeze=0;M.msg='';if(fn)fn(M);calme();return M.S};
+    window.pas=(n,f)=>{for(let k=0;k<n;k++){if(f)f(k);M.G.update(M,1/60);if(M.pending)break}};
+    window.bots=n=>{for(let k=0;k<n;k++){for(let i=0;i<2;i++){const I=inp[i],o=G.bot(M,i)||{};for(const q of BT){const v=!!o[q];I.p[q]=v&&!I[q];I[q]=v}}M.G.update(M,1/60);if(M.pending)return true}return false};
+    window.parc=()=>{const b=M.S.b;b.x=700;b.y=100;b.vx=b.vy=0};
+    window.suivant=()=>{M.freeze=0;M.pending=false;M.msg='';G.reset(M);calme();return M.S}});
+
+  // le choix sur l'écran du jeu, et le hasard
+  const c=await pg.evaluate(()=>{const o={};window.VOLV=null;window.VOLT=null;
+    o.liste=G.circuits.join()==='Classique,Ballon bombe,Bonus,Terrains piégés'&&G.ckTitre==='Variante';
+    showPick('volley');const tu=document.querySelectorAll('#panelBody [data-act="CK"]');o.boutons=tu.length===5;
+    document.querySelector('#panelBody [data-act="CK"][data-v="1"]').click();o.note=/mèche/.test(document.querySelector('#panelBody').textContent);
+    document.querySelector('#panelBody [data-act="play"]').click();M.cc=null;let vs=[];for(let k=0;k<6;k++){vs.push(M.S.vr);M.freeze=0;M.pending=false;G.reset(M)}o.fixe=vs.every(v=>v===1);toSetup();
+    /* au hasard : la variante change tous les deux points, les quatre passent en huit points, jamais deux fois de suite la même */
+    showPick('volley');document.querySelector('#panelBody [data-act="play"]').click();M.cc=null;vs=[];for(let k=0;k<16;k++){vs.push(M.S.vr);M.freeze=0;M.pending=false;G.reset(M)}
+    o.paires=vs.every((v,k)=>k%2===0||v===vs[k-1]);o.quatre=new Set(vs.slice(0,8)).size===4;o.jamaisDeuxFois=vs.every((v,k)=>k<2||k%2||v!==vs[k-2]);o.seq=vs.join('');toSetup();
+    /* en tournoi : au hasard aussi */
+    startMatch({a:'p0',b:'p1',g:'volley'},false);M.cc=null;o.tournoi=M.vf===-1;toSetup();return o});
+  bilan.check('Volley : variante choisie sur l\'écran du jeu, ou au hasard tous les deux points',Object.values(c).every(v=>v===true||typeof v==='string'),JSON.stringify(c));
+
+  // ballon bombe
+  const bo=await pg.evaluate(()=>{const o={};let s=prep(1,null);o.meche=s.vr===1&&s.fu>=5&&s.fu<=9;const f0=s.fu;pas(30,parc);o.pasAuService=s.fu===f0;
+    pas(60,parc);o.brule=s.fu<f0-.85&&s.fu>f0-1.05;
+    /* ballon chez le joueur de gauche quand la mèche finit : point pour celui de droite */
+    s.b.x=300;s.b.y=200;s.b.vx=0;s.b.vy=-200;s.fu=.05;pas(10);o.boum=M.pending&&M.score.join()==='0,1'&&s.fin==='bombe'&&s.b.boom===true;
+    s=suivant();pas(40,parc);s.b.x=700;s.b.y=200;s.b.vx=0;s.b.vy=-200;s.fu=.05;pas(10);o.droite=M.pending&&M.score.join()==='1,1';
+    /* le ballon qui touche le sol avant : point normal */
+    s=suivant();pas(40,parc);s.b.x=300;s.b.y=440;s.b.vx=0;s.b.vy=600;pas(20);o.sol=M.pending&&M.score.join()==='1,2'&&s.fin==null;
+    o.autres=[0,2,3].every(v=>{const q=prep(v,v===3?0:null);pas(70,parc);return q.fu==null});return o});
+  bilan.check('Volley : ballon bombe, la mèche brûle après le service, l\'explosion donne le point à l\'autre côté',Object.values(bo).every(Boolean),JSON.stringify(bo));
+
+  // bonus : les bulles
+  const bu=await pg.evaluate(()=>{const o={};const bulle=(k,x)=>{window.VOLB={k,x}};
+    /* une bulle tombe sur le joueur de gauche qui ne bouge pas */
+    const prise=(k)=>{const s=prep(2,null);bulle(k,240);s.p[0].x=240;s.b.x=700;let n=0;while(n<60*12&&!s.lb.length){n++;M.G.update(M,1/60);s.b.x=700;s.b.y=200;s.b.vx=s.b.vy=0;s.p[1].x=720}return s};
+    let s=prise(0);o.geant=s.p[0].gt>7&&s.n.geant===1;pas(40,()=>{s.b.x=700;s.b.y=200;s.b.vx=s.b.vy=0});o.grandit=s.p[0].r>s.p[0].r0*1.3;
+    s=prise(1);o.mini=s.p[1].mt>7&&s.p[0].mt<=0;pas(40,()=>{s.b.x=700;s.b.y=200;s.b.vx=s.b.vy=0});o.rapetisse=s.p[1].r<s.p[1].r0*.75;
+    s=prise(2);o.saut=s.p[0].sj>7;{const p=s.p[0];p.y=490;p.gr=true;inp[0].p.b=inp[0].b=true;M.G.update(M,1/60);inp[0].p.b=inp[0].b=false;o.sauteHaut=p.vy<-610*1.2}
+    s=prise(3);o.fou=!!s.fou&&s.fou.i===0&&s.fou.n===3;
+    /* le ballon fou dévie une fois passé chez l'autre */
+    s.b.x=440;s.b.y=200;s.b.vx=300;s.b.vy=-100;s.b.last=0;let vx0=null;pas(30,k=>{if(k===8)vx0=s.b.vx});o.devie=!!s.fou&&s.fou.n===2&&s.n.devie===1;
+    s=prise(4);o.filet=s.fil>6;pas(70,()=>{s.b.x=700;s.b.y=200;s.b.vx=s.b.vy=0});o.filetMonte=s.nh>124+60;
+    /* le ballon prend une bulle pour celui qui l'a frappé en dernier */
+    s=prep(2,null);bulle(0,700);s.b.last=1;let n=0;while(n<60*10&&!s.n.bul){n++;M.G.update(M,1/60);const q=s.bu[0];if(q){s.b.x=q.cx;s.b.y=q.y+20;s.b.vx=0;s.b.vy=-10}s.p[0].x=100;s.p[1].x=900}o.parLeBallon=s.n.bul===1&&s.p[1].gt>0;
+    /* les effets durent d'un point à l'autre, et s'arrêtent quand on change de variante */
+    s=prise(0);point(1);const g=s.p[0].gt;s=suivant();o.garde=s.p[0].gt>0&&Math.abs(s.p[0].gt-g)<.05&&s.p[0].r>s.p[0].r0*1.3;
+    window.VOLV=0;s=suivant();o.efface=s.p[0].gt<=0&&s.p[0].r===s.p[0].r0;window.VOLB=null;
+    /* au plus deux bulles à la fois, une de chaque côté à tour de rôle */
+    s=prep(2,null);const cote=[];pas(60*14,()=>{s.b.x=480;s.b.y=60;s.b.vx=s.b.vy=0;s.p[0].x=40;s.p[1].x=920;for(const q of s.bu)if(!q.vu){q.vu=1;cote.push(q.x<480?0:1)}});
+    o.alterne=cote.length>=3&&cote.every((c,k)=>k===0||c!==cote[k-1]);o.deux=s.bu.length<=2;return o});
+  bilan.check('Volley : bonus, les bulles (géant, tout petit, super saut, ballon fou, filet géant), prises par le joueur ou par le ballon',Object.values(bu).every(Boolean),JSON.stringify(bu));
+
+  // terrains piégés
+  const tp=await pg.evaluate(()=>{const o={};
+    let s=prep(3,0),lo=1e9,hi=0;pas(60*6,()=>{s.b.x=700;s.b.y=100;s.b.vx=s.b.vy=0;lo=Math.min(lo,s.nh);hi=Math.max(hi,s.nh)});o.filetBouge=lo<75&&hi>175;
+    /* trampolines : le ballon y rebondit au lieu de donner le point, un joueur y est renvoyé en l'air */
+    window.VOLD=150;s=prep(3,1);o.deux=s.tp&&s.tp.length===2&&s.tp[0].x===330&&s.tp[1].x===630;pas(40,parc);s.b.x=330;s.b.y=380;s.b.vx=0;s.b.vy=300;s.p[0].x=100;pas(30);o.rebond=!M.pending&&s.n.tramp===1&&s.b.vy<0;
+    s.p[1].x=630;s.p[1].y=490;s.p[1].gr=true;pas(2);o.joueur=s.n.trampP>=1&&s.p[1].vy<-700;
+    /* les trampolines ne sont jamais sous un joueur au service */
+    let ok=true;window.VOLD=null;for(let k=0;k<40;k++){const q=prep(3,1);for(const t of q.tp)if(Math.abs(t.x-240)<75||Math.abs(t.x-720)<75)ok=false}o.horsService=ok;
+    /* glace : lâcher la croix ne suffit pas à s'arrêter */
+    s=prep(3,2);const p=s.p[0];p.x=60;pas(60,()=>{inp[0].right=true;s.b.x=700;s.b.y=100});inp[0].right=false;const x0=p.x,v0=p.vx;pas(30,()=>{s.b.x=700;s.b.y=100});o.glisse=v0>300&&p.x-x0>60;
+    const q=prep(0,null),r=q.p[0];r.x=60;pas(40,()=>{inp[0].right=true;q.b.x=700;q.b.y=100});inp[0].right=false;const y0=r.x;pas(30,()=>{q.b.x=700;q.b.y=100});o.classiqueFreine=r.x-y0<20;
+    /* un piège par point, jamais le même deux fois de suite */
+    window.VOLT=null;s=prep(3,null);const tr=[s.tr];for(let k=0;k<12;k++)tr.push(suivant().tr);o.pieges=new Set(tr).size===3&&tr.every((t,k)=>k===0||t!==tr[k-1]);o.seq=tr.join('');return o});
+  bilan.check('Volley : terrains piégés (filet qui bouge, trampolines, glace), un piège différent à chaque point',Object.values(tp).every(v=>v===true||typeof v==='string'),JSON.stringify(tp));
+
+  // ordi contre ordi dans chaque variante et chaque piège : les points se terminent, rien d'impossible
+  const bt=await pg.evaluate(()=>{const o={};window.VOLD=null;for(const [v,t] of[[0,null],[1,null],[2,null],[3,0],[3,1],[3,2]])for(const lv of[0,2]){cfg.cpu=lv;let s=prep(v,t),fin=0,nan=0;
+      for(let k=0;k<4;k++){if(bots(60*60))fin++;for(const p of s.p)if(!isFinite(p.x+p.y+p.vx+p.vy+p.r))nan++;if(!isFinite(s.b.x+s.b.y))nan++;s=suivant()}
+      o[v+'-'+t+'-'+lv]=fin>=3&&nan===0?1:fin+'/'+nan}
+    window.VOLV=window.VOLT=null;return o});
+  bilan.check('Volley : ordi contre ordi dans chaque variante, les points se terminent',Object.values(bt).every(v=>v===1),JSON.stringify(bt));
+
+  // dessin de chaque variante
+  const de=await pg.evaluate(()=>{let ok=0;for(const [v,t] of[[1,null],[2,null],[3,0],[3,1],[3,2]]){const s=prep(v,t);bots(90);if(v===2)s.bu.push({x:300,cx:300,y:300,t:0,ph:0,k:3});render();ok++}window.VOLV=window.VOLT=null;return ok});
+  bilan.check('Volley : chaque variante se dessine',de===5&&errs.length===0&&(await journal(pg)).length===0,(errs[0]||'')+JSON.stringify((await journal(pg))[0]));
+  await close()}
+}
+
 await b.close();bilan.fin();

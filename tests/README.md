@@ -47,6 +47,8 @@ Lot 29, partie 9 : six mondes sains, le choix du monde (sept boutons, monde gard
 
 Lot 30, partie 9 : les objets (garder, tirer au bouton 2 au sol, missile, flaque, fausse caisse, les sauter, l'airbag qui pare, rien en l'air, rien sans cible, tirage selon la place), le looping, le canon sur la piste et sur la lune, la tyrolienne, les obstacles, un de chaque dans les six mondes, et les ordis qui passent tout et tirent des objets.
 
+Lot 31, partie 10 : le choix de la variante du Volley (gardée pour tout le match, ou au hasard tous les deux points, au hasard en tournoi), le ballon bombe (mèche qui brûle après le service, point pour l'autre côté), les cinq bulles et leurs effets (prises par le joueur ou par le ballon, gardées d'un point à l'autre), les trois pièges (filet qui bouge, trampolines, glace), les ordis dans chaque variante. `VOLV`, `VOLT`, `VOLB` et `VOLD` fixent la variante, le piège, la bulle et la place des trampolines.
+
 ## Vignettes de l'accueil
 
 `node vignettes.mjs <jeu> [secondes]` fait tourner un jeu tout seul et en tire l'image 640 × 360 de sa vignette. La ligne affichée se colle dans la table `VIG` du bloc « lot 23 » de `index.html`. Un jeu sans vignette s'affiche quand même, avec son initiale. La vignette de Roues libres est une image composée à la main (un vélo en plein saut, cadré serré), pas une capture de ce script : à cette taille, deux bandeaux entiers sont illisibles.

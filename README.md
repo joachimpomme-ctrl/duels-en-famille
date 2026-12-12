@@ -37,6 +37,17 @@ Lot 30, demande du 11 décembre (« les caisses qui gênent et de nouveaux élé
 - Objets à garder, sortis des caisses, lancés au bouton 2 sur le sol : missile vers le coureur de devant, flaque d'huile et fausse caisse (point d'interrogation à l'envers) laissées derrière soi. On saute par-dessus les pièges. L'airbag pare tout. En tête, pas de missile ni d'éclair ; dernier, pas de flaque ni de fausse caisse ; un objet en main, pas d'autre. Réglages : `OBJ`.
 - Nouvelles lettres de `PISTES` : L looping (`BOUCLE`), K canon (`CANON`), Z tyrolienne (`TYRO`), O deux obstacles à sauter, dessinés selon le monde (cône, tronc, château de sable, bonhomme de neige, rochers). Chaque monde a un looping, un canon, une tyrolienne et quatre obstacles.
 
+## Volley, Sumo, Artillerie : variantes (lots 31 à 33)
+
+Demande du 12 décembre : des variantes du Volley et du Sumo, et deux ou trois chars par joueur à l'Artillerie. Les variantes se choisissent sur l'écran du jeu, par le même mécanisme que les mondes de Roues libres (`circuits`, `ckTitre`, `ckHasard`, `ckFixe`, vignettes `volley#0` à `volley#3` et `sumo#0` à `sumo#2`). En tournoi, la variante est tirée au hasard.
+
+Lot 31, Volley (réglages au début du module, après `VP`) :
+
+- Ballon bombe : une mèche brûle à partir du service (`BOMBE`, de 5 à 9 s). Quand le ballon explose, celui de son côté perd le point. Le ballon devient sombre, la mèche raccourcit, les trois dernières secondes s'affichent et le ballon clignote en rouge.
+- Bonus : des bulles tombent du ciel, une de chaque côté à tour de rôle, deux au plus (`BUL`, `BK`). Un joueur les prend en les touchant ; le ballon les prend pour celui qui l'a frappé en dernier. Géant, tout petit (pour l'autre), super saut, ballon fou (il dévie une fois passé chez l'autre, trois fois), filet géant. Les effets durent 8 s, d'un point à l'autre.
+- Terrains piégés : un piège par point, jamais le même deux fois de suite. Le filet qui monte et descend (`FIL`), deux trampolines qui renvoient le ballon et font sauter les joueurs très haut (`TRP`, jamais sous un joueur au service), le sol glacé (`GLACE`).
+- Au hasard : la variante change avec le terrain, tous les deux points.
+
 ## Robustesse
 
 - Une erreur dans un mini-jeu arrête le match et rend la main au joueur, au lieu de figer le jeu. Elle est notée dans le journal des erreurs, accessible en bas de l'accueil.
