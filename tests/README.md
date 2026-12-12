@@ -57,6 +57,8 @@ Lot 34, partie 13 : Tours de garde. Les cinq cartes (emplacements hors du chemin
 
 Lot 35, partie 13 : les deux mondes (cartes, mare, boss à la toute fin, habillage complet), le jardin ouvert d'emblée, le nom des tours du jardin, la chenille qui devient papillon (pas si elle passe), la sauterelle qui bondit, la reine qui pond, le goûter mangé ou sauvé, les étoiles du jardin, le dessin des cinq niveaux du jardin avec chaque insecte.
 
+Lots 36 et 37, partie 13 : les quatre mondes (cartes, criques, boss à la toute fin), l'espace et l'île ouverts d'emblée, leurs tours (laser, arbalète), la gelée qui se coupe en deux, le bouclier (prend les coups, se perce, revient après 2 s de calme), le vaisseau mère qui lâche des aliens, le fantôme (flèches à 40 %, anguille entière), le pistolet du capitaine, la base envahie, le trésor volé ou sauvé, le dessin des vingt niveaux avec chaque monstre.
+
 ## Vignettes de l'accueil
 
 `node vignettes.mjs <jeu> [secondes]` fait tourner un jeu tout seul et en tire l'image 640 × 360 de sa vignette. La ligne affichée se colle dans la table `VIG` du bloc « lot 23 » de `index.html`. Un jeu sans vignette s'affiche quand même, avec son initiale. La vignette de Roues libres est une image composée à la main (un vélo en plein saut, cadré serré), pas une capture de ce script : à cette taille, deux bandeaux entiers sont illisibles.

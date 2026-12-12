@@ -86,6 +86,15 @@ Deuxième monde de Tours de garde. Les insectes en veulent au goûter (une nappe
 - Les insectes, vus de dessus : fourmi, chenille (devient un papillon quand on l'arrête), papillon et guêpe (volent), sauterelle (bondit en avant, `SAUT`), scarabée (carapace), escargot (lent, très solide, 2 vies), reine des fourmis (dernière vague du niveau 5, pond trois fourmis toutes les 4 s, `PONTE`).
 - Les cinq niveaux : le potager, la mare (le chemin en fait le tour), les hautes herbes (deux chemins), le compost (long chemin), la reine des fourmis (deux chemins). Solidité réglée sur des parties jouées par l'ordi : `hp` 1,7 pour la mare, 2 pour le compost.
 
+### La base spatiale et l'île aux pirates (lots 36 et 37)
+
+Troisième et quatrième mondes, ouverts d'emblée comme les autres. Chaque monde a son style (`STY` : emplacements, socles, éclair, gerbes) et son habillage (`TH` : noms des tours, base, mots de la fin, couvre-chef et arme du héros, musique).
+
+- La base spatiale : sol martien, cratères, cristaux, passerelle de métal, portails verts, la base (dôme et fusée). Tours : laser, plasma, cryo, Tesla. Le héros porte un casque de verre et tape avec une clé à molette. Aliens : petit alien, gelée (se coupe en deux petites, `mn`), soucoupe (vole), zappeur (saute plus loin en disparaissant, `tele`), robot (blindé), alien à bouclier (le bouclier prend les coups d'abord et revient 2 s après le dernier coup, `BOUC`), vaisseau mère (boss volant, lâche deux petits aliens toutes les 5 s). Niveaux : le cratère, la station (base au centre, deux chemins), les cristaux, les boucliers (deux chemins), le vaisseau mère.
+- L'île aux pirates : sable, criques (`mer`), ponton de planches, barques, palmiers, coquillages, le trésor et son drapeau. Tours : arbalète, catapulte (noix de coco), filet, anguille. Le héros porte un tricorne et un sabre. Pirates : moussaillon, crabe (très rapide), perroquet (vole), corsaire (solide), pirate fantôme (flèches et noix de coco le traversent presque, `ar` 0,6 ; le filet et l'anguille non), gros pirate (3 vies), le capitaine (boss : son pistolet assomme la tour la plus proche 3 s toutes les 5 s). Niveaux : la plage, la jungle, la grotte, le ponton, le capitaine.
+- Le moteur généralise la mue (`mue`, `mn`), la ponte (`ponte`, `pn`, `pt`) et le coup sur les tours (`feu` : le texte affiché ; `tir` : un boulet et de la fumée au lieu des flammes).
+- Réglage sur des parties jouées par l'ordi : `hp` 1,25 pour le vaisseau mère, 1,6 pour la jungle, 1,4 pour le ponton, 1,1 pour le capitaine. Les niveaux de l'île sont un peu plus faciles que ceux de l'espace.
+
 ## Robustesse
 
 - Une erreur dans un mini-jeu arrête le match et rend la main au joueur, au lieu de figer le jeu. Elle est notée dans le journal des erreurs, accessible en bas de l'accueil.
