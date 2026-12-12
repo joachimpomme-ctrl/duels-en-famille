@@ -55,6 +55,8 @@ Lot 33, partie 12 : l'option « Chars par joueur » (trois boutons, choix retenu
 
 Lot 34, partie 13 : Tours de garde. Les cinq cartes (emplacements hors du chemin, dans l'écran, assez espacés ; chemins qui finissent au château ; vagues valides ; le dragon seulement à la dernière vague du niveau 5), la vignette et l'absence du tournoi, l'écran de choix (à un, deux, trois, avec l'ordi, niveaux fermés), construire, améliorer, vendre, l'or commun, pas assez d'or, chaque tour (canon au sol, glace, éclair en chaîne, archers sur les volants), le héros (coup, morsure, à terre, retour, sacs d'or), l'appel de vague (maintenu, pas un simple appui), le feu du dragon, la défaite, les étoiles gardées et le niveau suivant, les monstres plus solides à plusieurs, l'ordi coéquipier, un niveau joué en entier par l'ordi, le dessin de chaque niveau, les sauvegardes abîmées.
 
+Lot 35, partie 13 : les deux mondes (cartes, mare, boss à la toute fin, habillage complet), le jardin ouvert d'emblée, le nom des tours du jardin, la chenille qui devient papillon (pas si elle passe), la sauterelle qui bondit, la reine qui pond, le goûter mangé ou sauvé, les étoiles du jardin, le dessin des cinq niveaux du jardin avec chaque insecte.
+
 ## Vignettes de l'accueil
 
 `node vignettes.mjs <jeu> [secondes]` fait tourner un jeu tout seul et en tire l'image 640 × 360 de sa vignette. La ligne affichée se colle dans la table `VIG` du bloc « lot 23 » de `index.html`. Un jeu sans vignette s'affiche quand même, avec son initiale. La vignette de Roues libres est une image composée à la main (un vélo en plein saut, cadré serré), pas une capture de ce script : à cette taille, deux bandeaux entiers sont illisibles.

@@ -78,6 +78,14 @@ Demande du 12 décembre : un jeu de défense de tours. Choix faits avec Joachim 
 - L'ordi coéquipier construit sur les emplacements qui couvrent le plus de chemin, améliore, se bat devant le château et ramasse l'or.
 - Hors du tournoi, comme la cuisine en équipe.
 
+### Le jardin (lot 35)
+
+Deuxième monde de Tours de garde. Les insectes en veulent au goûter (une nappe à carreaux, un panier, un gâteau). Ouvert d'emblée, comme le château : chaque monde a sa propre suite de cinq niveaux.
+
+- Habillage par monde (`TH`) : le nom des tours (cactus, citrouille, arrosoir, lucioles ; mêmes effets que les archers, le canon, la glace et l'éclair), ce qu'on défend, les mots de la fin, l'arme du héros (une tapette à mouches), la musique (`MUS`). Le dessin suit (`decorJardin`, `gouter`, `plante`, `insecte`).
+- Les insectes, vus de dessus : fourmi, chenille (devient un papillon quand on l'arrête), papillon et guêpe (volent), sauterelle (bondit en avant, `SAUT`), scarabée (carapace), escargot (lent, très solide, 2 vies), reine des fourmis (dernière vague du niveau 5, pond trois fourmis toutes les 4 s, `PONTE`).
+- Les cinq niveaux : le potager, la mare (le chemin en fait le tour), les hautes herbes (deux chemins), le compost (long chemin), la reine des fourmis (deux chemins). Solidité réglée sur des parties jouées par l'ordi : `hp` 1,7 pour la mare, 2 pour le compost.
+
 ## Robustesse
 
 - Une erreur dans un mini-jeu arrête le match et rend la main au joueur, au lieu de figer le jeu. Elle est notée dans le journal des erreurs, accessible en bas de l'accueil.

@@ -1601,23 +1601,25 @@ bilan.titre('13. Tours de garde');
     /* un appui bref : enfoncé une image, relâché trois */
     window.appui=(i,q)=>{if(M&&M.cc&&!M.cc.done)go();inp[i][q]=true;inp[i].p[q]=true;PDT=1/60;CLK+=PDT;step(1/60);inp[i][q]=false;adv(3)};
     window.tient=(i,qs,n)=>{for(let k=0;k<n;k++){for(const q of qs){inp[i].p[q]=!inp[i][q];inp[i][q]=true}PDT=1/60;CLK+=PDT;step(1/60)}for(const q of qs){inp[i][q]=false;inp[i].p[q]=false}};
-    window.prep=(k,b,c)=>{G.TDC.m=0;G.TDC.k=k;startMatch({a:'p0',b:b===undefined?'p1':b,c:c||null,g:'td'},true);calme();const s=go();s.cd=999;for(const h of s.h){h.x=40+h.i*30;h.y=500}return s};
+    window.prep=(k,b,c,m)=>{G.TDC.m=m||0;G.TDC.k=k;startMatch({a:'p0',b:b===undefined?'p1':b,c:c||null,g:'td'},true);calme();const s=go();s.cd=999;for(const h of s.h){h.x=40+h.i*30;h.y=500}return s};
     /* un monstre posé à une distance donnée du départ ; immobile si fixe */
-    window.monstre=(k,d,fixe,p)=>{const s=M.S,T=G.EN[k],e={k,T,p:p||0,d,hp:T.hp,hm:T.hp,sl:fixe?1e9:0,sf:fixe?1:0,off:0,x:0,y:0,a:0,fl:0,an:0,bt:3,mort:false};s.e.push(e);return e};
+    window.monstre=(k,d,fixe,p)=>{const s=M.S,T=G.EN[k],e={k,T,p:p||0,d,hp:T.hp,hm:T.hp,sl:fixe?1e9:0,sf:fixe?1:0,off:0,x:0,y:0,a:0,fl:0,an:0,bt:3,mort:false,hop:T.saut?.5:0,jt:0};s.e.push(e);return e};
     window.pres=(j,p)=>{const s=M.S,c=s.C[p||0],P=s.pads[j];let bd=1e9,bd0=0;for(let d=0;d<c.len;d+=4){const q=G.pos(c,d),r=Math.hypot(q.x-P.x,q.y-P.y);if(r<bd){bd=r;bd0=d}}return bd0}});
 
   // a. les cinq niveaux du château : emplacements hors du chemin et dans l'écran, chemins qui finissent au château, vagues valides
-  const st=await pg.evaluate(()=>{const o={},Mo=G.MONDES[0],bad=[];o.jeu=!!G&&!!G.coop&&G.name==='Tours de garde'&&!G.team;o.cinq=Mo.niv.length===5;
+  const st=await pg.evaluate(()=>{const o={},bad=[];o.jeu=!!G&&!!G.coop&&G.name==='Tours de garde'&&!G.team;o.cinq=G.MONDES.length===2&&G.MONDES.every(Mo=>Mo.niv.length===5);
     const dS=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/l));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)};
-    Mo.niv.forEach((L,k)=>{const dR=(x,y)=>{let m=1e9;for(const c of L.ch)for(let j=1;j<c.length;j++)m=Math.min(m,dS(x,y,c[j-1],c[j]));return m};
+    G.MONDES.forEach((Mo,m)=>Mo.niv.forEach((L,k0)=>{const k=m+'-'+k0,dR=(x,y)=>{let m=1e9;for(const c of L.ch)for(let j=1;j<c.length;j++)m=Math.min(m,dS(x,y,c[j-1],c[j]));return m};
       L.pads.forEach((p,i)=>{if(dR(p[0],p[1])<46||p[0]<30||p[0]>930||p[1]<75||p[1]>515||Math.hypot(p[0]-L.cas[0],p[1]-L.cas[1])<85)bad.push(k+':'+i);L.pads.slice(0,i).forEach(q=>{if(Math.hypot(p[0]-q[0],p[1]-q[1])<72)bad.push(k+':'+i+'~')})});
       for(const c of L.ch){const e=c[c.length-1];if(Math.hypot(e[0]-L.cas[0],e[1]-L.cas[1])>60)bad.push(k+':fin')}
-      for(const V of L.v)for(const g of V)if(!G.EN[g[0]]||!(g[1]>=1)||(g[4]||0)>=L.ch.length)bad.push(k+':vague')});
+      for(const V of L.v)for(const g of V)if(!G.EN[g[0]]||!(g[1]>=1)||(g[4]||0)>=L.ch.length)bad.push(k+':vague');
+      if(L.mare){const q=L.mare;L.pads.forEach((p,i)=>{if(((p[0]-q[0])/(q[2]+24))**2+((p[1]-q[1])/(q[3]+24))**2<1)bad.push(k+':'+i+':mare')})}}));
     o.cartes=bad.length===0;o.bad=bad.join(' ');
-    o.dragon=Mo.niv.every((L,k)=>L.v.every((V,j)=>V.some(g=>g[0]==='dra')===(k===4&&j===L.v.length-1)));
+    o.dragon=G.MONDES.every(Mo=>Mo.niv.every((L,k)=>L.v.every((V,j)=>V.some(g=>G.EN[g[0]].boss)===(k===4&&j===L.v.length-1))));
+    o.habits=G.MONDES.every(Mo=>!!G.TH[Mo.th]&&['arc','can','gla','ecl'].every(t=>G.TH[Mo.th].tours[t]));
     o.tournoi=![...document.querySelectorAll('#games button')].some(e=>/Tours de garde/.test(e.textContent));
     const t=document.querySelector('#grille [data-g=td]');o.tuile=!!t&&!!t.querySelector('img')&&/1 à 3/.test(t.textContent);return o});
-  bilan.check('Tours de garde : cinq niveaux bien dessinés, le dragon à la toute fin, une vignette à l\'accueil, hors du tournoi',Object.values(st).every(v=>v===true||v===''),JSON.stringify(st));
+  bilan.check('Tours de garde : deux mondes de cinq niveaux bien dessinés, le dragon et la reine à la toute fin, une vignette à l\'accueil, hors du tournoi',Object.values(st).every(v=>v===true||v===''),JSON.stringify(st));
 
   // b. l'écran de choix : joueurs, monde, niveau ; seul le premier niveau est ouvert au début
   const ch=await pg.evaluate(()=>{const o={},tx=()=>document.querySelector('#panelBody').textContent,cl=(a,v)=>{const e=document.querySelector('#panelBody [data-act="'+a+'"]'+(v!=null?'[data-v="'+v+'"]':''));if(e)e.click();return!!e};
@@ -1694,9 +1696,24 @@ bilan.titre('13. Tours de garde');
     const r={win:!!(s.fin&&s.fin.win),vies:s.vies,min:+(s.t/60).toFixed(1),tours:s.n.construit};calme();toSetup();G.TDC.b='p1';return r});
   bilan.check('Tours de garde : l\'ordi seul gagne le premier niveau',bo.win&&bo.vies>=15,JSON.stringify(bo));
 
+  // m. le jardin : ouvert d'emblée, ses tours, la chenille qui devient papillon, la sauterelle qui bondit, la reine qui pond, la fin
+  const ja=await pg.evaluate(()=>{const o={},tx=()=>document.querySelector('#panelBody').textContent,cl=(a,v)=>{const e=document.querySelector('#panelBody [data-act="'+a+'"]'+(v!=null?'[data-v="'+v+'"]':''));if(e)e.click();return!!e};
+    showPick('td');o.monde=cl('dMonde','1')&&G.TDC.m===1&&G.TDC.k===0&&/Le potager/.test(tx())&&!!document.querySelector('#panelBody [data-act="dMonde"][data-v="1"] img');
+    o.bientot=/La base spatiale/.test(tx())&&!/Le jardin : bientôt/.test(tx());
+    cl('dplay');o.lance=phase==='play'&&M.S.L.t==='Le potager'&&M.S.th===G.TH.jardin;go();
+    let s=M.S;s.cd=999;const h=s.h[0],p=s.pads[0];h.x=p.x;h.y=p.y;adv(1);appui(0,'b');appui(0,'up');o.cactus=!!p.t&&p.t.k==='arc'&&s.lb.some(l=>l.t==='Cactus');toSetup();
+    s=prep(0,'p1',null,1);const c=monstre('che',300,1);G.blesse(s,c,1e4,0);const pa=s.e.find(e=>e.k==='pap');o.mue=!!pa&&!pa.mort&&Math.abs(pa.d-300)<1&&s.n.mues===1;G.blesse(s,pa,1e4,0);o.papillon=s.e.filter(e=>e.k==='pap').length===1&&s.n.mues===1;
+    s.e.length=0;const c2=monstre('che',s.C[0].len-2,0);adv(20);o.fuite=!s.e.some(e=>e.k==='pap')&&s.n.fuites===1;
+    const sa=monstre('sau',100,0);adv(60);o.saut=s.n.sauts>=1&&sa.d>100+G.EN.sau.v+60;s.e.length=0;
+    const q=monstre('rei',400,1);q.bt=.05;adv(5);const f=s.e.filter(e=>e.k==='fou');o.ponte=f.length===G.PONTE.n&&s.n.ponte===1&&f.every(e=>e.d<400);toSetup();
+    s=prep(0,'p1',null,1);s.vies=1;monstre('fou',s.C[0].len-2,0);adv(10);o.perdu=M.done&&M.msg===G.TH.jardin.perdu;let n=0;while(phase==='play'&&n++<400)adv(1);
+    o.fin=/ont mangé le goûter/.test(tx())&&/insectes arrêtés/.test(tx());toSetup();
+    s=prep(0,'p1',null,1);s.wi=s.L.v.length-1;s.cd=-1;s.q=[];s.e=[];n=0;adv(2);while(phase==='play'&&n++<400)adv(1);o.gagne=G.eto(1,0)===3&&JSON.parse(localStorage.getItem('duels_td')).e['1-0']===3&&G.nOuvert(1,1)&&M.msg===G.TH.jardin.gagne;toSetup();return o});
+  bilan.check('Tours de garde, le jardin : ouvert d\'emblée, ses tours, la chenille devient papillon, la sauterelle bondit, la reine pond, le goûter mangé ou sauvé',Object.values(ja).every(Boolean),JSON.stringify(ja));
+
   // l. tout se dessine : chaque niveau, menus ouverts, héros à terre, feu, tirs
-  const de=await pg.evaluate(()=>{try{for(let k=0;k<5;k++){const s=prep(k,'p1','p2');s.cd=.01;s.or=2000;adv(240);const P=s.pads;['arc','can','gla','ecl'].forEach((t,j)=>{P[j].t={k:t,lv:j%3,x:P[j].x,y:P[j].y,cd:0,a:0,inv:90,feu:j===1?2:0,tir:0,neuf:.2}});
-      s.h[0].x=P[5].x;s.h[0].y=P[5].y;s.h[1].x=P[0].x;s.h[1].y=P[0].y;adv(1);appui(0,'b');appui(1,'b');s.h[2].ko=3;monstre('dra',300,1);monstre('cha',350,1);adv(30);render();
+  const de=await pg.evaluate(()=>{try{for(const m of[0,1])for(let k=0;k<5;k++){const s=prep(k,'p1','p2',m);s.cd=.01;s.or=2000;adv(240);const P=s.pads;['arc','can','gla','ecl'].forEach((t,j)=>{P[j].t={k:t,lv:j%3,x:P[j].x,y:P[j].y,cd:0,a:0,inv:90,feu:j===1?2:0,tir:0,neuf:.2}});
+      s.h[0].x=P[5].x;s.h[0].y=P[5].y;s.h[1].x=P[0].x;s.h[1].y=P[0].y;adv(1);appui(0,'b');appui(1,'b');s.h[2].ko=3;if(m)for(const [q,d] of[['rei',300],['gue',350],['pap',380],['che',420],['sca',460],['esc',500],['fou',540]])monstre(q,d,1);else{monstre('dra',300,1);monstre('cha',350,1)}const sa=monstre('sau',580,0);adv(30);sa.jt=.2;render();
       s.h[0].menu=null;s.h[1].menu=null;s.ban={t:1,txt:'test',c:'#fff'};render();toSetup()}return true}catch(e){return String(e)}});
   bilan.check('Tours de garde : tout se dessine, aucune erreur',de===true&&errs.length===0&&(await journal(pg)).length===0,String(de)+(errs[0]||'')+JSON.stringify((await journal(pg))[0]));
   await close()}
