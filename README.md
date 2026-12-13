@@ -107,6 +107,18 @@ Demande du 13 décembre : pouvoir changer les touches, sachant qu'on n'est jamai
 - La file de l'accueil ne montre le clavier que pour un joueur ; un joueur sans manette ni clavier est signalé par « ! ».
 - Les anciennes touches des joueurs 2 et 3 (flèches pour l'un, U H J K pour l'autre) disparaissent.
 
+## Le téléphone (lot 39)
+
+Retour du 13 décembre sur Pixel avec Chrome : l'affichage se décale entre plein écran et fenêtre, surtout quand on quitte le navigateur et qu'on revient.
+
+- Le jeu et les commandes tactiles suivent la hauteur réellement visible (`dvh`). Avant, `100vh` comptait l'écran sans la barre d'adresse : en paysage hors plein écran, le haut et le bas du jeu sortaient de l'écran, bouton pause compris.
+- Quand on quitte l'appli (ou l'onglet, sur ordinateur), le match se met en pause et les touches sont relâchées. Au retour, l'écran se recale plusieurs fois de suite, le temps que le navigateur donne sa vraie taille.
+- Au téléphone, perdre le plein écran en plein match (geste retour, appel) met aussi en pause. « Reprendre » remet le plein écran et l'horizontale, sauf si l'on en est sorti exprès par le bouton « Quitter le plein écran ».
+- En match, hors plein écran ou téléphone à la verticale, un bouton « Jouer en plein écran » apparaît (sous le jeu à la verticale, en coin en haut à droite à l'horizontale).
+- La pause se recale aussi quand la fenêtre change de taille, pas seulement à l'ouverture.
+- Le bouton B passe au-dessus du bouton A, près du bord : il cache moins le jeu à l'horizontale.
+- Tirer l'écran vers le bas ne recharge plus la page.
+
 ## Robustesse
 
 - Une erreur dans un mini-jeu arrête le match et rend la main au joueur, au lieu de figer le jeu. Elle est notée dans le journal des erreurs, accessible en bas de l'accueil.

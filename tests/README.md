@@ -61,6 +61,8 @@ Lots 36 et 37, partie 13 : les quatre mondes (cartes, criques, boss à la toute 
 
 Lot 38, partie 14 : le clavier. Touches d'origine, la place pilotée (sans manette, toutes manettes, place fixe, à trois, contre l'ordi, commandes tactiles), le réglage au vrai clavier (changer, déplacer, Échap, touche réservée, case vidée, place choisie), l'effet en jeu, la relecture de l'enregistrement, le retour à l'origine, la file de l'accueil, trois réglages abîmés. La partie 3 (à trois) vérifie maintenant le clavier donné au troisième joueur.
 
+Lot 39, partie 15 : le téléphone (Pixel 7 émulé). Hauteur visible (`dvh`) pour le jeu et les commandes, le match en plein écran, jeu et commandes dans l'écran en portrait, en paysage et avec la barre d'adresse, le bouton « Jouer en plein écran », la sortie de l'appli (pause, touches relâchées, écran recalé au retour, Reprendre remet le plein écran), le plein écran perdu en match, la sortie exprès respectée. Sur ordinateur : onglet caché = pause, pause recalée avec la fenêtre. L'émulateur ne reproduit pas la barre d'adresse qui se cache : la vérification `dvh` couvre ce point. `open()` accepte maintenant `appareil` (réglages Playwright d'un téléphone).
+
 ## Vignettes de l'accueil
 
 `node vignettes.mjs <jeu> [secondes]` fait tourner un jeu tout seul et en tire l'image 640 × 360 de sa vignette. La ligne affichée se colle dans la table `VIG` du bloc « lot 23 » de `index.html`. Un jeu sans vignette s'affiche quand même, avec son initiale. La vignette de Roues libres est une image composée à la main (un vélo en plein saut, cadré serré), pas une capture de ce script : à cette taille, deux bandeaux entiers sont illisibles.

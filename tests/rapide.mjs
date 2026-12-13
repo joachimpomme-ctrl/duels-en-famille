@@ -1790,4 +1790,60 @@ bilan.titre('14. Le clavier');
 }
 }
 
+// ---------- 15. le téléphone (lot 39) ----------
+if(P(15)){
+bilan.titre('15. Le téléphone');
+const PW=await import(process.env.PLAYWRIGHT_PATH||'playwright'),PIX=PW.devices['Pixel 7'];
+const SOLO=JSON.stringify({cfg:{players:[{id:'p0',n:'Paul',on:true,lvl:0},{id:'p1',n:'Claire',on:false,lvl:0}],games:{},mode:'rapide',cpuOn:true,cpu:1,mute:true,v:2}});
+const compte=()=>{window.FSN=0;const r=Element.prototype.requestFullscreen;if(r)Element.prototype.requestFullscreen=function(o){FSN++;return r.call(this,o)}};
+const cache=(pg,h)=>pg.evaluate(h=>{if(h){Object.defineProperty(document,'visibilityState',{get:()=>'hidden',configurable:true});Object.defineProperty(document,'hidden',{get:()=>true,configurable:true})}else{delete document.visibilityState;delete document.hidden}document.dispatchEvent(new Event('visibilitychange'))},h);
+{ const {pg,errs,close}=await open(b,{appareil:{...PIX,viewport:{width:915,height:412}},store:{'duels-famille-v2':SOLO},init:compte});
+  // a. le jeu et les commandes suivent la hauteur réellement visible, et tiennent dans l'écran dans tous les cas
+  const css=await pg.evaluate(()=>{let c='',t='';for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}for(const r of rs){if(r.selectorText==='canvas')c+=r.style.height+r.style.width;if(r.selectorText==='#tpad')t+=r.style.height}}return{c,t,touch:TOUCH&&touchMode()}});
+  bilan.check('Téléphone : le jeu et les commandes suivent la hauteur visible (dvh), commandes tactiles actives',/dvh/.test(css.c)&&/dvh/.test(css.t)&&css.touch,JSON.stringify(css));
+  await pg.evaluate(()=>showPick('sumo'));await pg.waitForTimeout(200);await pg.click('#panelBody [data-act="play"]');
+  const pret=await attendJeu(pg),fs0=await pg.evaluate(()=>!!document.fullscreenElement&&FSN===1);
+  const tailles={port:[412,915],portB:[412,859],pays:[915,412],paysB:[915,356]},dedans={};
+  for(const k in tailles){await pg.setViewportSize({width:tailles[k][0],height:tailles[k][1]});await pg.waitForTimeout(150);
+    dedans[k]=await pg.evaluate(()=>{const W=innerWidth,H=innerHeight,ok=e=>{const r=e.getBoundingClientRect();return r.left>=-1&&r.top>=-1&&r.right<=W+1&&r.bottom<=H+1&&r.width>0};return ok(document.querySelector('canvas'))&&['tpad','tA','tB'].every(i=>ok(document.getElementById(i)))})}
+  bilan.check('Téléphone : le match passe en plein écran, le jeu et les commandes restent dans l\'écran (portrait, paysage, barre d\'adresse)',pret&&fs0&&Object.values(dedans).every(Boolean),JSON.stringify({pret,fs0,dedans}));
+  // b. le bouton « Jouer en plein écran » : absent en paysage plein écran, présent à la verticale
+  const vu=()=>pg.evaluate(()=>getComputedStyle(document.getElementById('tfs')).display!=='none');
+  await pg.setViewportSize({width:915,height:412});await pg.waitForTimeout(150);const bt={pays:!(await vu())};
+  await pg.setViewportSize({width:412,height:859});await pg.waitForTimeout(150);bt.port=await vu();
+  bilan.check('Téléphone : bouton plein écran caché en paysage plein écran, montré à la verticale',bt.pays&&bt.port,JSON.stringify(bt));
+  // c. on quitte l'appli : pause, touches relâchées ; au retour l'écran se recale ; Reprendre remet le plein écran
+  await pg.evaluate(()=>{keys.TchA=true});await cache(pg,true);
+  const c1=await pg.evaluate(()=>({p:paused,k:!keys.TchA,vue:document.getElementById('pause').classList.contains('on'),tc:!document.getElementById('tc').classList.contains('on')}));
+  await pg.evaluate(()=>document.fullscreenElement&&document.exitFullscreen());await pg.waitForTimeout(200);
+  await pg.evaluate(()=>{document.getElementById('stg').style.zoom=3});
+  await cache(pg,false);await pg.waitForTimeout(1000);
+  const c2=await pg.evaluate(()=>({p:paused,z:Math.abs(+document.getElementById('stg').style.zoom-innerWidth/640)<.01,n:FSN}));
+  await pg.click('#unpause');await pg.waitForTimeout(400);
+  const c3=await pg.evaluate(()=>({p:paused,fs:!!document.fullscreenElement,n:FSN}));
+  bilan.check('Téléphone : quitter l\'appli met en pause et relâche les touches, le retour recale l\'écran, Reprendre remet le plein écran',c1.p&&c1.k&&c1.vue&&c1.tc&&c2.p&&c2.z&&!c3.p&&c3.fs&&c3.n===c2.n+1,JSON.stringify([c1,c2,c3]));
+  // d. plein écran perdu en plein match (geste retour) : pause ; le bouton le remet ; sorti exprès depuis la pause, Reprendre ne le force pas
+  await pg.evaluate(()=>document.exitFullscreen());await pg.waitForTimeout(300);
+  const d={perdu:await pg.evaluate(()=>paused)};
+  await pg.evaluate(()=>{if(paused)togglePause()});await pg.waitForTimeout(100);d.bouton=await vu();
+  await pg.click('#tfs');await pg.waitForTimeout(300);d.remis=await pg.evaluate(()=>!!document.fullscreenElement);
+  await pg.evaluate(()=>togglePause());await pg.waitForTimeout(100);await pg.click('#pfs');await pg.waitForTimeout(300);
+  const n0=await pg.evaluate(()=>({fs:!!document.fullscreenElement,n:FSN,p:paused}));
+  await pg.click('#unpause');await pg.waitForTimeout(300);
+  const n1=await pg.evaluate(()=>({fs:!!document.fullscreenElement,n:FSN,p:paused}));
+  d.expres=!n0.fs&&n0.p&&!n1.p&&!n1.fs&&n1.n===n0.n;
+  bilan.check('Téléphone : plein écran perdu en match = pause, le bouton le remet, sorti exprès Reprendre ne le force pas',Object.values(d).every(Boolean),JSON.stringify({d,n0,n1}));
+  bilan.check('Téléphone : aucune erreur',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
+{ // l'ordinateur : onglet caché = pause ; la pause se recale avec la fenêtre ; sortir du plein écran ne met pas en pause
+  const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':reglages()}});
+  await pg.setViewportSize({width:1920,height:1080});
+  await pg.evaluate(()=>partie('pong',false));await attendJeu(pg);
+  await cache(pg,true);const p1=await pg.evaluate(()=>paused);await cache(pg,false);
+  const z1=await pg.evaluate(()=>+document.querySelector('#pause .wrap').style.zoom);
+  await pg.setViewportSize({width:1100,height:620});await pg.waitForTimeout(200);
+  const z2=await pg.evaluate(()=>+document.querySelector('#pause .wrap').style.zoom);
+  await pg.evaluate(()=>togglePause());await pg.evaluate(()=>document.dispatchEvent(new Event('fullscreenchange')));const p2=await pg.evaluate(()=>paused);
+  bilan.check('Ordinateur : onglet caché = pause, la pause se recale avec la fenêtre, sortir du plein écran ne met pas en pause',p1&&Math.abs(z1-Math.min(1920/760,1080/470))<.01&&Math.abs(z2-Math.max(1,Math.min(1100/760,620/470)))<.01&&!p2&&errs.length===0,JSON.stringify({p1,z1,z2,p2,e:errs[0]}));await close()}
+}
+
 await b.close();bilan.fin();

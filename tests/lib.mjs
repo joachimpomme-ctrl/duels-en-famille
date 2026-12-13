@@ -12,8 +12,9 @@ export async function launch(extra=[]){
   const exe=process.env.CHROME||(existsSync('/usr/bin/google-chrome')?'/usr/bin/google-chrome':undefined);
   return chromium.launch({executablePath:exe,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required',...extra]})}
 // store : données placées dans le stockage du navigateur avant le chargement. init : fonction exécutée dans la page avant le jeu.
-export async function open(b,{init,store,url,arg}={}){
-  const errs=[],ctx=await b.newContext({viewport:{width:1280,height:760}}),pg=await ctx.newPage();
+// appareil : réglages Playwright d'un téléphone (lot 39), sinon un écran d'ordinateur
+export async function open(b,{init,store,url,arg,appareil}={}){
+  const errs=[],ctx=await b.newContext(appareil||{viewport:{width:1280,height:760}}),pg=await ctx.newPage();
   pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push('console : '+m.text())});
   await pg.addInitScript({path:resolve(here,'harness.js')});
   if(store)await pg.addInitScript(d=>{for(const k in d)localStorage.setItem(k,d[k])},store);

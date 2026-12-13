@@ -9,7 +9,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:"Avenir Next","Trebuchet MS","Segoe UI",system-ui,sans-serif}
 #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#07081a}
-canvas{width:min(100vw,calc(100vh*16/9));height:min(100vh,calc(100vw*9/16));display:block}
+canvas{width:min(100vw,calc(100vh*16/9));height:min(100vh,calc(100vw*9/16));width:min(100vw,calc(100dvh*16/9));height:min(100dvh,calc(100vw*9/16));display:block}
 .screen{position:fixed;inset:0;display:none;overflow:auto;padding:28px 20px}
 .screen.on{display:block}
 #setup{background:var(--bg)}
@@ -133,7 +133,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 /* Chargé en premier, dans son propre bloc : il reste debout même si la suite casse.
    Il tient le numéro de version, le journal des erreurs et l'écran de secours si le jeu ne démarre pas.
    Le reste du code est découpé en blocs : un module qui échoue au chargement n'emporte plus les suivants. */
-const VERSION='13 déc. 2026, lot 38';
+const VERSION='13 déc. 2026, lot 39';
 const ERRS=(function(){
   const KEY='duels_erreurs',MAX=30,o={boot:false,core:false,init:0,on:null,t0:Date.now()};let L=[],wr=0,late=0;
   try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))L=v.filter(e=>e&&typeof e==='object'&&typeof e.m==='string'&&typeof e.t==='number').slice(-MAX)}catch(e){}
@@ -6556,7 +6556,7 @@ const PADLOG=(function(){
     box.querySelector('.pc2').textContent=o.count();
     box.querySelector('tbody').innerHTML=rows};
   o.open=function(){if(!box){const stl=document.createElement('style');stl.textContent='#padlog{position:fixed;inset:0;z-index:60;background:rgba(6,7,18,.82);display:flex;align-items:center;justify-content:center;padding:18px}'
-        +'#padlog .pb{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;max-width:860px;width:100%;max-height:88vh;display:flex;flex-direction:column;color:var(--txt);text-align:left}'
+        +'#padlog .pb{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;max-width:860px;width:100%;max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;color:var(--txt);text-align:left}'
         +'#padlog h3{margin:0 0 8px;font-size:21px}#padlog .pv{margin:0 0 6px;font-weight:700;color:#ffd27a;line-height:1.35}#padlog .pc2{margin:0 0 12px;color:var(--mut);font-size:14px}'
         +'#padlog .pt{overflow:auto;border:1px solid var(--line);border-radius:10px;flex:1;min-height:90px}#padlog table{border-collapse:collapse;width:100%;font-size:13.5px}#padlog td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}#padlog td:first-child{white-space:nowrap;color:var(--mut)}'
         +'#padlog tr.ss td{color:var(--mut);background:rgba(255,255,255,.035);font-size:12.5px}#padlog .pa{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}#padlog .pa span{align-self:center;color:var(--ok);font-size:13.5px}';document.head.appendChild(stl);
@@ -6711,14 +6711,14 @@ const touchMode=()=>TOUCH&&padCount===0;
   let fresh=true;try{fresh=!localStorage.getItem(KEY)&&!localStorage.getItem(OLDKEY)}catch(e){}
   if(fresh)cfg.players.forEach((p,i)=>{p.on=i===0});
   const st=document.createElement('style');
-  st.textContent='body{overscroll-behavior:none}canvas{touch-action:none}'+
+  st.textContent='html,body{overscroll-behavior:none}canvas{touch-action:none}'+
     '#tc{position:fixed;inset:0;display:none;pointer-events:none;z-index:5;touch-action:none;user-select:none;-webkit-user-select:none}#tc.on{display:block}'+
-    '#tpad{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:16px;width:min(170px,42vh);height:min(170px,42vh);border-radius:50%;background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.3);pointer-events:auto;touch-action:none}'+
+    '#tpad{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:16px;width:min(170px,42vh);height:min(170px,42vh);width:min(170px,42dvh);height:min(170px,42dvh);border-radius:50%;background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.3);pointer-events:auto;touch-action:none}'+
     '#tknob{position:absolute;left:50%;top:50%;width:38%;height:38%;margin:-19% 0 0 -19%;border-radius:50%;background:rgba(255,255,255,.38);pointer-events:none}'+
-    '#tbtn{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:16px;width:196px;height:min(170px,42vh)}'+
-    '#tA,#tB{position:absolute;width:min(88px,22vh);height:min(88px,22vh);padding:0;border-radius:50%;pointer-events:auto;touch-action:none;font-size:24px;font-weight:800;color:#fff;border:2px solid rgba(255,255,255,.45)}'+
-    '#tA{right:0;bottom:0;background:rgba(57,211,255,.32)}#tB{right:100px;bottom:34%;background:rgba(255,210,63,.3)}#tA.dn,#tB.dn{background:rgba(255,255,255,.6);color:#07081a}'+
-    '@media(orientation:portrait){#stage{align-items:flex-start;padding-top:8px}#tpad,#tbtn{bottom:12vh}}';
+    '#tbtn{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:16px;width:196px;height:min(170px,42vh);height:min(170px,42dvh)}'+
+    '#tA,#tB{position:absolute;width:min(88px,22vh);height:min(88px,22vh);width:min(88px,22dvh);height:min(88px,22dvh);padding:0;border-radius:50%;pointer-events:auto;touch-action:none;font-size:24px;font-weight:800;color:#fff;border:2px solid rgba(255,255,255,.45)}'+
+    '#tA{right:0;bottom:0;background:rgba(57,211,255,.32)}#tB{right:44px;bottom:calc(min(88px,22vh) + 14px);bottom:calc(min(88px,22dvh) + 14px);background:rgba(255,210,63,.3)}#tA.dn,#tB.dn{background:rgba(255,255,255,.6);color:#07081a}'+
+    '@media(orientation:portrait){#stage{align-items:flex-start;padding-top:8px}#tpad,#tbtn{bottom:12vh;bottom:12dvh}}';
   document.head.appendChild(st);
   try{cv.width=W*1.5;cv.height=H*1.5;ctx.setTransform(1.5,0,0,1.5,0,0)}catch(e){}
   document.body.insertAdjacentHTML('beforeend','<div id="tc"><div id="tpad"><div id="tknob"></div></div><div id="tbtn"><button id="tB" aria-label="Second bouton">B</button><button id="tA" aria-label="Bouton principal">A</button></div></div>');
@@ -7145,7 +7145,7 @@ setTimeout(famInit,0);
 /* Dans son propre bloc, à la fin : il se lance même si un module au-dessus a échoué. Chaque étape est protégée. */
 function errBox(){let box=document.getElementById('errlog');
   if(!box){box=document.createElement('div');box.id='errlog';box.style.cssText='position:fixed;inset:0;z-index:61;background:rgba(6,7,18,.82);display:flex;align-items:center;justify-content:center;padding:18px';
-    box.innerHTML='<div role="dialog" aria-label="Journal des erreurs" style="background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;max-width:860px;width:100%;max-height:88vh;display:flex;flex-direction:column;color:var(--txt);text-align:left">'
+    box.innerHTML='<div role="dialog" aria-label="Journal des erreurs" style="background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;max-width:860px;width:100%;max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;color:var(--txt);text-align:left">'
       +'<h3 style="margin:0 0 8px;font-size:21px">Journal des erreurs</h3><p style="margin:0 0 12px;color:var(--mut);font-size:14px">Quand un mini-jeu a un souci, le jeu arrête le match, rend la main et note ici ce qui s\'est passé. Copie ce journal pour le transmettre.</p>'
       +'<pre style="overflow:auto;border:1px solid var(--line);border-radius:10px;flex:1;min-height:90px;margin:0;padding:10px 12px;font-size:12.5px;white-space:pre-wrap"></pre>'
       +'<div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button type="button" class="ek">Copier le journal</button><button type="button" class="ee">Effacer</button><button type="button" class="ef">Fermer</button><span style="align-self:center;font-size:13.5px"></span></div></div>';
@@ -9923,7 +9923,7 @@ function kbResume(){const t=kbTouches(),ou=a=>a.map(kbNom).join(' ou '),jeu=j=>{
   function toast(){const er=id('err'),t=er?er.textContent:'';TOAST.textContent=t;TOAST.style.display=t&&S.dataset.vue!=='tour'?'block':'none'}
   /* l'échelle : comme le jeu, l'accueil remplit l'écran. Sur un écran étroit ou bas, la page défile. */
   function fit(){const w=innerWidth,h=innerHeight;if(!w||!h)return;const pt=w/h<1.15,df=pt||h<560;S.classList.toggle('pt',pt);S.classList.toggle('df',df);
-    const z=pt?w/640:df?w/1200:Math.min(w/1920,h/1080);stg.style.zoom=z;ZZ=z;try{if(PB.classList.contains('p24'))PB.style.zoom=z;else if(PB.classList.contains('c25'))PB.style.zoom=z25()}catch(e){}stg.style.setProperty('--rz',df?Math.max(1,1/z).toFixed(3):'1.5');stg.style.minHeight=df?(h/z)+'px':''}
+    const z=pt?w/640:df?w/1200:Math.min(w/1920,h/1080);stg.style.zoom=z;ZZ=z;try{if(PB.classList.contains('p24'))PB.style.zoom=z;else if(PB.classList.contains('c25'))PB.style.zoom=z25()}catch(e){}stg.style.setProperty('--rz',df?Math.max(1,1/z).toFixed(3):'1.5');stg.style.minHeight=df?(h/z)+'px':'';try{const pz=id('pause'),pw=pz&&pz.querySelector('.wrap');if(pw&&pw.parentNode.querySelector('.p-sec')){pz.classList.toggle('z25',!df);pw.style.zoom=!df?Math.max(1,Math.min(w/760,h/470)):''}}catch(e){}}
 
   /* ---------- rangement des rubriques existantes ---------- */
   const secs=[];
@@ -10130,7 +10130,49 @@ function kbResume(){const t=kbTouches(),ou=a=>a.map(kbNom).join(' ou '),jeu=j=>{
   window.ACCUEIL={vue,fit,file:()=>humans(),suivant:()=>SUIV,oublie:()=>{for(const k in VU)delete VU[k]}};      /* pour les tests */
 })();
 </script>
-<!--ACCUEIL1--><script>
+<!--ACCUEIL1--><!--MOB0--><script>
+"use strict";
+/* lot 39 : le téléphone. Plein écran, barre d'adresse, rotation, retour dans l'appli : l'affichage se recale,
+   et le match se met en pause quand on quitte le jeu. */
+(function(){
+  const D=document;
+  /* le navigateur ne donne pas toujours la bonne taille au premier signal : on recalcule tout de suite, puis un peu plus tard */
+  let tms=[];
+  const recale=()=>{for(const t of tms)clearTimeout(t);tms=[0,150,400,900].map(d=>setTimeout(()=>{try{dispatchEvent(new Event('resize'))}catch(e){}},d))};
+  window.recale=recale;
+  const lache=()=>{for(const k in keys)keys[k]=false};
+  const pause=()=>{try{if(phase==='play'&&!paused&&M)togglePause()}catch(e){ERRS.add('pause automatique',e)}};
+  D.addEventListener('visibilitychange',()=>{if(D.visibilityState==='hidden'){lache();pause()}else recale()});
+  addEventListener('pagehide',()=>{lache();pause()});
+  addEventListener('pageshow',recale);
+  addEventListener('orientationchange',recale);
+  try{if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',recale)}catch(e){}
+  /* au téléphone, perdre le plein écran en plein match (geste retour, appel, autre appli) met le jeu en pause */
+  D.addEventListener('fullscreenchange',()=>{recale();if(!D.fullscreenElement&&touchMode())pause()});
+  if(!TOUCH)return;
+  /* « Reprendre » remet le plein écran et l'horizontale, sauf si l'on en est sorti exprès par le bouton */
+  let fen=false;
+  const tourne=()=>{try{const q=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');if(q&&q.catch)q.catch(()=>{})}catch(e){}};
+  const grand=()=>{try{const el=D.documentElement;fen=false;if(!D.fullscreenElement&&el.requestFullscreen){const p=el.requestFullscreen({navigationUI:'hide'});if(p&&p.then)p.then(tourne).catch(()=>{})}else tourne()}catch(e){}};
+  window.grandEcran=grand;
+  for(const i of['fs','pfs']){const b=D.getElementById(i);if(b)b.addEventListener('click',()=>{fen=!!D.fullscreenElement},true)}
+  const up=D.getElementById('unpause');if(up)up.addEventListener('click',()=>{if(touchMode()&&!fen)grand()},true);
+  const sm0=startMatch;startMatch=function(d,free){if(touchMode())fen=false;sm0(d,free)};
+  /* en plein match, sans plein écran ou téléphone à la verticale : un bouton pour passer en grand */
+  const st=D.createElement('style');st.textContent=
+    '#tfs{display:none;position:absolute;pointer-events:auto;touch-action:manipulation;align-items:center;justify-content:center;gap:10px;border:2px solid rgba(255,255,255,.45);background:rgba(7,8,26,.72);color:#fff;font-weight:800;border-radius:14px;margin:0}'
+   +'#tfs svg{width:22px;height:22px;flex:none}#tc.gr #tfs{display:flex}'
+   +'@media(orientation:landscape){#tfs{top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:46px;height:46px;padding:0}#tfs span{display:none}}'
+   +'@media(orientation:portrait){#tfs{left:50%;transform:translateX(-50%);top:calc(56.25vw + 30px);padding:14px 20px;font-size:18px;white-space:nowrap}}';
+  D.head.appendChild(st);
+  const tc=D.getElementById('tc');if(!tc)return;
+  tc.insertAdjacentHTML('beforeend','<button id="tfs" type="button" aria-label="Jouer en plein écran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg><span>Jouer en plein écran</span></button>');
+  const tfs=D.getElementById('tfs');tfs.addEventListener('click',e=>{e.preventDefault();audioInit();grand()});
+  const tt0=window.touchTick;let gr=null;
+  window.touchTick=function(){if(tt0)tt0();const v=tc.classList.contains('on')&&!!D.documentElement.requestFullscreen&&(innerHeight>innerWidth||!D.fullscreenElement);
+    if(v!==gr){gr=v;tc.classList.toggle('gr',v)}};
+})();
+</script><!--MOB1--><script>
 "use strict";
 (function(){
   const go=(name,fn)=>{try{fn()}catch(e){ERRS.add('démarrage : '+name,e)}};
