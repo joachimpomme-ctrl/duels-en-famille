@@ -133,7 +133,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 /* Chargé en premier, dans son propre bloc : il reste debout même si la suite casse.
    Il tient le numéro de version, le journal des erreurs et l'écran de secours si le jeu ne démarre pas.
    Le reste du code est découpé en blocs : un module qui échoue au chargement n'emporte plus les suivants. */
-const VERSION='13 déc. 2026, lot 39';
+const VERSION='13 déc. 2026, lot 40';
 const ERRS=(function(){
   const KEY='duels_erreurs',MAX=30,o={boot:false,core:false,init:0,on:null,t0:Date.now()};let L=[],wr=0,late=0;
   try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))L=v.filter(e=>e&&typeof e==='object'&&typeof e.m==='string'&&typeof e.t==='number').slice(-MAX)}catch(e){}
@@ -8799,6 +8799,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     VIES=20,ETO=[10,18],                       /* une étoile pour la victoire, deux à 10 vies restantes, trois à 18 */
     PAUSE={debut:25,entre:10,attente:22},      /* avant la première vague, entre deux vagues, attente au plus après la fin d'une vague */
     BOURSE={p:.07,v:15,t:9},                   /* sac d'or : chance par monstre, valeur, temps au sol */
+    LONG={fin:1.45,nb:.75,der:1.3},          /* partie longue : solidité des monstres à la dernière vague, part de chacune des deux vagues mêlées, renfort de la dernière vague */
     PVJ=.22,VENTE=.6,ROUTE=22,APPEL=2,APPEL_T=.8;   /* monstres plus solides par héros en plus ; part rendue à la vente ; demi-largeur du chemin ; or par seconde gagnée en appelant la vague, et le temps à tenir les deux boutons */
   const TT={
     arc:{n:'Archers',c:[70,60,90],r:[130,145,160],d:[12,18,26],cd:[.8,.7,.6],air:1,phys:1},
@@ -8976,15 +8977,23 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
 
   /* ----- l'état d'une partie ----- */
   const KEY='duels_td';
-  let SAV={e:{}};try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.e&&typeof d.e==='object')for(const k in d.e){const v=d.e[k]|0;if(v>=0&&v<=3)SAV.e[k]=v}}catch(e){}
+  let SAV={e:{},l:{},lg:0};try{const d=JSON.parse(localStorage.getItem(KEY)||'null');for(const t of['e','l'])if(d&&d[t]&&typeof d[t]==='object'&&!Array.isArray(d[t]))for(const k in d[t]){const v=d[t][k]|0;if(v>=0&&v<=3)SAV[t][k]=v}if(d&&d.lg===1)SAV.lg=1}catch(e){}
   const garde=()=>{try{localStorage.setItem(KEY,JSON.stringify(SAV))}catch(e){}};
-  const eto=(m,k)=>SAV.e[m+'-'+k]|0,total=()=>Object.values(SAV.e).reduce((a,b)=>a+b,0);
-  const mOuvert=m=>total()>=MONDES[m].need,nOuvert=(m,k)=>mOuvert(m)&&(k===0||eto(m,k-1)>0);
+  const eto=(m,k)=>SAV.e[m+'-'+k]|0,etoL=(m,k)=>SAV.l[m+'-'+k]|0,total=()=>Object.values(SAV.e).reduce((a,b)=>a+b,0);
+  const mOuvert=m=>total()>=MONDES[m].need,nOuvert=(m,k)=>mOuvert(m)&&(k===0||eto(m,k-1)>0||etoL(m,k-1)>0);   /* une victoire, normale ou longue, ouvre le niveau suivant */
   /* TDC : ce que la prochaine partie utilise. mate : le joueur 2 (un joueur, 'cpu' pour l'ordi, 'seul') */
-  const TDC={m:0,k:0,a:null,b:null,c:null};
-  function nouveau(m){const P=prepare(TDC.m,TDC.k),L=P.L,hs=[];const mate=m.b===CPU?(TDC.b==='cpu'?'cpu':null):m.b;
+  const TDC={m:0,k:0,a:null,b:null,c:null,lg:SAV.lg};   /* lg : partie longue */
+  /* partie longue : deux fois plus de vagues. Les vagues du niveau sauf la dernière ; puis autant de vagues renforcées, chacune mêlant
+     deux vagues de la seconde moitié du niveau ; la dernière vague du niveau ferme la marche, plus fournie. m : solidité de chaque vague */
+  function longues(v){const N=v.length,o=v.slice(0,N-1).map(V=>({V,m:1})),lo=Math.max(0,Math.floor(N/2)-1),hi=N-2,nb=hi-lo+1;
+    const cp=(V,f,d)=>V.map(g=>{const q=g.slice();q[1]=EN[g[0]].boss?g[1]:Math.max(1,Math.round(g[1]*f));q[3]=(g[3]||0)+d;q[4]=g[4]||0;return q});
+    for(let j=0;j<N;j++){const a=lo+j%nb,b=lo+(j+1+Math.floor(j/nb))%nb,f=LONG.nb*(1+j/(N*2));
+      o.push({V:cp(v[a],f,0).concat(a===b?[]:cp(v[b],f,3)),m:1+(LONG.fin-1)*(j+1)/(N+1)})}
+    o.push({V:cp(v[N-1],LONG.der,0).concat(cp(v[hi],LONG.nb,5)),m:LONG.fin});
+    return{v:o.map(x=>x.V),m:o.map(x=>x.m)}}
+  function nouveau(m){const P=prepare(TDC.m,TDC.k),lg=!!TDC.lg,hs=[];let L=P.L;if(lg){const q=longues(L.v);L=Object.assign({},L,{v:q.v,vm:q.m})}const mate=m.b===CPU?(TDC.b==='cpu'?'cpu':null):m.b;
     hs.push({i:0,id:m.a});if(mate)hs.push({i:1,id:mate==='cpu'?CPU:mate});if(m.c&&mate&&mate!=='cpu')hs.push({i:2,id:m.c});
-    const s={P,L,C:P.C,th:TH[P.th],mi:TDC.m,nh:hs.length,vies:window.TDVIES||VIES,or:L.or,wi:-1,cd:window.TDDEBUT!=null?window.TDDEBUT:PAUSE.debut,q:[],wt:0,fs:0,e:[],pr:[],fx:[],lb:[],sacs:[],t:0,fin:null,ban:null,sh:0,
+    const s={P,L,lg,vm:1,C:P.C,th:TH[P.th],mi:TDC.m,nh:hs.length,vies:window.TDVIES||VIES,or:L.or,wi:-1,cd:window.TDDEBUT!=null?window.TDDEBUT:PAUSE.debut,q:[],wt:0,fs:0,e:[],pr:[],fx:[],lb:[],sacs:[],t:0,fin:null,ban:null,sh:0,
       pads:L.pads.map((p,j)=>({x:p[0],y:p[1],t:null,j})),bt:{},
       n:{kills:0,fuites:0,construit:0,ameliore:0,vendu:0,coups:0,sacs:0,appel:0,feu:0,ko:0,depense:0}};
     s.h=hs.map((q,j)=>{const a=-Math.PI/2+(j-(hs.length-1)/2)*.9,x=clamp(L.cas[0]-70+Math.cos(a)*10-j*26,30,W-30),y=clamp(L.cas[1]+30+j*8,PY+30,H-30);
@@ -8992,11 +9001,11 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     return s}
 
   /* ----- les vagues ----- */
-  function vague(s){s.wi++;s.wt=0;s.fs=0;s.cd=-1;const V=s.L.v[s.wi];s.q=[];
+  function vague(s){s.wi++;s.wt=0;s.fs=0;s.cd=-1;const V=s.L.v[s.wi];s.q=[];s.vm=s.L.vm?s.L.vm[s.wi]||1:1;
     for(const g of V)for(let j=0;j<g[1];j++)s.q.push({t:(g[3]||0)+j*g[2],k:g[0],p:Math.min(g[4]||0,s.C.length-1)});
     s.q.sort((a,b)=>a.t-b.t);const bo=V.map(g=>EN[g[0]]).find(T=>T.boss),boss=!!bo;s.ban={t:2.4,txt:boss?bo.arr:'Vague '+(s.wi+1)+(s.wi===s.L.v.length-1?' : la dernière !':''),c:boss?'#ff6a5c':'#ffe45c'};
     if(boss){SFX.roar&&SFX.roar();tone(80,.9,'sawtooth',.08,0,40)}else seq([392,0,523],'square',.05,.09)}
-  function spawn(s,k,p,d){const T=EN[k],mu=(1+PVJ*(s.nh-1))*(s.L.hp||1),hp=T.hp*mu,c=s.C[p],q=pos(c,d||0);
+  function spawn(s,k,p,d){const T=EN[k],mu=(1+PVJ*(s.nh-1))*(s.L.hp||1)*(s.vm||1),hp=T.hp*mu,c=s.C[p],q=pos(c,d||0);
     const e={k,T,p,d:d||0,hp,hm:hp,sl:0,sf:0,off:(Math.random()-.5)*(T.boss?6:16),x:q.x,y:q.y,a:q.a,fl:0,an:Math.random()*6,bt:T.ponte?T.pt:3,mort:false,hop:T.saut?1+Math.random()*1.5:0,jt:0,bo:(T.bo||0)*mu,bom:(T.bo||0)*mu,bh:9};s.e.push(e);return e}
   /* ----- les coups ----- */
   function blesse(s,e,v,phys){if(e.mort)return;if(phys)v*=1-(e.T.ar||0);e.bh=0;
@@ -9614,7 +9623,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       s.h.forEach((h,j)=>{disc(W-250-j*18,25,6,h.ko>0?'#555':COL[h.i])})},
     bot,
     /* pour les tests */
-    MONDES,TT,EN,TH,SAUT,PONTE,HERO,PAUSE,VIES,ETO,prepare,pos,TDC,SAV:()=>SAV,garde,vague,tire,blesse,eto,total,mOuvert,nOuvert};
+    MONDES,TT,EN,TH,SAUT,PONTE,HERO,PAUSE,VIES,ETO,LONG,longues,prepare,pos,TDC,SAV:()=>SAV,garde,vague,tire,blesse,eto,etoL,total,mOuvert,nOuvert};
   GAMES.td=G;
   const MUS={};MUS.chateau=SONGS.td={bpm:112,roots:[38,43,41,45],bp:[0,null,null,0,null,null,7,null,0,null,0,null,7,null,12,null],
     ch:[[62,66,69],[62,67,71],[60,65,69],[61,64,69]],dr:'k..sk.s.k..sk.ss',
@@ -9636,7 +9645,8 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
   const PERS='__seul';
   const st3=(n,sel)=>[0,1,2].map(k=>'<span style="color:'+(k<n?(sel?'#06202b':'#ffd23f'):(sel?'rgba(6,32,43,.28)':'#4a5088'))+'">★</span>').join('');
   const VERR='display:inline-block;padding:10px 14px;border:1px dashed var(--line);border-radius:9px;color:var(--mut);font-weight:600';
-  const prochain=()=>{for(let m=0;m<MONDES.length;m++)if(mOuvert(m))for(let k=0;k<MONDES[m].niv.length;k++)if(nOuvert(m,k)&&!eto(m,k))return{m,k};return{m:0,k:0}};
+  const etoX=(m,k)=>TDC.lg?etoL(m,k):eto(m,k);   /* les étoiles de la partie choisie */
+  const prochain=()=>{for(let m=0;m<MONDES.length;m++)if(mOuvert(m))for(let k=0;k<MONDES[m].niv.length;k++)if(nOuvert(m,k)&&!etoX(m,k))return{m,k};return{m:0,k:0}};
   function showTD(keep){const L=pickList();
     if(!keep||!TDC.a||!L.includes(TDC.a))TDC.a=L[0];
     if(TDC.b!==PERS&&TDC.b!=='cpu'&&(!L.includes(TDC.b)||TDC.b===TDC.a))TDC.b=L.find(x=>x!==TDC.a)||PERS;
@@ -9644,45 +9654,47 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     if(!keep||!nOuvert(TDC.m,TDC.k)){const p=prochain();TDC.m=p.m;TDC.k=p.k}
     phase='pick';guard=.4;
     const chips=(act,list,cur)=>list.map(id=>'<button data-act="'+act+'" data-v="'+esc(id)+'"'+(id===cur?' class="sel"':'')+'>'+esc(id===PERS?'Personne, je joue seul':id==='cpu'?'L\'ordi':nm(id))+'</button>').join('');
-    const Mo=MONDES[TDC.m],N=Mo.niv[TDC.k],tot=total(),max=MONDES.reduce((n,Q)=>n+Q.niv.length*3,0);
-    const mondes=MONDES.map((Q,m)=>mOuvert(m)?'<button data-act="dMonde" data-v="'+m+'"'+(m===TDC.m?' class="sel"':'')+'>'+esc(Q.n)+' · '+Q.niv.reduce((a,x,k)=>a+eto(m,k),0)+' sur '+Q.niv.length*3+' ★</button>':'<span style="'+VERR+'">'+esc(Q.n)+' : à '+Q.need+' étoiles</span>').join('')+
+    const Mo=MONDES[TDC.m],N=Mo.niv[TDC.k],tot=TDC.lg?Object.values(SAV.l).reduce((a,b)=>a+b,0):total(),max=MONDES.reduce((n,Q)=>n+Q.niv.length*3,0),nl=longues(N.v).v.length;
+    const mondes=MONDES.map((Q,m)=>mOuvert(m)?'<button data-act="dMonde" data-v="'+m+'"'+(m===TDC.m?' class="sel"':'')+'>'+esc(Q.n)+' · '+Q.niv.reduce((a,x,k)=>a+etoX(m,k),0)+' sur '+Q.niv.length*3+' ★</button>':'<span style="'+VERR+'">'+esc(Q.n)+' : à '+Q.need+' étoiles</span>').join('')+
       ['La base spatiale','L\'île aux pirates'].filter(n=>!MONDES.some(Q=>Q.n===n)).map(n=>'<span style="'+VERR+'">'+n+' : bientôt</span>').join('');
-    const nivs=Mo.niv.map((Q,k)=>nOuvert(TDC.m,k)?'<button data-act="dNiv" data-v="'+k+'"'+(k===TDC.k?' class="sel"':'')+'>'+(k+1)+' '+st3(eto(TDC.m,k),k===TDC.k)+'</button>':'<span style="'+VERR+'">'+(k+1)+' · fermé</span>').join('');
+    const nivs=Mo.niv.map((Q,k)=>nOuvert(TDC.m,k)?'<button data-act="dNiv" data-v="'+k+'"'+(k===TDC.k?' class="sel"':'')+'>'+(k+1)+' '+st3(etoX(TDC.m,k),k===TDC.k)+'</button>':'<span style="'+VERR+'">'+(k+1)+' · fermé</span>').join('');
     const nb=1+(TDC.b!==PERS?1:0)+(TDC.c?1:0);
-    panel('<div class="kicker">Jouer ensemble · '+tot+' étoile'+(tot>1?'s':'')+' sur '+max+'</div><div class="title">'+esc(G.name)+'</div>'+
+    panel('<div class="kicker">Jouer ensemble · '+(TDC.lg?'parties longues · ':'')+tot+' étoile'+(tot>1?'s':'')+' sur '+max+'</div><div class="title">'+esc(G.name)+'</div>'+
       '<h2>Joueur 1</h2><div class="chips">'+chips('dL',L,TDC.a)+'</div>'+
       '<h2>Joueur 2</h2><div class="chips">'+chips('dR',L.filter(x=>x!==TDC.a).concat('cpu',PERS),TDC.b)+(TDC.b==='cpu'?'<button data-act="dlvl">Niveau de l\'ordi : '+CPUL[cfg.cpu]+'</button>':'')+'</div>'+
       (reste.length?'<h2>Troisième joueur</h2><div class="chips">'+reste.map(id=>'<button data-act="dC" data-v="'+esc(id)+'"'+(id===TDC.c?' class="sel"':'')+'>'+esc(nm(id))+'</button>').join('')+'<button data-act="dC" data-v=""'+(TDC.c?'':' class="sel"')+'>Personne</button></div>':'')+
       '<p class="note">'+(nb>1?'Un héros par joueur, l\'or en commun. ':'Seul avec ton héros. ')+'Plus vous êtes, plus les monstres sont solides.'+(TDC.c?' '+esc(nm(TDC.c))+' joue avec la troisième manette, ou au clavier s\'il n\'en a pas.':'')+'</p>'+
       '<h2>Monde</h2><div class="chips">'+mondes+'</div>'+
       '<h2>Niveau</h2><div class="chips">'+nivs+'</div>'+
+      '<h2>Partie</h2><div class="chips"><button data-act="dLg" data-v="0"'+(TDC.lg?'':' class="sel"')+'>Normale · '+N.v.length+' vagues</button><button data-act="dLg" data-v="1"'+(TDC.lg?' class="sel"':'')+'>Longue · '+nl+' vagues</button></div>'+
       '<p class="rule" style="margin:16px 0 4px">Niveau '+(TDC.k+1)+' : '+esc(N.t)+'</p>'+
-      '<p class="note" style="margin-top:0">Nouveau : '+esc(N.neuf)+' '+N.v.length+' vagues, '+N.or+' pièces d\'or pour commencer.</p>'+
-      '<p class="note">Une étoile pour la victoire, deux s\'il reste '+ETO[0]+' vies sur '+VIES+', trois s\'il en reste '+ETO[1]+'. Chaque victoire ouvre le niveau suivant.</p>'+
+      '<p class="note" style="margin-top:0">Nouveau : '+esc(N.neuf)+' '+(TDC.lg?nl+' vagues, de plus en plus dures, ':N.v.length+' vagues, ')+N.or+' pièces d\'or pour commencer.</p>'+
+      '<p class="note">Une étoile pour la victoire, deux s\'il reste '+ETO[0]+' vies sur '+VIES+', trois s\'il en reste '+ETO[1]+'. Chaque victoire ouvre le niveau suivant.'+(TDC.lg?' La partie longue a ses propres étoiles.':'')+'</p>'+
       '<div class="actions"><button class="big" data-act="dplay" data-main>En garde !</button><button data-act="menu">Menu principal</button></div>',keep)}
   function lance(){const b=TDC.b===PERS||TDC.b==='cpu'?CPU:TDC.b,c=b===CPU?null:TDC.c||null;F={a:TDC.a,b,c,g:'td',t:{}};startMatch({a:TDC.a,b,c,g:'td'},true)}
   let SUITE=null;
-  $('#panelBody').addEventListener('click',e=>{const bt=e.target.closest('[data-act]');if(!bt)return;const a=bt.dataset.act,v=bt.dataset.v;if(!/^d(L|R|C|lvl|Monde|Niv|play|again|next|pick)$/.test(a))return;
+  $('#panelBody').addEventListener('click',e=>{const bt=e.target.closest('[data-act]');if(!bt)return;const a=bt.dataset.act,v=bt.dataset.v;if(!/^d(L|R|C|lvl|Monde|Niv|Lg|play|again|next|pick)$/.test(a))return;
     const re=()=>{showTD(true);const k=navEls().findIndex(q=>q.dataset.act===a&&q.dataset.v===v);if(k>=0)navFocus(k)};
     if(a==='dL'){if(TDC.b===v)TDC.b=TDC.a;TDC.a=v;re()}
     else if(a==='dR'){TDC.b=v;if(TDC.c===v)TDC.c=null;re()}
     else if(a==='dC'){TDC.c=v||null;re()}
     else if(a==='dlvl'){cfg.cpu=(cfg.cpu+1)%3;save();re()}
-    else if(a==='dMonde'){const m=clamp(+v|0,0,MONDES.length-1);if(mOuvert(m)){TDC.m=m;let kk=-1;MONDES[m].niv.forEach((N,k)=>{if(kk<0&&nOuvert(m,k)&&!eto(m,k))kk=k});TDC.k=Math.max(0,kk);re()}}
+    else if(a==='dMonde'){const m=clamp(+v|0,0,MONDES.length-1);if(mOuvert(m)){TDC.m=m;let kk=-1;MONDES[m].niv.forEach((N,k)=>{if(kk<0&&nOuvert(m,k)&&!etoX(m,k))kk=k});TDC.k=Math.max(0,kk);re()}}
     else if(a==='dNiv'){const k=+v|0;if(nOuvert(TDC.m,k)){TDC.k=k;re()}}
+    else if(a==='dLg'){TDC.lg=SAV.lg=v==='1'?1:0;garde();re()}
     else if(a==='dplay'){audioInit();lance()}
     else if(a==='dagain'){audioInit();lance()}
     else if(a==='dnext'){if(SUITE&&nOuvert(SUITE.m,SUITE.k)){audioInit();TDC.m=SUITE.m;TDC.k=SUITE.k;lance()}}
     else if(a==='dpick')showTD(true)});
-  function fin(){const s=M.S,f=s.fin||{win:0,vies:s.vies},n=f.win?(f.vies>=ETO[1]?3:f.vies>=ETO[0]?2:1):0,id=TDC.m+'-'+TDC.k,old=SAV.e[id]|0;
-    if(n>old){SAV.e[id]=n;garde()}
+  function fin(){const s=M.S,f=s.fin||{win:0,vies:s.vies},n=f.win?(f.vies>=ETO[1]?3:f.vies>=ETO[0]?2:1):0,id=TDC.m+'-'+TDC.k,tab=s.lg?SAV.l:SAV.e,old=tab[id]|0,deja=(SAV.e[id]|0)+(SAV.l[id]|0);
+    if(n>old){tab[id]=n;garde()}
     const nx=TDC.k+1<MONDES[TDC.m].niv.length?{m:TDC.m,k:TDC.k+1}:TDC.m+1<MONDES.length?{m:TDC.m+1,k:0}:null,ok=!!nx&&nOuvert(nx.m,nx.k);SUITE=ok?nx:null;
     phase='result';guard=1.2;if(n>=2)SFX.final&&SFX.final();
     const who=[M.a,M.b,M.c].filter(q=>q&&q!==CPU).map(nm).join(', ')+(s.h.some(h=>h.ai)?' et l\'ordi':'');
     const stars='<span style="letter-spacing:6px;font-size:54px;line-height:1">'+[0,1,2].map(k=>'<span style="color:'+(k<n?'#ffd23f':'#3a4070')+'">★</span>').join('')+'</span>';
     const msg=f.win?(n<3?'Pour '+(n===2?'la troisième étoile':'la deuxième étoile')+', il faut garder '+ETO[n-1]+' vies.':'Trois étoiles : presque rien n\'est passé.'):'Les '+s.th.qui+' sont passés à la vague '+(s.wi+1)+' sur '+s.L.v.length+'. Essayez d\'autres tours, ou de les améliorer plus tôt.';
-    const ouvre=f.win&&ok&&!old?'Niveau suivant ouvert : « '+esc(MONDES[nx.m].niv[nx.k].t)+' ».':'';
-    panel('<div class="kicker">Jouer ensemble · '+esc(G.name)+' · '+esc(s.L.t)+' · '+esc(who)+'</div><div class="title">'+(f.win?'Victoire !':esc(s.th.perdu))+'</div><p>'+stars+'</p>'+
+    const ouvre=f.win&&ok&&!deja?'Niveau suivant ouvert : « '+esc(MONDES[nx.m].niv[nx.k].t)+' ».':'';
+    panel('<div class="kicker">Jouer ensemble · '+esc(G.name)+' · '+esc(s.L.t)+(s.lg?' · partie longue':'')+' · '+esc(who)+'</div><div class="title">'+(f.win?'Victoire !':esc(s.th.perdu))+'</div><p>'+stars+'</p>'+
       '<p class="tally">'+f.vies+' vie'+(f.vies>1?'s':'')+' sur '+VIES+' · '+s.n.kills+' '+s.th.qui+' arrêtés · '+s.n.construit+' tour'+(s.n.construit>1?'s':'')+' construite'+(s.n.construit>1?'s':'')+'</p>'+
       '<p class="rule">'+msg+'</p>'+(ouvre?'<p class="note">'+ouvre+'</p>':'')+
       '<div class="actions">'+(f.win&&SUITE?'<button class="big" data-act="dnext" data-main>Niveau suivant</button><button data-act="dagain">Rejouer</button>':'<button class="big" data-act="dagain" data-main>Rejouer</button>')+'<button data-act="dpick">Changer de niveau ou de joueurs</button><button data-act="menu">Menu principal</button></div>')}

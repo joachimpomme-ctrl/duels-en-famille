@@ -119,6 +119,15 @@ Retour du 13 décembre sur Pixel avec Chrome : l'affichage se décale entre plei
 - Le bouton B passe au-dessus du bouton A, près du bord : il cache moins le jeu à l'horizontale.
 - Tirer l'écran vers le bas ne recharge plus la page.
 
+## Tours de garde : la partie longue (lot 40)
+
+Demande du 13 décembre : faire durer les parties, avec plus de vagues parfois. Choix retenu : une option au choix du niveau.
+
+- Écran de choix, rubrique « Partie » : Normale (6 à 8 vagues) ou Longue (12 à 16 vagues). Le dernier choix est gardé.
+- La partie longue reprend les vagues du niveau sauf la dernière, puis autant de vagues renforcées qui mêlent deux vagues de la seconde moitié du niveau. La dernière vague du niveau (le boss s'il y en a un) ferme la marche, plus fournie. Les monstres sont de plus en plus solides, jusqu'à ×1,45 à la dernière vague.
+- Ses étoiles sont à part (`duels_td` : `l`, le choix dans `lg`). Une victoire, normale ou longue, ouvre le niveau suivant.
+- Réglages : `LONG` au début du module (solidité à la dernière vague, part de chaque vague mêlée, renfort de la dernière).
+
 ## Robustesse
 
 - Une erreur dans un mini-jeu arrête le match et rend la main au joueur, au lieu de figer le jeu. Elle est notée dans le journal des erreurs, accessible en bas de l'accueil.

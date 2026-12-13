@@ -1691,6 +1691,26 @@ bilan.titre('13. Tours de garde');
     G.TDC.b='cpu';cfg.cpu=2;const s=prep(0,CPU);s.cd=30;poll=poll0;adv(60*12);poll=function(){};o.ordi=s.h.length===2&&s.n.construit>=1&&s.pads.some(p=>p.t);toSetup();G.TDC.b='p1';return o});
   bilan.check('Tours de garde : monstres plus solides à deux et à trois, l\'ordi coéquipier construit',Object.values(eq).every(Boolean),JSON.stringify(eq));
 
+  // k. la partie longue (lot 40) : deux fois plus de vagues, de plus en plus solides, ses propres étoiles
+  const lg=await pg.evaluate(()=>{const o={},tx=()=>document.querySelector('#panelBody').textContent,cl=(a,v)=>document.querySelector('#panelBody [data-act="'+a+'"]'+(v!=null?'[data-v="'+v+'"]':'')).click();
+    let ok=true;const boss=V=>V.some(g=>G.EN[g[0]].boss);
+    G.MONDES.forEach(Mo=>Mo.niv.forEach(N=>{const q=G.longues(N.v),n=N.v.length;
+      if(q.v.length!==2*n||q.m.length!==2*n||q.m[0]!==1||Math.abs(q.m[2*n-1]-G.LONG.fin)>1e-9||boss(N.v[n-1])!==boss(q.v[2*n-1]))ok=false;
+      for(let j=1;j<q.m.length;j++)if(q.m[j]<q.m[j-1])ok=false;
+      for(let j=0;j<n-1;j++)if(JSON.stringify(q.v[j])!==JSON.stringify(N.v[j]))ok=false;
+      for(const V of q.v)for(const g of V)if(!G.EN[g[0]]||!(g[1]>=1)||!(g[2]>=0)||!((g[3]||0)>=0)||!((g[4]||0)>=0&&(g[4]||0)<N.ch.length))ok=false}));
+    o.vagues=ok;
+    showPick('td');cl('dLg','1');const N=G.MONDES[G.TDC.m].niv[G.TDC.k];
+    o.choix=G.TDC.lg===1&&G.SAV().lg===1&&JSON.parse(localStorage.getItem('duels_td')).lg===1&&new RegExp('Longue · '+2*N.v.length+' vagues').test(tx())&&/parties longues/.test(tx())&&document.querySelector('#panelBody [data-act="dLg"][data-v="1"]').classList.contains('sel');
+    toSetup();let s=prep(0,'p1');o.partie=s.lg===true&&s.L.v.length===12&&G.prepare(0,0).L.v.length===6&&s.L.t==='La route du village';
+    s.wi=8;s.cd=.01;adv(3);const e=s.e[0];o.solide=s.wi===9&&s.L.vm[9]>1&&!!e&&Math.abs(e.hm-G.EN[e.k].hp*1.22*s.L.vm[9])<.01;render();toSetup();
+    s=prep(0,'p1',null,3);s.vies=20;s.wi=s.L.v.length-1;s.cd=-1;s.q=[];s.e=[];let n=0;adv(2);while(phase==='play'&&n++<400)adv(1);
+    o.etoiles=/Victoire/.test(tx())&&/partie longue/.test(tx())&&/Niveau suivant ouvert/.test(tx())&&G.etoL(3,0)===3&&G.eto(3,0)===0&&JSON.parse(localStorage.getItem('duels_td')).l['3-0']===3&&G.nOuvert(3,1);
+    cl('dnext');o.suite=phase==='play'&&M.S.lg&&M.S.L.t===G.MONDES[3].niv[1].t&&M.S.L.v.length===2*G.MONDES[3].niv[1].v.length;toSetup();
+    showPick('td',1);cl('dLg','0');o.normale=G.TDC.lg===0&&G.SAV().lg===0&&!/parties longues/.test(tx());toSetup();
+    s=prep(0,'p1');o.normale=o.normale&&!s.lg&&s.L.v.length===6&&s.L===G.prepare(0,0).L;toSetup();return o});
+  bilan.check('Tours de garde : partie longue, deux fois plus de vagues de plus en plus solides, ses propres étoiles',Object.values(lg).every(Boolean),JSON.stringify(lg));
+
   // k. un niveau joué en entier par un héros de l'ordi : il gagne
   const bo=await pg.evaluate(()=>{const s=prep(0,CPU);G.TDC.b='__seul';cfg.cpu=1;s.cd=8;let n=0;
     while(!M.done&&n++<60*60*8){for(const h of s.h){const I=inp[h.i],q=G.bot(M,h.i)||{};for(const k of BT){const v=!!q[k];I.p[k]=v&&!I[k];I[k]=v}}G.update(M,1/60);if(n%300===0)render()}
@@ -1737,9 +1757,9 @@ bilan.titre('13. Tours de garde');
   bilan.check('Tours de garde : tout se dessine, aucune erreur',de===true&&errs.length===0&&(await journal(pg)).length===0,String(de)+(errs[0]||'')+JSON.stringify((await journal(pg))[0]));
   await close()}
 { // une sauvegarde abîmée ne casse rien
-  for(const v of['pas du json','{"e":{"0-0":"x","0-1":99,"0-2":2},"z":1}','{"e":null}','[]']){
+  for(const v of['pas du json','{"e":{"0-0":"x","0-1":99,"0-2":2},"z":1}','{"e":null}','[]','{"e":{"0-0":2},"l":{"0-0":7,"0-1":2},"lg":"oui"}','{"l":[1,2],"lg":1}']){
     const {pg,errs,close}=await open(b,{store:{duels_td:v}});
-    const r=await pg.evaluate(()=>{rafOff();const G=GAMES.td,S=G.SAV();showPick('td');document.querySelector('#panelBody [data-act="dplay"]').click();return{ok:!!S&&typeof S.e==='object'&&Object.values(S.e).every(x=>x>=0&&x<=3),joue:phase==='play'&&M.g==='td'}});
+    const r=await pg.evaluate(()=>{rafOff();const G=GAMES.td,S=G.SAV();showPick('td');document.querySelector('#panelBody [data-act="dplay"]').click();return{ok:!!S&&typeof S.e==='object'&&Object.values(S.e).every(x=>x>=0&&x<=3)&&!!S.l&&!Array.isArray(S.l)&&Object.values(S.l).every(x=>x>=0&&x<=3)&&(S.lg===0||S.lg===1),joue:phase==='play'&&M.g==='td'}});
     bilan.check('Tours de garde : sauvegarde abîmée ('+v.slice(0,12)+') sans conséquence',r.ok&&r.joue&&errs.length===0,JSON.stringify(r)+(errs[0]||''));await close()}
 }
 }
