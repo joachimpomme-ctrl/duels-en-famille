@@ -640,8 +640,9 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
   const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:P3,games:{},mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}})}});
   const e=await pg.evaluate(()=>{const o={};rafOff();
     o.entrees=inp.length===3&&COL.length===3;
-    /* le clavier du troisième : U H J K, Y et I */
-    for(const k in keys)keys[k]=false;keys.KeyK=true;keys.KeyY=true;poll();o.clavier=inp[2].right&&inp[2].x&&!inp[2].left&&!inp[0].right&&!inp[1].right;keys.KeyK=false;keys.KeyY=false;keys.KeyI=true;poll();o.clavier=o.clavier&&inp[2].b&&!inp[2].right;keys.KeyI=false;poll();
+    /* lot 38 : un seul jeu de touches ; donné ici au troisième joueur */
+    for(const k in keys)keys[k]=false;cfg.kb={t:{},lab:{},pour:2};KMK=null;keys.ArrowRight=true;keys.Space=true;poll();o.clavier=inp[2].right&&inp[2].x&&!inp[2].left&&!inp[0].right&&!inp[1].right;
+    keys.ArrowRight=false;keys.Space=false;keys.KeyG=true;poll();o.clavier=o.clavier&&inp[2].b&&!inp[2].right;keys.KeyG=false;delete cfg.kb;KMK=null;poll();
     /* qui tient quelle manette : chacun garde la sienne, la troisième ne compte que si elle est branchée */
     cfg.ph=null;o.neuf=padPlan('p0','p1').map.join()==='0,1,2'&&padPlan('p0','p1','p2').map.join()==='0,1,2';
     cfg.ph=['p1','p0'];o.deux=padPlan('p0','p1').map.join()==='1,0,2'&&padPlan('p0','p2').map.join()==='1,0,2'&&padPlan('p2','p1','p0').map.join()==='2,0,1';
@@ -990,7 +991,7 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     o.unEcran=S.scrollHeight<=innerHeight+1&&S.scrollWidth<=innerWidth+1&&t.every(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth});
     o.range=!vis(q('#players'))&&!vis(q('#start'))&&!vis(q('#games'))&&vis(q('#fs'))&&vis(q('#ver'));
     o.bande=['Ana','Bob','Cléo'].every(n=>q('#bfile').textContent.includes(n))&&!/Dan/.test(q('#bfile').textContent);
-    o.sansManette=!q('#mstrip .mc')&&/Aucune manette/.test(q('#mstrip').textContent)&&!q('#bfile .fc b')&&!!q('#bfile .fc svg');
+    o.sansManette=!q('#mstrip .mc')&&/Aucune manette/.test(q('#mstrip').textContent)&&document.querySelectorAll('#bfile .fc svg').length===1&&!!q('#bfile .fc b')&&q('#bfile .fc b').textContent==='!';   /* lot 38 : un seul au clavier, l'autre signalé */
     o.fleches=['fback','rback','tback'].every(i=>q('#'+i)&&q('#'+i).classList.contains('ret')&&!!q('#'+i+' svg'));
     /* réglages : un onglet par rubrique */
     q('#bregl').click();o.regl=S.dataset.vue==='regl'&&vis(q('#players'))&&!vis(q('#grille'));
@@ -1740,6 +1741,52 @@ bilan.titre('13. Tours de garde');
     const {pg,errs,close}=await open(b,{store:{duels_td:v}});
     const r=await pg.evaluate(()=>{rafOff();const G=GAMES.td,S=G.SAV();showPick('td');document.querySelector('#panelBody [data-act="dplay"]').click();return{ok:!!S&&typeof S.e==='object'&&Object.values(S.e).every(x=>x>=0&&x<=3),joue:phase==='play'&&M.g==='td'}});
     bilan.check('Tours de garde : sauvegarde abîmée ('+v.slice(0,12)+') sans conséquence',r.ok&&r.joue&&errs.length===0,JSON.stringify(r)+(errs[0]||''));await close()}
+}
+}
+
+
+// ---------- 14. le clavier : un seul jeu de touches, réglable (lot 38) ----------
+if(P(14)){
+bilan.titre('14. Le clavier');
+{ const P3=[{id:'p0',n:'Ana',on:true,lvl:0},{id:'p1',n:'Bob',on:true,lvl:0},{id:'p2',n:'Cléo',on:true,lvl:0}];
+  const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:P3,games:{},mode:'rapide',cpuOn:false,cpu:1,mute:true,v:2}})}});
+  // a. les touches d'origine, et qui le clavier fait jouer
+  const pl=await pg.evaluate(()=>{const o={};rafOff();const T0=kbTouches();o.origine=KACT.every(a=>JSON.stringify(T0[a])===JSON.stringify(KDEF[a]))&&/flèches/.test(kbResume());
+    const net=()=>{for(const k in keys)keys[k]=false;for(let i=0;i<3;i++)PSL[i]=null};const lire=(code,i)=>{keys[code]=true;poll();const r=[0,1,2].map(j=>inp[j].right);keys[code]=false;poll();return r};
+    net();o.accueil=kbPlace()===0;
+    startMatch({a:'p0',b:'p1',g:'pong'},true);M.cc=null;phase='play';
+    PSL[PMAP[0]]={idx:7,seen:performance.now(),last:null,lost:0,warn:false};o.sansManette=kbPlace()===1;
+    let r=lire('ArrowRight');o.joueur2=!r[0]&&r[1]&&!r[2];r=lire('KeyD');o.zqsd=r[1];
+    PSL[PMAP[1]]={idx:8,seen:performance.now(),last:null,lost:0,warn:false};o.tousManette=kbPlace()===0;
+    cfg.kb={t:{},lab:{},pour:1};o.fixe=kbPlace()===1;cfg.kb={t:{},lab:{},pour:'auto'};toSetup();
+    net();startMatch({a:'p0',b:'p1',c:'p2',g:'boum'},true);M.cc=null;phase='play';for(const i of[0,1])PSL[PMAP[i]]={idx:7+i,seen:performance.now(),last:null,lost:0,warn:false};o.troisieme=kbPlace()===2;
+    net();toSetup();startMatch({a:'p0',b:CPU,g:'pong'},true);M.cc=null;phase='play';o.ordi=kbPlace()===0;keys.TchA=true;poll();o.tactile=inp[0].x;keys.TchA=false;poll();toSetup();delete cfg.kb;KMK=null;return o});
+  bilan.check('Clavier : touches d\'origine, il fait jouer celui qui n\'a pas de manette, ou la place choisie',Object.values(pl).every(Boolean),JSON.stringify(pl));
+  // b. changer une touche dans les réglages, au vrai clavier
+  await pg.evaluate(()=>{document.getElementById('bregl').click();const t=[...document.querySelectorAll('#rtabs button')].find(b=>/Manettes/.test(b.textContent));if(t)t.click()});await pg.waitForTimeout(150);
+  const msg=()=>pg.evaluate(()=>document.querySelector('#kbui .kbm').textContent);
+  await pg.click('[data-kb="x:0"]');await pg.keyboard.press('KeyK');
+  let r=await pg.evaluate(()=>({x:kbTouches().x.join(),k:!!keys.KeyK,vue:document.getElementById('setup').dataset.vue}));const ch={change:r.x==='KeyK,Enter'&&!r.k,m1:/K : bouton principal/.test(await msg())};
+  await pg.click('[data-kb="up:1"]');await pg.keyboard.press('KeyK');r=await pg.evaluate(()=>({x:kbTouches().x.join(),up:kbTouches().up.join()}));ch.deplace=r.x==='Enter'&&r.up==='ArrowUp,KeyK'&&/servait à « Bouton principal »/.test(await msg());
+  await pg.click('[data-kb="b:0"]');await pg.keyboard.press('Escape');r=await pg.evaluate(()=>({b:kbTouches().b.join(),vue:document.getElementById('setup').dataset.vue,ph:phase}));ch.echap=r.b==='KeyG,KeyL'&&r.vue==='regl'&&r.ph==='setup';
+  await pg.click('[data-kb="b:0"]');await pg.keyboard.press('KeyM');r=await pg.evaluate(()=>({b:kbTouches().b.join(),mute:cfg.mute}));ch.reservee=r.b==='KeyG,KeyL'&&r.mute===true&&/son/.test(await msg());
+  await pg.click('[data-kb="b:1"]');await pg.keyboard.press('Backspace');r=await pg.evaluate(()=>kbTouches().b.join());ch.vide=r==='KeyG';
+  await pg.click('[data-kbp="1"]');ch.pour=await pg.evaluate(()=>kbPour()===1&&!!document.querySelector('[data-kbp="1"].sel'));
+  r=await pg.evaluate(()=>{for(const k in keys)keys[k]=false;startMatch({a:'p0',b:'p1',g:'pong'},true);M.cc=null;phase='play';keys.KeyK=true;poll();const o={haut:inp[1].up&&!inp[0].up};keys.KeyK=false;keys.Enter=true;poll();o.bouton=inp[1].x;keys.Enter=false;keys.Space=true;poll();o.ancien=!inp[1].x&&!inp[0].x;keys.Space=false;poll();toSetup();return o});
+  ch.enJeu=r.haut&&r.bouton&&r.ancien;
+  r=await pg.evaluate(()=>{delete cfg.kb;KMK=null;load();return{x:kbTouches().x.join(),up:kbTouches().up.join(),b:kbTouches().b.join(),pour:kbPour()}});   /* relu depuis l'enregistrement */ch.garde=r.x==='Enter'&&r.up==='ArrowUp,KeyK'&&r.b==='KeyG'&&r.pour===1;
+  await pg.evaluate(()=>{document.getElementById('bregl').click();const t=[...document.querySelectorAll('#rtabs button')].find(b=>/Manettes/.test(b.textContent));if(t)t.click()});await pg.waitForTimeout(150);
+  await pg.click('#kbdef');r=await pg.evaluate(()=>({o:KACT.every(a=>JSON.stringify(kbTouches()[a])===JSON.stringify(KDEF[a])),pour:kbPour(),kb:cfg.kb}));ch.origine=r.o&&r.pour==='auto'&&r.kb===undefined;
+  bilan.check('Clavier : changer une touche, la déplacer, Échap, touche réservée, case vidée, place choisie, en jeu, gardé après rechargement, retour à l\'origine',Object.values(ch).every(Boolean),JSON.stringify(ch));
+  // c. la file de l'accueil : un seul joueur au clavier
+  const fi=await pg.evaluate(()=>{document.getElementById('rback')&&document.getElementById('rback').click();const t=document.getElementById('bfile');return{kb:t.querySelectorAll('.fc i svg, .fc i').length>=2,un:(t.getAttribute('aria-label').match(/au clavier/g)||[]).length===1&&/sans manette ni clavier/.test(t.getAttribute('aria-label'))}});
+  bilan.check('Clavier : sans manette, un seul joueur de la file est au clavier, l\'autre est signalé',fi.un,JSON.stringify(fi));
+  bilan.check('Clavier : aucune erreur',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
+{ // un réglage abîmé : les touches d'origine, sans erreur
+  for(const kb of['"rien"','{"t":{"up":[1,"<b>"],"x":"Space"},"lab":{"KeyK":5},"pour":7}','{"t":{"x":["Escape","KeyK","KeyJ","KeyH"]}}']){
+    const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':'{"cfg":{"players":[{"id":"p0","n":"Ana","on":true,"lvl":0},{"id":"p1","n":"Bob","on":true,"lvl":0}],"games":{},"mode":"rapide","v":2,"kb":'+kb+'}}'}});
+    const r=await pg.evaluate(()=>{const t=kbTouches();return{ok:KACT.every(a=>Array.isArray(t[a])&&t[a].length<=2&&t[a].every(okCode)),pour:kbPour(),x:t.x.join(),res:kbResume()}});
+    bilan.check('Clavier : réglage abîmé ('+kb.slice(0,16)+') sans conséquence',r.ok&&r.pour==='auto'&&!/Escape/.test(r.x)&&errs.length===0,JSON.stringify(r)+(errs[0]||''));await close()}
 }
 }
 

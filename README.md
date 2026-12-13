@@ -95,6 +95,18 @@ Troisième et quatrième mondes, ouverts d'emblée comme les autres. Chaque mond
 - Le moteur généralise la mue (`mue`, `mn`), la ponte (`ponte`, `pn`, `pt`) et le coup sur les tours (`feu` : le texte affiché ; `tir` : un boulet et de la fumée au lieu des flammes).
 - Réglage sur des parties jouées par l'ordi : `hp` 1,25 pour le vaisseau mère, 1,6 pour la jungle, 1,4 pour le ponton, 1,1 pour le capitaine. Les niveaux de l'île sont un peu plus faciles que ceux de l'espace.
 
+## Le clavier (lot 38)
+
+Demande du 13 décembre : pouvoir changer les touches, sachant qu'on n'est jamais plus d'un au clavier.
+
+- Un seul jeu de touches (`cfg.kb`), deux touches au plus par action : haut, bas, gauche, droite, bouton principal, second bouton. Les touches d'origine reprennent les deux anciens jeux : ZQSD ou flèches, Espace ou Entrée, G ou L.
+- Il pilote le joueur qui n'a pas de manette (le premier du match, dans l'ordre). Si tout le monde en a une, il pilote le joueur 1. On peut aussi fixer la place : joueur 1, joueur 2 ou troisième joueur.
+- Réglages, onglet « Manettes et son », rubrique « Le clavier » : on clique sur une case, on appuie sur la touche. Échap annule, Retour arrière vide la case. Une touche prise ailleurs change de place. Échap, M, E, V, Tab et les touches F restent réservées. Les touches s'allument quand on appuie dessus, pour essayer. « Remettre les touches d'origine » efface le réglage.
+- Les noms affichés suivent le clavier de la maison quand le navigateur sait le dire (Chrome : Z Q S D sur un AZERTY).
+- Les commandes tactiles ont leurs propres codes et marchent quelles que soient les touches.
+- La file de l'accueil ne montre le clavier que pour un joueur ; un joueur sans manette ni clavier est signalé par « ! ».
+- Les anciennes touches des joueurs 2 et 3 (flèches pour l'un, U H J K pour l'autre) disparaissent.
+
 ## Robustesse
 
 - Une erreur dans un mini-jeu arrête le match et rend la main au joueur, au lieu de figer le jeu. Elle est notée dans le journal des erreurs, accessible en bas de l'accueil.

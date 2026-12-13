@@ -59,6 +59,8 @@ Lot 35, partie 13 : les deux mondes (cartes, mare, boss à la toute fin, habilla
 
 Lots 36 et 37, partie 13 : les quatre mondes (cartes, criques, boss à la toute fin), l'espace et l'île ouverts d'emblée, leurs tours (laser, arbalète), la gelée qui se coupe en deux, le bouclier (prend les coups, se perce, revient après 2 s de calme), le vaisseau mère qui lâche des aliens, le fantôme (flèches à 40 %, anguille entière), le pistolet du capitaine, la base envahie, le trésor volé ou sauvé, le dessin des vingt niveaux avec chaque monstre.
 
+Lot 38, partie 14 : le clavier. Touches d'origine, la place pilotée (sans manette, toutes manettes, place fixe, à trois, contre l'ordi, commandes tactiles), le réglage au vrai clavier (changer, déplacer, Échap, touche réservée, case vidée, place choisie), l'effet en jeu, la relecture de l'enregistrement, le retour à l'origine, la file de l'accueil, trois réglages abîmés. La partie 3 (à trois) vérifie maintenant le clavier donné au troisième joueur.
+
 ## Vignettes de l'accueil
 
 `node vignettes.mjs <jeu> [secondes]` fait tourner un jeu tout seul et en tire l'image 640 × 360 de sa vignette. La ligne affichée se colle dans la table `VIG` du bloc « lot 23 » de `index.html`. Un jeu sans vignette s'affiche quand même, avec son initiale. La vignette de Roues libres est une image composée à la main (un vélo en plein saut, cadré serré), pas une capture de ce script : à cette taille, deux bandeaux entiers sont illisibles.

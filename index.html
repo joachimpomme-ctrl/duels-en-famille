@@ -105,7 +105,8 @@ tr.first td{font-weight:800;color:var(--c1)}
   <h2>Manettes et son</h2>
   <div class="box">
     <div id="pads"></div>
-    <p class="note">Sans manette, tout se joue au clavier. Joueur de gauche : ZQSD, Espace et G (WASD sur un clavier américain). Joueur de droite : flèches, Entrée et L. Sur la manette, les boutons se partagent en deux groupes : action principale et seconde action. Contre l'ordi, n'importe quelle manette et les deux jeux de touches marchent. Échap ou Start met en pause, M coupe le son.</p>
+    <p class="note">Une seule personne joue au clavier : par défaut, celle qui n'a pas de manette. Ses touches se changent juste en dessous. Sur la manette, les boutons se partagent en deux groupes : action principale et seconde action. Échap ou Start met en pause, M coupe le son.</p>
+    <div id="kbui"></div>
     <div class="actions">
       <button id="snd"></button>
       <button id="fs">Plein écran</button>
@@ -132,7 +133,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 /* Chargé en premier, dans son propre bloc : il reste debout même si la suite casse.
    Il tient le numéro de version, le journal des erreurs et l'écran de secours si le jeu ne démarre pas.
    Le reste du code est découpé en blocs : un module qui échoue au chargement n'emporte plus les suivants. */
-const VERSION='12 déc. 2026, lot 37';
+const VERSION='13 déc. 2026, lot 38';
 const ERRS=(function(){
   const KEY='duels_erreurs',MAX=30,o={boot:false,core:false,init:0,on:null,t0:Date.now()};let L=[],wr=0,late=0;
   try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))L=v.filter(e=>e&&typeof e==='object'&&typeof e.m==='string'&&typeof e.t==='number').slice(-MAX)}catch(e){}
@@ -216,6 +217,10 @@ function load(){try{
     cfg.cpuOn=!!cfg.cpuOn;cfg.mute=!!cfg.mute;
     for(const k of['vm','vs'])if(cfg[k]!=null&&!(Number.isInteger(cfg[k])&&cfg[k]>=0&&cfg[k]<=3))delete cfg[k];
     for(const k of['cn','cf'])if(cfg[k]!=null&&(typeof cfg[k]!=='object'||Array.isArray(cfg[k])))delete cfg[k];
+    if(cfg.kb!=null){const k=cfg.kb;if(typeof k!=='object'||Array.isArray(k))delete cfg.kb;else{   /* lot 38 : les touches du clavier */
+      const t={},lab={};if(k.t&&typeof k.t==='object')for(const a of['up','down','left','right','x','b'])if(Array.isArray(k.t[a]))t[a]=k.t[a].filter(c=>typeof c==='string'&&/^[A-Za-z0-9]{2,24}$/.test(c)).slice(0,2);
+      if(k.lab&&typeof k.lab==='object')for(const c in k.lab)if(/^[A-Za-z0-9]{2,24}$/.test(c)&&typeof k.lab[c]==='string')lab[c]=k.lab[c].slice(0,12);
+      cfg.kb={t,lab,pour:k.pour===0||k.pour===1||k.pour===2?k.pour:'auto'}}}
     if(d.T){if(okT(d.T))T=d.T;else{ERRS.add('données enregistrées','Le tournoi enregistré était incomplet ou illisible : il a été écarté, le reste est gardé.');setTimeout(save,0)}}}
 }catch(e){try{ERRS.add('données enregistrées',e)}catch(_){}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({cfg,T}))}catch(e){}}
@@ -228,9 +233,22 @@ const participants=()=>{const ids=humans();if(cpuIn())ids.push(CPU);return ids};
 
 /* ---------- entrées ---------- */
 const keys={};
-const KM=[{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',a:['Space','KeyF'],b:['KeyG','KeyR']},
-          {up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',a:['Enter','NumpadEnter','ShiftRight'],b:['KeyL','Numpad0']},
-          {up:'KeyU',down:'KeyJ',left:'KeyH',right:'KeyK',a:['KeyY'],b:['KeyI']}];   /* lot 13 : trois manettes */
+/* lot 38 : on n'est jamais plus d'un au clavier. Un seul jeu de touches, réglable (cfg.kb), deux touches au plus par action.
+   Il pilote le joueur qui n'a pas de manette, ou une place choisie (cfg.kb.pour : 'auto', 0, 1 ou 2).
+   Les touches d'origine reprennent celles des deux anciens jeux : ZQSD ou flèches, Espace ou Entrée, G ou L. */
+const KACT=['up','down','left','right','x','b'],
+  KDEF={up:['ArrowUp','KeyW'],down:['ArrowDown','KeyS'],left:['ArrowLeft','KeyA'],right:['ArrowRight','KeyD'],x:['Space','Enter'],b:['KeyG','KeyL']},
+  KRES={Escape:'la pause',KeyM:'couper le son',KeyE:'le plein écran',KeyV:'l\'affichage',Tab:'passer d\'un bouton à l\'autre',Backspace:'effacer',Delete:'effacer',MetaLeft:'le système',MetaRight:'le système',ContextMenu:'le système'},
+  KTCH={up:'TchUp',down:'TchDown',left:'TchLeft',right:'TchRight',x:'TchA',b:'TchB'};   /* les commandes tactiles passent par là, quelles que soient les touches */
+const okCode=c=>typeof c==='string'&&/^[A-Za-z0-9]{2,24}$/.test(c)&&!KRES[c]&&!/^F\d+$/.test(c);
+function kbTouches(){const k=cfg.kb&&cfg.kb.t,o={};for(const a of KACT){const v=k&&Array.isArray(k[a])?k[a].filter(okCode).slice(0,2):null;o[a]=v||KDEF[a].slice()}return o}
+const kbPour=()=>{const p=cfg.kb&&cfg.kb.pour;return p===0||p===1||p===2?p:'auto'};
+let KS=0,KMK=null,KMV={up:[],down:[],left:[],right:[],a:[],b:[]};
+function kbMap(){const t=kbTouches();KMK={up:t.up.concat(KTCH.up),down:t.down.concat(KTCH.down),left:t.left.concat(KTCH.left),right:t.right.concat(KTCH.right),a:t.x.concat(KTCH.x),b:t.b.concat(KTCH.b)};return KMK}
+/* la place que pilote le clavier : la première du match sans manette ; si tout le monde en a une, le joueur 1 */
+function kbPlace(){const p=kbPour();if(p!=='auto')return p;
+  const L=phase==='play'&&M?(M.b===CPU?[0]:M.c?[0,1,2]:[0,1]):[0,1];
+  for(const i of L){const s=PSL[PMAP[i]];if(!s||s.lost>1500)return i}return 0}
 // a = n'importe quel bouton ; x = bouton principal ; b = second bouton
 const BT=['up','down','left','right','a','x','b','start'];
 const inp=[0,1,2].map(()=>({up:false,down:false,left:false,right:false,a:false,x:false,b:false,start:false,p:{}}));
@@ -245,8 +263,8 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 function readSide(k,g){
-  const kx=k.a.some(c=>keys[c]),kb=k.b.some(c=>keys[c]);
-  const n={up:!!keys[k.up],down:!!keys[k.down],left:!!keys[k.left],right:!!keys[k.right],a:kx||kb,x:kx,b:kb,start:false};
+  const on=c=>Array.isArray(c)?c.some(x=>keys[x]):!!keys[c],kx=on(k.a),kb=on(k.b);
+  const n={up:on(k.up),down:on(k.down),left:on(k.left),right:on(k.right),a:kx||kb,x:kx,b:kb,start:false};
   if(g){
     const b=j=>!!(g.buttons[j]&&g.buttons[j].pressed),ax=g.axes||[];
     if(ax[0]<-.5||b(14))n.left=true;
@@ -270,7 +288,7 @@ function readSide(k,g){
 function poll(){
   let pads=[];
   try{pads=Array.from(navigator.getGamepads?navigator.getGamepads():[]).filter(g=>g&&g.connected);padErr=false}catch(e){padErr=true}
-  padCount=pads.length;pads=padSlots(pads);
+  padCount=pads.length;pads=padSlots(pads);if(!KMK)kbMap();KS=kbPlace();
   const raw=[padRead(0,PMAP[0],pads[PMAP[0]]),padRead(1,PMAP[1],pads[PMAP[1]]),padRead(2,PMAP[2],pads[PMAP[2]])];
   const vs=!!M&&phase==='play'&&M.b===CPU;
   for(let i=0;i<3;i++){
@@ -870,9 +888,10 @@ function showIntro(){
   phase='intro';guard=.8;
   const m=T.sched[T.i],G=GAMES[m.g],d=lvlOf(m.a)-lvlOf(m.b),n=Math.abs(d),cpu=m.b===CPU;
   panel('<div class="kicker">Match '+(T.i+1)+' / '+T.sched.length+'</div><div class="title">'+esc(G.name)+'</div><p class="rule">'+esc(G.rule)+'</p>'+
-    '<div class="vs"><div class="card c0"><b>'+esc(nm(m.a))+'</b><span>'+(cpu?'N\'importe quelle manette':'Manette 1, côté gauche')+'</span><small>Clavier : '+(cpu?'ZQSD ou flèches':'ZQSD, Espace, G')+'</small></div>'+
+    '<div class="vs"><div class="card c0"><b>'+esc(nm(m.a))+'</b><span>'+(cpu?'N\'importe quelle manette':'Manette 1, côté gauche')+'</span>'+(cpu?'<small>Clavier : '+esc(kbResume())+'</small>':'')+'</div>'+
     '<div class="x">contre</div>'+
-    '<div class="card c1"><b>'+esc(nm(m.b))+'</b><span>'+(cpu?'Côté droit':'Manette 2, côté droit')+'</span><small>'+(cpu?'Niveau '+CPUL[cfg.cpu].toLowerCase():'Clavier : flèches, Entrée, L')+'</small></div></div>'+
+    '<div class="card c1"><b>'+esc(nm(m.b))+'</b><span>'+(cpu?'Côté droit':'Manette 2, côté droit')+'</span>'+(cpu?'<small>Niveau '+CPUL[cfg.cpu].toLowerCase()+'</small>':'')+'</div></div>'+
+    (cpu?'':'<p class="note">Au clavier, pour qui n\'a pas de manette : '+esc(kbResume())+'.</p>')+
     (d?'<p class="hc">'+esc(nm(d>0?m.a:m.b))+' démarre avec '+n+' point'+(n>1?'s':'')+' d\'avance.</p>':'')+
     '<p class="go">Premier à '+(G.to||5)+' points.</p>'+
     '<div class="actions"><button class="big" data-act="adv" data-main>Lancer le match</button><button data-act="menu">Menu principal</button></div>');
@@ -914,7 +933,7 @@ function renderPick(keep){
     '<h2>Joueur de droite</h2><div class="chips">'+chips('R',L.concat(CPU),F.b)+
     (F.b===CPU?'<button data-act="lvl">Niveau de l\'ordi : '+CPUL[cfg.cpu]+'</button>':'')+'</div>'+
     (reste.length?'<h2>Troisième joueur</h2><div class="chips">'+chips('T3',reste,F.c)+'<button data-act="T3" data-v=""'+(F.c?'':' class="sel"')+'>Personne</button></div>'+
-      (F.c?'<p class="note">'+esc(G.n3||'À trois, c\'est chacun pour soi : le dernier debout marque le point.')+' '+esc(nm(F.c))+' joue avec la troisième manette, ou au clavier : U, H, J, K pour bouger, Y et I pour les boutons.</p>':''):'')+
+      (F.c?'<p class="note">'+esc(G.n3||'À trois, c\'est chacun pour soi : le dernier debout marque le point.')+' '+esc(nm(F.c))+' joue avec la troisième manette, ou au clavier s\'il n\'en a pas.</p>':''):'')+
     (G.circuits?'<h2>'+esc(G.ckTitre||'Circuit')+'</h2><div class="chips"><button data-act="CK" data-v=""'+(F.ck==null?' class="sel"':'')+'>Au hasard</button>'+G.circuits.map((n,k)=>'<button data-act="CK" data-v="'+k+'"'+(F.ck===k?' class="sel"':'')+'>'+esc(n)+'</button>').join('')+'</div>'+
       '<p class="note">'+esc(F.ck==null?(G.ckHasard||'Au hasard : un circuit différent à chaque course.'):(G.ckFixe||'Toutes les courses du match se jouent sur ce circuit.'))+'</p>':'')+
     /* lot 33 : des options à boutons propres à un jeu (G.opts : id, titre, choix, get, set, note) */
@@ -6418,7 +6437,7 @@ function bigPlane(L,S,col,eng){return layer(L+20,S+20,g=>{g.translate((L+20)/2,(
       disc(x+20,yb,7,ok?'#5be39a':(Math.sin(CLK*7)>0?COL[i]:'#2c3263'));
       ctx.font='800 15'+FT;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=ok?'#fff':COL[i];
       let t=ok?nmI+' : prêt':nmI+' : appuie sur le bouton '+(tch?'A':'1');while(ctx.measureText(t).width>256&&t.length>8)t=t.slice(0,-2);ctx.fillText(t,x+36,yb+1)}
-    text(tch?'Touche A pour commencer':kb?'Clavier : bouton principal = Espace ou Entrée, second bouton = G ou L':'Essayez vos boutons : la ligne qui s\'allume dit à quoi ils servent',W/2,H-16,13,'#9aa0d0');
+    text(tch?'Touche A pour commencer':kb?'Clavier : '+(()=>{const t=kbTouches(),ou=a=>a.length?a.map(kbNom).join(' ou '):'aucune touche';return'bouton principal = '+ou(t.x)+', second bouton = '+ou(t.b)})():'Essayez vos boutons : la ligne qui s\'allume dit à quoi ils servent',W/2,H-16,13,'#9aa0d0');
     ctx.restore()};
 })();
 </script>
@@ -6446,8 +6465,8 @@ function padSlots(list){const now=performance.now(),live={};for(const g of list)
   for(let i=0;i<3;i++){const s=PSL[i];if(!s)continue;if(live[s.idx]){s.seen=now;s.lost=0;s.warn=false}else s.lost=now-s.seen}
   if(phase!=='play')for(let i=0;i<3;i++)if(PSL[i]&&PSL[i].lost>4000)PSL[i]=null;
   return[0,1,2].map(i=>(PSL[i]&&live[PSL[i].idx])||null)}
-function padRead(i,sl,g){const s=PSL[sl];if(g){const r=readSide(KM[i],g);if(s){s.last=r;const k=readSide(KM[i],null);if(BT.some(q=>r[q]&&!k[q]))s.act=performance.now()}return r}
-  const k=readSide(KM[i],null);if(s&&s.last&&s.lost<220){const r={};for(const q of BT)r[q]=s.last[q]||k[q];return r}   /* micro-coupure : on garde le dernier état */
+function padRead(i,sl,g){const s=PSL[sl],K=i===KS?(KMK||kbMap()):KMV;if(g){const r=readSide(K,g);if(s){s.last=r;const k=readSide(K,null);if(BT.some(q=>r[q]&&!k[q]))s.act=performance.now()}return r}
+  const k=readSide(K,null);if(s&&s.last&&s.lost<220){const r={};for(const q of BT)r[q]=s.last[q]||k[q];return r}   /* micro-coupure : on garde le dernier état */
   return k}
 /* écran d'accueil : savoir quelle manette est laquelle, et pouvoir les échanger */
 let padKey='';
@@ -6703,11 +6722,11 @@ const touchMode=()=>TOUCH&&padCount===0;
   document.head.appendChild(st);
   try{cv.width=W*1.5;cv.height=H*1.5;ctx.setTransform(1.5,0,0,1.5,0,0)}catch(e){}
   document.body.insertAdjacentHTML('beforeend','<div id="tc"><div id="tpad"><div id="tknob"></div></div><div id="tbtn"><button id="tB" aria-label="Second bouton">B</button><button id="tA" aria-label="Bouton principal">A</button></div></div>');
-  const tc=$('#tc'),pad=$('#tpad'),knob=$('#tknob'),DK={left:'KeyA',right:'KeyD',up:'KeyW',down:'KeyS'};
+  const tc=$('#tc'),pad=$('#tpad'),knob=$('#tknob'),DK={left:'TchLeft',right:'TchRight',up:'TchUp',down:'TchDown'};
   let pid=null;
   const clearPad=()=>{pid=null;window.TAX=0;for(const k in DK)keys[DK[k]]=false;knob.style.transform=''};
   const setPad=e=>{const r=pad.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy),on=d>r.width*.1;
-    keys.KeyA=on&&dx<-d*.38;keys.KeyD=on&&dx>d*.38;keys.KeyW=on&&dy<-d*.38;keys.KeyS=on&&dy>d*.38;window.TAX=on?clamp(dx/(r.width*.3),-1,1):0;
+    keys.TchLeft=on&&dx<-d*.38;keys.TchRight=on&&dx>d*.38;keys.TchUp=on&&dy<-d*.38;keys.TchDown=on&&dy>d*.38;window.TAX=on?clamp(dx/(r.width*.3),-1,1):0;
     const m=Math.min(d,r.width*.3)/(d||1);knob.style.transform='translate('+dx*m+'px,'+dy*m+'px)'};
   pad.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();pid=e.pointerId;try{pad.setPointerCapture(pid)}catch(_){}setPad(e)});
   pad.addEventListener('pointermove',e=>{if(e.pointerId===pid){e.preventDefault();setPad(e)}});
@@ -6716,11 +6735,11 @@ const touchMode=()=>TOUCH&&padCount===0;
     el.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();keys[code]=true;el.classList.add('dn');try{el.setPointerCapture(e.pointerId)}catch(_){}try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}});
     for(const ev of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,up);
     el.addEventListener('contextmenu',e=>e.preventDefault())};
-  bind($('#tA'),'Space');bind($('#tB'),'KeyG');
+  bind($('#tA'),'TchA');bind($('#tB'),'TchB');
   tc.addEventListener('contextmenu',e=>e.preventDefault());
   let shown=false;
   window.touchTick=function(){const on=touchMode()&&phase==='play'&&!paused&&!!M&&M.b===CPU;
-    if(on!==shown){shown=on;tc.classList.toggle('on',on);if(!on){clearPad();keys.Space=false;keys.KeyG=false;$('#tA').classList.remove('dn');$('#tB').classList.remove('dn')}}};
+    if(on!==shown){shown=on;tc.classList.toggle('on',on);if(!on){clearPad();keys.TchA=false;keys.TchB=false;$('#tA').classList.remove('dn');$('#tB').classList.remove('dn')}}};
   // solo contre l'ordi uniquement
   const sm0=startMatch,rp0=renderPick,st0=startTournament,ps0=padStatus;
   startMatch=function(d,free){if(touchMode()&&d.b!==CPU){d={a:d.a,b:CPU,g:d.g};if(F)F.b=CPU}
@@ -8047,7 +8066,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       '<h2>Cuisinier de droite</h2><div class="chips">'+chips('tR',L.filter(x=>x!==TM.a).concat(CPU,SOLO),TM.b)+
       (TM.b===CPU?'<button data-act="lvl2">Niveau de l\'ordi : '+CPUL[cfg.cpu]+'</button>':'')+'</div>'+
       (reste.length?'<h2>Troisième cuisinier</h2><div class="chips">'+reste.map(id=>'<button data-act="tC" data-v="'+esc(id)+'"'+(id===TM.c?' class="sel"':'')+'>'+esc(nm(id))+'</button>').join('')+'<button data-act="tC" data-v=""'+(TM.c?'':' class="sel"')+'>Personne</button></div>':'')+
-      '<p class="note">'+(TM.c?'À trois, une porte s\'ouvre en bas du comptoir : '+esc(nm(TM.c))+' passe d\'un côté à l\'autre et aide où ça chauffe. Il joue avec la troisième manette, ou au clavier : U, H, J, K pour bouger, Y et I pour les boutons. Les commandes arrivent plus vite et les seuils montent d\'un cinquième.':solo?'Seul, tu traverses toute la cuisine : les clients sont plus patients et les commandes plus espacées.':'À deux, un comptoir sépare la cuisine. Passez-vous les choses par le comptoir du milieu, ou lancez-les par-dessus.')+'</p>'+
+      '<p class="note">'+(TM.c?'À trois, une porte s\'ouvre en bas du comptoir : '+esc(nm(TM.c))+' passe d\'un côté à l\'autre et aide où ça chauffe. Il joue avec la troisième manette, ou au clavier s\'il n\'en a pas. Les commandes arrivent plus vite et les seuils montent d\'un cinquième.':solo?'Seul, tu traverses toute la cuisine : les clients sont plus patients et les commandes plus espacées.':'À deux, un comptoir sépare la cuisine. Passez-vous les choses par le comptoir du milieu, ou lancez-les par-dessus.')+'</p>'+
       '<h2>Mode</h2><div class="chips"><button data-act="tMode" data-v="car"'+(car?' class="sel"':'')+'>Carrière</button><button data-act="tMode" data-v="libre"'+(car?'':' class="sel"')+'>Service libre</button></div>'+
       corps+
       '<div class="actions"><button class="big" data-act="tplay" data-main>En cuisine !</button><button data-act="menu">Menu principal</button></div>',keepSel)}
@@ -9634,7 +9653,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       '<h2>Joueur 1</h2><div class="chips">'+chips('dL',L,TDC.a)+'</div>'+
       '<h2>Joueur 2</h2><div class="chips">'+chips('dR',L.filter(x=>x!==TDC.a).concat('cpu',PERS),TDC.b)+(TDC.b==='cpu'?'<button data-act="dlvl">Niveau de l\'ordi : '+CPUL[cfg.cpu]+'</button>':'')+'</div>'+
       (reste.length?'<h2>Troisième joueur</h2><div class="chips">'+reste.map(id=>'<button data-act="dC" data-v="'+esc(id)+'"'+(id===TDC.c?' class="sel"':'')+'>'+esc(nm(id))+'</button>').join('')+'<button data-act="dC" data-v=""'+(TDC.c?'':' class="sel"')+'>Personne</button></div>':'')+
-      '<p class="note">'+(nb>1?'Un héros par joueur, l\'or en commun. ':'Seul avec ton héros. ')+'Plus vous êtes, plus les monstres sont solides.'+(TDC.c?' '+esc(nm(TDC.c))+' joue avec la troisième manette, ou au clavier : U, H, J, K pour bouger, Y et I pour les boutons.':'')+'</p>'+
+      '<p class="note">'+(nb>1?'Un héros par joueur, l\'or en commun. ':'Seul avec ton héros. ')+'Plus vous êtes, plus les monstres sont solides.'+(TDC.c?' '+esc(nm(TDC.c))+' joue avec la troisième manette, ou au clavier s\'il n\'en a pas.':'')+'</p>'+
       '<h2>Monde</h2><div class="chips">'+mondes+'</div>'+
       '<h2>Niveau</h2><div class="chips">'+nivs+'</div>'+
       '<p class="rule" style="margin:16px 0 4px">Niveau '+(TDC.k+1)+' : '+esc(N.t)+'</p>'+
@@ -9671,7 +9690,68 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
   const sp0=showPick;showPick=function(g,k){if(g==='td'){showTD(!!k);return}sp0(g,k)};
   G.showTD=showTD;G.fin=fin;G.PERS=PERS;
 })();
-</script><!--TD1--><!--ACCUEIL0--><script>
+</script><!--TD1--><!--KB0--><script>
+"use strict";
+/* ================= le clavier : changer les touches de la personne au clavier (lot 38) =================
+   Dans Réglages, onglet « Manettes et son » : pour chaque action, deux touches au plus. On clique sur une case, on appuie sur la touche voulue.
+   Échap annule, Retour arrière ou Suppr vide la case. Une touche déjà prise par une autre action change de place.
+   On choisit aussi qui le clavier fait jouer : celui qui n'a pas de manette (par défaut), ou une place fixe. */
+const KNOM={ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Space:'Espace',Enter:'Entrée',NumpadEnter:'Entrée du pavé',ShiftLeft:'Maj gauche',ShiftRight:'Maj droite',
+  ControlLeft:'Ctrl gauche',ControlRight:'Ctrl droite',AltLeft:'Alt',AltRight:'Alt Gr',CapsLock:'Verr. maj',Insert:'Inser',Home:'Début',End:'Fin',PageUp:'Page préc.',PageDown:'Page suiv.',
+  NumpadAdd:'+ du pavé',NumpadSubtract:'− du pavé',NumpadMultiply:'× du pavé',NumpadDivide:'÷ du pavé',NumpadDecimal:', du pavé',IntlBackslash:'<'};
+let KLAB={};   /* le caractère de chaque touche sur le clavier de la maison (AZERTY ou autre), quand le navigateur sait le dire */
+function kbNom(c){if(KNOM[c])return KNOM[c];const l=(cfg.kb&&cfg.kb.lab&&cfg.kb.lab[c])||KLAB[c];if(l&&l.trim())return l.length===1?l.toUpperCase():l;
+  if(/^Key[A-Z]$/.test(c))return c.slice(3);if(/^Digit\d$/.test(c))return c.slice(5);if(/^Numpad\d$/.test(c))return c.slice(6)+' du pavé';return c}
+/* en une ligne : « Z Q S D ou flèches · bouton principal : Espace ou Entrée · second bouton : G ou L » */
+function kbResume(){const t=kbTouches(),ou=a=>a.map(kbNom).join(' ou '),jeu=j=>{const d=[t.up[j],t.left[j],t.down[j],t.right[j]];if(!d.some(Boolean))return'';return d.every(c=>/^Arrow/.test(c||''))?'flèches':d.map(c=>c?kbNom(c):'–').join(' ')};
+  const dep=[jeu(0),jeu(1)].filter(Boolean).join(' ou ')||'aucune touche';
+  return dep+' · bouton principal : '+(t.x.length?ou(t.x):'aucune touche')+' · second bouton : '+(t.b.length?ou(t.b):'aucune touche')}
+(function(){
+  const NOMS={up:'Haut',down:'Bas',left:'Gauche',right:'Droite',x:'Bouton principal',b:'Second bouton'},POUR=[['auto','Celui qui n\'a pas de manette'],[0,'Joueur 1'],[1,'Joueur 2'],[2,'Troisième joueur']];
+  let cap=null,capT=0,msg='';
+  const box=document.getElementById('kbui');if(!box)return;
+  const st=document.createElement('style');
+  st.textContent='#kbui{margin:12px 0 4px}#kbui h3{margin:0 0 8px;font-size:16px}#kbui .kbg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;max-width:640px}'
+    +'#kbui .kbr{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:10px;transition:background .08s}#kbui .kbr.on{background:rgba(127,216,255,.22)}'
+    +'#kbui .kbl{flex:1;min-width:0;font-weight:700;font-size:14px}#kbui .kbk{min-width:82px;padding:6px 10px;border-radius:8px;font-weight:800;font-size:14px}'
+    +'#kbui .kbk.vide{opacity:.55;font-weight:600}#kbui .kbk.cap{background:#ffe45c;color:#07081a;border-color:#ffe45c}'
+    +'#kbui .kbp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 4px}#kbui .kbp span{font-weight:700;font-size:14px;margin-right:4px}#kbui .kbp button.sel{background:#7fd8ff;color:#07081a;border-color:#7fd8ff}'
+    +'#kbui .kbm{min-height:18px;margin:6px 0;font-size:13px;color:#ffd27a}#kbui .kbm.ok{color:#9fe6a0}';
+  document.head.appendChild(st);
+  function ecrit(t){const lab=Object.assign({},cfg.kb&&cfg.kb.lab||{}),utiles=new Set([].concat(...KACT.map(a=>t[a])));for(const c in lab)if(!utiles.has(c))delete lab[c];
+    cfg.kb={t,lab,pour:kbPour()};KMK=null;save()}
+  window.kbRender=function(){const t=kbTouches(),p=kbPour();
+    let h='<h3>Le clavier</h3><div class="kbg">';
+    for(const a of KACT){h+='<div class="kbr" data-a="'+a+'"><span class="kbl">'+NOMS[a]+'</span>';
+      for(let j=0;j<2;j++){const c=t[a][j],ici=cap&&cap.a===a&&cap.j===j;h+='<button type="button" class="kbk'+(c?'':' vide')+(ici?' cap':'')+'" data-kb="'+a+':'+j+'" aria-label="'+NOMS[a]+', touche '+(j+1)+' : '+(c?esc(kbNom(c)):'aucune')+'. Changer">'+(ici?'Appuie…':c?esc(kbNom(c)):'+')+'</button>'}
+      h+='</div>'}
+    h+='</div><div class="kbp"><span>Le clavier fait jouer :</span>'+POUR.map(([v,n])=>'<button type="button" data-kbp="'+v+'"'+(v===p?' class="sel"':'')+'>'+n+'</button>').join('')+'</div>'
+      +'<p class="kbm'+(msg&&msg[0]==='✓'?' ok':'')+'" aria-live="polite">'+esc(cap?'Appuie sur la touche voulue pour « '+NOMS[cap.a]+' ». Échap pour annuler, Retour arrière pour vider la case.':msg)+'</p>'
+      +'<div class="actions"><button type="button" id="kbdef">Remettre les touches d\'origine</button></div>';
+    box.innerHTML=h};
+  function prend(a,j){cap={a,j};capT=performance.now();msg='';kbRender();const b=box.querySelector('[data-kb="'+a+':'+j+'"]');if(b)b.focus()}
+  function fin(m){cap=null;msg=m||'';kbRender()}
+  box.addEventListener('click',e=>{const k=e.target.closest('[data-kb]');
+    if(k){const [a,j]=k.dataset.kb.split(':');if(cap&&cap.a===a&&cap.j===+j){fin('');return}prend(a,+j);return}
+    const p=e.target.closest('[data-kbp]');if(p){const v=p.dataset.kbp;cfg.kb=Object.assign({t:cfg.kb&&cfg.kb.t||{},lab:cfg.kb&&cfg.kb.lab||{}},cfg.kb||{},{pour:v==='auto'?'auto':+v});save();msg='✓ Le clavier fait jouer : '+POUR.find(q=>String(q[0])===v)[1].toLowerCase()+'.';kbRender();return}
+    if(e.target.id==='kbdef'){delete cfg.kb;KMK=null;save();cap=null;msg='✓ Touches d\'origine : '+kbResume()+'.';kbRender()}});
+  /* la touche suivante, avant que le jeu ne la voie */
+  addEventListener('keydown',e=>{if(!cap)return;e.preventDefault();e.stopImmediatePropagation();const c=e.code,{a,j}=cap,t=kbTouches();
+    if(c==='Escape'){fin('');return}
+    if(c==='Backspace'||c==='Delete'){t[a].splice(j,1);ecrit(t);fin(t[a].length?'✓ Case vidée.':'Plus aucune touche pour « '+NOMS[a]+' » : pense à en mettre une.');return}
+    if(KRES[c]){fin('La touche '+kbNom(c)+' sert déjà à '+KRES[c]+'. Choisis-en une autre.');return}
+    if(/^F\d+$/.test(c)||!okCode(c)){fin('Cette touche reste au navigateur. Choisis-en une autre.');return}
+    let avant='';for(const o of KACT){const i=t[o].indexOf(c);if(i>=0&&!(o===a&&i===j)){t[o].splice(i,1);if(o!==a)avant=o}}
+    if(j<t[a].length)t[a][j]=c;else t[a].push(c);t[a]=t[a].filter((x,i,l)=>l.indexOf(x)===i).slice(0,2);
+    if(e.key&&e.key.length===1&&e.key.trim()){cfg.kb=cfg.kb||{t:{},lab:{},pour:'auto'};cfg.kb.lab=Object.assign({},cfg.kb.lab||{},{[c]:e.key})}
+    ecrit(t);fin('✓ '+kbNom(c)+' : '+NOMS[a].toLowerCase()+'.'+(avant?' Elle servait à « '+NOMS[avant]+' », qui la perd'+(t[avant].length?'':' et n\'a plus de touche')+'.':''))},true);
+  /* les touches s'allument quand on appuie dessus, pour essayer ; on oublie une attente trop longue */
+  setInterval(()=>{if(cap&&performance.now()-capT>15000)fin('');if(!box.offsetParent||!box.firstChild)return;const t=kbTouches();
+    for(const r of box.querySelectorAll('.kbr')){const on=t[r.dataset.a].some(c=>keys[c]);if(r.classList.contains('on')!==on)r.classList.toggle('on',on)}},90);
+  try{if(navigator.keyboard&&navigator.keyboard.getLayoutMap)navigator.keyboard.getLayoutMap().then(m=>{m.forEach((v,k)=>{KLAB[k]=v});if(!cap)kbRender()}).catch(()=>{})}catch(e){}
+  kbRender();
+})();
+</script><!--KB1--><!--ACCUEIL0--><script>
 "use strict";
 /* ================= lots 23 à 25 : accueil en grille, la file, écrans de sélection, fin de match et pause ================= */
 /* Avant : l'accueil empilait sept rubriques sur près de trois écrans, dans une colonne de 760 px qui ne grossissait pas avec l'écran.
@@ -9894,12 +9974,15 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     h+='<span class="mt">'+(E.S.some(Boolean)?'Pour repérer une manette : appuie sur un de ses boutons, elle s\'allume ici.':'Aucune manette reconnue : appuie sur un bouton de chacune. Sans manette, on joue au clavier.')+'</span>';B.innerHTML=h}
   function majPads(force){const E=etatPads(),k=E.S.join('')+'/'+E.map.join(',')+'/'+E.qui.join(',')+'/'+cfg.players.map(p=>p.id+':'+p.n+':'+(p.on?1:0)).join('|')+'/'+(T?1:0);
     if(k===cle&&!force)return;cle=k;PADS=E;bandeMan(E);bande();if(S.dataset.vue==='file')renderFile()}
-  function bande(){const b=id('bfile');if(!b)return;const E=PADS,L=humans();let h='<span class="fl">La file</span>';
-    L.slice(0,2).forEach((q,i)=>{const pad=L.length>1?aPad(E,i):E.S.some(Boolean);
-      h+='<span class="fc" style="border-color:'+COL[i]+'"><i style="background:'+COL[i]+'" title="'+(pad?(L.length>1?'Manette '+(E.map[i]+1):'À la manette'):'Au clavier')+'">'+(pad?PM+(L.length>1?'<b>'+(E.map[i]+1)+'</b>':''):KB)+'</i>'+esc(nm(q))+'</span>'});
+  /* lot 38 : un seul joueur au clavier. kbi : sa place parmi les deux premiers de la file */
+  const kbi=(E,n)=>{const p=kbPour();if(p!=='auto')return p;if(n<2)return 0;for(let i=0;i<2;i++)if(!aPad(E,i))return i;return 0};
+  const sansRien='Ni manette ni clavier : branche une manette, ou donne-lui le clavier dans les réglages';
+  function bande(){const b=id('bfile');if(!b)return;const E=PADS,L=humans(),ki=kbi(E,L.length);let h='<span class="fl">La file</span>';
+    L.slice(0,2).forEach((q,i)=>{const pad=L.length>1?aPad(E,i):E.S.some(Boolean),kb=!pad&&i===ki;
+      h+='<span class="fc" style="border-color:'+COL[i]+'"><i style="background:'+COL[i]+'" title="'+(pad?(L.length>1?'Manette '+(E.map[i]+1):'À la manette'):kb?'Au clavier':sansRien)+'">'+(pad?PM+(L.length>1?'<b>'+(E.map[i]+1)+'</b>':''):kb?KB:'<b>!</b>')+'</i>'+esc(nm(q))+'</span>'});
     if(L.length>2)h+='<span class="fp">puis</span>'+L.slice(2,4).map(q=>'<span class="fs">'+esc(nm(q))+'</span>').join('')+(L.length>4?'<span class="fp">+'+(L.length-4)+'</span>':'');
     if(L.length===1)h+='<span class="fp">contre l\'ordi</span>';if(!L.length)h+='<span class="fp">personne</span>';
-    b.innerHTML=h;b.setAttribute('aria-label','La file : '+L.map((q,i)=>nm(q)+(i<2&&L.length>1?(aPad(E,i)?', manette '+(E.map[i]+1):', au clavier'):'')).join(' ; ')+'. Changer l\'ordre ou les présents');
+    b.innerHTML=h;b.setAttribute('aria-label','La file : '+L.map((q,i)=>nm(q)+(i<2&&L.length>1?(aPad(E,i)?', manette '+(E.map[i]+1):i===ki?', au clavier':', sans manette ni clavier'):'')).join(' ; ')+'. Changer l\'ordre ou les présents');
     const bt=id('btour');if(bt)bt.textContent=T?'Tournoi en cours':'Tournoi'}
   function suivre(pid,kind){try{const k=navEls().findIndex(e=>e.dataset.p===pid&&e.dataset.k===kind);if(k>=0){navI=k;if(navOn)navFocus(k)}}catch(e){}}
   function bouge(p,d){if(!p.on)return;const pres=cfg.players.filter(q=>q.on),o=pres[pres.indexOf(p)+d];if(!o)return;
@@ -9909,7 +9992,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     if(p.on&&humans().length<=1){E.textContent='Il faut au moins un joueur dans la file.';return}
     p.on=!p.on;save();renderSetup()}
   function renderFile(){const R=id('frows');if(!R)return;R.textContent='';
-    const pres=cfg.players.filter(p=>p.on),E=PADS,dev=k=>pres.length>1&&k<2?(aPad(E,k)?', manette '+(E.map[k]+1):', au clavier'):'',ETAT=['joue'+dev(0),'joue'+dev(1),'entre au prochain match'];
+    const pres=cfg.players.filter(p=>p.on),E=PADS,ki=kbi(E,pres.length),dev=k=>pres.length>1&&k<2?(aPad(E,k)?', manette '+(E.map[k]+1):k===ki?', au clavier':', sans manette ni clavier'):'',ETAT=['joue'+dev(0),'joue'+dev(1),'entre au prochain match'];
     pres.concat(cfg.players.filter(p=>!p.on)).forEach((p,k)=>{const on=p.on,r=mk('div','fr'+(on?'':' off'));if(on&&k<3)r.style.borderColor=COL[k];
       const i=mk('span','fi');i.textContent=on?k+1:'';i.style.background=on?(COL[k]||'#8087bd'):'transparent';
       const n=mk('span','fn');n.textContent=p.n;const e=mk('span','fe');e.textContent=on?(pres.length===1?'joue contre l\'ordi':ETAT[k]||'attend son tour'):'absent ce soir';
