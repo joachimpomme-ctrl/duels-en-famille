@@ -22,6 +22,35 @@ Le programme se termine sur « Tout passe » ou sur la liste des échecs.
 `VERBEUX=1` affiche aussi chaque vérification réussie. `PARTIES=2,4` ne lance que ces parties. Pour le test long, `JEUX=golf,race` le limite à quelques jeux.
 `CHROME=/chemin/vers/chrome` choisit le navigateur. `PLAYWRIGHT_PATH=/chemin/vers/playwright/index.mjs` sert si Playwright est installé ailleurs.
 
+## Le filet du ménage : `empreintes.mjs` (lot 44)
+
+Il sert aux lots qui réorganisent le code sans rien changer au jeu. Il prouve que le jeu se comporte et se dessine exactement comme avant.
+
+```
+npm run empreintes            # compare à la référence, environ 8 minutes
+npm run empreintes:ref        # enregistre la référence (seulement sur main, avant de toucher au code)
+SCENES=race,sumo npm run empreintes    # seulement les scènes dont le nom contient un de ces mots
+COUVERTURE=1 npm run empreintes        # écrit aussi la liste du code jamais exécuté
+```
+
+Comment ça marche :
+- 77 parties jouées en accéléré : les 17 jeux en ordi contre ordi et avec une manette tenue au hasard, chaque variante (circuits, mondes de Roues libres, Volley, Sumo), chaque jeu à trois, les 5 mondes de la cuisine, les 4 mondes de Tours de garde (niveaux 1 et 5, 80 s de jeu pour voir les vagues). Plus 26 photos de menus (accueil, file, tournoi, onglets des réglages, écran de chaque jeu, pause, résultat).
+- Le hasard est rejoué à partir d'une graine, l'heure et les minuteries sont virtuelles, chaque partie tourne dans une page neuve. Deux passages donnent exactement les mêmes empreintes.
+- À trois instants de chaque partie : l'image exacte, une image grossière (cases de 8 px) et l'état complet du jeu. Toutes les secondes, une empreinte légère de l'état, pour dater une divergence.
+- La référence est dans `empreintes/ref.json`, avec les vignettes dans `empreintes/ref/`. En cas de différence, les nouvelles vignettes vont dans `empreintes/sortie/` (non suivi par git).
+
+Lire le résultat :
+- « Rien n'a bougé » : le lot peut partir.
+- « état différent », « la partie diverge » : le jeu ne se comporte plus pareil. À corriger, ou à expliquer si c'est voulu.
+- « dessin différent » avec un état identique : seul le dessin a changé. Comparer les vignettes.
+- Un changement qui tire le hasard dans un autre ordre fait diverger toute la partie : c'est voulu, le ménage ne doit pas changer l'ordre des calculs.
+
+Ce que le filet ne couvre pas : le son (parties en silence), les vraies manettes, le tactile, la saisie des touches du clavier, les fins de carrière et de tournoi. Un lot qui touche à ces parties demande les tests rapides et un essai réel.
+
+Vérifié au lot 44 : une vitesse de balle de Raquettes changée de 1 % est repérée (seul ce jeu diverge) ; une couleur de bandeau changée donne « dessin différent » avec un état identique ; une réécriture neutre et le retrait de l'ancienne remise à zéro de Raquettes ne bougent rien.
+
+`JEU=/chemin/index.html` compare une autre copie du jeu (pour tester le filet lui-même).
+
 ## Ce que vérifie `rapide.mjs`
 
 1. Les 16 jeux se lancent, la course dans ses deux affichages.
@@ -76,6 +105,8 @@ Lot 40, partie 13 : la partie longue de Tours de garde. Les vagues des 20 niveau
 3. Mémoire : pas de fuite au fil des parties.
 
 ## Fichiers
+
+- `empreintes.mjs`, `empreintes-page.js` : le filet du ménage (lot 44). `empreintes/` : la référence.
 
 - `lib.mjs` : lancement du navigateur, ouverture du jeu, compteur de réussites.
 - `harness.js` : outils injectés dans la page (parties en accéléré, entrées au hasard, comptage des surfaces de dessin).

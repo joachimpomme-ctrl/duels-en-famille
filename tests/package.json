@@ -4,9 +4,12 @@
   "type": "module",
   "scripts": {
     "rapide": "node rapide.mjs",
-    "long": "node long.mjs"
+    "long": "node long.mjs",
+    "empreintes": "node empreintes.mjs",
+    "empreintes:ref": "node empreintes.mjs --ref"
   },
   "dependencies": {
-    "playwright": "^1.48.0"
+    "playwright": "^1.48.0",
+    "pngjs": "^7.0.0"
   }
 }

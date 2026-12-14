@@ -1,0 +1,4914 @@
+{
+ "version": "14 déc. 2026, lot 43",
+ "scenes": {
+  "pong · ordi contre ordi": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "69543474",
+     "gros": "ce4c8260",
+     "etat": "43918f43"
+    },
+    {
+     "n": 600,
+     "exact": "fe941252",
+     "gros": "a82ee325",
+     "etat": "e158a082"
+    },
+    {
+     "n": 1200,
+     "exact": "e6dce87a",
+     "gros": "de354b9a",
+     "etat": "417d7baa"
+    }
+   ],
+   "chaine": [
+    "43918f43",
+    "43918f43",
+    "43918f43",
+    "43918f43",
+    "6f599e9b",
+    "1f766725",
+    "615c5a85",
+    "fe00e09c",
+    "152917f2",
+    "e158a082",
+    "ddfe3a25",
+    "a3d7a3e7",
+    "1d35a09d",
+    "08808522",
+    "e06f2b3f",
+    "51c239dc",
+    "55376d78",
+    "f4a1ddf8",
+    "f7578dd0",
+    "417d7baa"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     1
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "pong · manette au hasard": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "8f9523c2",
+     "gros": "12e65259",
+     "etat": "a130a054"
+    },
+    {
+     "n": 600,
+     "exact": "6dd9909e",
+     "gros": "4edcaeb6",
+     "etat": "760cccf1"
+    },
+    {
+     "n": 1200,
+     "exact": "b44d61e7",
+     "gros": "41d21351",
+     "etat": "170f38d0"
+    }
+   ],
+   "chaine": [
+    "a130a054",
+    "a130a054",
+    "a130a054",
+    "a130a054",
+    "c9cee166",
+    "00f5e685",
+    "d466c7cd",
+    "042b38af",
+    "96a65c42",
+    "760cccf1",
+    "53eadda4",
+    "bd67c4c4",
+    "e2a460ed",
+    "c3c292ee",
+    "09050dfc",
+    "1a40d75c",
+    "82d83aab",
+    "821e059f",
+    "de7af966",
+    "170f38d0"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     2
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "race · ordi contre ordi": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "6e9ecefb",
+     "gros": "e3dae4d9",
+     "etat": "a459a9c2"
+    },
+    {
+     "n": 600,
+     "exact": "0c5e46d2",
+     "gros": "10a5fb49",
+     "etat": "79cf21aa"
+    },
+    {
+     "n": 1200,
+     "exact": "7d51f3a6",
+     "gros": "e0bdd361",
+     "etat": "cc073865"
+    }
+   ],
+   "chaine": [
+    "91fce07d",
+    "91fce07d",
+    "91fce07d",
+    "91fce07d",
+    "91fce07d",
+    "91fce07d",
+    "6124affb",
+    "ad98fd8e",
+    "fa2ca081",
+    "8952dd40",
+    "9f3f2c6e",
+    "80dc6646",
+    "e8b3e22f",
+    "1daba4eb",
+    "89029375",
+    "f27030c9",
+    "5c5cab76",
+    "a7f8dd26",
+    "d0b3a85e",
+    "6e35a154"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "race · manette au hasard": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "f350b23b",
+     "gros": "a50796ab",
+     "etat": "785a3fd4"
+    },
+    {
+     "n": 600,
+     "exact": "a3671350",
+     "gros": "25b77e57",
+     "etat": "bf28aba3"
+    },
+    {
+     "n": 1200,
+     "exact": "4d6ada9c",
+     "gros": "718c415a",
+     "etat": "47936ea9"
+    }
+   ],
+   "chaine": [
+    "05f0667e",
+    "05f0667e",
+    "05f0667e",
+    "05f0667e",
+    "05f0667e",
+    "05f0667e",
+    "9e042c3e",
+    "28ed2731",
+    "27101926",
+    "6691f48d",
+    "f803d621",
+    "f73bd35c",
+    "06e0fed2",
+    "9d64d0a7",
+    "575bd3a8",
+    "bd88148c",
+    "f1cb081f",
+    "b7fc4de7",
+    "704d4e23",
+    "f5e905c8"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "race · variante 1": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "e4f544a2",
+     "gros": "9853d1c5",
+     "etat": "3b4d1721"
+    },
+    {
+     "n": 600,
+     "exact": "59e9193d",
+     "gros": "909fca1d",
+     "etat": "596b735c"
+    },
+    {
+     "n": 1200,
+     "exact": "66238c0a",
+     "gros": "61d36cdc",
+     "etat": "08e78ca0"
+    }
+   ],
+   "chaine": [
+    "3b5e72d2",
+    "3b5e72d2",
+    "3b5e72d2",
+    "3b5e72d2",
+    "3b5e72d2",
+    "3b5e72d2",
+    "f02e36fb",
+    "5b805039",
+    "3978f209",
+    "3db1afc2",
+    "63522494",
+    "dd42670a",
+    "0411d0fe",
+    "cf2d06b4",
+    "85df050d",
+    "75dffc0f",
+    "88a24675",
+    "1e6b4bc5",
+    "af64eb84",
+    "b6dc713a"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "race · variante 2": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "6e9ecefb",
+     "gros": "e3dae4d9",
+     "etat": "64f8fbab"
+    },
+    {
+     "n": 600,
+     "exact": "f7ea0821",
+     "gros": "1539994b",
+     "etat": "2638e530"
+    },
+    {
+     "n": 1200,
+     "exact": "2f7edd07",
+     "gros": "27c3ed3b",
+     "etat": "8696566c"
+    }
+   ],
+   "chaine": [
+    "91fce07d",
+    "91fce07d",
+    "91fce07d",
+    "91fce07d",
+    "91fce07d",
+    "91fce07d",
+    "6124affb",
+    "ad98fd8e",
+    "fa2ca081",
+    "f060c9fb",
+    "713a483b",
+    "f7335304",
+    "19a6f114",
+    "022434ad",
+    "3d35cbba",
+    "71017298",
+    "9dec4b34",
+    "3a969d28",
+    "8885be67",
+    "147fcfbc"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "race · variante 3": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "4b007adb",
+     "gros": "06e56ff1",
+     "etat": "f341ebd5"
+    },
+    {
+     "n": 600,
+     "exact": "f94e1167",
+     "gros": "22a54a5b",
+     "etat": "230c5603"
+    },
+    {
+     "n": 1200,
+     "exact": "6d7316e7",
+     "gros": "f1e3d3b3",
+     "etat": "ed9dc6c1"
+    }
+   ],
+   "chaine": [
+    "9d229552",
+    "9d229552",
+    "9d229552",
+    "9d229552",
+    "9d229552",
+    "9d229552",
+    "84e50687",
+    "06d32b3a",
+    "556f72e1",
+    "3846caec",
+    "92d562f3",
+    "5228b384",
+    "bac706c8",
+    "2b738769",
+    "c768ad5a",
+    "c816353d",
+    "a3925c8e",
+    "073f442f",
+    "55aa7386",
+    "e0d937f0"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "race · variante 4": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "152c2922",
+     "gros": "fc79bf0b",
+     "etat": "aac08891"
+    },
+    {
+     "n": 600,
+     "exact": "d108a49a",
+     "gros": "0cf790ff",
+     "etat": "b89a81cd"
+    },
+    {
+     "n": 1200,
+     "exact": "f1139789",
+     "gros": "fdf579ca",
+     "etat": "4b09db85"
+    }
+   ],
+   "chaine": [
+    "05f0667e",
+    "05f0667e",
+    "05f0667e",
+    "05f0667e",
+    "05f0667e",
+    "05f0667e",
+    "9e042c3e",
+    "28ed2731",
+    "22f60844",
+    "d2306a57",
+    "bb1de6a2",
+    "1f7642b7",
+    "2d2af57a",
+    "abd7973c",
+    "25c2b7b0",
+    "28cda57b",
+    "747c2ef3",
+    "791538c0",
+    "7b34b50d",
+    "0e79999a"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "race · variante 5": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "41d72f01",
+     "gros": "0f158d37",
+     "etat": "b637f308"
+    },
+    {
+     "n": 600,
+     "exact": "9299e346",
+     "gros": "0f5260b9",
+     "etat": "4d9ef1d6"
+    },
+    {
+     "n": 1200,
+     "exact": "c2e834da",
+     "gros": "f6529fae",
+     "etat": "c33d7ebc"
+    }
+   ],
+   "chaine": [
+    "58b550fe",
+    "58b550fe",
+    "58b550fe",
+    "58b550fe",
+    "58b550fe",
+    "58b550fe",
+    "3a3888ef",
+    "6b66405d",
+    "39ee215c",
+    "c991f42e",
+    "2e5ecca9",
+    "b3169062",
+    "37cc7483",
+    "0c75841f",
+    "6e737914",
+    "a62df0ed",
+    "203b66e4",
+    "28b7f2a4",
+    "279dc9de",
+    "8ef1e4db"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "race · à trois": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "1299b81f",
+     "gros": "60ddbc77",
+     "etat": "0c3a665a"
+    },
+    {
+     "n": 600,
+     "exact": "992e6e90",
+     "gros": "ff4747e8",
+     "etat": "3607f3ed"
+    },
+    {
+     "n": 1200,
+     "exact": "c64604bc",
+     "gros": "a2fa52c1",
+     "etat": "ef7e37af"
+    }
+   ],
+   "chaine": [
+    "60d866fa",
+    "60d866fa",
+    "60d866fa",
+    "60d866fa",
+    "60d866fa",
+    "60d866fa",
+    "52d76db5",
+    "7b17a8ed",
+    "97a78c15",
+    "7833542e",
+    "68e9e922",
+    "e58ea8bf",
+    "3f561db9",
+    "22f29ffe",
+    "73591dc5",
+    "d55bd6b4",
+    "50a9ba52",
+    "ea090ce3",
+    "f63233ab",
+    "c07d4fa2"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "plane · ordi contre ordi": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "9aa82725",
+     "gros": "77c57dff",
+     "etat": "fede4040"
+    },
+    {
+     "n": 600,
+     "exact": "04f5cbae",
+     "gros": "90b0eb2a",
+     "etat": "0cc3f6f9"
+    },
+    {
+     "n": 1200,
+     "exact": "a7e893b7",
+     "gros": "96aa8bf8",
+     "etat": "70d7b57f"
+    }
+   ],
+   "chaine": [
+    "3d740a5b",
+    "3d740a5b",
+    "3d740a5b",
+    "3d740a5b",
+    "3d740a5b",
+    "23c28986",
+    "4e7d8189",
+    "7bfca8cd",
+    "c89b0543",
+    "8fe7f9e6",
+    "fdad8261",
+    "55e006b1",
+    "f949aa67",
+    "71fa57cd",
+    "7b3c8b28",
+    "649984c2",
+    "ef70485e",
+    "9a9a89b2",
+    "c0273d04",
+    "0867b4d2"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "plane · manette au hasard": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "c5e74028",
+     "gros": "73ba2b2a",
+     "etat": "e0c94b1a"
+    },
+    {
+     "n": 600,
+     "exact": "1e0f00f7",
+     "gros": "2062e307",
+     "etat": "aa63b15e"
+    },
+    {
+     "n": 1200,
+     "exact": "5bfd02d7",
+     "gros": "510270f7",
+     "etat": "77b1dc08"
+    }
+   ],
+   "chaine": [
+    "e0efd829",
+    "e0efd829",
+    "e0efd829",
+    "e0efd829",
+    "e0efd829",
+    "6ef3d3d0",
+    "9dc2f3a6",
+    "3492a35c",
+    "40c40eda",
+    "37a83e29",
+    "49efc610",
+    "669362bd",
+    "cd1d7056",
+    "b5c0de0c",
+    "6aad3e04",
+    "f76a1e16",
+    "65c2aeda",
+    "e1fdb9e3",
+    "e9453705",
+    "f1315613"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     1
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "plane · à trois": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "d1490039",
+     "gros": "950b0ccc",
+     "etat": "b20d629a"
+    },
+    {
+     "n": 600,
+     "exact": "a2777d27",
+     "gros": "bde58d4b",
+     "etat": "432af7ba"
+    },
+    {
+     "n": 1200,
+     "exact": "e1920f05",
+     "gros": "47561e6a",
+     "etat": "91a333e9"
+    }
+   ],
+   "chaine": [
+    "df4b88d5",
+    "df4b88d5",
+    "df4b88d5",
+    "df4b88d5",
+    "df4b88d5",
+    "1c8ffb44",
+    "5a0b398d",
+    "03712257",
+    "93caa5d4",
+    "83cecd61",
+    "b2fdc200",
+    "c1df2091",
+    "3c350fa7",
+    "b5f30228",
+    "b7d7a20d",
+    "63dd5f3f",
+    "885d9442",
+    "8ce35de7",
+    "2653ec36",
+    "f48cb6aa"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     1,
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "fight · ordi contre ordi": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "0b686035",
+     "gros": "9fd73519",
+     "etat": "5db4f605"
+    },
+    {
+     "n": 600,
+     "exact": "df86cde3",
+     "gros": "20242ca1",
+     "etat": "6a8b0645"
+    },
+    {
+     "n": 1200,
+     "exact": "0db55e3b",
+     "gros": "b3cc518f",
+     "etat": "effe938f"
+    }
+   ],
+   "chaine": [
+    "1456ca72",
+    "704f76ee",
+    "e2e3be02",
+    "a633fbd3",
+    "540d95ca",
+    "ce0a3c5b",
+    "1d0d3df3",
+    "5a4da723",
+    "f540e45c",
+    "7b8684b9",
+    "51fcdd84",
+    "887b010c",
+    "edc6f071",
+    "c6ba2180",
+    "da1795ab",
+    "511d9a77",
+    "15c13830",
+    "0a221bad",
+    "138a8cd7",
+    "5eca99b2"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "fight · manette au hasard": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "59c4c4f3",
+     "gros": "411c9e90",
+     "etat": "5db4f605"
+    },
+    {
+     "n": 600,
+     "exact": "5619d4fb",
+     "gros": "4493ff6e",
+     "etat": "b3713803"
+    },
+    {
+     "n": 1200,
+     "exact": "19d940be",
+     "gros": "393c4ee6",
+     "etat": "192f71df"
+    }
+   ],
+   "chaine": [
+    "1456ca72",
+    "704f76ee",
+    "e2e3be02",
+    "a633fbd3",
+    "540d95ca",
+    "ce0a3c5b",
+    "b3db71cd",
+    "6f3f249e",
+    "0d2cc402",
+    "738bc5a5",
+    "414ca936",
+    "03afab3a",
+    "e33acf2e",
+    "063cab90",
+    "11c5cdbf",
+    "1af21b50",
+    "303fa75a",
+    "e36e5dd7",
+    "6252d96c",
+    "b49fb6cc"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "tron · ordi contre ordi": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "90a5eb2a",
+     "gros": "cc7b003b",
+     "etat": "cc8ac3c3"
+    },
+    {
+     "n": 600,
+     "exact": "4ea246e2",
+     "gros": "67d08b68",
+     "etat": "b1610bcb"
+    },
+    {
+     "n": 1200,
+     "exact": "cc1b242e",
+     "gros": "86645d90",
+     "etat": "2c06c3df"
+    }
+   ],
+   "chaine": [
+    "cc8ac3c3",
+    "cc8ac3c3",
+    "cc8ac3c3",
+    "cc8ac3c3",
+    "6c5f3b1b",
+    "c3fddc9e",
+    "88f10978",
+    "989eabc6",
+    "6c1c12a1",
+    "b1610bcb",
+    "245c941b",
+    "c5a03e80",
+    "baf5ca94",
+    "91ff54bf",
+    "5bc7323e",
+    "e646e3b4",
+    "27c50499",
+    "191178ed",
+    "dd9e42c7",
+    "2c06c3df"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     1
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "tron · manette au hasard": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "6d84a8ed",
+     "gros": "569ddc6c",
+     "etat": "01fdcb04"
+    },
+    {
+     "n": 600,
+     "exact": "874f3d82",
+     "gros": "55dbd4a0",
+     "etat": "6f85f1ce"
+    },
+    {
+     "n": 1200,
+     "exact": "9c68614c",
+     "gros": "8c9ca6e9",
+     "etat": "26f3a168"
+    }
+   ],
+   "chaine": [
+    "01fdcb04",
+    "01fdcb04",
+    "01fdcb04",
+    "01fdcb04",
+    "848b56b6",
+    "98645267",
+    "ade97ede",
+    "9f406c15",
+    "83881803",
+    "6f85f1ce",
+    "30db69ed",
+    "6f34d2d1",
+    "3edf4a4d",
+    "b843c58d",
+    "f44194a5",
+    "1969356f",
+    "7b11d1c7",
+    "65ee77cc",
+    "cb85840e",
+    "26f3a168"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     4
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "tron · à trois": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "bde2aff8",
+     "gros": "a48be42a",
+     "etat": "61a51df6"
+    },
+    {
+     "n": 600,
+     "exact": "befbf5b0",
+     "gros": "7fb1cb87",
+     "etat": "d0960fc9"
+    },
+    {
+     "n": 1200,
+     "exact": "d75aef2f",
+     "gros": "56889713",
+     "etat": "435df5d1"
+    }
+   ],
+   "chaine": [
+    "61a51df6",
+    "61a51df6",
+    "61a51df6",
+    "61a51df6",
+    "c7766dbc",
+    "1a9de442",
+    "383ae9f6",
+    "676a7090",
+    "2b44449d",
+    "d0960fc9",
+    "c114ef7b",
+    "a26a44d8",
+    "0f0c6c51",
+    "54c4c77f",
+    "643a8a6e",
+    "6d4ab344",
+    "a495a1e3",
+    "41b9f61b",
+    "f24e08bb",
+    "435df5d1"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     1,
+     1
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "stars · ordi contre ordi": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "d47960ab",
+     "gros": "c3dcedc9",
+     "etat": "8ec5e922"
+    },
+    {
+     "n": 600,
+     "exact": "954252ba",
+     "gros": "ccedf3b5",
+     "etat": "7d30788a"
+    },
+    {
+     "n": 1200,
+     "exact": "4e3ff552",
+     "gros": "31d091ab",
+     "etat": "3751f4cf"
+    }
+   ],
+   "chaine": [
+    "db37205b",
+    "0f7c3e6f",
+    "bb1f978c",
+    "2022db04",
+    "908cf574",
+    "5e59a24c",
+    "58252fda",
+    "9caa290f",
+    "7e4b4599",
+    "381d836e",
+    "2fd033cf",
+    "5305e11c",
+    "c525b34f",
+    "0ccc03ef",
+    "ea31c3bb",
+    "33e4b917",
+    "8a156a7d",
+    "799a281c",
+    "ba82cc4b",
+    "f432e1a1"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     1
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "stars · manette au hasard": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "dc55e7a2",
+     "gros": "cd9e91c2",
+     "etat": "7721eed7"
+    },
+    {
+     "n": 600,
+     "exact": "82342288",
+     "gros": "8c3c3510",
+     "etat": "a8de16fc"
+    },
+    {
+     "n": 1200,
+     "exact": "7a4d006a",
+     "gros": "f29b4e1c",
+     "etat": "b747c54a"
+    }
+   ],
+   "chaine": [
+    "34588137",
+    "fb923058",
+    "b6914b93",
+    "f2f80bf5",
+    "a0d83108",
+    "a7c5d350",
+    "4d00fab0",
+    "77b0688c",
+    "d6fb5a8b",
+    "e88baa33",
+    "a896df90",
+    "ecf0f9aa",
+    "aa28e5d3",
+    "fafc590b",
+    "f8a7196a",
+    "bfed5689",
+    "d30f5bd7",
+    "05b6820b",
+    "656255db",
+    "cf81a3a6"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     2
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "reflex · ordi contre ordi": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "7117dcea",
+     "gros": "5d18de76",
+     "etat": "71e9b853"
+    },
+    {
+     "n": 600,
+     "exact": "2592715f",
+     "gros": "91b6eaef",
+     "etat": "53480513"
+    },
+    {
+     "n": 1200,
+     "exact": "410432e4",
+     "gros": "46a845a6",
+     "etat": "cb5d41ec"
+    }
+   ],
+   "chaine": [
+    "71e9b853",
+    "71e9b853",
+    "71e9b853",
+    "71e9b853",
+    "d562538b",
+    "9cce9827",
+    "cbebaa06",
+    "83c8bc50",
+    "52038b03",
+    "53480513",
+    "cac8ebac",
+    "76453d00",
+    "f2a58ddd",
+    "45ceb365",
+    "660e3299",
+    "81a5a739",
+    "060caa1c",
+    "95cc6bc8",
+    "39bddfd5",
+    "cb5d41ec"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     1,
+     1
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "reflex · manette au hasard": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "fffaf180",
+     "gros": "a81c4b06",
+     "etat": "bff98c23"
+    },
+    {
+     "n": 600,
+     "exact": "7fd09d00",
+     "gros": "0096d92b",
+     "etat": "1d9705c1"
+    },
+    {
+     "n": 1200,
+     "exact": "95cf0689",
+     "gros": "603d5c49",
+     "etat": "b8b180d1"
+    }
+   ],
+   "chaine": [
+    "bff98c23",
+    "bff98c23",
+    "bff98c23",
+    "bff98c23",
+    "6286903b",
+    "9188fb2f",
+    "401821e3",
+    "911be2e8",
+    "b950de3b",
+    "1d9705c1",
+    "8e488e2a",
+    "4d4fd8b9",
+    "7ba10407",
+    "741871df",
+    "ad978812",
+    "c1ba8abf",
+    "5d0c67ce",
+    "6d9357e9",
+    "8e69d33e",
+    "b8b180d1"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     3
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "sumo · ordi contre ordi": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "193480bc",
+     "gros": "3f03c1c4",
+     "etat": "693dfb76"
+    },
+    {
+     "n": 600,
+     "exact": "8e024f28",
+     "gros": "0f2e3099",
+     "etat": "28f20387"
+    },
+    {
+     "n": 1200,
+     "exact": "617d0cfc",
+     "gros": "ae2ace79",
+     "etat": "afbabdc3"
+    }
+   ],
+   "chaine": [
+    "2767af1c",
+    "2767af1c",
+    "2767af1c",
+    "2767af1c",
+    "2767af1c",
+    "9413cdbb",
+    "0d79100f",
+    "0ece73db",
+    "1afdd298",
+    "67d8fb0d",
+    "7406cc2b",
+    "44e1c0a0",
+    "9b7eb064",
+    "a603b36d",
+    "3fad5a3d",
+    "761ffe51",
+    "a13d1636",
+    "2b628fc1",
+    "5497d962",
+    "23985705"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     2,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "sumo · manette au hasard": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "3b4a0127",
+     "gros": "d088a430",
+     "etat": "d056cb03"
+    },
+    {
+     "n": 600,
+     "exact": "a6043c6d",
+     "gros": "529b4c96",
+     "etat": "8c78e0d7"
+    },
+    {
+     "n": 1200,
+     "exact": "9c1e3666",
+     "gros": "8e0b6b0e",
+     "etat": "65bf6e5b"
+    }
+   ],
+   "chaine": [
+    "a5bbb441",
+    "a5bbb441",
+    "a5bbb441",
+    "a5bbb441",
+    "a5bbb441",
+    "642c4178",
+    "f155ab4f",
+    "07314673",
+    "dd3fd6e2",
+    "70fa0725",
+    "bc3f6174",
+    "12b3e2ef",
+    "f83bbe07",
+    "febe71ca",
+    "757cd7c5",
+    "96cca6a6",
+    "edbdeb39",
+    "18da5f77",
+    "7ffd47db",
+    "341cfc71"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     3
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "sumo · variante 1": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "193480bc",
+     "gros": "3f03c1c4",
+     "etat": "9bc7b461"
+    },
+    {
+     "n": 600,
+     "exact": "25a8ec27",
+     "gros": "06e41de7",
+     "etat": "91f247e3"
+    },
+    {
+     "n": 1200,
+     "exact": "5a72014c",
+     "gros": "a3e6eede",
+     "etat": "a709f89d"
+    }
+   ],
+   "chaine": [
+    "986f3f8f",
+    "986f3f8f",
+    "986f3f8f",
+    "986f3f8f",
+    "986f3f8f",
+    "a384e652",
+    "0744f62c",
+    "de8bee3c",
+    "57777b71",
+    "f6777256",
+    "665e97da",
+    "fd93f25c",
+    "1b0df615",
+    "9e0f7051",
+    "7e5b671d",
+    "f53b2284",
+    "65591699",
+    "770c8b57",
+    "1abf31f7",
+    "484f53ef"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     2
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "sumo · variante 2": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "2bd529ef",
+     "gros": "31edb027",
+     "etat": "d3b7835e"
+    },
+    {
+     "n": 600,
+     "exact": "d58b1a03",
+     "gros": "c6def0ab",
+     "etat": "9e08742e"
+    },
+    {
+     "n": 1200,
+     "exact": "290fdadc",
+     "gros": "1fe1b78e",
+     "etat": "d3dc74fb"
+    }
+   ],
+   "chaine": [
+    "bd92d3c4",
+    "bd92d3c4",
+    "bd92d3c4",
+    "bd92d3c4",
+    "bd92d3c4",
+    "46f40413",
+    "fa1594d1",
+    "4a918585",
+    "279d2cf0",
+    "db576a6c",
+    "ee1348f9",
+    "1f57ae51",
+    "114cc680",
+    "fd0c4362",
+    "5963ef0e",
+    "7f4e5c7d",
+    "ff958868",
+    "e56fa6fa",
+    "17580c8f",
+    "fc747d11"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     2,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "sumo · variante 3": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "dfa96e30",
+     "gros": "adf09773",
+     "etat": "bd6c9389"
+    },
+    {
+     "n": 600,
+     "exact": "d623e06a",
+     "gros": "653aebbd",
+     "etat": "02e159bd"
+    },
+    {
+     "n": 1200,
+     "exact": "580ddaa5",
+     "gros": "0dafad67",
+     "etat": "b3df3732"
+    }
+   ],
+   "chaine": [
+    "a3b16177",
+    "a3b16177",
+    "a3b16177",
+    "a3b16177",
+    "a3b16177",
+    "7ec1106a",
+    "a58a15da",
+    "a5958c83",
+    "7ce55516",
+    "9844ed43",
+    "6c450723",
+    "45fa0f38",
+    "890f8ed8",
+    "dfc64dfe",
+    "c668f856",
+    "892e5ef2",
+    "cc15c1fe",
+    "bb668aa3",
+    "dd85cb76",
+    "718a6b08"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     1,
+     1
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "sumo · à trois": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "87a15b4c",
+     "gros": "22369d63",
+     "etat": "c1c61100"
+    },
+    {
+     "n": 600,
+     "exact": "db312e09",
+     "gros": "dd830a52",
+     "etat": "0acfd916"
+    },
+    {
+     "n": 1200,
+     "exact": "62dafcd0",
+     "gros": "ec06aced",
+     "etat": "ab3eb554"
+    }
+   ],
+   "chaine": [
+    "e17bf746",
+    "e17bf746",
+    "e17bf746",
+    "e17bf746",
+    "e17bf746",
+    "60738b71",
+    "002e5d95",
+    "b45d9d8a",
+    "ba663752",
+    "fbbde340",
+    "f2b3362d",
+    "631a63e4",
+    "2849ef3e",
+    "e7666001",
+    "2bea7170",
+    "ab82a06a",
+    "a80adf5f",
+    "d0fd64c2",
+    "a7a5838f",
+    "56f79c66"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     1,
+     1,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "boum · ordi contre ordi": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "2068d7fd",
+     "gros": "05d09679",
+     "etat": "63e01075"
+    },
+    {
+     "n": 600,
+     "exact": "aad79849",
+     "gros": "54d7b33c",
+     "etat": "fd039f56"
+    },
+    {
+     "n": 1200,
+     "exact": "b1185e7d",
+     "gros": "5976ed69",
+     "etat": "afab94dd"
+    }
+   ],
+   "chaine": [
+    "63e01075",
+    "63e01075",
+    "63e01075",
+    "63e01075",
+    "f9ba5629",
+    "373f5666",
+    "d4edba3f",
+    "66b3c4d0",
+    "d71b99b6",
+    "077ab89a",
+    "18fabe66",
+    "436bc008",
+    "f0475816",
+    "703171c1",
+    "5989d82d",
+    "35892c6d",
+    "745d33ae",
+    "698ad6e7",
+    "daff1672",
+    "fdc74988"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "boum · manette au hasard": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "b1c17dec",
+     "gros": "6aa899f6",
+     "etat": "13189735"
+    },
+    {
+     "n": 600,
+     "exact": "8ae6ad14",
+     "gros": "a502230d",
+     "etat": "7cd19325"
+    },
+    {
+     "n": 1200,
+     "exact": "7de818d9",
+     "gros": "747317ef",
+     "etat": "61db9e82"
+    }
+   ],
+   "chaine": [
+    "13189735",
+    "13189735",
+    "13189735",
+    "13189735",
+    "1b586169",
+    "2135ce53",
+    "2751c5e5",
+    "85439329",
+    "c8c27502",
+    "58359638",
+    "7a9ad1e3",
+    "7cbd6ec5",
+    "d6cc670c",
+    "6766a4f8",
+    "c6aced65",
+    "c872e489",
+    "d9c956dd",
+    "fbf7f51e",
+    "cb9b27cd",
+    "626e0c77"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     1
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "boum · à trois": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "d01eb002",
+     "gros": "5b21a443",
+     "etat": "4daef5e1"
+    },
+    {
+     "n": 600,
+     "exact": "da3ab691",
+     "gros": "33704cee",
+     "etat": "779c6799"
+    },
+    {
+     "n": 1200,
+     "exact": "fb1eb7ed",
+     "gros": "32f4c5ea",
+     "etat": "92339824"
+    }
+   ],
+   "chaine": [
+    "4daef5e1",
+    "4daef5e1",
+    "4daef5e1",
+    "4daef5e1",
+    "340f14a5",
+    "2a80972d",
+    "e1ecff35",
+    "e88baa7f",
+    "aac8f392",
+    "0d7d2e6b",
+    "561568f8",
+    "7a297bbd",
+    "c9c158d6",
+    "d2ac798d",
+    "a3c84833",
+    "c47af4dc",
+    "7fb4d238",
+    "5dc8e1ea",
+    "57476fe6",
+    "fc557824"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "golf · ordi contre ordi": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "bb1263ab",
+     "gros": "2cea4820",
+     "etat": "ed8f2c1f"
+    },
+    {
+     "n": 600,
+     "exact": "2b19d38b",
+     "gros": "966aa6e0",
+     "etat": "214678f5"
+    },
+    {
+     "n": 1200,
+     "exact": "d441326e",
+     "gros": "a3b9509c",
+     "etat": "9438f06b"
+    }
+   ],
+   "chaine": [
+    "95d276eb",
+    "95d276eb",
+    "95d276eb",
+    "95d276eb",
+    "454b3e53",
+    "8279aae2",
+    "0ccd8f36",
+    "77fbde37",
+    "f8c95ba1",
+    "7085a863",
+    "5d442285",
+    "464d9884",
+    "ede35890",
+    "f930dabf",
+    "58775cbe",
+    "c74ed343",
+    "a324e243",
+    "fbf30059",
+    "dec20028",
+    "898b005e"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "golf · manette au hasard": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "fe23c04b",
+     "gros": "7aa9dad7",
+     "etat": "f9bf8819"
+    },
+    {
+     "n": 600,
+     "exact": "c2dd0a49",
+     "gros": "3a80288d",
+     "etat": "31ca39d3"
+    },
+    {
+     "n": 1200,
+     "exact": "87ab90e9",
+     "gros": "3d52498c",
+     "etat": "4e67ffa7"
+    }
+   ],
+   "chaine": [
+    "740ac1cd",
+    "740ac1cd",
+    "740ac1cd",
+    "740ac1cd",
+    "534562d1",
+    "66a9c695",
+    "d470b554",
+    "62e9ccbf",
+    "8a569df9",
+    "8c83c26b",
+    "b25edde2",
+    "e598b7dd",
+    "538fea95",
+    "698760c3",
+    "16d3e42c",
+    "b3c387ba",
+    "0d365130",
+    "6772f049",
+    "83740aeb",
+    "1cd8aa49"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     1
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "golf · à trois": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "ba76d764",
+     "gros": "dc018a58",
+     "etat": "4a725e11"
+    },
+    {
+     "n": 600,
+     "exact": "d2fc91cc",
+     "gros": "72c4eee9",
+     "etat": "a65ba2e9"
+    },
+    {
+     "n": 1200,
+     "exact": "b93bee53",
+     "gros": "685311d5",
+     "etat": "a108c82c"
+    }
+   ],
+   "chaine": [
+    "23dee939",
+    "23dee939",
+    "23dee939",
+    "23dee939",
+    "1333254d",
+    "3a661e39",
+    "1b4208d2",
+    "7d1dcb7d",
+    "5d3f678b",
+    "8f153194",
+    "7891ad2e",
+    "a27bc0a2",
+    "2331e28a",
+    "1260ca2b",
+    "98766895",
+    "58131825",
+    "9041525d",
+    "38efe42c",
+    "25e62212",
+    "299875dd"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "volley · ordi contre ordi": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "e32c7159",
+     "gros": "251f95ba",
+     "etat": "fda41a7d"
+    },
+    {
+     "n": 600,
+     "exact": "a782d5f1",
+     "gros": "7afbe5fc",
+     "etat": "82fa3541"
+    },
+    {
+     "n": 1200,
+     "exact": "911b413f",
+     "gros": "94b734dd",
+     "etat": "451168ab"
+    }
+   ],
+   "chaine": [
+    "fda41a7d",
+    "fda41a7d",
+    "fda41a7d",
+    "fda41a7d",
+    "b0e273a1",
+    "c1970e6e",
+    "36d66bba",
+    "69f470a1",
+    "60644802",
+    "8f5ea49d",
+    "1d4b9d5a",
+    "3183bf0b",
+    "5660f6fa",
+    "94f8da27",
+    "91a99a84",
+    "f5c1bb24",
+    "2742344c",
+    "6ae7fa5f",
+    "e4cd006f",
+    "36a464f5"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "volley · manette au hasard": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "b26ad0aa",
+     "gros": "8c4458ea",
+     "etat": "a3d41842"
+    },
+    {
+     "n": 600,
+     "exact": "0ab3927e",
+     "gros": "aad6996c",
+     "etat": "936cdae5"
+    },
+    {
+     "n": 1200,
+     "exact": "729d80a4",
+     "gros": "55ee26b6",
+     "etat": "4b9e4ad5"
+    }
+   ],
+   "chaine": [
+    "a3d41842",
+    "a3d41842",
+    "a3d41842",
+    "a3d41842",
+    "e35b5e98",
+    "0c6ad899",
+    "3f282707",
+    "1d2bc979",
+    "e3c6aa69",
+    "1c8f5fe1",
+    "d419663b",
+    "5daf6837",
+    "f30051c7",
+    "91fd8f0e",
+    "645f1b9a",
+    "38249d73",
+    "5927afc4",
+    "375b8d05",
+    "72b93388",
+    "009b1fff"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     1,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "volley · variante 1": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "a05274e4",
+     "gros": "35e011b2",
+     "etat": "dc053971"
+    },
+    {
+     "n": 600,
+     "exact": "680258e7",
+     "gros": "4863d5a5",
+     "etat": "1b432add"
+    },
+    {
+     "n": 1200,
+     "exact": "4b78d378",
+     "gros": "d98270d0",
+     "etat": "d36e44d1"
+    }
+   ],
+   "chaine": [
+    "dc053971",
+    "dc053971",
+    "dc053971",
+    "dc053971",
+    "4fba92d5",
+    "70d08460",
+    "47cfe25f",
+    "b5eb9fe8",
+    "4f7004e9",
+    "a46fea2d",
+    "931e093d",
+    "fae6e106",
+    "bf92574c",
+    "a41598a9",
+    "7ad9d577",
+    "6053b1b8",
+    "eff4c612",
+    "ebe09e36",
+    "c71cde85",
+    "35079de9"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "volley · variante 2": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "0e1bf53e",
+     "gros": "386d952a",
+     "etat": "40239c48"
+    },
+    {
+     "n": 600,
+     "exact": "ef9cb115",
+     "gros": "926feaec",
+     "etat": "8a98f926"
+    },
+    {
+     "n": 1200,
+     "exact": "1757a76d",
+     "gros": "366ae124",
+     "etat": "1cf4ab5e"
+    }
+   ],
+   "chaine": [
+    "40239c48",
+    "40239c48",
+    "40239c48",
+    "40239c48",
+    "91d2b35a",
+    "1f17a341",
+    "53ec627d",
+    "e9fa743e",
+    "38305ca9",
+    "3aa5aefc",
+    "3a3b94c1",
+    "e7bf7182",
+    "c9037afa",
+    "4142750b",
+    "2386750c",
+    "05c0d64c",
+    "5c9ad20b",
+    "98449c19",
+    "65c8b0b6",
+    "7f684246"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     1
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "volley · variante 3": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "970c5a3a",
+     "gros": "fdc1eafd",
+     "etat": "acb88e0e"
+    },
+    {
+     "n": 600,
+     "exact": "c698d44a",
+     "gros": "b122b929",
+     "etat": "3fc4eadc"
+    },
+    {
+     "n": 1200,
+     "exact": "26eac3cf",
+     "gros": "3beb8cd6",
+     "etat": "00968ca3"
+    }
+   ],
+   "chaine": [
+    "acb88e0e",
+    "acb88e0e",
+    "acb88e0e",
+    "acb88e0e",
+    "decc5ee4",
+    "e0482f85",
+    "66ef92fa",
+    "637ed486",
+    "486e8cdf",
+    "73752812",
+    "cc0e9f03",
+    "9ce1a15e",
+    "f8966fbb",
+    "aa566777",
+    "07281c89",
+    "8e66cd90",
+    "0f3aa373",
+    "eb6d3af8",
+    "011c8640",
+    "4683e4d8"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     1,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "volley · variante 4": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "b5d3da1f",
+     "gros": "18ea1e9b",
+     "etat": "2a10a725"
+    },
+    {
+     "n": 600,
+     "exact": "c84d97da",
+     "gros": "27769d8e",
+     "etat": "a4e009b4"
+    },
+    {
+     "n": 1200,
+     "exact": "60bac7f4",
+     "gros": "c30db9e2",
+     "etat": "3ed05791"
+    }
+   ],
+   "chaine": [
+    "2a10a725",
+    "2a10a725",
+    "2a10a725",
+    "2a10a725",
+    "7b6da639",
+    "fc4ac753",
+    "63b9fd12",
+    "6450c707",
+    "4ca75a7f",
+    "5b5c6b22",
+    "125a7d7b",
+    "f656182a",
+    "1406df99",
+    "5d04272c",
+    "6c800505",
+    "f6080000",
+    "58b29e3f",
+    "26cad375",
+    "0514ca2e",
+    "65145a9b"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     1
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "artil · ordi contre ordi": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "4b0fe4c0",
+     "gros": "568eb516",
+     "etat": "08644e84"
+    },
+    {
+     "n": 600,
+     "exact": "f92e1f6b",
+     "gros": "15d872f2",
+     "etat": "85937b95"
+    },
+    {
+     "n": 1200,
+     "exact": "6d954918",
+     "gros": "27db99d0",
+     "etat": "06c2d7f3"
+    }
+   ],
+   "chaine": [
+    "9927bb45",
+    "6d81e8fc",
+    "1749b868",
+    "b905fc0f",
+    "561b72f0",
+    "17b98e52",
+    "cb841800",
+    "05969b11",
+    "96ed60ec",
+    "c1febfb7",
+    "286f4fed",
+    "0c0be32d",
+    "b219f211",
+    "a53ee29d",
+    "6e28120f",
+    "078b8d84",
+    "7bd699b6",
+    "28da5fc8",
+    "598ced37",
+    "57266eff"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "artil · manette au hasard": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "3fb8713a",
+     "gros": "fe1be865",
+     "etat": "9f5dfec3"
+    },
+    {
+     "n": 600,
+     "exact": "4fccebe1",
+     "gros": "10f20d78",
+     "etat": "47be4094"
+    },
+    {
+     "n": 1200,
+     "exact": "2fc697df",
+     "gros": "459be559",
+     "etat": "ee7f0dcb"
+    }
+   ],
+   "chaine": [
+    "1d396427",
+    "0844d26f",
+    "4d54285f",
+    "1db580cc",
+    "fee42942",
+    "74e564a8",
+    "33ba664e",
+    "f6f496e8",
+    "e083e801",
+    "f6ce3dd1",
+    "87b1a6c0",
+    "4459b576",
+    "94226fb5",
+    "dae5e99a",
+    "8c4bf29f",
+    "e5e19d4b",
+    "c47fcd87",
+    "3830c8a3",
+    "90b545c9",
+    "55ef3fd4"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "artil · à trois": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "f061fb21",
+     "gros": "a4f0e815",
+     "etat": "80b4d44e"
+    },
+    {
+     "n": 600,
+     "exact": "651450dc",
+     "gros": "a8e155c1",
+     "etat": "a51110c4"
+    },
+    {
+     "n": 1200,
+     "exact": "04be2156",
+     "gros": "09c044b9",
+     "etat": "dc74e057"
+    }
+   ],
+   "chaine": [
+    "6e35fcfa",
+    "7554df69",
+    "f41fbd04",
+    "77c76e05",
+    "86d355fb",
+    "2c72e1d9",
+    "5d5b31b6",
+    "36b8af23",
+    "fc018d52",
+    "c0ba9bdd",
+    "db211c75",
+    "7109a2ee",
+    "3e1b37e5",
+    "dd2dad83",
+    "27aed480",
+    "0053123b",
+    "3c05c502",
+    "12ba8e2f",
+    "ec496874",
+    "dbf2f3b3"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "raid · ordi contre ordi": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "27e5921b",
+     "gros": "f047d2d5",
+     "etat": "cc1505b5"
+    },
+    {
+     "n": 600,
+     "exact": "eb20b71b",
+     "gros": "36be7804",
+     "etat": "2e3bedf8"
+    },
+    {
+     "n": 1200,
+     "exact": "4070675d",
+     "gros": "4498f480",
+     "etat": "2848e9c3"
+    }
+   ],
+   "chaine": [
+    "3404dc02",
+    "3404dc02",
+    "3404dc02",
+    "3404dc02",
+    "3404dc02",
+    "69e06825",
+    "8f87a204",
+    "b4a51960",
+    "ae422a2f",
+    "0b119b03",
+    "7b375925",
+    "ade1b57e",
+    "3dd5e1f3",
+    "5c9d9cb9",
+    "6beb11dc",
+    "ff0401cc",
+    "01b06323",
+    "ee9e10a7",
+    "42a380c3",
+    "90625c46"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "raid · manette au hasard": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "e37b8816",
+     "gros": "5c32bc49",
+     "etat": "716fe34f"
+    },
+    {
+     "n": 600,
+     "exact": "b0d0eeed",
+     "gros": "3fade2ab",
+     "etat": "37d125e2"
+    },
+    {
+     "n": 1200,
+     "exact": "fc0743b0",
+     "gros": "e0a6558c",
+     "etat": "d5069f48"
+    }
+   ],
+   "chaine": [
+    "c150c9bc",
+    "c150c9bc",
+    "c150c9bc",
+    "c150c9bc",
+    "c150c9bc",
+    "eba5a39b",
+    "985f2775",
+    "fb3a087e",
+    "e15652fa",
+    "9ce61891",
+    "ea3df07c",
+    "2664e8db",
+    "829f9b6b",
+    "34077864",
+    "acdee73c",
+    "19f0565d",
+    "b7541f50",
+    "056d0ad6",
+    "eb8a71e9",
+    "bf6af571"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "raid · à trois": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "6f460729",
+     "gros": "39990dc9",
+     "etat": "df19b7d6"
+    },
+    {
+     "n": 600,
+     "exact": "2717f597",
+     "gros": "1c26f414",
+     "etat": "2280e366"
+    },
+    {
+     "n": 1200,
+     "exact": "a2b73718",
+     "gros": "460cf1ed",
+     "etat": "7b7b2cbb"
+    }
+   ],
+   "chaine": [
+    "976edb6d",
+    "976edb6d",
+    "976edb6d",
+    "976edb6d",
+    "976edb6d",
+    "7810b76c",
+    "4d51561a",
+    "c4c1cbd4",
+    "bdb4d84f",
+    "1ea96c67",
+    "bfdc4ebd",
+    "2d1e70ab",
+    "b7741f2c",
+    "153a02d8",
+    "77ee3255",
+    "801de8a3",
+    "19fa7c41",
+    "24dda1a8",
+    "5fa4977e",
+    "7f21d144"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "cuisine · ordi contre ordi": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "eca955f0",
+     "gros": "56dd6c81",
+     "etat": "6417bdfb"
+    },
+    {
+     "n": 600,
+     "exact": "439514f5",
+     "gros": "673f1c0d",
+     "etat": "71d66953"
+    },
+    {
+     "n": 1200,
+     "exact": "34562c7e",
+     "gros": "8e9afa75",
+     "etat": "510eba9b"
+    }
+   ],
+   "chaine": [
+    "f560279e",
+    "f560279e",
+    "f560279e",
+    "f560279e",
+    "26df1e14",
+    "934e5442",
+    "61629a7a",
+    "03e65338",
+    "edfa793e",
+    "4f0d2bd4",
+    "76fd755f",
+    "7e63ed6c",
+    "8ea92d91",
+    "1df089f1",
+    "8f9095b6",
+    "5370ab31",
+    "9951edcc",
+    "9b7767af",
+    "a545839f",
+    "c5d45a1a"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "cuisine · manette au hasard": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "740729a1",
+     "gros": "f53bf21d",
+     "etat": "6417bdfb"
+    },
+    {
+     "n": 600,
+     "exact": "e0482cc0",
+     "gros": "d19b1f18",
+     "etat": "914cad6d"
+    },
+    {
+     "n": 1200,
+     "exact": "0c2819f3",
+     "gros": "2cb3c5ad",
+     "etat": "28bd7351"
+    }
+   ],
+   "chaine": [
+    "f560279e",
+    "f560279e",
+    "f560279e",
+    "f560279e",
+    "26df1e14",
+    "8248137c",
+    "eb74a9b1",
+    "a852c00e",
+    "11e70c8d",
+    "7fafc70c",
+    "8bff57fe",
+    "1e0ac335",
+    "644526af",
+    "0937057a",
+    "57ceb8d0",
+    "bce9c285",
+    "336a4084",
+    "bb0fe24e",
+    "2ede8e19",
+    "323ff46e"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "cuisine · à trois": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "eca955f0",
+     "gros": "56dd6c81",
+     "etat": "6417bdfb"
+    },
+    {
+     "n": 600,
+     "exact": "ba6783b3",
+     "gros": "7efde46c",
+     "etat": "ec19d703"
+    },
+    {
+     "n": 1200,
+     "exact": "0cf24181",
+     "gros": "10f7ab27",
+     "etat": "b1a2f74f"
+    }
+   ],
+   "chaine": [
+    "f560279e",
+    "f560279e",
+    "f560279e",
+    "f560279e",
+    "26df1e14",
+    "934e5442",
+    "61629a7a",
+    "607ac82c",
+    "f393d599",
+    "2622d494",
+    "632ec606",
+    "7accbf42",
+    "4a99f9b7",
+    "c41c287e",
+    "2286ba5a",
+    "f1a18453",
+    "ba60235e",
+    "d0c52635",
+    "4693ffe5",
+    "4b6bc82e"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "cuisine · monde 1 niveau 1": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "bde120c0",
+     "gros": "38f0cd36",
+     "etat": "99c84a7e"
+    },
+    {
+     "n": 600,
+     "exact": "74ac40b9",
+     "gros": "00535e39",
+     "etat": "21c1e7ac"
+    },
+    {
+     "n": 1200,
+     "exact": "98688577",
+     "gros": "255d9c07",
+     "etat": "aa2f64fa"
+    }
+   ],
+   "chaine": [
+    "53329670",
+    "53329670",
+    "53329670",
+    "53329670",
+    "02e160b2",
+    "7b282b8d",
+    "b1a35b40",
+    "82f03735",
+    "4a74a236",
+    "09271102",
+    "1fd17d43",
+    "1a94550f",
+    "999692f0",
+    "2c9b9dea",
+    "e7e04767",
+    "02013a64",
+    "c3ab1d28",
+    "d78e4f26",
+    "6ae01e9d",
+    "39cfc784"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "cuisine · monde 2 niveau 1": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "b26c8c99",
+     "gros": "187836e5",
+     "etat": "ab074bc2"
+    },
+    {
+     "n": 600,
+     "exact": "e5b8694c",
+     "gros": "ecba1ea6",
+     "etat": "68bc2a7f"
+    },
+    {
+     "n": 1200,
+     "exact": "27a16a57",
+     "gros": "32299ed1",
+     "etat": "8914a08e"
+    }
+   ],
+   "chaine": [
+    "2a985cc0",
+    "2a985cc0",
+    "2a985cc0",
+    "2a985cc0",
+    "35d15ea2",
+    "e2943f68",
+    "607b930e",
+    "6dc0ee2c",
+    "b3b01e4a",
+    "f05b896d",
+    "945df71c",
+    "7c834f0b",
+    "733b7407",
+    "fb52837a",
+    "d598101f",
+    "0b5236a3",
+    "136ee458",
+    "b6c93727",
+    "0d12a79a",
+    "23d50d34"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "cuisine · monde 3 niveau 1": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "4d7e7c78",
+     "gros": "667dbe75",
+     "etat": "9d4610e3"
+    },
+    {
+     "n": 600,
+     "exact": "1eac0732",
+     "gros": "827c33e6",
+     "etat": "f4d2d6f8"
+    },
+    {
+     "n": 1200,
+     "exact": "dbc5f909",
+     "gros": "ba52b6ea",
+     "etat": "b70aa14f"
+    }
+   ],
+   "chaine": [
+    "a95e5f41",
+    "a95e5f41",
+    "a95e5f41",
+    "a95e5f41",
+    "81a53145",
+    "4db598d1",
+    "13e040f9",
+    "1a335c95",
+    "6c8dc9eb",
+    "ee9e5d82",
+    "f1e862db",
+    "de73c570",
+    "143cbb84",
+    "479deb42",
+    "f6a052c4",
+    "e5c614b9",
+    "012a09f5",
+    "7bc67f7f",
+    "0b69fc7f",
+    "07ce2885"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "cuisine · monde 4 niveau 1": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "0a099817",
+     "gros": "58e8d9d9",
+     "etat": "4433b340"
+    },
+    {
+     "n": 600,
+     "exact": "f388fc70",
+     "gros": "0498a6be",
+     "etat": "1d4b2a2e"
+    },
+    {
+     "n": 1200,
+     "exact": "18fd9986",
+     "gros": "a2ac6c4e",
+     "etat": "da73651a"
+    }
+   ],
+   "chaine": [
+    "f45333cc",
+    "f45333cc",
+    "f45333cc",
+    "f45333cc",
+    "03f5294e",
+    "3b8d1b4c",
+    "cceab425",
+    "c896b08b",
+    "77353f6f",
+    "0bbe0d7a",
+    "a0ec5ff0",
+    "406d1799",
+    "be30d916",
+    "bbfccb5f",
+    "9b00b576",
+    "5e94012f",
+    "27c63908",
+    "f3bdf513",
+    "85de8bd9",
+    "308421be"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "cuisine · monde 5 niveau 1": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "1ce48fa4",
+     "gros": "08d408fb",
+     "etat": "cb2bd7db"
+    },
+    {
+     "n": 600,
+     "exact": "a44b2304",
+     "gros": "906c04b8",
+     "etat": "126e17a6"
+    },
+    {
+     "n": 1200,
+     "exact": "c0c8e091",
+     "gros": "6b319777",
+     "etat": "61d78232"
+    }
+   ],
+   "chaine": [
+    "449d3f2b",
+    "449d3f2b",
+    "449d3f2b",
+    "449d3f2b",
+    "e7141d13",
+    "e313b052",
+    "b58aa73a",
+    "a42d75b3",
+    "75df4b82",
+    "2e51b956",
+    "3475f765",
+    "aedce232",
+    "a6f48f8d",
+    "c6e76990",
+    "23cd6ffb",
+    "dbc8ea17",
+    "5e7e1cc8",
+    "b8def8b7",
+    "dd4dd791",
+    "f7bee422"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "cuisine · monde 5 niveau 5": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "0ca88aeb",
+     "gros": "ba290d90",
+     "etat": "51f8cdff"
+    },
+    {
+     "n": 600,
+     "exact": "7cef948e",
+     "gros": "9672c3d2",
+     "etat": "1c104338"
+    },
+    {
+     "n": 1200,
+     "exact": "60f72720",
+     "gros": "a111112e",
+     "etat": "56388c1f"
+    }
+   ],
+   "chaine": [
+    "49b9f57f",
+    "49b9f57f",
+    "49b9f57f",
+    "49b9f57f",
+    "26e28b17",
+    "4407556e",
+    "8b46a933",
+    "305c4b77",
+    "6bb2fc9f",
+    "2c361bb8",
+    "ce0db18d",
+    "f250fa3d",
+    "c72d8e88",
+    "a842e63b",
+    "b50a49e8",
+    "b14f4626",
+    "b25881b9",
+    "b04fcf3b",
+    "22c7d46d",
+    "ed63e19f"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "cuisined · ordi contre ordi": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "6728d9e9",
+     "gros": "8d7cdd85",
+     "etat": "2f27b79c"
+    },
+    {
+     "n": 600,
+     "exact": "7659a0d3",
+     "gros": "5e33100e",
+     "etat": "5c0be72a"
+    },
+    {
+     "n": 1200,
+     "exact": "c85ec87c",
+     "gros": "9ca4002f",
+     "etat": "9233411d"
+    }
+   ],
+   "chaine": [
+    "25af3f42",
+    "25af3f42",
+    "25af3f42",
+    "25af3f42",
+    "173cb398",
+    "166b2c05",
+    "042d70b1",
+    "19906395",
+    "5ee8beb7",
+    "8d3f1961",
+    "04154391",
+    "77136069",
+    "b3618589",
+    "42101949",
+    "e5196e89",
+    "1c8c1b33",
+    "6da34b63",
+    "ec2f8f13",
+    "d31245eb",
+    "a6e57a4d"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "cuisined · manette au hasard": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "f8ccd9e3",
+     "gros": "ddd293d2",
+     "etat": "c1fbb6a6"
+    },
+    {
+     "n": 600,
+     "exact": "03a5cdd5",
+     "gros": "96780070",
+     "etat": "257e70b9"
+    },
+    {
+     "n": 1200,
+     "exact": "5db59307",
+     "gros": "29fc7afc",
+     "etat": "9ae1cc1a"
+    }
+   ],
+   "chaine": [
+    "25af3f42",
+    "25af3f42",
+    "25af3f42",
+    "25af3f42",
+    "173cb398",
+    "166b2c05",
+    "b922d6bb",
+    "6fd0f285",
+    "354c8e6b",
+    "11d2a052",
+    "78d65650",
+    "cc733250",
+    "07600f19",
+    "178aced6",
+    "2c9fe408",
+    "ba5d301f",
+    "ad5ae160",
+    "6abecd4a",
+    "96e690f2",
+    "8b814a07"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "ride · ordi contre ordi": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "3ed819c6",
+     "gros": "81ea6ca6",
+     "etat": "1c6a3834"
+    },
+    {
+     "n": 600,
+     "exact": "414a0433",
+     "gros": "fe332b65",
+     "etat": "548a971b"
+    },
+    {
+     "n": 1200,
+     "exact": "afa9c1d4",
+     "gros": "4b601c54",
+     "etat": "8b8547ed"
+    }
+   ],
+   "chaine": [
+    "2b54b8d0",
+    "2b54b8d0",
+    "2b54b8d0",
+    "2b54b8d0",
+    "2b54b8d0",
+    "e3769607",
+    "e95e120c",
+    "360deda2",
+    "1e012ada",
+    "156d6f3c",
+    "bcfeda29",
+    "d1bddc55",
+    "27b91945",
+    "e0dab068",
+    "a6ba41ee",
+    "0828adf4",
+    "09b742d3",
+    "88598c85",
+    "001f97fd",
+    "82f724d6"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "ride · manette au hasard": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "cab103dc",
+     "gros": "834e2df3",
+     "etat": "1c6a3834"
+    },
+    {
+     "n": 600,
+     "exact": "9e4db926",
+     "gros": "c721eaba",
+     "etat": "d2c40cef"
+    },
+    {
+     "n": 1200,
+     "exact": "7baf8506",
+     "gros": "9321d260",
+     "etat": "8fa85674"
+    }
+   ],
+   "chaine": [
+    "2b54b8d0",
+    "2b54b8d0",
+    "2b54b8d0",
+    "2b54b8d0",
+    "2b54b8d0",
+    "e3769607",
+    "c109ca77",
+    "926308a7",
+    "7cb7dcde",
+    "d491ca18",
+    "1864448b",
+    "0491e0d5",
+    "e6d26052",
+    "9c393bd9",
+    "852957cc",
+    "d1d0d485",
+    "3b93995b",
+    "4f2e5660",
+    "147ae3bc",
+    "498a8c0b"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "ride · variante 1": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "3785c0a6",
+     "gros": "f3d89b11",
+     "etat": "0655cb6d"
+    },
+    {
+     "n": 600,
+     "exact": "7ed5ee6b",
+     "gros": "29025969",
+     "etat": "6bfb66c3"
+    },
+    {
+     "n": 1200,
+     "exact": "263fd65f",
+     "gros": "899d9a3e",
+     "etat": "a2fe93d9"
+    }
+   ],
+   "chaine": [
+    "a88d59fe",
+    "a88d59fe",
+    "a88d59fe",
+    "a88d59fe",
+    "a88d59fe",
+    "6217c2f9",
+    "e1513978",
+    "7c9aa64d",
+    "c38ecfca",
+    "86ca281c",
+    "23d09480",
+    "760e36ac",
+    "b588f090",
+    "c75c7087",
+    "64eae868",
+    "807a82a3",
+    "20468bca",
+    "dc5c728c",
+    "96d019b4",
+    "fb2a9479"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "ride · variante 2": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "3ed819c6",
+     "gros": "81ea6ca6",
+     "etat": "1c6a3834"
+    },
+    {
+     "n": 600,
+     "exact": "18ae2828",
+     "gros": "b14fbba7",
+     "etat": "411a40f9"
+    },
+    {
+     "n": 1200,
+     "exact": "866eaf29",
+     "gros": "c2766946",
+     "etat": "c0822fdc"
+    }
+   ],
+   "chaine": [
+    "2b54b8d0",
+    "2b54b8d0",
+    "2b54b8d0",
+    "2b54b8d0",
+    "2b54b8d0",
+    "e3769607",
+    "12b11586",
+    "8955b88f",
+    "88d0ab19",
+    "86249681",
+    "6ed14de1",
+    "972f413f",
+    "44b7341a",
+    "6be89a2a",
+    "3ab512ee",
+    "981ef857",
+    "9ef53318",
+    "a65dc807",
+    "f1ef5a15",
+    "2454bc13"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "ride · variante 3": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "86cee6fe",
+     "gros": "2db40e78",
+     "etat": "7efc88ef"
+    },
+    {
+     "n": 600,
+     "exact": "4dbcfc56",
+     "gros": "c91b69ec",
+     "etat": "bcd5a871"
+    },
+    {
+     "n": 1200,
+     "exact": "79ed50a1",
+     "gros": "5085014b",
+     "etat": "39dadec9"
+    }
+   ],
+   "chaine": [
+    "fad816fc",
+    "fad816fc",
+    "fad816fc",
+    "fad816fc",
+    "fad816fc",
+    "41eafa5b",
+    "b99e243a",
+    "7bbb244e",
+    "81d7640e",
+    "cfc6b58a",
+    "cdb8baa1",
+    "719d76a0",
+    "b83ce89d",
+    "52f32adc",
+    "cef66221",
+    "a4f4e651",
+    "2d4c5024",
+    "a12600e9",
+    "27cce28d",
+    "a4dc9ce8"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "ride · variante 4": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "546c3c20",
+     "gros": "813e6685",
+     "etat": "1d014d11"
+    },
+    {
+     "n": 600,
+     "exact": "ec39c502",
+     "gros": "f8ae19ab",
+     "etat": "97f6c384"
+    },
+    {
+     "n": 1200,
+     "exact": "aa988f1d",
+     "gros": "cd301191",
+     "etat": "6ebeb803"
+    }
+   ],
+   "chaine": [
+    "090525fa",
+    "090525fa",
+    "090525fa",
+    "090525fa",
+    "090525fa",
+    "3ca2c38d",
+    "ff825ce4",
+    "716d9ce1",
+    "220b9c6c",
+    "dfd78f27",
+    "d1b92ce2",
+    "df5c7d2e",
+    "28e9b34b",
+    "93fe9099",
+    "e3ea3945",
+    "cff665cd",
+    "4fc50a98",
+    "3d393fa6",
+    "d156a6a5",
+    "9b9e3d29"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "ride · variante 5": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "8b2526f7",
+     "gros": "85ee91ad",
+     "etat": "7f3d7be4"
+    },
+    {
+     "n": 600,
+     "exact": "17955cce",
+     "gros": "4940a1ba",
+     "etat": "f51999b2"
+    },
+    {
+     "n": 1200,
+     "exact": "be8f713f",
+     "gros": "550e18ea",
+     "etat": "e76c8c36"
+    }
+   ],
+   "chaine": [
+    "51ed62d1",
+    "51ed62d1",
+    "51ed62d1",
+    "51ed62d1",
+    "51ed62d1",
+    "a9babd28",
+    "82da7d72",
+    "54fdff1f",
+    "fdd66d3c",
+    "9bb13cfc",
+    "23beb60b",
+    "0ff45040",
+    "19d630c9",
+    "9df1c3cf",
+    "7052efd4",
+    "d6091299",
+    "b40c4f8e",
+    "414a2738",
+    "77d60771",
+    "9d55917c"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "ride · variante 6": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "ca85829a",
+     "gros": "0c478353",
+     "etat": "1ac30b00"
+    },
+    {
+     "n": 600,
+     "exact": "ba378728",
+     "gros": "32b8cf4c",
+     "etat": "39c5db79"
+    },
+    {
+     "n": 1200,
+     "exact": "3bd1374e",
+     "gros": "3983ceb3",
+     "etat": "6851d15f"
+    }
+   ],
+   "chaine": [
+    "dab2477e",
+    "dab2477e",
+    "dab2477e",
+    "dab2477e",
+    "dab2477e",
+    "1d0acc79",
+    "8be68419",
+    "2f66e205",
+    "70dfec18",
+    "41bc8f28",
+    "47f9809a",
+    "c3d721a3",
+    "21d9882b",
+    "2ecd2105",
+    "64cdeeba",
+    "1ce257a7",
+    "6fd3f76a",
+    "6544ec15",
+    "d9475e8d",
+    "d3356b07"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "ride · à trois": {
+   "capt": [
+    {
+     "n": 120,
+     "exact": "73c9f110",
+     "gros": "249e9b8e",
+     "etat": "edd4e331"
+    },
+    {
+     "n": 600,
+     "exact": "68108955",
+     "gros": "0d22bdc2",
+     "etat": "83c9cd57"
+    },
+    {
+     "n": 1200,
+     "exact": "da7e3369",
+     "gros": "768a636c",
+     "etat": "1ecb475b"
+    }
+   ],
+   "chaine": [
+    "7b24c467",
+    "7b24c467",
+    "7b24c467",
+    "7b24c467",
+    "7b24c467",
+    "beff5fba",
+    "6b0cb2d3",
+    "daab8eb7",
+    "c22fac71",
+    "1a5ba297",
+    "3a946315",
+    "7e2eb839",
+    "97adbc4e",
+    "b274683b",
+    "36b12203",
+    "032408f6",
+    "c0953023",
+    "a82eb1ad",
+    "b639eb55",
+    "478208d7"
+   ],
+   "fin": {
+    "n": 1200,
+    "phase": "play",
+    "score": [
+     0,
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "td · ordi contre ordi": {
+   "capt": [
+    {
+     "n": 1200,
+     "exact": "b6b478c5",
+     "gros": "091e7229",
+     "etat": "daa9a6fe"
+    },
+    {
+     "n": 2400,
+     "exact": "1e3a2aa0",
+     "gros": "de82dc96",
+     "etat": "a45734f0"
+    },
+    {
+     "n": 4800,
+     "exact": "f66cc467",
+     "gros": "199ec63d",
+     "etat": "81588839"
+    }
+   ],
+   "chaine": [
+    "1a75fd4d",
+    "1a75fd4d",
+    "1a75fd4d",
+    "1a75fd4d",
+    "d12cf451",
+    "63ac7be1",
+    "1ae6f16f",
+    "9833466e",
+    "e3aaf44a",
+    "ed03bc4a",
+    "40c79ade",
+    "c533c634",
+    "dab72972",
+    "069dafc5",
+    "754400be",
+    "f9c6346e",
+    "2d7466e4",
+    "93d8d3a8",
+    "732c7d4f",
+    "872314fe",
+    "be87e9e8",
+    "da09d792",
+    "66ddfdd1",
+    "eb436741",
+    "59813705",
+    "bcf84858",
+    "623b66bc",
+    "4a7f7db7",
+    "8cd9b3ae",
+    "e44b7333",
+    "16d19c44",
+    "62c959d1",
+    "b850186d",
+    "31829da9",
+    "8acf834f",
+    "5a626951",
+    "46fe2fdc",
+    "848d7aa5",
+    "db2fc76e",
+    "5fc15d68",
+    "0259566b",
+    "fa79a29b",
+    "b221859f",
+    "29f0ccbd",
+    "50444943",
+    "6777aab2",
+    "695af058",
+    "7782c4c9",
+    "ba028418",
+    "a1388098",
+    "15ccb5dd",
+    "fda9d1dc",
+    "6a64d66c",
+    "6dca2bd0",
+    "1f7af6a1",
+    "af248b86",
+    "11771379",
+    "dfac893d",
+    "e60b9cf0",
+    "5e0547da",
+    "d2de515d",
+    "15be2ea1",
+    "d255ca8b",
+    "5ce90dc1",
+    "bb1f9222",
+    "a011adfb",
+    "7f2b865c",
+    "055d7460",
+    "c01ac999",
+    "f3f672ed",
+    "ef1b65be",
+    "31bc1fa8",
+    "6891d0c0",
+    "40278a2c",
+    "f9527711",
+    "313590a7",
+    "83d9cc80",
+    "20ebaf5f",
+    "f7750139",
+    "612af6d8"
+   ],
+   "fin": {
+    "n": 4800,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "td · manette au hasard": {
+   "capt": [
+    {
+     "n": 1200,
+     "exact": "816f6225",
+     "gros": "cadcd923",
+     "etat": "4a8a873b"
+    },
+    {
+     "n": 2400,
+     "exact": "b7745b11",
+     "gros": "d7914d85",
+     "etat": "8e850f9b"
+    },
+    {
+     "n": 4800,
+     "exact": "c5a7aed7",
+     "gros": "94dd7b22",
+     "etat": "5a4c602d"
+    }
+   ],
+   "chaine": [
+    "1a75fd4d",
+    "1a75fd4d",
+    "1a75fd4d",
+    "1a75fd4d",
+    "d12cf451",
+    "549df5b8",
+    "c4215278",
+    "ecb8b899",
+    "7e01e991",
+    "f5dd09e6",
+    "9578eb14",
+    "3ee1d5de",
+    "e67e151f",
+    "06337227",
+    "500ccdc2",
+    "4b59057b",
+    "8a16b49a",
+    "e190b081",
+    "3b58618a",
+    "918707e4",
+    "f67821bd",
+    "74e10865",
+    "0d43bc7d",
+    "c8fc6502",
+    "127a8857",
+    "312de960",
+    "6fce425f",
+    "8f6d3aea",
+    "627eba89",
+    "ce6e9055",
+    "84fcd271",
+    "b2c589e7",
+    "2e7c0fbd",
+    "b06d95bc",
+    "981c6c46",
+    "bb8026ef",
+    "5cabb53b",
+    "9f8e578b",
+    "0a66c54b",
+    "63f6f301",
+    "e6fbd73d",
+    "f96ff75d",
+    "09a559ae",
+    "578d8fbc",
+    "9715a3e4",
+    "01a058b4",
+    "c2a22f06",
+    "7c62a153",
+    "d2ed14e6",
+    "c94272b9",
+    "47dd0474",
+    "64283315",
+    "3751a210",
+    "0878e67a",
+    "10cd3564",
+    "f438cabc",
+    "f37cd910",
+    "59b5d0bc",
+    "be1d2067",
+    "206a9253",
+    "9ba40fce",
+    "ead2ca87",
+    "24322bb9",
+    "c9e8c1ca",
+    "40a9f953",
+    "0d1a4361",
+    "0c88f91b",
+    "42c8962a",
+    "789495fc",
+    "06069675",
+    "87c010f1",
+    "df19e9cf",
+    "2da23eb9",
+    "c9d955b9",
+    "1b0908cc",
+    "646cd49c",
+    "97ca8dc1",
+    "c02d03f5",
+    "801e980f",
+    "9b35a122"
+   ],
+   "fin": {
+    "n": 4800,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "td · à trois": {
+   "capt": [
+    {
+     "n": 1200,
+     "exact": "6846bd83",
+     "gros": "e2ec6284",
+     "etat": "7fb0c09a"
+    },
+    {
+     "n": 2400,
+     "exact": "3b01aadd",
+     "gros": "101d4d0c",
+     "etat": "a572c894"
+    },
+    {
+     "n": 4800,
+     "exact": "65fc2fe3",
+     "gros": "97d98831",
+     "etat": "47688d62"
+    }
+   ],
+   "chaine": [
+    "c23b9d59",
+    "c23b9d59",
+    "c23b9d59",
+    "c23b9d59",
+    "0a4ac02d",
+    "852f1dad",
+    "2542f122",
+    "581993b1",
+    "8ec7f9ca",
+    "f12d432e",
+    "617639e9",
+    "bcdfab66",
+    "a368b428",
+    "0882fb12",
+    "50b68619",
+    "808895a4",
+    "1da254d7",
+    "4962d244",
+    "079bbc2f",
+    "47c40a64",
+    "207a546a",
+    "d913a88c",
+    "2269e828",
+    "1bf4bce4",
+    "7d77a21e",
+    "a7e3da4a",
+    "81b2e229",
+    "fa01706e",
+    "967d90d9",
+    "3822832d",
+    "689e8a98",
+    "f1f790a5",
+    "411b9853",
+    "a687a4bf",
+    "a5c11f4c",
+    "a51be9cc",
+    "df669a06",
+    "084ace43",
+    "4f6e70db",
+    "d347fff7",
+    "a28aed34",
+    "c489a420",
+    "a4ffee3d",
+    "955b6c4d",
+    "c1a4382e",
+    "6f72e1b9",
+    "c2877c8d",
+    "43333722",
+    "59800b72",
+    "c2659702",
+    "4cc4dfe4",
+    "b4275c9a",
+    "9c8ac0fa",
+    "6c183a8f",
+    "173f2d24",
+    "7c280707",
+    "d355ff4a",
+    "388e75c0",
+    "1dc7fb05",
+    "5228b3e1",
+    "dde577ed",
+    "d69637a2",
+    "056c2923",
+    "0f190a6c",
+    "4139f54d",
+    "4a81bf99",
+    "4b388ff5",
+    "2a7eb1ec",
+    "d69571b0",
+    "96c1ffb3",
+    "e2dbd1d0",
+    "6ce2f23b",
+    "a7caab90",
+    "5d9d4bee",
+    "8e7781eb",
+    "b51bd85e",
+    "097ebd4c",
+    "8723664a",
+    "f64fbd0d",
+    "12b7ab00"
+   ],
+   "fin": {
+    "n": 4800,
+    "phase": "play",
+    "score": [
+     0,
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "td · monde 1 niveau 1": {
+   "capt": [
+    {
+     "n": 1200,
+     "exact": "b6b478c5",
+     "gros": "091e7229",
+     "etat": "daa9a6fe"
+    },
+    {
+     "n": 2400,
+     "exact": "4f3c5400",
+     "gros": "621ddb40",
+     "etat": "e24a75a6"
+    },
+    {
+     "n": 4800,
+     "exact": "213f60d8",
+     "gros": "5cbf1df8",
+     "etat": "f2fa9a91"
+    }
+   ],
+   "chaine": [
+    "1a75fd4d",
+    "1a75fd4d",
+    "1a75fd4d",
+    "1a75fd4d",
+    "d12cf451",
+    "63ac7be1",
+    "1ae6f16f",
+    "9833466e",
+    "e3aaf44a",
+    "ed03bc4a",
+    "40c79ade",
+    "c533c634",
+    "dab72972",
+    "069dafc5",
+    "754400be",
+    "f9c6346e",
+    "2d7466e4",
+    "93d8d3a8",
+    "732c7d4f",
+    "872314fe",
+    "be87e9e8",
+    "da09d792",
+    "66ddfdd1",
+    "eb436741",
+    "59813705",
+    "bcf84858",
+    "623b66bc",
+    "4a7f7db7",
+    "8cd9b3ae",
+    "e44b7333",
+    "8d2021bf",
+    "5ed7501e",
+    "87a0ba19",
+    "c51efb4c",
+    "621863c2",
+    "1245fa96",
+    "ebf609c3",
+    "399914fd",
+    "947d5260",
+    "20ac7776",
+    "b1cbbe13",
+    "64f524f0",
+    "029a6bde",
+    "cd87045d",
+    "b74ac010",
+    "d54695e4",
+    "94ec6a69",
+    "26edca89",
+    "0a78e1a0",
+    "4a184efb",
+    "5b918d4c",
+    "9757a5b3",
+    "25f571f1",
+    "2e855e3d",
+    "0bad66b7",
+    "2fdd6772",
+    "06326bfa",
+    "d02cdf07",
+    "39fcd66f",
+    "b980a565",
+    "e2a1cc12",
+    "a229a2f7",
+    "fed064b6",
+    "9d3ffe2e",
+    "748ea18f",
+    "7fc2ce5f",
+    "8e4b0ad2",
+    "7c660f11",
+    "a2a8b995",
+    "440a898b",
+    "62401a8f",
+    "7f45a833",
+    "5c49f1dc",
+    "53b071f7",
+    "1690fb31",
+    "ca22f987",
+    "f0a55fcc",
+    "83b4b233",
+    "9e22b4b0",
+    "6076f01d"
+   ],
+   "fin": {
+    "n": 4800,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "td · monde 1 niveau 5": {
+   "capt": [
+    {
+     "n": 1200,
+     "exact": "203c235d",
+     "gros": "da80db30",
+     "etat": "c6f446dc"
+    },
+    {
+     "n": 2400,
+     "exact": "87f89443",
+     "gros": "e60e116d",
+     "etat": "04105b01"
+    },
+    {
+     "n": 4800,
+     "exact": "adb35c51",
+     "gros": "bd85fc81",
+     "etat": "ab9aa1ea"
+    }
+   ],
+   "chaine": [
+    "f5dae0fd",
+    "f5dae0fd",
+    "f5dae0fd",
+    "f5dae0fd",
+    "665b2821",
+    "d5469223",
+    "eb9de9ab",
+    "b6cbe7cb",
+    "e7a965b2",
+    "eec1e565",
+    "73e925af",
+    "34f76682",
+    "784a2145",
+    "cff92dad",
+    "668a8f16",
+    "fd9044cc",
+    "9519f1fb",
+    "5fbd3931",
+    "ed3d3692",
+    "e644c4fc",
+    "cb9d4feb",
+    "02d9ae56",
+    "8f368e57",
+    "09d14929",
+    "0051a534",
+    "0c9dfec3",
+    "a750fb6c",
+    "534e29d5",
+    "61493664",
+    "00c14f30",
+    "e32562ce",
+    "94711833",
+    "a0ebe758",
+    "206d10a8",
+    "7267ddaf",
+    "c3a32e57",
+    "81c91f15",
+    "918d0dca",
+    "646b9330",
+    "59e16dad",
+    "122ae932",
+    "1cab06fc",
+    "483d3fe4",
+    "a8e39032",
+    "8699dbf5",
+    "9d04f8e2",
+    "cd0600ed",
+    "7d92fe79",
+    "d3892a30",
+    "73239214",
+    "b1d3947d",
+    "3c3b2916",
+    "28f92136",
+    "0beb36f6",
+    "5fcfb1c5",
+    "b7f2e001",
+    "6c5f0515",
+    "3893e333",
+    "c6bd7c18",
+    "3a7f1189",
+    "2b55e6d4",
+    "81fe6a65",
+    "4fc7edc2",
+    "dd758093",
+    "eb0f1db4",
+    "bee59fa2",
+    "7ee72e79",
+    "b48ddb7d",
+    "c3f9c522",
+    "f7d4fdf4",
+    "0117e75d",
+    "2e14a915",
+    "c81f1e79",
+    "7c6a9f2f",
+    "2e1ddb4d",
+    "e11bcce7",
+    "0d0fba0b",
+    "f9e5189f",
+    "789e0021",
+    "23ea8e95"
+   ],
+   "fin": {
+    "n": 4800,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "td · monde 2 niveau 1": {
+   "capt": [
+    {
+     "n": 1200,
+     "exact": "7808ae36",
+     "gros": "db13ce78",
+     "etat": "9c09c4c1"
+    },
+    {
+     "n": 2400,
+     "exact": "a744a6a6",
+     "gros": "3e8c3e8e",
+     "etat": "b192bed4"
+    },
+    {
+     "n": 4800,
+     "exact": "6e702896",
+     "gros": "b1436a13",
+     "etat": "e97092d9"
+    }
+   ],
+   "chaine": [
+    "a193ccc2",
+    "a193ccc2",
+    "a193ccc2",
+    "a193ccc2",
+    "ec829d18",
+    "4f6bd592",
+    "bdada736",
+    "94769ada",
+    "9088a04e",
+    "fbe09f7c",
+    "c797b96c",
+    "644a4a62",
+    "a5220ac7",
+    "5db8d11c",
+    "f44c9a5d",
+    "f4e5c1ae",
+    "b8d710b7",
+    "19db01a9",
+    "1650a1e9",
+    "551962d8",
+    "eda2c1d2",
+    "97930d1e",
+    "1a90f6b5",
+    "095d21a1",
+    "0baa7775",
+    "85df1cb4",
+    "9b924d5a",
+    "3f19c9d2",
+    "63e1c518",
+    "bafb81ce",
+    "86a82a69",
+    "98ff978a",
+    "1e914617",
+    "8694a2ac",
+    "b9188f4d",
+    "684ad6ae",
+    "07287620",
+    "91a2ee90",
+    "196be0d3",
+    "cbf15d79",
+    "3723438f",
+    "12176c05",
+    "35274075",
+    "816a66c0",
+    "6bc406d1",
+    "97197e9a",
+    "ff44f325",
+    "908664e0",
+    "04e10c17",
+    "26cbe9bc",
+    "b21ff285",
+    "f90de00e",
+    "abbda8d0",
+    "8d2f1819",
+    "1014306e",
+    "2545eab0",
+    "ca3cabe2",
+    "c3206e1f",
+    "ead501c2",
+    "eb2d5bb5",
+    "6d7874f9",
+    "2a606104",
+    "93da1073",
+    "5ab17153",
+    "5b35da71",
+    "9387a2b2",
+    "854fcbb0",
+    "5fd926f6",
+    "072ebdc8",
+    "b6050a93",
+    "c7be1e32",
+    "160395fc",
+    "64e1cd28",
+    "3c3f8524",
+    "82e19469",
+    "30addf9b",
+    "05c0c60e",
+    "902b5b63",
+    "9a695186",
+    "178a13d9"
+   ],
+   "fin": {
+    "n": 4800,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "td · monde 2 niveau 5": {
+   "capt": [
+    {
+     "n": 1200,
+     "exact": "0171eceb",
+     "gros": "cab15606",
+     "etat": "4aba8904"
+    },
+    {
+     "n": 2400,
+     "exact": "f925ad6d",
+     "gros": "06206dce",
+     "etat": "84b386a0"
+    },
+    {
+     "n": 4800,
+     "exact": "c3ea8c4e",
+     "gros": "628d907c",
+     "etat": "c8a787f8"
+    }
+   ],
+   "chaine": [
+    "0946dfbe",
+    "0946dfbe",
+    "0946dfbe",
+    "0946dfbe",
+    "1f9fb174",
+    "05e1e44d",
+    "ef8718b1",
+    "c4e88c49",
+    "a5aa9133",
+    "a598090e",
+    "87255bb3",
+    "7a7882d1",
+    "6b20b843",
+    "485a06b5",
+    "0991c070",
+    "9ea8de60",
+    "695c2b44",
+    "bda6aa0a",
+    "365b1d66",
+    "f489f478",
+    "d3463e49",
+    "6c8b9a77",
+    "3e8a4a71",
+    "4209e22e",
+    "f65dc21f",
+    "0bc1667f",
+    "842ab260",
+    "0ee4be29",
+    "bbf8b037",
+    "107d84da",
+    "de521bfb",
+    "4e1d0503",
+    "117ab3bc",
+    "8d6509c5",
+    "d180e6c6",
+    "cdae3a1b",
+    "a8451c91",
+    "ead86466",
+    "25e6d828",
+    "69c38654",
+    "2f815d72",
+    "56e48000",
+    "a46d14db",
+    "1cc9b91d",
+    "8595fe0e",
+    "403bb71e",
+    "d7e9b1fc",
+    "592b55ba",
+    "823094d9",
+    "2370fff6",
+    "a2dc6ce8",
+    "d954c0cf",
+    "02f91e04",
+    "cab7bddd",
+    "a2a62abe",
+    "67eff8e9",
+    "4d2940b4",
+    "485b511c",
+    "b3fc0084",
+    "73cd7bf1",
+    "23e1049d",
+    "4fb3278f",
+    "ad5be29c",
+    "353fa820",
+    "63a8b899",
+    "98962cdb",
+    "e13a85eb",
+    "8a8f7d17",
+    "e207d0cd",
+    "d8463ea0",
+    "41f2948c",
+    "73a99b4a",
+    "2d10fbf1",
+    "06367eba",
+    "5f1537e0",
+    "b0a97061",
+    "026bf363",
+    "e0a0f855",
+    "354dbedb",
+    "e98dd1b8"
+   ],
+   "fin": {
+    "n": 4800,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "td · monde 3 niveau 1": {
+   "capt": [
+    {
+     "n": 1200,
+     "exact": "53086337",
+     "gros": "f1e67f53",
+     "etat": "ef41d59d"
+    },
+    {
+     "n": 2400,
+     "exact": "576d8140",
+     "gros": "212a1b4e",
+     "etat": "438e4765"
+    },
+    {
+     "n": 4800,
+     "exact": "1f548799",
+     "gros": "18490f20",
+     "etat": "9e917f21"
+    }
+   ],
+   "chaine": [
+    "74e7f897",
+    "74e7f897",
+    "74e7f897",
+    "74e7f897",
+    "2989901f",
+    "c59a0761",
+    "15fefcac",
+    "fa7487ee",
+    "23ebf5a7",
+    "88244d1d",
+    "6146171e",
+    "e91d8643",
+    "c93a27e9",
+    "14f41bce",
+    "45cab800",
+    "54f7d581",
+    "104b3c22",
+    "eb8b012d",
+    "760e7ea3",
+    "6aea737c",
+    "948335c5",
+    "720ca737",
+    "6996c95b",
+    "29c3ce08",
+    "b35580f5",
+    "1d84e3b3",
+    "e87162b7",
+    "31bb1101",
+    "2c2e2820",
+    "69c92368",
+    "63c49417",
+    "9476ebde",
+    "c7f13bbb",
+    "d056d8b4",
+    "e7b1ee38",
+    "6e281d3f",
+    "2a88b45a",
+    "b711da8f",
+    "17baa379",
+    "9ac6bc3c",
+    "f534a8bc",
+    "12234029",
+    "7d1709ac",
+    "185cf5b7",
+    "a751df0e",
+    "9ca90697",
+    "379fa8d2",
+    "9eff89e6",
+    "ed304c12",
+    "3102adb4",
+    "887b35fe",
+    "1441b474",
+    "9d3c8128",
+    "2dfa624b",
+    "e13a0fb3",
+    "0d281350",
+    "b611b067",
+    "442c48fc",
+    "f1338174",
+    "7541cf64",
+    "3843cdc1",
+    "b804c768",
+    "a5dafa3e",
+    "58323ceb",
+    "1d07b45b",
+    "b733adcc",
+    "63b6ec55",
+    "63370a0a",
+    "8b6cefb8",
+    "fe8d3dc3",
+    "3382a1b0",
+    "704cd9d0",
+    "b5e6a1da",
+    "bc4ad929",
+    "e655c8dc",
+    "99c52a08",
+    "f85077a3",
+    "5c72b62b",
+    "e7b47880",
+    "feeeb3b5"
+   ],
+   "fin": {
+    "n": 4800,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "td · monde 3 niveau 5": {
+   "capt": [
+    {
+     "n": 1200,
+     "exact": "0047104f",
+     "gros": "27788888",
+     "etat": "ff4f1825"
+    },
+    {
+     "n": 2400,
+     "exact": "94c6e565",
+     "gros": "4db5438c",
+     "etat": "7f3834ba"
+    },
+    {
+     "n": 4800,
+     "exact": "d17755f4",
+     "gros": "51a38eff",
+     "etat": "3edf3cbd"
+    }
+   ],
+   "chaine": [
+    "da6c8475",
+    "da6c8475",
+    "da6c8475",
+    "da6c8475",
+    "62123229",
+    "38b8eeb9",
+    "7b4c490b",
+    "f63532eb",
+    "d07b7133",
+    "c7183b0b",
+    "17d7fa04",
+    "210fc771",
+    "b7749ea4",
+    "006903bb",
+    "8a864eac",
+    "3667264a",
+    "e534dfa7",
+    "d98b5766",
+    "3310f0bd",
+    "3cc17731",
+    "ba56c363",
+    "be6ce8ac",
+    "b60edf7d",
+    "e105a4d5",
+    "cf608a3e",
+    "c2dc91dd",
+    "a9fec572",
+    "134f1078",
+    "9a5837d5",
+    "ea385daf",
+    "1b21e0a3",
+    "b4635b41",
+    "2892089e",
+    "57bd7f34",
+    "151d5819",
+    "1463eec4",
+    "2f6772f5",
+    "9f8720a9",
+    "5b660026",
+    "bb5343be",
+    "848382eb",
+    "d763c5c3",
+    "5942e55a",
+    "3441378b",
+    "1bff3b76",
+    "2082223a",
+    "f71ab0a5",
+    "e22868c6",
+    "0db34a15",
+    "25df513a",
+    "2b791b7a",
+    "f04c4625",
+    "c7a140a2",
+    "44742f89",
+    "645715e0",
+    "c519167f",
+    "4e1a63cc",
+    "19c711c1",
+    "35f2113a",
+    "39833486",
+    "731b6100",
+    "5fcdb273",
+    "838c09b1",
+    "89e2d46a",
+    "5b54d4cc",
+    "ecc247e9",
+    "905c560b",
+    "f2e5ee51",
+    "7c8a206e",
+    "934eff76",
+    "9e0b7ca3",
+    "a650c209",
+    "497c70aa",
+    "fde4c2c8",
+    "45753cf7",
+    "0f92999c",
+    "08a0f188",
+    "67f8be7f",
+    "ef602131",
+    "372fcd3f"
+   ],
+   "fin": {
+    "n": 4800,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "td · monde 4 niveau 1": {
+   "capt": [
+    {
+     "n": 1200,
+     "exact": "8f431b0e",
+     "gros": "16c7376e",
+     "etat": "7d0f1476"
+    },
+    {
+     "n": 2400,
+     "exact": "0f951e4d",
+     "gros": "3f770641",
+     "etat": "2be118d7"
+    },
+    {
+     "n": 4800,
+     "exact": "c4870883",
+     "gros": "0e22ee29",
+     "etat": "44a8772e"
+    }
+   ],
+   "chaine": [
+    "4a79ad26",
+    "4a79ad26",
+    "4a79ad26",
+    "4a79ad26",
+    "6593734c",
+    "e4aa2a2c",
+    "ce665989",
+    "4d10d211",
+    "49a0e840",
+    "3c72be9d",
+    "0d2e2071",
+    "a706b53b",
+    "5b819090",
+    "ae2f5de7",
+    "8896dba8",
+    "7e30f86f",
+    "ed0a5a56",
+    "0422eef4",
+    "f4450d43",
+    "5816ad63",
+    "c47e53af",
+    "cb2b01ba",
+    "982489ef",
+    "c45ee65e",
+    "3fc86bc1",
+    "d72fa082",
+    "a7d6eebd",
+    "d50fc5c9",
+    "665a00ca",
+    "f9f7c3b9",
+    "64fac847",
+    "424bdde2",
+    "f78c2f5e",
+    "2bb41247",
+    "1ef59dc3",
+    "54cea1d2",
+    "36b73cf3",
+    "10c730a7",
+    "8a8e4f80",
+    "6c3adad5",
+    "eebd28c2",
+    "3f76e075",
+    "f69eb735",
+    "44ceaf52",
+    "f3daa2b1",
+    "68015609",
+    "3ab35c69",
+    "04cb8c0e",
+    "ae86ca00",
+    "47a05d15",
+    "331ea4a5",
+    "eed0f223",
+    "fcf97da2",
+    "937f01a8",
+    "9a5f6224",
+    "c5589266",
+    "3504ebf0",
+    "de1d541a",
+    "43f01f66",
+    "6f098c62",
+    "6ab3de0c",
+    "d122ce07",
+    "c71aca44",
+    "c9fc668c",
+    "1d03836d",
+    "aa189412",
+    "cb580fb0",
+    "6dc49e05",
+    "a4173224",
+    "12bdbbc2",
+    "4f82711b",
+    "59977190",
+    "7aff02c3",
+    "c289743c",
+    "de1ae54f",
+    "c0790ab5",
+    "66219a5a",
+    "2a0d6957",
+    "262db05b",
+    "321f6e28"
+   ],
+   "fin": {
+    "n": 4800,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  },
+  "td · monde 4 niveau 5": {
+   "capt": [
+    {
+     "n": 1200,
+     "exact": "6de66ffb",
+     "gros": "5d8ee4a7",
+     "etat": "eaf887c8"
+    },
+    {
+     "n": 2400,
+     "exact": "e754e4dd",
+     "gros": "4c7ee03d",
+     "etat": "4f6c639e"
+    },
+    {
+     "n": 4800,
+     "exact": "9d05c173",
+     "gros": "963a333a",
+     "etat": "bceaac9f"
+    }
+   ],
+   "chaine": [
+    "e9f92259",
+    "e9f92259",
+    "e9f92259",
+    "e9f92259",
+    "17c4ef2d",
+    "ba3d9bc9",
+    "4becfc61",
+    "7dbf07ef",
+    "e06ab291",
+    "3cd70e7b",
+    "83f67078",
+    "cbc14a0a",
+    "2485a346",
+    "10fb6fb4",
+    "96a08e0f",
+    "1c39f50a",
+    "353a6329",
+    "308eaf08",
+    "f2c298fe",
+    "1dc35de2",
+    "52f4d52c",
+    "63276a13",
+    "e5233577",
+    "b8ec0b2c",
+    "b185beb6",
+    "a0711964",
+    "d1ebd9ee",
+    "b23706e2",
+    "0b17dda1",
+    "bae40f11",
+    "a40617fa",
+    "e42c337d",
+    "ecca271e",
+    "170ba352",
+    "2418837f",
+    "94e68633",
+    "643d443b",
+    "fe72812f",
+    "ca1149d3",
+    "90f10b47",
+    "24eb8361",
+    "eca0a83e",
+    "e48a8dfb",
+    "22bc94ac",
+    "95f7ffeb",
+    "146be74a",
+    "ff75617e",
+    "1d9277ed",
+    "df8daa30",
+    "00d3091c",
+    "ee69cadf",
+    "d5c8dd62",
+    "51123d07",
+    "24d8a2d7",
+    "f8833d40",
+    "b5b9f837",
+    "7263fd15",
+    "3d95b914",
+    "66d3a8ea",
+    "55e2adb7",
+    "58c837ab",
+    "a4bb2d81",
+    "de44eb8d",
+    "753e2ea1",
+    "b625d3f7",
+    "377a7a24",
+    "0e2dd9b3",
+    "b3010113",
+    "18ad018c",
+    "92076d65",
+    "2f2082a5",
+    "bf94be9c",
+    "d67a2940",
+    "f59d66f3",
+    "030174fb",
+    "29136744",
+    "9020b61a",
+    "1f6a18f0",
+    "7e7ddc29",
+    "3671d500"
+   ],
+   "fin": {
+    "n": 4800,
+    "phase": "play",
+    "score": [
+     0,
+     0
+    ]
+   },
+   "err": null,
+   "journal": 0
+  }
+ },
+ "ecrans": {
+  "écran · accueil": {
+   "png": "edceb3d22ca9"
+  },
+  "écran · la file": {
+   "png": "7e40359e386e"
+  },
+  "écran · tournoi": {
+   "png": "f2222f3965d7"
+  },
+  "écran · réglages · Joueurs": {
+   "png": "4891d67195ab"
+  },
+  "écran · réglages · Personnages": {
+   "png": "de3a433bc171"
+  },
+  "écran · réglages · Palmarès": {
+   "png": "38f237a32620"
+  },
+  "écran · réglages · Manettes et son": {
+   "png": "03bf9cc42c01"
+  },
+  "écran · jeu · pong": {
+   "png": "49ab3fe340d8"
+  },
+  "écran · jeu · race": {
+   "png": "2828c468de14"
+  },
+  "écran · jeu · plane": {
+   "png": "91a4c1583f6e"
+  },
+  "écran · jeu · fight": {
+   "png": "2b4950c209b0"
+  },
+  "écran · jeu · tron": {
+   "png": "d0403138a8a4"
+  },
+  "écran · jeu · stars": {
+   "png": "dcbe0fcbad95"
+  },
+  "écran · jeu · reflex": {
+   "png": "c796b5d4a82b"
+  },
+  "écran · jeu · sumo": {
+   "png": "74fbbefce6b8"
+  },
+  "écran · jeu · boum": {
+   "png": "e9131fd68467"
+  },
+  "écran · jeu · golf": {
+   "png": "2b5e11b2cd41"
+  },
+  "écran · jeu · volley": {
+   "png": "69874f2213bd"
+  },
+  "écran · jeu · artil": {
+   "png": "816689c1fad0"
+  },
+  "écran · jeu · raid": {
+   "png": "5e350ce5d1a6"
+  },
+  "écran · jeu · cuisine": {
+   "png": "4f151884ba77"
+  },
+  "écran · jeu · cuisined": {
+   "png": "d48a1b86a4aa"
+  },
+  "écran · jeu · ride": {
+   "png": "deae07719d85"
+  },
+  "écran · jeu · td": {
+   "png": "c198c631269b"
+  },
+  "écran · pause": {
+   "png": "083819456371"
+  },
+  "écran · résultat": {
+   "png": "7e1cb95c5b74"
+  }
+ },
+ "erreurs": []
+}
