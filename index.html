@@ -2738,6 +2738,8 @@ const ARENAS=[
 ];
 function arenaBg(k){const A=ARENAS[k];if(!A.bg)A.bg=layer(W+40,H+20,g=>{g.translate(20,10);A.build(g)});return A.bg}
 
+/* lot 42 : rapprochement maximal de la caméra du Combat (1 = jamais, 1,9 = combattants à mi-hauteur d'écran, jugé trop gros le 14 déc.) */
+const FZM=1.4;
 /* ----- personnages ----- */
 function ik(ax,ay,bx,by,l1,l2,dir){
   let dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy)||.001;const mx=l1+l2-.01;
@@ -3261,7 +3263,7 @@ function fbot(s,i,lv){const me=s.f[i],op=s.f[1-i],d=Math.abs(op.x-me.x),to=op.x>
     const AR=ARENAS[s.ar];
     const cn=s.cine,cu=cn?cn.t/cn.d:0,ce=cn?Math.sin(Math.min(1,cu*2.2)*1.5708)*(cu>.82?(1-cu)/.18:1):0,cp=cn?s.f[cn.i]:null;
     /* caméra : elle se rapproche quand les deux combattants sont au contact */
-    const f0=s.f[0],f1=s.f[1],dd=Math.abs(f0.x-f1.x),hi=GY-Math.min(f0.y,f1.y),zt=clamp(Math.min(W*.86/(dd+220),1.9-.55*clamp((hi-50)/150,0,1)),1,1.9)   /* lot 42 : la caméra cadre les deux combattants d'aussi près que possible, et recule pour un grand saut */,cm=s.cam||(s.cam={z:1,x:(f0.x+f1.x)/2});
+    const f0=s.f[0],f1=s.f[1],dd=Math.abs(f0.x-f1.x),hi=GY-Math.min(f0.y,f1.y),zt=clamp(Math.min(W*.86/(dd+220),FZM-.4*clamp((hi-50)/150,0,1)),1,FZM)   /* lot 42 : la caméra cadre les deux combattants, jusqu'à FZM, et recule pour un grand saut */,cm=s.cam||(s.cam={z:1,x:(f0.x+f1.x)/2});
     cm.z+=(zt-cm.z)*Math.min(1,PDT*(zt<cm.z?7:2.4));cm.x+=((f0.x+f1.x)/2-cm.x)*Math.min(1,PDT*5);const cz=cm.z,hw=W/(2*cz),camX=clamp(cm.x,hw,W-hw),cx=cz>1.002?(W/2-camX*cz)/(1-cz):W/2,cy=GY+20;   /* lot 42 : centre de la caméra gardé dans le décor */
     ctx.save();shk();if(cz>1.002){ctx.translate(cx,cy);ctx.scale(cz,cz);ctx.translate(-cx,-cy)}
     if(cn){const fx=clamp(cp.x,230,W-230),fy=cp.y-74,z=1+.38*ce;ctx.translate(fx,fy);ctx.scale(z,z);ctx.translate(-fx,-fy)}

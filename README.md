@@ -131,7 +131,7 @@ Demande du 13 décembre : faire durer les parties, avec plus de vagues parfois. 
 ## Combat : combattants redessinés (lot 42)
 
 - Avis du 14 déc. : combattants trop « bâtons », à rendre plus proches de Street Fighter.
-- La caméra cadre les deux combattants d'aussi près que possible (jusqu'à × 1,9) et recule quand ils s'éloignent ou sautent haut. Elle ne sort jamais du décor. Au contact, les combattants font à peu près la moitié de la hauteur de l'écran, contre un cinquième au mieux avant.
+- La caméra cadre les deux combattants, jusqu'à × `FZM` (1,4, comme avant ; essayé à 1,9, jugé trop gros), et recule quand ils s'éloignent ou sautent haut. Elle ne sort plus du décor et suit le milieu des deux combattants.
 - Membres en volume (`mseg`, profils `FPR`) : épaules, biceps, avant-bras, cuisses et mollets galbés, pantalons et manches amples qui s'évasent, shorts larges. Ombre franche du côté opposé à la lumière, reflet du côté éclairé, contour posé d'abord pour tout le membre (pas de trait aux articulations).
 - Carrure propre à chacun (`mu` dans `FLK`), buste en V, tête un peu plus petite, poings et pieds plus gros, cou plus épais.
 - Le squelette, les poses, les coups et les zones de frappe ne changent pas : seul le dessin change.
