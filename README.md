@@ -136,6 +136,13 @@ Demande du 13 décembre : faire durer les parties, avec plus de vagues parfois. 
 - Carrure propre à chacun (`mu` dans `FLK`), buste en V, tête un peu plus petite, poings et pieds plus gros, cou plus épais.
 - Le squelette, les poses, les coups et les zones de frappe ne changent pas : seul le dessin change.
 
+## Combat : animation (lot 43)
+
+- Demande du 14 déc. : rapprocher l'animation d'un vrai jeu de baston, sans changer les règles.
+- Réglages en tête du bloc Combat, `FAN` : `elan` (prise d'élan plus marquée), `rebond` (le coup revient en dépassant un peu la garde), `torsion` (l'épaule du bras qui frappe avance, l'autre recule, le buste se resserre), `secousse` (balancement après un coup reçu), `suivi` (cheveux, bandeaux et ceintures suivent aussi le mouvement du buste), `arret` (temps figé à l'impact : 0,085 s au lieu de 0,06).
+- À l'impact, le corps touché s'écrase un instant et blanchit. En garde, il respire et les poings bougent un peu. Traînée des coups en deux couches.
+- Les durées des coups et les zones de frappe ne changent pas. Seul le temps figé à l'impact est un peu plus long.
+
 ## Robustesse
 
 - Une erreur dans un mini-jeu arrête le match et rend la main au joueur, au lieu de figer le jeu. Elle est notée dans le journal des erreurs, accessible en bas de l'accueil.
