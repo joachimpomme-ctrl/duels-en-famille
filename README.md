@@ -2,7 +2,7 @@
 
 Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés de stockage du navigateur gardent l'ancien nom.
 
-Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
+Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance. Seule exception, en essai : le Sumo 3D charge `vendor/three-mash.min.js` (lot 41), et seulement si on le choisit.
 
 ## Accueil (lot 23)
 
@@ -127,6 +127,17 @@ Demande du 13 décembre : faire durer les parties, avec plus de vagues parfois. 
 - La partie longue reprend les vagues du niveau sauf la dernière, puis autant de vagues renforcées qui mêlent deux vagues de la seconde moitié du niveau. La dernière vague du niveau (le boss s'il y en a un) ferme la marche, plus fournie. Les monstres sont de plus en plus solides, jusqu'à ×1,45 à la dernière vague.
 - Ses étoiles sont à part (`duels_td` : `l`, le choix dans `lg`). Une victoire, normale ou longue, ouvre le niveau suivant.
 - Réglages : `LONG` au début du module (solidité à la dernière vague, part de chaque vague mêlée, renfort de la dernière).
+
+## Sumo 3D, en essai (lot 41)
+
+- Sur l'écran du Sumo, option « Affichage » : Classique (vu de dessus, par défaut) ou 3D (essai). Le choix est gardé dans `duels_sumo_vue`. Il vaut aussi en tournoi.
+- La règle ne change pas. Le bloc entre `<!--SUMO3D0-->` et `<!--SUMO3D1-->` lit l'état du match (`m.S`) et le dessine en relief. Le canvas du jeu reste par-dessus, transparent sur l'aire de jeu : scores, jauges d'équilibre, mots (« Projection ! »), annonces.
+- Ce que le Sumo donne à la 3D : `GAMES.sumo._2d` (dessin du dohyo, pouvoirs, rayon de l'anneau, couleurs de peau). Le dessus de la plateforme est le dohyo classique, peint sur la 3D.
+- Tout est fait à la main dans le code (lutteurs, arbitre, taureau, tambours, public, lanternes, pins), aucun modèle téléchargé.
+- Three.js 0.187 (licence MIT), réduit à ce que le Sumo utilise : `vendor/three-mash.min.js`, 590 Ko, 150 Ko compressé. Chargé à la demande, jamais si on reste en classique. Pour le refaire : `vendor/three-entry.js` liste les classes utilisées et donne la commande. Une classe ajoutée dans le bloc 3D doit aussi y être ajoutée.
+- Repli : ouvert depuis un fichier (sans serveur), pas de carte graphique, fichier manquant ou erreur de dessin, le Sumo repasse à plat tout seul, sans arrêter le match. L'erreur de dessin s'inscrit au journal (« sumo 3D »).
+- Réglages en tête du bloc : `CAM` (angle, position, cible), `SUIVI` (combien la caméra suit les lutteurs), `LUM` (fond, brouillard, lumières et exposition de chaque lieu).
+- Tests : partie 16 de `rapide.mjs`. Playwright sert lui-même les fichiers du dépôt à une adresse http, la 3D tourne sur la carte graphique logicielle de Chrome.
 
 ## Robustesse
 

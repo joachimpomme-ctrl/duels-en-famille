@@ -1,6 +1,6 @@
 // Tests rapides, à lancer avant chaque mise en ligne (quelques minutes).
 // Ils vérifient que tout démarre, que le filet de sécurité joue son rôle et que des données abîmées ne cassent rien.
-import {launch,open,variante,bilan,vivant} from './lib.mjs';
+import {launch,open,variante,bilan,vivant,INDEX} from './lib.mjs';
 const b=await launch();
 const JEUX='pong,race,plane,fight,tron,stars,reflex,sumo,boum,golf,volley,artil,raid'.split(',');   // les duels d'origine
 const ENSEMBLE=['cuisine'],TOUS=JEUX.concat(ENSEMBLE,['cuisined','ride','td']);                      // la cuisine en équipe, son duel, Roues libres (lot 27), Tours de garde (lot 34)
@@ -1864,6 +1864,54 @@ const cache=(pg,h)=>pg.evaluate(h=>{if(h){Object.defineProperty(document,'visibi
   const z2=await pg.evaluate(()=>+document.querySelector('#pause .wrap').style.zoom);
   await pg.evaluate(()=>togglePause());await pg.evaluate(()=>document.dispatchEvent(new Event('fullscreenchange')));const p2=await pg.evaluate(()=>paused);
   bilan.check('Ordinateur : onglet caché = pause, la pause se recale avec la fenêtre, sortir du plein écran ne met pas en pause',p1&&Math.abs(z1-Math.min(1920/760,1080/470))<.01&&Math.abs(z2-Math.max(1,Math.min(1100/760,620/470)))<.01&&!p2&&errs.length===0,JSON.stringify({p1,z1,z2,p2,e:errs[0]}));await close()}
+}
+
+if(P(16)){
+bilan.titre('16. Sumo 3D (essai)');
+// La 3D se charge depuis vendor/ : il faut une adresse http. Playwright sert les fichiers du dépôt lui-même, sans serveur.
+const {readFileSync}=await import('node:fs');const {resolve,extname,dirname}=await import('node:path');
+const RAC=dirname(INDEX),b3=await launch(['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);
+const ouvre3=async({sans3d,store}={})=>{const c=await b3.newContext({viewport:{width:1280,height:760}}),errs=[];
+  await c.route('http://mash.test/**',r=>{const f=resolve(RAC,'.'+decodeURIComponent(new URL(r.request().url()).pathname));
+    if(sans3d&&f.includes('vendor'))return r.fulfill({status:404,body:''});
+    try{r.fulfill({status:200,body:readFileSync(f),contentType:{'.html':'text/html','.js':'text/javascript'}[extname(f)]||'application/octet-stream'})}catch(e){r.fulfill({status:404,body:''})}});
+  const pg=await c.newPage();pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error'&&!/Failed to (load resource|fetch dynamically)/.test(m.text()))errs.push('console : '+m.text())});
+  await pg.addInitScript({path:resolve(dirname(INDEX),'tests','harness.js')});await pg.addInitScript(d=>{window.GLFORCE=true;for(const k in d)localStorage.setItem(k,d[k])},store||{});
+  await pg.goto('http://mash.test/index.html');await pg.waitForTimeout(600);return{pg,errs,close:()=>c.close()}};
+const sto=v=>{const r=JSON.parse(reglages());r.cfg.players=r.cfg.players.concat([{id:'p2',n:'Claire',on:true,lvl:0}]);return{'duels-famille-v2':JSON.stringify(r),duels_sumo_vue:v}};
+{ // a. l'option sur l'écran du Sumo, classique par défaut, le choix retenu
+  const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':reglages()}});
+  await pg.evaluate(()=>{F={a:cfg.players[0].id,b:cfg.players[1].id,g:'sumo',t:{}};renderPick()});
+  const o=await pg.evaluate(()=>{const bs=[...document.querySelectorAll('#panelBody [data-act="OPT"]')].filter(e=>e.dataset.v.startsWith('vue:'));return{n:bs.length,sel:bs.findIndex(e=>e.classList.contains('sel')),t:bs.map(e=>e.textContent)}});
+  await pg.evaluate(()=>{const e=document.querySelector('#panelBody [data-act="OPT"][data-v="vue:1"]');e.click()});await pg.waitForTimeout(150);
+  const o2=await pg.evaluate(()=>({ls:localStorage.getItem('duels_sumo_vue'),et:GAMES.sumo.d3.etat()}));
+  bilan.check('Sumo 3D : option « Affichage » sur l\'écran du Sumo, classique par défaut, choix retenu',o.n===2&&o.sel===0&&o2.ls==='1',JSON.stringify({o,o2}));
+  // b. ouvert depuis un fichier : la 3D ne se charge pas, le Sumo se joue à plat, sans erreur
+  const r=await pg.evaluate(()=>botsRun('sumo',1,6,30000));
+  bilan.check('Sumo 3D : ouvert depuis un fichier, repli à plat, match complet sans erreur',o2.et.etat==='echec'&&r.done===1&&!r.err&&!r.journal&&errs.length===0,JSON.stringify({et:o2.et,r,e:errs[0]}));await close()}
+{ // c. servi en http : la 3D se charge et dessine, le canvas du jeu laisse voir la 3D, les matchs vont au bout (deux et trois lutteurs, quatre lieux, trois variantes)
+  const {pg,errs,close}=await ouvre3({store:sto('1')});
+  for(let t=0;t<40&&await pg.evaluate(()=>GAMES.sumo.d3.etat().etat)!=='pret';t++)await pg.waitForTimeout(250);
+  await pg.evaluate(()=>{rafOff();partie('sumo',false)});
+  const vu=await pg.evaluate(()=>{for(let i=0;i<120;i++){PDT=1/60;CLK+=PDT;ptUpdate(PDT);step(1/60)}render();const c=document.getElementById('s3d'),px=ctx.getImageData(cv.width/2,cv.height*.6,1,1).data[3],haut=ctx.getImageData(cv.width/2,10,1,1).data[3];
+    return{et:GAMES.sumo.d3.etat(),vis:!!c&&c.style.display!=='none',px,haut}});
+  bilan.check('Sumo 3D : chargée, canvas 3D visible, aire de jeu transparente, bandeau des scores opaque',vu.et.etat==='pret'&&vu.et.images>0&&vu.vis&&vu.px===0&&vu.haut===255,JSON.stringify(vu));
+  const res=[];for(const v of[0,1,2])res.push(await pg.evaluate(v=>{window.SUMV=v;return botsRun('sumo',1,60,40000)},v));   // une image dessinée toutes les 60 : la 3D logicielle de Chrome est lente
+  res.push(await pg.evaluate(()=>{window.SUMV=2;const L=pickList();F={a:L[0],b:L[1],c:L[2],g:'sumo',t:{}};const rp=poll;let ok=0;
+    poll=function(){for(let i=0;i<3;i++){const s=inp[i];let n=(M&&phase==='play'&&!paused&&M.freeze<=0)?(M.G.bot(M,i)||{}):{};n.a=n.a||n.x||n.b;for(const q of BT){const v=!!n[q]&&q!=='start';s.p[q]=v&&!s[q];s[q]=v}}};
+    startMatch({a:L[0],b:L[1],c:L[2],g:'sumo'},true);const e0=ERRS.list().length;let n=0;for(;n<40000&&phase==='play';n++){if(M.sel)M.sel.ok=M.sel.ok.map(()=>true);if(M.cc&&!M.cc.done)M.cc.ok=M.cc.ok.map(()=>true);PDT=1/60;CLK+=PDT;ptUpdate(PDT);step(1/60);if(n%60===0)render()}
+    poll=rp;return{trois:!!(M===null||phase!=='play'),n,journal:ERRS.list().length-e0}}));
+  const lieux=await pg.evaluate(()=>GAMES.sumo.d3.etat());
+  bilan.check('Sumo 3D : matchs complets en 3D (classique, glace, taureau, à trois), sans erreur ni repli',res.slice(0,3).every(r=>r.done===1&&!r.err&&!r.journal)&&res[3].trois&&!res[3].journal&&lieux.etat==='pret'&&errs.length===0,JSON.stringify({res,lieux,e:errs[0]}));
+  // d. un autre jeu : le canvas 3D disparaît
+  await pg.evaluate(()=>{partie('pong',false);for(let i=0;i<30;i++){PDT=1/60;CLK+=PDT;step(1/60)}render()});
+  const cache=await pg.evaluate(()=>document.getElementById('s3d').style.display);
+  bilan.check('Sumo 3D : caché dès qu\'on joue à autre chose',cache==='none',cache);await close()}
+{ // e. le fichier de la 3D manque : repli à plat, sans erreur dans le journal
+  const {pg,errs,close}=await ouvre3({store:sto('1'),sans3d:true});await pg.waitForTimeout(800);
+  const r=await pg.evaluate(()=>botsRun('sumo',1,6,30000)),et=await pg.evaluate(()=>GAMES.sumo.d3.etat());
+  bilan.check('Sumo 3D : fichier manquant, repli à plat, match complet sans erreur',et.etat==='echec'&&r.done===1&&!r.err&&!r.journal&&errs.length===0,JSON.stringify({et,r,e:errs[0]}));await close()}
+await b3.close();
 }
 
 await b.close();bilan.fin();
