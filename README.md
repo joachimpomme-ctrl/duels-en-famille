@@ -154,7 +154,7 @@ Demande du 13 décembre : faire durer les parties, avec plus de vagues parfois. 
 
 Voir `tests/README.md`. À lancer avant chaque mise en ligne : `cd tests && npm run rapide`.
 
-Pour un lot de ménage du code (rien ne doit changer dans le jeu) : `cd tests && npm run empreintes`. Il rejoue 77 parties et 26 écrans à l'identique et les compare à la référence enregistrée sur `main` (lot 44).
+Pour un lot de ménage du code (rien ne doit changer dans le jeu) : `cd tests && npm run empreintes`. Lot 45 : anciennes versions de Raquettes, Course, Avions, Combat, Traînées, Chasse aux étoiles et Sumo retirées (elles étaient remplacées plus bas dans le fichier sans être retirées). Il rejoue 77 parties et 26 écrans à l'identique et les compare à la référence enregistrée sur `main` (lot 44).
 
 ## Sauvegardes
 
