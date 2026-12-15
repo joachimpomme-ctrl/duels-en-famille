@@ -143,6 +143,15 @@ Demande du 13 décembre : faire durer les parties, avec plus de vagues parfois. 
 - À l'impact, le corps touché s'écrase un instant et blanchit. En garde, il respire et les poings bougent un peu. Traînée des coups en deux couches.
 - Les durées des coups et les zones de frappe ne changent pas. Seul le temps figé à l'impact est un peu plus long.
 
+## Installer le jeu sur le téléphone (lot 46)
+
+Le jeu est une application installable. Sur le Pixel, dans Chrome : ouvrir https://duels-en-famille.vercel.app/, menu ⋮, « Installer l'application » (ou « Ajouter à l'écran d'accueil », puis « Installer »).
+- Fichiers : `manifest.webmanifest` (nom, plein écran, paysage, couleurs), `icones/` (192, 512, version découpable par Android, 180 pour Apple, 64 pour l'onglet), `sw.js` (service worker).
+- Le service worker va toujours chercher la version en ligne d'abord. La copie gardée sur l'appareil ne sert que sans réseau. Une mise en ligne arrive donc au lancement suivant.
+- Changer `CACHE` dans `sw.js` n'est pas nécessaire à chaque lot : la copie est remplacée à chaque lancement en ligne.
+- L'application est liée à l'adresse actuelle. Le jour où un nom de domaine est branché, il faudra la réinstaller (et migrer les données, comme pour le navigateur).
+- En fichier local (tests), le service worker ne s'enregistre pas.
+
 ## Robustesse
 
 - Une erreur dans un mini-jeu arrête le match et rend la main au joueur, au lieu de figer le jeu. Elle est notée dans le journal des erreurs, accessible en bas de l'accueil.

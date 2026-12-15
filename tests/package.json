@@ -6,7 +6,8 @@
     "rapide": "node rapide.mjs",
     "long": "node long.mjs",
     "empreintes": "node empreintes.mjs",
-    "empreintes:ref": "node empreintes.mjs --ref"
+    "empreintes:ref": "node empreintes.mjs --ref",
+    "installable": "node installable.mjs"
   },
   "dependencies": {
     "playwright": "^1.48.0",

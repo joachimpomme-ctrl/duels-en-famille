@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Mash Potes",
+  "short_name": "Mash Potes",
+  "description": "Mini-jeux à deux ou trois manettes",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#0f1226",
+  "theme_color": "#0f1226",
+  "icons": [
+    {"src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icones/icone-masquable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

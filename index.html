@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mash Potes</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f1226">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" href="icones/icone-64.png">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
 <style>
 :root{--bg:#0f1226;--panel:#1a1e3d;--line:#2c3263;--txt:#eef0ff;--mut:#9aa0d0;--c0:#39d3ff;--c1:#ffd23f;--acc:#ff4f8b;--ok:#5be39a}
 *{box-sizing:border-box}
@@ -133,7 +138,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 /* Chargé en premier, dans son propre bloc : il reste debout même si la suite casse.
    Il tient le numéro de version, le journal des erreurs et l'écran de secours si le jeu ne démarre pas.
    Le reste du code est découpé en blocs : un module qui échoue au chargement n'emporte plus les suivants. */
-const VERSION='15 déc. 2026, lot 45';
+const VERSION='15 déc. 2026, lot 46';
 const ERRS=(function(){
   const KEY='duels_erreurs',MAX=30,o={boot:false,core:false,init:0,on:null,t0:Date.now()};let L=[],wr=0,late=0;
   try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))L=v.filter(e=>e&&typeof e==='object'&&typeof e.m==='string'&&typeof e.t==='number').slice(-MAX)}catch(e){}
@@ -9899,6 +9904,11 @@ function kbResume(){const t=kbTouches(),ou=a=>a.map(kbNom).join(' ou '),jeu=j=>{
   ERRS.boot=true;
   requestAnimationFrame(frame);
 })();
+</script>
+<script>
+/* lot 46 : application installable. Le service worker garde une copie du jeu pour jouer sans réseau (en ligne seulement, pas en fichier local). */
+(function(){try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))
+  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(e){try{ERRS.add('installation',e)}catch(x){}})})}catch(e){}})();
 </script>
 </body>
 </html>

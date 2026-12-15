@@ -22,6 +22,19 @@ Le programme se termine sur « Tout passe » ou sur la liste des échecs.
 `VERBEUX=1` affiche aussi chaque vérification réussie. `PARTIES=2,4` ne lance que ces parties. Pour le test long, `JEUX=golf,race` le limite à quelques jeux.
 `CHROME=/chemin/vers/chrome` choisit le navigateur. `PLAYWRIGHT_PATH=/chemin/vers/playwright/index.mjs` sert si Playwright est installé ailleurs.
 
+## L'application installable : `installable.mjs` (lot 46)
+
+`npm run installable` (environ 1 minute). Le jeu est servi par un petit serveur web local, car un service worker ne marche pas en fichier local. 18 vérifications :
+- le manifeste (nom, plein écran, paysage) et les trois icônes, lus sans erreur par Chrome ;
+- Chrome juge le jeu installable (vérifié avec un profil normal, car Chrome n'installe rien en navigation privée) ;
+- le service worker prend la main et garde une copie du jeu ;
+- sans réseau, le jeu démarre et une partie se lance ;
+- une nouvelle version arrive dès le lancement suivant, et c'est elle qui démarre ensuite sans réseau.
+
+Ce test tourne sur Chrome pour ordinateur. L'installation réelle sur le Pixel, l'icône, le plein écran et les manettes Bluetooth dans l'application installée restent à essayer sur le téléphone.
+
+Les icônes sont dessinées par `outils/icone.py` (cairo) : `python3 outils/icone.py ../icones`.
+
 ## Le filet du ménage : `empreintes.mjs` (lot 44)
 
 Il sert aux lots qui réorganisent le code sans rien changer au jeu. Il prouve que le jeu se comporte et se dessine exactement comme avant.
@@ -105,6 +118,8 @@ Lot 40, partie 13 : la partie longue de Tours de garde. Les vagues des 20 niveau
 3. Mémoire : pas de fuite au fil des parties.
 
 ## Fichiers
+
+- `installable.mjs` : l'application installable (lot 46). `outils/icone.py` : dessin des icônes.
 
 - `empreintes.mjs`, `empreintes-page.js` : le filet du ménage (lot 44). `empreintes/` : la référence.
 
