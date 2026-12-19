@@ -143,6 +143,18 @@ Demande du 13 décembre : faire durer les parties, avec plus de vagues parfois. 
 - À l'impact, le corps touché s'écrase un instant et blanchit. En garde, il respire et les poings bougent un peu. Traînée des coups en deux couches.
 - Les durées des coups et les zones de frappe ne changent pas. Seul le temps figé à l'impact est un peu plus long.
 
+## Barbouille (lot 47)
+
+Nouveau jeu du 19 décembre, pour 2 ou 3, aussi contre l'ordi et en tournoi. Vue de dessus : chacun a un rouleau et sa couleur, la plus grande surface peinte au bout de 60 secondes gagne la manche. Premier à deux manches.
+
+- Le module est entre `<!--BARB0-->` et `<!--BARB1-->`, réglages en tête : `DUREE`, `SECRET` (dernières secondes où la jauge se cache), `ROUL` (largeur du rouleau), `VIT` (vitesses), `FONCE` (ruée), `JET` (ballon), `ABRI`, `BON` (bonus).
+- On file sur sa couleur, on colle sur celle des autres. C'est le sol juste devant le rouleau qui compte, pas celui sous les pieds, que l'on vient de peindre.
+- Bouton 1 : foncer, bousculer et tacher. Bouton 2 : lancer un ballon de peinture, qui sonne celui qu'il touche. Après avoir été sonné, on est à l'abri un instant.
+- Bonus : bombe de peinture, rouleau géant, seau d'eau (efface une zone du meilleur adversaire), baskets. Ils sortent d'un paquet battu et apparaissent à peu près à égale distance de tous.
+- Trois lieux (`LIEUX`, `MEU` pour les meubles, `sol` et `meuble` pour le dessin) : l'atelier, le salon, la cour d'école. Toujours en miroir gauche et droite.
+- Le score vient d'une grille de cases de 10 px (`s.g`) ; la peinture visible est dessinée à part avec la même géométrie. La partie 16 des tests vérifie que les deux concordent.
+- L'aide d'un joueur (réglages) élargit son rouleau, dans les duels.
+
 ## Installer le jeu sur le téléphone (lot 46)
 
 Le jeu est une application installable. Sur le Pixel, dans Chrome : ouvrir https://duels-en-famille.vercel.app/, menu ⋮, « Installer l'application » (ou « Ajouter à l'écran d'accueil », puis « Installer »).
