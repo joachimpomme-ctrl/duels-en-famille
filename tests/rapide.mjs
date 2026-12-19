@@ -1910,7 +1910,7 @@ bilan.check('Barbouille : ce qu\'on voit est ce qui compte (cases d\'accord avec
 /* lot 48 : le final, encercler, les robots, le dessin, le chat */
 const v=await pg.evaluate(()=>{const o={},G=GAMES.barb,K=G.regl,mode=k=>G.opts[0].set(k),avec=(k,tr,ck)=>{mode(k);return lance(tr,ck)};
   /* le final : la pluie de bonus et la musique */
-  let s=avec(0,false,0);s.t=s.du-K.SECRET+.01;s.bt=1;const m0=MUX;bots(60*6);o.final=s.fou&&m0===1&&MUX>1&&(s.n.bon+s.it.length)>=4;bots(60*5);o.musique=s.fin&&MUX===1;
+  let s=avec(0,false,0);s.t=s.du-K.SECRET+.01;s.bt=1;const m0=MUX;bots(60*6);o.final=s.fou&&s.p.some(p=>p.bk>0||p.bk<-1)&&m0===1&&MUX>1&&(s.n.bon+s.it.length)>=4;bots(60*5);o.musique=s.fin&&MUX===1;
   /* encercler : un anneau fermé se remplit, une tache de l'autre au milieu d'une zone reste */
   const anneau=(s,x,y,r,ouvert)=>{for(let a=0;a<(ouvert?5.2:6.4);a+=.1)G.cases(s,x+Math.cos(a)*r,y+Math.sin(a)*r,x+Math.cos(a+.1)*r,y+Math.sin(a+.1)*r,16,1)};
   const X=300,Y=300,ici=(s,x,y)=>s.g[(((y-K.PY)/K.CZ)|0)*K.C+((x/K.CZ)|0)];

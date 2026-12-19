@@ -9428,7 +9428,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
   /* ----- lot 48 : les variantes, le chat, les robots, le dessin ----- */
   const MODES=['Classique','Encercler','Contre les robots','Le dessin'],
     MD=['Chacun pour soi : la plus grande surface gagne.','Ferme une boucle avec ta couleur : tout l\'intérieur se peint d\'un coup.','Tous ensemble : repeignez plus vite que les robots ne nettoient. Trois étapes.','Chacun sa feuille : reproduis le modèle avant qu\'il s\'efface. Le plus ressemblant gagne.'],
-    DUR=[DUREE,DUREE,60,42],MUS=1.16,                  /* durée selon la variante, accélération de la musique pendant le final */
+    DUR=[DUREE,DUREE,60,42],MUS=1.16,ELAN=4,                  /* durée selon la variante, accélération de la musique pendant le final ; à deux, secondes de baskets offertes au dernier quand le final commence */
     CHAT={t0:[7,13],gap:[13,20],v:95,fuite:400},       /* le chat du salon : première venue, écart, vitesse, vitesse quand on le dérange */
     ROBOT=[{r:25,b:27,v:92},{r:33,b:39,v:78}],PANNE=2.4,RAB=1.4,   /* petit et gros robot : rayon, demi-largeur nettoyée, vitesse ; temps en panne, répit ensuite */
     ETAPES=[{rb:[0],o:[60,70]},{rb:[0,0],o:[55,66]},{rb:[1,0,0],o:[50,62]}],   /* robots et surface à atteindre (à deux, à trois) */
@@ -9739,7 +9739,9 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
               if(s.res.ok){m.score=m.score.map(v=>v+1);m.et++;if(m.et>=ETAPES.length){m.done=true;m.freeze=1.8;m.msg='Robots vaincus !';SFX.win()}else{m.pending=true;m.freeze=1.3;m.msg='Étape '+(m.et+1);SFX.point(0)}}
               else{m.done=true;m.freeze=1.3;m.msg='Perdu !';SFX.bad()}}
             else if(s.res.w<0)drawRound();else point(s.res.w,false,'Manche pour '+nm([m.a,m.b,m.c][s.res.w]))}return}
-      s.t+=dt;const rest=Math.ceil(s.du-s.t);if(!s.fou&&s.mo<2&&s.t>=s.du-SECRET){s.fou=true;s.bt=.2;s.sac=[];MUX=MUS;dire(s,W/2,CY-60,'Pluie de bonus !','#ffe45c')}if(rest<s.bip&&rest<=SECRET&&rest>0){s.bip=rest;tone(rest<=3?990:660,.09,'square',.05);if(rest===SECRET)tone(330,.3,'triangle',.08,.1,220)}
+      s.t+=dt;const rest=Math.ceil(s.du-s.t);if(!s.fou&&s.mo<2&&s.t>=s.du-SECRET){s.fou=true;s.bt=.2;s.sac=[];MUX=MUS;dire(s,W/2,CY-60,'Pluie de bonus !','#ffe45c');
+        /* à deux, sans ce coup de pouce, celui qui menait gagnait presque toujours (mesuré : 70 % sans, 57 % avec) */
+        if(s.p.length<3&&s.ct[0]!==s.ct[1]){const d=s.p[s.ct[0]<s.ct[1]?0:1];d.bk=Math.max(d.bk,ELAN);dire(s,d.x,d.y-42,'Baskets pour '+nm([m.a,m.b][d.i])+' !',CLA[d.i])}}if(rest<s.bip&&rest<=SECRET&&rest>0){s.bip=rest;tone(rest<=3?990:660,.09,'square',.05);if(rest===SECRET)tone(330,.3,'triangle',.08,.1,220)}
       for(const p of s.p){const I=inp[p.i];p.fc-=dt;p.jc-=dt;p.ab-=dt;p.gr-=dt;p.bk-=dt;p.f-=dt;const lv=s.mo===3?DES.l[s.p.length-2]:(p.gr>0?ROUL.geant:ROUL.l)+ROUL.aide*AID(p.i);p.l+=(lv-p.l)*Math.min(1,dt*10);
         let dx=0,dy=0;if(p.st>0)p.st-=dt;else{dx=ax(I,'right','left');dy=ax(I,'down','up');const l=Math.hypot(dx,dy);if(l){dx/=l;dy/=l;p.fx=dx;p.fy=dy}
           if(s.mo===3){const g0=p.go;p.go=!!I.b;if(p.att&&s.mod.a[clamp(((p.ry-PY)/CZ)|0,0,R-1)*C+clamp((p.rx/CZ)|0,0,C-1)])p.att=false;   /* au départ, le rouleau reste levé jusqu'au modèle */

@@ -158,7 +158,7 @@ Nouveau jeu du 19 décembre, pour 2 ou 3, aussi contre l'ordi et en tournoi. Vue
 Lot 48, demandé avant le premier essai (« tu fais tout ») :
 
 - Quatre parties au choix sur l'écran du jeu (`MODES`, gardé dans `duels_barb_mode`) : classique, encercler, contre les robots, le dessin. En tournoi, toujours la classique.
-- Final : les dix dernières secondes (classique et encercler), les bonus pleuvent (`BON.fin`, `BON.finMax`), plutôt du côté de celui qui a le moins peint, et la musique accélère (`MUS`).
+- Final : les dix dernières secondes (classique et encercler), les bonus pleuvent (`BON.fin`, `BON.finMax`), plutôt du côté de celui qui a le moins peint, et la musique accélère (`MUS`). À deux, le dernier reçoit 4 s de baskets quand le final commence (`ELAN`) : sans cela, celui qui menait gagnait environ 7 fois sur 10 entre ordis, avec cela 57 % du temps.
 - Encercler (`boucle`) : on inonde le sol depuis les murs ; ce qui reste au sec est enfermé et se remplit. Une tache isolée lancée dans la zone d'un autre n'est pas avalée : seule une boucle qui vient de se fermer remplit.
 - Contre les robots : tous ensemble, trois étapes (`ETAPES` : robots, surface à atteindre à deux et à trois ; `ROBOT`, `PANNE`). Une ruée, un ballon ou une bombe les met en panne. Entre alliés, on ne se sonne pas. Écran de fin commun, rien au palmarès.
 - Le dessin : chacun sa feuille (`ZON`), un modèle parmi huit (`FORMES`) se voit 6 s, revient un instant, puis la ressemblance est notée (cases justes sur cases peintes ou à peindre). Bouton 1 maintenu : rouleau levé. Bouton 2 maintenu : gomme.
