@@ -155,6 +155,16 @@ Nouveau jeu du 19 décembre, pour 2 ou 3, aussi contre l'ordi et en tournoi. Vue
 - Le score vient d'une grille de cases de 10 px (`s.g`) ; la peinture visible est dessinée à part avec la même géométrie. La partie 16 des tests vérifie que les deux concordent.
 - L'aide d'un joueur (réglages) élargit son rouleau, dans les duels.
 
+Lot 48, demandé avant le premier essai (« tu fais tout ») :
+
+- Quatre parties au choix sur l'écran du jeu (`MODES`, gardé dans `duels_barb_mode`) : classique, encercler, contre les robots, le dessin. En tournoi, toujours la classique.
+- Final : les dix dernières secondes (classique et encercler), les bonus pleuvent (`BON.fin`, `BON.finMax`), plutôt du côté de celui qui a le moins peint, et la musique accélère (`MUS`).
+- Encercler (`boucle`) : on inonde le sol depuis les murs ; ce qui reste au sec est enfermé et se remplit. Une tache isolée lancée dans la zone d'un autre n'est pas avalée : seule une boucle qui vient de se fermer remplit.
+- Contre les robots : tous ensemble, trois étapes (`ETAPES` : robots, surface à atteindre à deux et à trois ; `ROBOT`, `PANNE`). Une ruée, un ballon ou une bombe les met en panne. Entre alliés, on ne se sonne pas. Écran de fin commun, rien au palmarès.
+- Le dessin : chacun sa feuille (`ZON`), un modèle parmi huit (`FORMES`) se voit 6 s, revient un instant, puis la ressemblance est notée (cases justes sur cases peintes ou à peindre). Bouton 1 maintenu : rouleau levé. Bouton 2 maintenu : gomme.
+- Le chat du salon (`CHAT`) marche sur les meubles et laisse ses traces de pattes.
+- Dans le cœur : `G.cleCarte` (la carte des commandes revient quand les commandes changent), `G.ckColonnes` (nombre de vignettes par ligne), `M.equipe` (la file ne tourne pas).
+
 ## Installer le jeu sur le téléphone (lot 46)
 
 Le jeu est une application installable. Sur le Pixel, dans Chrome : ouvrir https://duels-en-famille.vercel.app/, menu ⋮, « Installer l'application » (ou « Ajouter à l'écran d'accueil », puis « Installer »).

@@ -1907,6 +1907,40 @@ bilan.check('Barbouille : six manches entre ordis, personne dans un meuble ni bl
 const px=await pg.evaluate(()=>{const s=lance(true,1);bots(60*40);const c=GAMES.barb.toile,d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,K=GAMES.barb.regl,n=[0,0,0],L=[[25,181,234],[255,196,20],[255,92,166]];let t=0,ok=0;
   for(let y=0;y<K.R;y++)for(let x=0;x<K.C;x++){if(!GAMES.barb.masque[1].a[y*K.C+x])continue;const i=((y*20+10)*c.width+x*20+10)*4;let v=0;if(d[i+3]>128){let b=1e9;L.forEach((q,k)=>{const e=Math.abs(q[0]-d[i])+Math.abs(q[1]-d[i+1])+Math.abs(q[2]-d[i+2]);if(e<b){b=e;v=k+1}})}t++;if(v===s.g[y*K.C+x])ok++}return ok/t});
 bilan.check('Barbouille : ce qu\'on voit est ce qui compte (cases d\'accord avec l\'image)',px>.95,px);
+/* lot 48 : le final, encercler, les robots, le dessin, le chat */
+const v=await pg.evaluate(()=>{const o={},G=GAMES.barb,K=G.regl,mode=k=>G.opts[0].set(k),avec=(k,tr,ck)=>{mode(k);return lance(tr,ck)};
+  /* le final : la pluie de bonus et la musique */
+  let s=avec(0,false,0);s.t=s.du-K.SECRET+.01;s.bt=1;const m0=MUX;bots(60*6);o.final=s.fou&&m0===1&&MUX>1&&(s.n.bon+s.it.length)>=4;bots(60*5);o.musique=s.fin&&MUX===1;
+  /* encercler : un anneau fermé se remplit, une tache de l'autre au milieu d'une zone reste */
+  const anneau=(s,x,y,r,ouvert)=>{for(let a=0;a<(ouvert?5.2:6.4);a+=.1)G.cases(s,x+Math.cos(a)*r,y+Math.sin(a)*r,x+Math.cos(a+.1)*r,y+Math.sin(a+.1)*r,16,1)};
+  const X=300,Y=300,ici=(s,x,y)=>s.g[(((y-K.PY)/K.CZ)|0)*K.C+((x/K.CZ)|0)];
+  s=avec(1,false,0);pas(10);anneau(s,X,Y,70,true);pas(10);o.ouverte=ici(s,X,Y)===0;anneau(s,X,Y,70,false);pas(10);o.fermee=ici(s,X,Y)===1&&s.n.boucle===1&&compteOk(s);
+  G.cases(s,X,Y,X,Y,30,2);pas(30);o.tache=ici(s,X,Y)===2;
+  s=avec(0,false,0);pas(10);anneau(s,X,Y,70,false);pas(10);o.classique=ici(s,X,Y)===0;
+  /* robots : ils nettoient, tombent en panne, les alliés ne se sonnent pas, trois étapes puis l'écran de fin */
+  s=avec(2,false,0);o.equipe=M.equipe&&s.rb.length===1&&M.to===3;G.tache(s,s.rb[0].x,s.rb[0].y+60,110,1);let n=s.ct[0];s.p[0].x=40;s.p[0].y=480;pas(240);o.nettoie=s.ct[0]<n-60&&compteOk(s);
+  const q=s.rb[0];q.st=q.ab=0;s.p[0].x=q.x-70;s.p[0].y=q.y;s.p[0].fx=1;s.p[0].fy=0;s.p[0].fc=0;s.p[0].ab=9;q.K=Object.assign({},q.K,{v:0});pas(1,[{x:true}]);pas(14);o.panne=q.st>0;
+  s=avec(2,false,0);s.p[0].x=120;s.p[0].y=300;s.p[1].x=170;s.p[1].y=300;pas(1,[{x:true}]);pas(14);o.allies=s.p[1].st<=0;
+  for(let e=0;e<3;e++){s=M.S;for(let y=100;y<530;y+=60)G.cases(s,20,y,940,y,40,1);s.t=s.du;pas(1);o['etape'+e]=s.res.ok;pas(240);pas(1,[{x:true}]);pas(200);if(e<2)o['suite'+e]=M.et===e+1&&M.S.rb.length===G.etapes[e+1].rb.length}
+  o.victoire=phase==='result'&&/Robots vaincus/.test(document.querySelector('#panelBody').textContent);
+  s=avec(2,true,0);s.t=s.du;pas(1);pas(240);pas(1,[{x:true}]);pas(200);o.defaite=phase==='result'&&/Les robots ont gagné/.test(document.querySelector('#panelBody').textContent);
+  /* dessin : chacun chez soi, rouleau levé, gomme, ressemblance */
+  for(const tr of[false,true]){s=avec(3,tr,0);const i=0,p=s.p[0];bots(60*30);let fuite=0;for(const z of s.p)for(let y=0;y<K.R;y++)for(let x=0;x<K.C;x++)if(s.g[y*K.C+x]===z.i+1&&(x*K.CZ+5<z.zx0||x*K.CZ+5>z.zx1))fuite++;o['feuille'+(tr?3:2)]=fuite===0&&s.p.every(z=>z.x>=z.zx0&&z.x<=z.zx1)&&s.p.every((z,k)=>G.ressemble(s,k)>45)}
+  s=avec(3,false,0);pas(60,[{up:true,x:true}]);o.leve=s.ct[0]===0;pas(40,[{down:true}]);const c1=s.ct[0];o.baisse=c1>10;pas(60,[{up:true,b:true}]);o.gomme=s.ct[0]<c1&&compteOk(s);
+  s=avec(3,false,0);for(let c=0;c<s.g.length;c++)if(s.mod.a[c]&&c%K.C<47)s.g[c]=1;o.parfait=G.ressemble(s,0)===100;s.t=s.du;pas(1);o.gagnant=s.res.w===0;
+  o.formes=G.formes.every((q,k)=>[2,3].every(n=>{const a=G.modele(k,n).a,t=a.reduce((x,y)=>x+y),Z=G.zones[n-2];return t>80*n&&[...a.keys()].every(c=>!a[c]||Z.some(z=>(c%K.C)*K.CZ+5>z[0]+8&&(c%K.C)*K.CZ+5<z[1]-8))}));
+  /* le chat : il passe, laisse des traces, s'enfuit, seulement au salon */
+  s=avec(0,false,1);s.chT=0;pas(2);const c=s.chat;c.x=300;c.y0=c.y=300;c.d=1;c.c=1;s.p[0].y=s.p[1].y=480;n=s.ct[0];pas(200);o.chat=s.ct[0]>n+5&&compteOk(s);s.p[0].x=c.x+10;s.p[0].y=c.y;pas(3);o.miaou=c.fu>0;
+  s=avec(0,false,0);s.chT=0;pas(5);o.pasDeChat=!s.chat;
+  /* tournoi : toujours la partie classique */
+  mode(2);T={sched:[{a:'p0',b:'p1',g:'barb'}],i:0,stats:{p0:{j:0,v:0,pf:0,pc:0},p1:{j:0,v:0,pf:0,pc:0}},names:{}};F=null;startMatch({a:'p0',b:'p1',g:'barb'},false);o.tournoi=M.S.mo===0&&!M.equipe&&M.to===2;T=null;mode(0);return o});
+bilan.check('Barbouille, lot 48 : final, encercler, robots, dessin, chat',Object.values(v).every(Boolean),JSON.stringify(v));
+const w=await pg.evaluate(()=>{const o={mauvais:0,dedans:0,robots:0,ct:true};for(const mo of[1,2,3])for(const tr of[false,true]){GAMES.barb.opts[0].set(mo);const s=lance(tr,1);s.bt=2;s.chT=3;const l=s.lieu,G=GAMES.barb;bots(60*61,q=>{if(q.fin||q!==s)return;for(const p of q.p){if(!isFinite(p.x+p.y+p.vx))o.mauvais++;if(!G.libre(l,p.x,p.y,G.regl.RP-9))o.dedans++}for(const r of q.rb)if(!isFinite(r.x+r.y)||!G.libre(l,r.x,r.y,r.K.r-9))o.robots++});o.ct=o.ct&&compteOk(s);render()}GAMES.barb.opts[0].set(0);return o});
+bilan.check('Barbouille, lot 48 : parties entières entre ordis dans les trois variantes',!w.mauvais&&!w.dedans&&!w.robots&&w.ct,JSON.stringify(w));
+const ha=await pg.evaluate(()=>{const r=[];for(const mo of[1,2,3]){GAMES.barb.opts[0].set(mo);for(const m of['pvp','cpu'])r.push(fuzz('barb',5000,mo*7+1,m,25))}GAMES.barb.opts[0].set(0);return r.filter(q=>q.err||q.nan.length||q.journal)});
+bilan.check('Barbouille, lot 48 : entrées au hasard dans les variantes',ha.length===0,JSON.stringify(ha));
+const ec=await pg.evaluate(()=>{const o=[];toSetup();for(const k of[0,1,2,3]){GAMES.barb.opts[0].set(k);showPick('barb');const r=document.querySelector('[data-act=play]').getBoundingClientRect();o.push(r.bottom<=innerHeight&&r.top>0)}GAMES.barb.opts[0].set(0);return o});
+bilan.check('Barbouille, lot 48 : « Jouer » reste à l\'écran pour chaque partie',ec.every(Boolean),JSON.stringify(ec));
 await pg.evaluate(()=>toSetup());
 bilan.check('Barbouille : aucune erreur',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
 
