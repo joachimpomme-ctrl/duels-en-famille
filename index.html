@@ -9740,7 +9740,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
               else{m.done=true;m.freeze=1.3;m.msg='Perdu !';SFX.bad()}}
             else if(s.res.w<0)drawRound();else point(s.res.w,false,'Manche pour '+nm([m.a,m.b,m.c][s.res.w]))}return}
       s.t+=dt;const rest=Math.ceil(s.du-s.t);if(!s.fou&&s.mo<2&&s.t>=s.du-SECRET){s.fou=true;s.bt=.2;s.sac=[];MUX=MUS;dire(s,W/2,CY-60,'Pluie de bonus !','#ffe45c');
-        /* à deux, sans ce coup de pouce, celui qui menait gagnait presque toujours (mesuré : 70 % sans, 57 % avec) */
+        /* à deux, sans ce coup de pouce, celui qui menait gagnait presque toujours (mesuré entre ordis : 70 % sans, 61 % avec) */
         if(s.p.length<3&&s.ct[0]!==s.ct[1]){const d=s.p[s.ct[0]<s.ct[1]?0:1];d.bk=Math.max(d.bk,ELAN);dire(s,d.x,d.y-42,'Baskets pour '+nm([m.a,m.b][d.i])+' !',CLA[d.i])}}if(rest<s.bip&&rest<=SECRET&&rest>0){s.bip=rest;tone(rest<=3?990:660,.09,'square',.05);if(rest===SECRET)tone(330,.3,'triangle',.08,.1,220)}
       for(const p of s.p){const I=inp[p.i];p.fc-=dt;p.jc-=dt;p.ab-=dt;p.gr-=dt;p.bk-=dt;p.f-=dt;const lv=s.mo===3?DES.l[s.p.length-2]:(p.gr>0?ROUL.geant:ROUL.l)+ROUL.aide*AID(p.i);p.l+=(lv-p.l)*Math.min(1,dt*10);
         let dx=0,dy=0;if(p.st>0)p.st-=dt;else{dx=ax(I,'right','left');dy=ax(I,'down','up');const l=Math.hypot(dx,dy);if(l){dx/=l;dy/=l;p.fx=dx;p.fy=dy}
