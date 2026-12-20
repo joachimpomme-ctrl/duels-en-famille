@@ -1605,27 +1605,39 @@ bilan.titre('13. Tours de garde');
     window.prep=(k,b,c,m)=>{G.TDC.m=m||0;G.TDC.k=k;startMatch({a:'p0',b:b===undefined?'p1':b,c:c||null,g:'td'},true);calme();const s=go();s.cd=999;for(const h of s.h){h.x=40+h.i*30;h.y=500}return s};
     /* un monstre posé à une distance donnée du départ ; immobile si fixe */
     window.monstre=(k,d,fixe,p)=>{const s=M.S,T=G.EN[k],e={k,T,p:p||0,d,hp:T.hp,hm:T.hp,sl:fixe?1e9:0,sf:fixe?1:0,off:0,x:0,y:0,a:0,fl:0,an:0,bt:3,mort:false,hop:T.saut?.5:0,jt:0};s.e.push(e);return e};
-    window.pres=(j,p)=>{const s=M.S,c=s.C[p||0],P=s.pads[j];let bd=1e9,bd0=0;for(let d=0;d<c.len;d+=4){const q=G.pos(c,d),r=Math.hypot(q.x-P.x,q.y-P.y);if(r<bd){bd=r;bd0=d}}return bd0}});
+    /* lot 49 : les bonnes places du niveau (les anciens emplacements), où l'on construit maintenant librement */
+    window.spot=j=>{const q=M.S.L.pads[j];return{x:Math.round(q[0]/4)*4,y:Math.round(q[1]/4)*4}};
+    window.pose=(j,k,lv,x)=>{const s=M.S,q=spot(j),p={x:q.x,y:q.y,j:s.nid++,t:Object.assign({k,lv,x:q.x,y:q.y,cd:0,a:0,inv:100,feu:0,tir:0,neuf:0,pan:0},x||{})};s.pads.push(p);return p};
+    window.ote=p=>{M.S.pads=M.S.pads.filter(q=>q!==p)};
+    window.pres=(j,p)=>{const s=M.S,c=s.C[p||0],P=spot(j);let bd=1e9,bd0=0;for(let d=0;d<c.len;d+=4){const q=G.pos(c,d),r=Math.hypot(q.x-P.x,q.y-P.y);if(r<bd){bd=r;bd0=d}}return bd0}});
 
   // a. les cinq niveaux du château : emplacements hors du chemin et dans l'écran, chemins qui finissent au château, vagues valides
-  const st=await pg.evaluate(()=>{const o={},bad=[];o.jeu=!!G&&!!G.coop&&G.name==='Tours de garde'&&!G.team;o.cinq=G.MONDES.length===4&&G.MONDES.every(Mo=>Mo.niv.length===5);
+  const st=await pg.evaluate(()=>{const o={},bad=[];o.jeu=!!G&&!!G.coop&&G.name==='Tours de garde'&&!G.team;o.cinq=G.MONDES.length===5&&G.MONDES.every(Mo=>Mo.niv.length===5)&&!!G.MONDES[4].lab;
     const dS=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/l));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)};
-    G.MONDES.forEach((Mo,m)=>Mo.niv.forEach((L,k0)=>{const k=m+'-'+k0,dR=(x,y)=>{let m=1e9;for(const c of L.ch)for(let j=1;j<c.length;j++)m=Math.min(m,dS(x,y,c[j-1],c[j]));return m};
+    G.MONDES.forEach((Mo,m)=>Mo.niv.forEach((L,k0)=>{if(Mo.lab)return;const k=m+'-'+k0,dR=(x,y)=>{let m=1e9;for(const c of L.ch)for(let j=1;j<c.length;j++)m=Math.min(m,dS(x,y,c[j-1],c[j]));return m};
       L.pads.forEach((p,i)=>{if(dR(p[0],p[1])<46||p[0]<30||p[0]>930||p[1]<75||p[1]>515||Math.hypot(p[0]-L.cas[0],p[1]-L.cas[1])<85)bad.push(k+':'+i);L.pads.slice(0,i).forEach(q=>{if(Math.hypot(p[0]-q[0],p[1]-q[1])<72)bad.push(k+':'+i+'~')})});
       for(const c of L.ch){const e=c[c.length-1];if(Math.hypot(e[0]-L.cas[0],e[1]-L.cas[1])>60)bad.push(k+':fin')}
       for(const V of L.v)for(const g of V)if(!G.EN[g[0]]||!(g[1]>=1)||(g[4]||0)>=L.ch.length)bad.push(k+':vague');
       for(const q of(L.mare?[L.mare]:[]).concat(L.mer||[]))L.pads.forEach((p,i)=>{if(((p[0]-q[0])/(q[2]+24))**2+((p[1]-q[1])/(q[3]+24))**2<1)bad.push(k+':'+i+':eau')})}));
+    /* lot 49 : le labyrinthe. Entrées au bord, doudou sur le tapis, aucun meuble dessus, un passage ouvert, des vagues valides */
+    G.MONDES.forEach((Mo,m)=>{if(!Mo.lab)return;Mo.niv.forEach((L,k0)=>{const k=m+'-'+k0,B=L.lab,P=G.prepare(m,k0),d=new Float32Array(G.GX*G.GY);
+      for(const [c,r] of B.ent)if(!(c===0||r===0||c===G.GX-1||r===G.GY-1)||P.obs[r*G.GX+c])bad.push(k+':entrée');
+      if(P.obs[B.but[1]*G.GX+B.but[0]])bad.push(k+':doudou');
+      for(const o2 of B.obs)if(o2[0]<0||o2[1]<0||o2[0]+o2[2]>G.GX||o2[1]+o2[3]>G.GY)bad.push(k+':meuble');
+      for(const V of L.v)for(const g of V)if(!G.EN[g[0]]||!(g[1]>=1)||(g[4]||0)>=B.ent.length)bad.push(k+':vague');
+      if(P.C.length!==B.ent.length||P.plan.length<20)bad.push(k+':plan')})});
     o.cartes=bad.length===0;o.bad=bad.join(' ');
     o.dragon=G.MONDES.every(Mo=>Mo.niv.every((L,k)=>L.v.every((V,j)=>V.some(g=>G.EN[g[0]].boss)===(k===4&&j===L.v.length-1))));
     o.habits=G.MONDES.every(Mo=>!!G.TH[Mo.th]&&['arc','can','gla','ecl'].every(t=>G.TH[Mo.th].tours[t]));
+    o.saboteurs=G.MONDES.every((Mo,m)=>Mo.niv.every((L,k)=>L.v.some(V=>V.some(g=>G.EN[g[0]].sab))===(k>0)));
     o.tournoi=![...document.querySelectorAll('#games button')].some(e=>/Tours de garde/.test(e.textContent));
     const t=document.querySelector('#grille [data-g=td]');o.tuile=!!t&&!!t.querySelector('img')&&/1 à 3/.test(t.textContent);return o});
-  bilan.check('Tours de garde : quatre mondes de cinq niveaux bien dessinés, chaque boss à la toute fin, une vignette à l\'accueil, hors du tournoi',Object.values(st).every(v=>v===true||v===''),JSON.stringify(st));
+  bilan.check('Tours de garde : cinq mondes de cinq niveaux bien dessinés (dont la chambre en labyrinthe), chaque boss à la toute fin, des saboteurs dès le deuxième niveau, une vignette à l\'accueil, hors du tournoi',Object.values(st).every(v=>v===true||v===''),JSON.stringify(st));
 
   // b. l'écran de choix : joueurs, monde, niveau ; seul le premier niveau est ouvert au début
   const ch=await pg.evaluate(()=>{const o={},tx=()=>document.querySelector('#panelBody').textContent,cl=(a,v)=>{const e=document.querySelector('#panelBody [data-act="'+a+'"]'+(v!=null?'[data-v="'+v+'"]':''));if(e)e.click();return!!e};
     localStorage.removeItem('duels_td');showPick('td');o.titre=/Tours de garde/.test(tx())&&/La route du village/.test(tx())&&/En garde/.test(tx());
-    o.ferme=document.querySelectorAll('#panelBody [data-act="dNiv"]').length===1&&/2 · fermé/.test(tx());o.monde=document.querySelectorAll('#panelBody [data-act="dMonde"] img').length===4;
+    o.ferme=document.querySelectorAll('#panelBody [data-act="dNiv"]').length===1&&/2 · fermé/.test(tx());o.monde=document.querySelectorAll('#panelBody [data-act="dMonde"] img').length===5;
     o.ordi=cl('dR','cpu')&&G.TDC.b==='cpu'&&/Niveau de l'ordi/.test(tx());o.seul=cl('dR','__seul')&&G.TDC.b==='__seul';
     cl('dR','p1');cl('dC','p2');o.trois=G.TDC.c==='p2';cl('dplay');o.lance=phase==='play'&&M.g==='td'&&M.c==='p2'&&M.S.h.length===3&&M.S.L.t==='La route du village';
     toSetup();showPick('td');cl('dC','');cl('dR','__seul');cl('dplay');o.solo=phase==='play'&&M.b===CPU&&M.S.h.length===1;
@@ -1633,24 +1645,24 @@ bilan.titre('13. Tours de garde');
   bilan.check('Tours de garde : écran de choix, à un, à deux, à trois ou avec l\'ordi, niveaux suivants fermés',Object.values(ch).every(Boolean),JSON.stringify(ch));
 
   // c. construire, améliorer, vendre, avec l'or commun ; pas assez d'or : rien ne se fait
-  const cv=await pg.evaluate(()=>{const o={},s=prep(0),h=s.h[0],p=s.pads[0],or0=s.or;h.x=p.x;h.y=p.y;adv(1);
-    appui(0,'b');o.menu=!!h.menu&&h.menu.pad===0;appui(0,'up');o.archers=!!p.t&&p.t.k==='arc'&&s.or===or0-70&&!h.menu;
-    appui(0,'b');appui(0,'up');o.amel=p.t.lv===1&&s.or===or0-130;
-    appui(0,'b');appui(0,'down');o.attend=!!p.t&&!!h.menu;appui(0,'down');o.vendu=!p.t&&s.or===or0-130+78&&!h.menu;
-    s.or=50;appui(0,'b');appui(0,'right');o.pauvre=!p.t&&s.or===50&&!!h.menu&&h.menu.non>0;appui(0,'b');o.ferme=!h.menu;
-    s.or=500;const h2=s.h[1],p2=s.pads[1];h2.x=p2.x;h2.y=p2.y;adv(1);appui(1,'b');appui(1,'left');o.joueur2=!!p2.t&&p2.t.k==='ecl'&&s.or===370;
+  const cv=await pg.evaluate(()=>{const o={},s=prep(0),h=s.h[0],q=spot(0),or0=s.or;h.x=q.x;h.y=q.y;adv(1);
+    appui(0,'b');o.menu=!!h.menu&&!!h.menu.site&&h.menu.site.x===q.x;appui(0,'up');const p=s.pads[0];o.archers=s.pads.length===1&&!!p.t&&p.t.k==='arc'&&p.x===q.x&&s.or===or0-70&&!h.menu;
+    appui(0,'b');o.menuTour=!!h.menu&&h.menu.p===p;appui(0,'up');o.amel=p.t.lv===1&&s.or===or0-130;
+    appui(0,'b');appui(0,'down');o.attend=!!p.t&&!!h.menu;appui(0,'down');o.vendu=s.pads.length===0&&s.or===or0-130+78&&!h.menu;
+    s.or=50;appui(0,'b');appui(0,'right');o.pauvre=s.pads.length===0&&s.or===50&&!!h.menu&&h.menu.non>0;appui(0,'b');o.ferme=!h.menu;
+    s.or=500;const h2=s.h[1],q2=spot(1);h2.x=q2.x;h2.y=q2.y;adv(1);appui(1,'b');appui(1,'left');const p2=s.pads[0];o.joueur2=!!p2&&p2.t.k==='ecl'&&s.or===370;
     h.x=p2.x+3;h.y=p2.y;adv(1);appui(0,'b');appui(0,'up');o.commun=p2.t.lv===1&&s.or===270;
-    const h3=s.h[0];h3.x=p.x;h3.y=p.y;adv(1);appui(0,'b');appui(0,'down');o.glace=!!p.t&&p.t.k==='gla';appui(0,'b');appui(0,'right');
+    h.x=q.x;h.y=q.y;adv(1);appui(0,'b');appui(0,'down');o.glace=s.pads.length===2&&s.pads[1].t.k==='gla';appui(0,'b');appui(0,'right');
     o.n=s.n.construit===3&&s.n.ameliore===2&&s.n.vendu===1;toSetup();return o});
-  bilan.check('Tours de garde : construire, améliorer, vendre (deux fois en bas), l\'or commun, pas assez d\'or',Object.values(cv).every(Boolean),JSON.stringify(cv));
+  bilan.check('Tours de garde : construire là où se tient le héros, améliorer, vendre (deux fois en bas), l\'or commun, pas assez d\'or',Object.values(cv).every(Boolean),JSON.stringify(cv));
 
   // d. les tours : le canon ne touche pas les volants, la glace ralentit, l'éclair saute d'un monstre à l'autre, les archers touchent tout
-  const tw=await pg.evaluate(()=>{const o={},s=prep(0);const pose=(j,k,lv)=>{const p=s.pads[j];p.t={k,lv,x:p.x,y:p.y,cd:0,a:0,inv:100,feu:0,tir:0,neuf:0};return p.t};
-    const d2=pres(2),t=pose(2,'can',2),ch=monstre('cha',d2,1),orc=monstre('orc',d2,1);adv(200);o.canon=ch.hp===ch.hm&&(orc.hp<orc.hm||orc.mort);s.pads[2].t=null;s.e.length=0;
-    const d8=pres(8),g=pose(8,'gla',1),gb=monstre('gob',d8,0);gb.hp=gb.hm=1e6;adv(90);o.glace=gb.sl>0&&gb.sf===G.TT.gla.sl[1];const v=gb.d;adv(60);const v2=gb.d-v;o.lent=v2>0&&v2<G.EN.gob.v*(1-G.TT.gla.sl[1])+3;s.pads[8].t=null;s.e.length=0;
-    const d5=pres(5),e=pose(5,'ecl',2),a1=monstre('orc',d5,1),a2=monstre('orc',d5+30,1),a3=monstre('orc',d5+60,1);for(const q of[a1,a2,a3])q.hp=q.hm=1e4;adv(3);o.eclair=[a1,a2,a3].filter(q=>q.hp<q.hm).length>=2;s.pads[5].t=null;s.e.length=0;
-    const ar=pose(2,'arc',0),bat=monstre('cha',d2,1);bat.hp=bat.hm=1e4;adv(120);o.archers=bat.hp<bat.hm;s.pads[2].t=null;s.e.length=0;
-    const k0=s.n.kills,or0=s.or,gob=monstre('gob',d2,1);gob.hp=1;pose(2,'arc',0);adv(120);o.prime=s.n.kills===k0+1&&s.or===or0+G.EN.gob.or;toSetup();return o});
+  const tw=await pg.evaluate(()=>{const o={},s=prep(0);
+    const d2=pres(2),t=pose(2,'can',2),ch=monstre('cha',d2,1),orc=monstre('orc',d2,1);adv(200);o.canon=ch.hp===ch.hm&&(orc.hp<orc.hm||orc.mort);ote(t);s.e.length=0;
+    const d8=pres(8),g=pose(8,'gla',1),gb=monstre('gob',d8,0);gb.hp=gb.hm=1e6;adv(90);o.glace=gb.sl>0&&gb.sf===G.TT.gla.sl[1];const v=gb.d;adv(60);const v2=gb.d-v;o.lent=v2>0&&v2<G.EN.gob.v*(1-G.TT.gla.sl[1])+3;ote(g);s.e.length=0;
+    const d5=pres(5),e=pose(5,'ecl',2),a1=monstre('orc',d5,1),a2=monstre('orc',d5+30,1),a3=monstre('orc',d5+60,1);for(const q of[a1,a2,a3])q.hp=q.hm=1e4;adv(3);o.eclair=[a1,a2,a3].filter(q=>q.hp<q.hm).length>=2;ote(e);s.e.length=0;
+    const ar=pose(2,'arc',0),bat=monstre('cha',d2,1);bat.hp=bat.hm=1e4;adv(120);o.archers=bat.hp<bat.hm;ote(ar);s.e.length=0;
+    const k0=s.n.kills,or0=s.or,pw0=s.pw,gob=monstre('gob',d2,1);gob.hp=1;pose(2,'arc',0);adv(120);o.prime=s.n.kills===k0+1&&s.or===or0+G.EN.gob.or&&s.pw===pw0+1;toSetup();return o});
   bilan.check('Tours de garde : canon au sol seulement, glace qui ralentit, éclair en chaîne, archers sur les volants, or par monstre',Object.values(tw).every(Boolean),JSON.stringify(tw));
 
   // e. le héros frappe, se fait mordre, tombe et revient au château ; les sacs d'or se ramassent
@@ -1666,7 +1678,7 @@ bilan.titre('13. Tours de garde');
   bilan.check('Tours de garde : appeler la vague en maintenant les deux boutons, avec de l\'or en plus',Object.values(ap).every(Boolean),JSON.stringify(ap));
 
   // g. le dragon met une tour en feu : elle ne tire plus pendant trois secondes
-  const dr=await pg.evaluate(()=>{const o={},s=prep(4),p=s.pads[1],d=pres(1);p.t={k:'arc',lv:0,x:p.x,y:p.y,cd:99,a:0,inv:70,feu:0,tir:0,neuf:0};const dg=monstre('dra',d,1);dg.bt=.02;dg.hp=dg.hm=1e5;adv(3);
+  const dr=await pg.evaluate(()=>{const o={},s=prep(4),d=pres(1),p=pose(1,'arc',0,{cd:99,inv:70});const dg=monstre('dra',d,1);dg.bt=.02;dg.hp=dg.hm=1e5;adv(3);
     o.feu=p.t.feu>2.5&&s.n.feu===1;p.t.cd=0;const h0=dg.hp;adv(90);o.muette=dg.hp===h0;adv(150);o.repart=p.t.feu<=0&&dg.hp<h0;toSetup();return o});
   bilan.check('Tours de garde : le feu du dragon arrête une tour trois secondes',Object.values(dr).every(Boolean),JSON.stringify(dr));
 
@@ -1687,7 +1699,7 @@ bilan.titre('13. Tours de garde');
 
   // j. plus on est, plus les monstres sont solides ; l'ordi coéquipier construit tout seul
   const eq=await pg.evaluate(()=>{const o={},hp=n=>{const s=prep(0,n>1?'p1':CPU,n>2?'p2':null);s.cd=.01;adv(3);const e=s.e[0];toSetup();return e&&e.hm};
-    G.TDC.b='__seul';const h1=hp(1);G.TDC.b='p1';const h2=hp(2),h3=hp(3);o.pv=Math.abs(h1-40)<.01&&Math.abs(h2-40*1.22)<.01&&Math.abs(h3-40*1.44)<.01;
+    G.TDC.b='__seul';const h1=hp(1);G.TDC.b='p1';const h2=hp(2),h3=hp(3);o.pv=Math.abs(h1-40)<.01&&Math.abs(h2-40*(1+G.PVJ))<.01&&Math.abs(h3-40*(1+2*G.PVJ))<.01&&G.PVJ>=.3;
     G.TDC.b='cpu';cfg.cpu=2;const s=prep(0,CPU);s.cd=30;poll=poll0;adv(60*12);poll=function(){};o.ordi=s.h.length===2&&s.n.construit>=1&&s.pads.some(p=>p.t);toSetup();G.TDC.b='p1';return o});
   bilan.check('Tours de garde : monstres plus solides à deux et à trois, l\'ordi coéquipier construit',Object.values(eq).every(Boolean),JSON.stringify(eq));
 
@@ -1698,12 +1710,12 @@ bilan.titre('13. Tours de garde');
       if(q.v.length!==2*n||q.m.length!==2*n||q.m[0]!==1||Math.abs(q.m[2*n-1]-G.LONG.fin)>1e-9||boss(N.v[n-1])!==boss(q.v[2*n-1]))ok=false;
       for(let j=1;j<q.m.length;j++)if(q.m[j]<q.m[j-1])ok=false;
       for(let j=0;j<n-1;j++)if(JSON.stringify(q.v[j])!==JSON.stringify(N.v[j]))ok=false;
-      for(const V of q.v)for(const g of V)if(!G.EN[g[0]]||!(g[1]>=1)||!(g[2]>=0)||!((g[3]||0)>=0)||!((g[4]||0)>=0&&(g[4]||0)<N.ch.length))ok=false}));
+      for(const V of q.v)for(const g of V)if(!G.EN[g[0]]||!(g[1]>=1)||!(g[2]>=0)||!((g[3]||0)>=0)||!((g[4]||0)>=0&&(g[4]||0)<(N.lab?N.lab.ent.length:N.ch.length)))ok=false}));
     o.vagues=ok;
     showPick('td');cl('dLg','1');const N=G.MONDES[G.TDC.m].niv[G.TDC.k];
     o.choix=G.TDC.lg===1&&G.SAV().lg===1&&JSON.parse(localStorage.getItem('duels_td')).lg===1&&new RegExp('Longue · '+2*N.v.length+' vagues').test(tx())&&/parties longues/.test(tx())&&document.querySelector('#panelBody [data-act="dLg"][data-v="1"]').classList.contains('sel');
     toSetup();let s=prep(0,'p1');o.partie=s.lg===true&&s.L.v.length===12&&G.prepare(0,0).L.v.length===6&&s.L.t==='La route du village';
-    s.wi=8;s.cd=.01;adv(3);const e=s.e[0];o.solide=s.wi===9&&s.L.vm[9]>1&&!!e&&Math.abs(e.hm-G.EN[e.k].hp*1.22*s.L.vm[9])<.01;render();toSetup();
+    s.wi=8;s.cd=.01;adv(3);const e=s.e[0];o.solide=s.wi===9&&s.L.vm[9]>1&&!!e&&Math.abs(e.hm-G.EN[e.k].hp*(1+G.PVJ)*s.L.vm[9]*s.dir)<.01;render();toSetup();
     s=prep(0,'p1',null,3);s.vies=20;s.wi=s.L.v.length-1;s.cd=-1;s.q=[];s.e=[];let n=0;adv(2);while(phase==='play'&&n++<400)adv(1);
     o.etoiles=/Victoire/.test(tx())&&/partie longue/.test(tx())&&/Niveau suivant ouvert/.test(tx())&&G.etoL(3,0)===3&&G.eto(3,0)===0&&JSON.parse(localStorage.getItem('duels_td')).l['3-0']===3&&G.nOuvert(3,1);
     cl('dnext');o.suite=phase==='play'&&M.S.lg&&M.S.L.t===G.MONDES[3].niv[1].t&&M.S.L.v.length===2*G.MONDES[3].niv[1].v.length;toSetup();
@@ -1722,7 +1734,7 @@ bilan.titre('13. Tours de garde');
     showPick('td');o.monde=cl('dMonde','1')&&G.TDC.m===1&&G.TDC.k===0&&/Le potager/.test(tx())&&!!document.querySelector('#panelBody [data-act="dMonde"][data-v="1"] img');
     o.bientot=/La base spatiale/.test(tx())&&!/Le jardin : bientôt/.test(tx());
     cl('dplay');o.lance=phase==='play'&&M.S.L.t==='Le potager'&&M.S.th===G.TH.jardin;go();
-    let s=M.S;s.cd=999;const h=s.h[0],p=s.pads[0];h.x=p.x;h.y=p.y;adv(1);appui(0,'b');appui(0,'up');o.cactus=!!p.t&&p.t.k==='arc'&&s.lb.some(l=>l.t==='Cactus');toSetup();
+    let s=M.S;s.cd=999;const h=s.h[0],q0=spot(0);h.x=q0.x;h.y=q0.y;adv(1);appui(0,'b');appui(0,'up');const p=s.pads[0];o.cactus=!!p&&p.t.k==='arc'&&s.lb.some(l=>l.t==='Cactus');toSetup();
     s=prep(0,'p1',null,1);const c=monstre('che',300,1);G.blesse(s,c,1e4,0);const pa=s.e.find(e=>e.k==='pap');o.mue=!!pa&&!pa.mort&&Math.abs(pa.d-300)<1&&s.n.mues===1;G.blesse(s,pa,1e4,0);o.papillon=s.e.filter(e=>e.k==='pap').length===1&&s.n.mues===1;
     s.e.length=0;const c2=monstre('che',s.C[0].len-2,0);adv(20);o.fuite=!s.e.some(e=>e.k==='pap')&&s.n.fuites===1;
     const sa=monstre('sau',100,0);adv(60);o.saut=s.n.sauts>=1&&sa.d>100+G.EN.sau.v+60;s.e.length=0;
@@ -1736,24 +1748,95 @@ bilan.titre('13. Tours de garde');
   const ep=await pg.evaluate(()=>{const o={},tx=()=>document.querySelector('#panelBody').textContent,cl=(a,v)=>{const e=document.querySelector('#panelBody [data-act="'+a+'"]'+(v!=null?'[data-v="'+v+'"]':''));if(e)e.click();return!!e};
     showPick('td');o.mondes=[2,3].every(m=>!!document.querySelector('#panelBody [data-act="dMonde"][data-v="'+m+'"] img'))&&!/bientôt/.test(tx());
     cl('dMonde','2');o.espace=G.TDC.m===2&&/Le cratère/.test(tx());cl('dMonde','3');o.ile=G.TDC.m===3&&/La plage/.test(tx());toSetup();
-    let s=prep(0,'p1',null,2);const h=s.h[0],p=s.pads[0];h.x=p.x;h.y=p.y;adv(1);appui(0,'b');appui(0,'up');o.laser=!!p.t&&s.lb.some(l=>l.t==='Laser');
+    let s=prep(0,'p1',null,2);const h=s.h[0],q0=spot(0);h.x=q0.x;h.y=q0.y;adv(1);appui(0,'b');appui(0,'up');o.laser=s.pads.length===1&&s.lb.some(l=>l.t==='Laser');
     const b=monstre('blo',300,1);G.blesse(s,b,1e4,0);o.gelee=s.e.filter(e=>e.k==='mbl'&&!e.mort).length===2;s.e.length=0;
     const sh=G.EN.bcl;s.e.length=0;s.cd=999;const q=monstre('bcl',1500,1);q.bo=q.bom=sh.bo;q.bh=0;const h0=q.hp;G.blesse(s,q,50,0);o.bouclier=q.hp===h0&&Math.abs(q.bo-(sh.bo-50))<.01;G.blesse(s,q,60,0);o.perce=q.bo===0&&Math.abs(q.hp-(h0-20))<.01&&s.n.boucliers===1;
     adv(60);o.attend=q.bo===0;adv(90);o.revient=q.bo>0;s.e.length=0;
     const v=monstre('vai',400,1);v.bt=.05;adv(5);o.vaisseau=s.e.filter(e=>e.k==='zog').length===G.EN.vai.pn&&s.n.ponte===1&&s.fx.some(f=>f.k==='rayon');toSetup();
     s=prep(0,'p1',null,2);s.vies=1;monstre('zog',s.C[0].len-2,0);adv(10);o.envahie=M.done&&/envahi la base/.test(M.msg);let n=0;while(phase==='play'&&n++<400)adv(1);o.finE=/aliens arrêtés/.test(tx());toSetup();
-    s=prep(0,'p1',null,3);const h2=s.h[0],p2=s.pads[0];h2.x=p2.x;h2.y=p2.y;adv(1);appui(0,'b');appui(0,'up');o.arbalete=!!p2.t&&s.lb.some(l=>l.t==='Arbalète');
+    s=prep(0,'p1',null,3);const h2=s.h[0],q2=spot(0);h2.x=q2.x;h2.y=q2.y;adv(1);appui(0,'b');appui(0,'up');o.arbalete=s.pads.length===1&&s.lb.some(l=>l.t==='Arbalète');
     const f=monstre('fan',300,1);f.hp=f.hm=1000;G.blesse(s,f,10,1);const d1=1000-f.hp;G.blesse(s,f,10,0);const d2=1000-f.hp-d1;o.fantome=Math.abs(d1-4)<.01&&Math.abs(d2-10)<.01;s.e.length=0;
-    const t=s.pads[1];t.t={k:'arc',lv:0,x:t.x,y:t.y,cd:99,a:0,inv:70,feu:0,tir:0,neuf:0};const c=monstre('cap',pres(1),1);c.bt=.02;c.hp=c.hm=1e5;adv(3);o.capitaine=t.t.feu>2.5&&t.t.fk==='tir'&&s.lb.some(l=>l.t==='Touchée !');toSetup();
+    const t=pose(1,'arc',0,{cd:99,inv:70});const c=monstre('cap',pres(1),1);c.bt=.02;c.hp=c.hm=1e5;adv(3);o.capitaine=t.t.feu>2.5&&t.t.fk==='tir'&&s.lb.some(l=>l.t==='Touchée !');toSetup();
     s=prep(0,'p1',null,3);s.vies=1;monstre('mou',s.C[0].len-2,0);adv(10);o.vole=M.done&&/volé le trésor/.test(M.msg);n=0;while(phase==='play'&&n++<400)adv(1);toSetup();
     s=prep(0,'p1',null,3);s.wi=s.L.v.length-1;s.cd=-1;s.q=[];s.e=[];n=0;adv(2);while(phase==='play'&&n++<400)adv(1);o.sauve=G.eto(3,0)===3&&M.msg===G.TH.pirates.gagne;toSetup();return o});
   bilan.check('Tours de garde, l\'espace et l\'île : ouverts, leurs tours, la gelée qui se coupe, le bouclier qui revient, le vaisseau qui lâche des aliens, le fantôme, le pistolet du capitaine',Object.values(ep).every(Boolean),JSON.stringify(ep));
 
+  // o. lot 49 : construction libre. Pas sur le chemin, pas dans l'eau, pas contre une tour ; ailleurs, oui
+  const li=await pg.evaluate(()=>{const o={},s=prep(0),h=s.h[0],c=s.L.ch[0];s.or=1000;
+    h.x=c[1][0];h.y=c[1][1];adv(1);appui(0,'b');o.chemin=!h.menu&&s.pads.length===0&&h.why==='Pas sur le chemin'&&h.non>0;
+    const q=spot(3);h.x=q.x;h.y=q.y;adv(1);appui(0,'b');appui(0,'up');o.libre=s.pads.length===1;
+    h.x=q.x+20;h.y=q.y;adv(1);appui(0,'b');o.collee=!!h.menu&&h.menu.p===s.pads[0];appui(0,'b');
+    h.x=q.x+30;h.y=q.y+30;adv(1);o.proche=!!G.okSite(s,h.x,h.y)||!!(h.v&&h.v.p);
+    h.x=q.x+60;h.y=q.y;adv(1);const ok=!G.okSite(s,Math.round(h.x/4)*4,Math.round(h.y/4)*4);if(ok){appui(0,'b');appui(0,'right');o.deux=s.pads.length===2}else o.deux=true;
+    toSetup();const s2=prep(1,'p1',null,1);const L=s2.L,mq=L.mare;o.mare=!!G.okSite(s2,mq[0],mq[1])&&/eau/.test(G.okSite(s2,mq[0],mq[1]));toSetup();
+    const s3=prep(1);o.riviere=/rivière/.test(G.okSite(s3,480,300));o.chateau=!!G.okSite(s3,s3.L.cas[0]-30,s3.L.cas[1]);toSetup();return o});
+  bilan.check('Tours de garde, lot 49 : construction libre, refusée sur le chemin, dans l\'eau, contre le château ou une tour',Object.values(li).every(Boolean),JSON.stringify(li));
+
+  // p. lot 49 : le saboteur abîme une tour, elle ne tire plus ; un héros qui reste dessus la répare
+  const sb=await pg.evaluate(()=>{const o={},s=prep(1),t=pose(2,'arc',1,{cd:0}),d=pres(2),sa=monstre('sap',d,1);sa.hp=sa.hm=1e5;sa.bt=.02;adv(70);
+    o.casse=t.t.pan>0&&s.n.casse===1&&s.lb.some(l=>l.t==='Cassée !');const h0=sa.hp;t.t.cd=0;adv(120);o.muette=sa.hp===h0;
+    const h=s.h[0];h.x=t.x;h.y=t.y;adv(30);o.enCours=t.t.pan>0&&h.rep>0;adv(60);o.reparee=!(t.t.pan>0)&&s.n.repare===1;adv(60);o.tire=sa.hp<h0;
+    sa.bt=.02;h.x=40;h.y=500;adv(70);o.encore=t.t.pan>0;toSetup();
+    const s2=prep(1,'p1',null,1),t2=pose(2,'arc',1,{cd:0}),l=monstre('lim',pres(2),1);l.hp=l.hm=1e5;l.bt=.02;adv(70);o.englue=t2.t.pan>0&&s2.lb.some(q=>q.t==='Engluée !');toSetup();return o});
+  bilan.check('Tours de garde, lot 49 : le saboteur abîme une tour qui ne tire plus, un héros la répare en restant dessus',Object.values(sb).every(Boolean),JSON.stringify(sb));
+
+  // q. lot 49 : le meneur. Une vague sans fuite : les monstres s'énervent ; des vies perdues : ils se calment
+  const mn=await pg.evaluate(()=>{const o={},s=prep(0);s.cd=.01;adv(3);const e0=s.e[0],h1=e0.hm;o.depart=s.dir===1;
+    s.e.length=0;s.q=[];s.fw=0;G.vague(s);o.monte=Math.abs(s.dir-1-G.MENEUR.plus)<1e-9&&s.n.colere===1&&!!s.col;adv(3);const e1=s.e.find(e=>!e.mort);o.solide=!!e1&&Math.abs(e1.hm-G.EN[e1.k].hp*(1+G.PVJ)*s.dir)<.01;
+    s.e.length=0;s.q=[];s.fw=5;const d0=s.dir;G.vague(s);o.baisse=Math.abs(s.dir-Math.max(1,d0-G.MENEUR.moins*5))<1e-9&&s.fw===0;
+    for(let j=0;j<20;j++){s.fw=0;s.wi=0;G.vague(s)}o.plafond=s.dir<=G.MENEUR.max+1e-9;
+    s.e.length=0;const c=s.C[0];s.vies=20;monstre('orc',c.len-2,0);adv(10);o.compte=s.fw===1;toSetup();return o});
+  bilan.check('Tours de garde, lot 49 : les monstres s\'énervent après une vague sans fuite, se calment après des vies perdues, plafond',Object.values(mn).every(Boolean),JSON.stringify(mn));
+
+  // r. lot 49 : au niveau 3, deux spécialités au choix (à gauche, à droite)
+  const sp=await pg.evaluate(()=>{const o={},s=prep(0),h=s.h[0],p=pose(2,'arc',2,{inv:200});s.or=1000;h.x=p.x;h.y=p.y;adv(1);
+    appui(0,'b');appui(0,'up');o.pasAmel=p.t.lv===2&&p.t.sp==null&&!!h.menu;appui(0,'right');o.elite=p.t.sp===1&&s.or===1000-G.SPEC.arc[1].c&&G.ts(p.t,'r')===G.SPEC.arc[1].r&&G.ts(p.t,'cd')===G.SPEC.arc[1].cd&&s.n.spec===1;
+    appui(0,'b');appui(0,'left');o.une=p.t.sp===1;appui(0,'b');
+    const d=pres(2),f=monstre('gob',d,1),g=monstre('orc',d+20,1);f.hp=f.hm=50;g.hp=g.hm=900;p.t.cd=0;adv(40);o.vise=g.hp<900&&f.hp===50;ote(p);s.e.length=0;
+    const b=pose(5,'gla',2,{sp:0}),d5=pres(5),m1=monstre('gob',d5,0),m2=monstre('gob',d5+40,0),m3=monstre('cha',d5-40,0);for(const q of[m1,m2,m3])q.hp=q.hm=1e5;adv(6);o.blizzard=[m1,m2,m3].every(q=>q.sl>0)&&s.fx.some(f2=>f2.k==='bliz');ote(b);s.e.length=0;
+    const gz=pose(5,'gla',2,{sp:1}),m4=monstre('orc',d5,0);m4.hp=m4.hm=1e5;adv(90);o.gel=m4.gele>0;let w=0;while(w++<200&&!(m4.sf===1&&m4.sl>1))adv(1);const x0=m4.d;adv(10);o.fige=m4.d===x0;ote(gz);s.e.length=0;
+    s.or=50;const p3=pose(6,'can',2,{inv:300});h.x=p3.x;h.y=p3.y;adv(1);appui(0,'b');appui(0,'left');o.pauvre=p3.t.sp==null&&h.menu&&h.menu.non>0;appui(0,'b');toSetup();return o});
+  bilan.check('Tours de garde, lot 49 : deux spécialités au niveau 3, tireur d\'élite, blizzard, gel total, pas assez d\'or',Object.values(sp).every(Boolean),JSON.stringify(sp));
+
+  // s. lot 49 : le pouvoir d'équipe. Chargé par les monstres arrêtés ; les deux boutons pendant une vague le lancent
+  const pv=await pg.evaluate(()=>{const o={},s=prep(0),h=s.h[0];s.cd=.01;adv(2);s.q=[];s.e.length=0;const a=monstre('orc',300,0),b=monstre('gob',320,0),c=monstre('gea',2000,0);a.hp=a.hm=1e4;b.hp=b.hm=60;c.hp=c.hm=1e4;adv(1);
+    h.x=a.x;h.y=a.y+20;s.pw=G.POUV.n-1;tient(0,['x','b'],60);o.pasPret=s.n.pouvoir===0;s.pw=G.POUV.n;tient(0,['x','b'],30);o.lance=s.n.pouvoir===1&&s.pw===0;
+    const h0=a.hp;adv(40);o.frappe=a.hp<h0&&b.mort&&c.hp===c.hm;o.fige=a.sl>0&&a.sf===1;toSetup();
+    const s2=prep(0);s2.cd=20;s2.pw=G.POUV.n;tient(0,['x','b'],60);o.entreDeux=s2.n.pouvoir===0&&s2.n.appel===1;toSetup();return o});
+  bilan.check('Tours de garde, lot 49 : le pouvoir d\'équipe se charge, se lance pendant une vague, frappe et fige autour du héros',Object.values(pv).every(Boolean),JSON.stringify(pv));
+
+  // t. lot 49 : la chambre, en labyrinthe. Un cube rallonge le trajet ; un cube qui fermerait le passage est refusé ; une tour sur un cube ; les jouets suivent le labyrinthe ; les avions passent au-dessus
+  const lb=await pg.evaluate(()=>{const o={},s=prep(0,'p1',null,4),M2=s.mz,h=s.h[0],B=M2.B,GX=G.GX;s.or=2000;o.labyrinthe=!!M2&&s.pads.length===0&&M2.tr.length===1;
+    const lon=()=>M2.d0,l0=lon(),pose2=(c,r)=>{h.x=c*G.GC+20;h.y=G.GY0+r*G.GC+20;adv(1);appui(0,'b')};
+    for(let r=0;r<11;r++)pose2(8,r);o.mur=s.pads.length===11&&s.n.cubes===11&&lon()>l0&&s.or===2000-11*G.BLOC;
+    pose2(8,11);o.ferme=s.pads.length===11&&h.why==='Ça bloque le passage !';
+    const cu=s.pads[5];h.x=cu.x;h.y=cu.y;adv(1);appui(0,'b');o.menu=!!h.menu&&h.menu.p===cu;appui(0,'up');o.tour=!!cu.t&&cu.t.k==='arc'&&cu.t.inv===70+G.BLOC;
+    appui(0,'b');appui(0,'down');appui(0,'down');o.vend=!s.pads.includes(cu)&&M2.bl[cu.i]===0;pose2(cu.i%GX,(cu.i/GX)|0);
+    s.cd=.01;s.q=[];adv(2);s.q=[];s.e.length=0;const e=G.MONDES&&(()=>{const k='pou';const T=G.EN[k],c=s.C[0],q=G.pos(c,0);const x={k,T,p:0,d:0,hp:1e5,hm:1e5,sl:0,sf:0,off:0,x:q.x,y:q.y,a:0,fl:0,an:0,bt:3,mort:false,hop:0,jt:0,vx:0,vy:0,lx:q.x,ly:q.y,tg:B.ent[0][1]*GX+B.ent[0][0],mv:M2.v};s.e.push(x);return x})();
+    let passe=0,n=0;const vies=s.vies;while(n++<60*60&&!e.mort){adv(1);if(Math.abs(e.lx-(8*G.GC+20))<4&&((e.ly-G.GY0)/G.GC|0)===11)passe=1}
+    o.suit=passe===1&&e.fuite===true&&s.vies===vies-1;
+    const av=(()=>{const T=G.EN.avi,c=s.C[0],q=G.pos(c,0),x={k:'avi',T,p:0,d:0,hp:1e5,hm:1e5,sl:0,sf:0,off:0,x:q.x,y:q.y,a:0,fl:0,an:0,bt:3,mort:false,hop:0,jt:0};s.e.push(x);return x})();
+    n=0;while(n++<60*30&&!av.mort)adv(1);o.avion=av.fuite===true&&n<60*16;
+    toSetup();return o});
+  bilan.check('Tours de garde, lot 49 : la chambre en labyrinthe, cubes, passage jamais fermé, tour sur un cube, jouets qui contournent, avions au-dessus',Object.values(lb).every(Boolean),JSON.stringify(lb));
+
+  // u. lot 49 : l'ordi seul gagne le premier niveau de la chambre ; tout s'y dessine
+  const lo=await pg.evaluate(()=>{const s=prep(0,CPU,null,4);G.TDC.b='__seul';cfg.cpu=1;s.cd=8;let n=0;
+    while(!M.done&&n++<60*60*8){for(const h of s.h){const I=inp[h.i],q=G.bot(M,h.i)||{};for(const k of BT){const v=!!q[k];I.p[k]=v&&!I[k];I[k]=v}}G.update(M,1/60);if(n%300===0)render()}
+    const r={win:!!(s.fin&&s.fin.win),vies:s.vies,cubes:s.n.cubes,tours:s.n.construit};calme();toSetup();G.TDC.b='p1';
+    try{for(let k=0;k<5;k++){const s2=prep(k,'p1','p2',4);s2.cd=.01;s2.or=3000;adv(200);const h=s2.h[0];for(const [c,rw] of [[5,1],[5,2],[5,3],[9,8],[9,9]]){h.x=c*G.GC+20;h.y=G.GY0+rw*G.GC+20;adv(1);appui(0,'b')}
+        const cb=s2.pads.filter(p=>p.bloc);if(cb[0]){h.x=cb[0].x;h.y=cb[0].y;adv(1);appui(0,'b');appui(0,'up')}if(cb[1]){h.x=cb[1].x;h.y=cb[1].y;adv(1);appui(0,'b');appui(0,'right')}if(cb[2]){cb[2].t={k:'gla',lv:2,sp:0,x:cb[2].x,y:cb[2].y,cd:0,a:0,inv:90,feu:0,tir:0,neuf:0,pan:.4}}
+        for(const k2 of ['pou','tou','sol','avi','din','cnd','roi']){const T=G.EN[k2],c=s2.C[0],q=G.pos(c,60);s2.e.push({k:k2,T,p:0,d:60,hp:T.hp,hm:T.hp,sl:0,sf:0,off:0,x:q.x,y:q.y,a:0,fl:0,an:0,bt:3,mort:false,hop:0,jt:0,vx:0,vy:0,lx:q.x,ly:q.y,tg:s2.mz.B.ent[0][1]*G.GX+s2.mz.B.ent[0][0],mv:s2.mz.v})}
+        adv(30);s2.h[1].menu={p:cb[1]||null,site:{x:400,y:300,i:5*G.GX+10},t:1,non:.3,vd:0,why:'test'};render();s2.h[1].menu=null;render();toSetup()}r.dessin=true}catch(e){r.dessin=String(e&&e.stack||e)}
+    return r});
+  bilan.check('Tours de garde, lot 49 : l\'ordi seul gagne le tapis de la chambre, et chaque niveau de la chambre se dessine',lo.win&&lo.vies>=15&&lo.cubes>=10&&lo.dessin===true,JSON.stringify(lo));
+
   // l. tout se dessine : chaque niveau, menus ouverts, héros à terre, feu, tirs
-  const de=await pg.evaluate(()=>{try{for(const m of[0,1,2,3])for(let k=0;k<5;k++){const s=prep(k,'p1','p2',m);s.cd=.01;s.or=2000;adv(240);const P=s.pads;['arc','can','gla','ecl'].forEach((t,j)=>{P[j].t={k:t,lv:j%3,x:P[j].x,y:P[j].y,cd:0,a:0,inv:90,feu:j===1?2:0,tir:0,neuf:.2}});
-      s.h[0].x=P[5].x;s.h[0].y=P[5].y;s.h[1].x=P[0].x;s.h[1].y=P[0].y;adv(1);appui(0,'b');appui(1,'b');s.h[2].ko=3;const Q=[[['dra',300],['cha',350]],[['rei',300],['gue',350],['pap',380],['che',420],['sca',460],['esc',500],['fou',540]],[['vai',300],['sou',350],['zog',380],['blo',420],['mbl',440],['rob',460],['bcl',500]],[['cap',300],['per',350],['mou',380],['cra',420],['cor',460],['fan',500],['gro',540]]][m];
+  const de=await pg.evaluate(()=>{try{for(const m of[0,1,2,3])for(let k=0;k<5;k++){const s=prep(k,'p1','p2',m);s.cd=.01;s.or=2000;adv(240);const P=['arc','can','gla','ecl'].map((t,j)=>pose(j,t,j%3,{feu:j===1?2:0,neuf:.2,inv:90}));P[3].t.pan=.5;P[2].t.lv=2;P[2].t.sp=k%2;
+      const q5=spot(5);s.h[0].x=q5.x;s.h[0].y=q5.y;s.h[1].x=P[0].x;s.h[1].y=P[0].y;adv(1);appui(0,'b');appui(1,'b');s.h[2].ko=3;const Q=[[['dra',300],['cha',350],['sap',380]],[['rei',300],['gue',350],['pap',380],['che',420],['sca',460],['esc',500],['fou',540],['lim',570]],[['vai',300],['sou',350],['zog',380],['blo',420],['mbl',440],['rob',460],['bcl',500],['bro',530]],[['cap',300],['per',350],['mou',380],['cra',420],['cor',460],['fan',500],['gro',540],['cnr',570]]][m];
       for(const [q,d] of Q){const e=monstre(q,d,1);if(q==='bcl'){e.bo=e.bom=90}}const sa=monstre(m===2?'zap':'sau',580,0);adv(30);sa.jt=.2;P[1].t.feu=1;P[1].t.fk=m===3?'tir':'feu';s.fx.push({k:'rayon',x:300,y:200,t:.5},{k:'tir',x:300,y:200,tx:400,ty:300,t:.4});render();
-      s.h[0].menu=null;s.h[1].menu=null;s.ban={t:1,txt:'test',c:'#fff'};render();toSetup()}return true}catch(e){return String(e)}});
+      s.fx.push({k:'bliz',x:300,y:300,r:150,t:.3},{k:'cible',x:300,y:300,r:150,t:.3},{k:'chute',x:300,y:300,t:.3,t0:.7});s.pr.push({k:'sb',x0:200,y0:200,p:P[0],t:.2,fl:.7,st:s.th.st});s.pw=G.POUV.n;s.dir=1.6;s.col={t:1,txt:'test'};render();
+      s.h[0].menu=null;s.h[1].menu=null;s.ban={t:1,txt:'test',c:'#fff'};render();toSetup()}return true}catch(e){return String(e&&e.stack||e)}});
   bilan.check('Tours de garde : tout se dessine, aucune erreur',de===true&&errs.length===0&&(await journal(pg)).length===0,String(de)+(errs[0]||'')+JSON.stringify((await journal(pg))[0]));
   await close()}
 { // une sauvegarde abîmée ne casse rien
