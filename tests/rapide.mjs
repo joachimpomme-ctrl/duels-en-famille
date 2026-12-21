@@ -1946,7 +1946,7 @@ const cache=(pg,h)=>pg.evaluate(h=>{if(h){Object.defineProperty(document,'visibi
   await pg.setViewportSize({width:1100,height:620});await pg.waitForTimeout(200);
   const z2=await pg.evaluate(()=>+document.querySelector('#pause .wrap').style.zoom);
   await pg.evaluate(()=>togglePause());await pg.evaluate(()=>document.dispatchEvent(new Event('fullscreenchange')));const p2=await pg.evaluate(()=>paused);
-  bilan.check('Ordinateur : onglet caché = pause, la pause se recale avec la fenêtre, sortir du plein écran ne met pas en pause',p1&&Math.abs(z1-Math.min(1920/760,1080/470))<.01&&Math.abs(z2-Math.max(1,Math.min(1100/760,620/470)))<.01&&!p2&&errs.length===0,JSON.stringify({p1,z1,z2,p2,e:errs[0]}));await close()}
+  bilan.check('Ordinateur : onglet caché = pause, la pause se recale avec la fenêtre, sortir du plein écran ne met pas en pause',p1&&Math.abs(z1-Math.min(1920/760,1080/540))<.01&&Math.abs(z2-Math.max(1,Math.min(1100/760,620/540)))<.01&&!p2&&errs.length===0,JSON.stringify({p1,z1,z2,p2,e:errs[0]}));await close()}
 }
 
 // ---------- 16. Barbouille (lot 47) ----------
