@@ -179,6 +179,18 @@ Lot 48, demandé avant le premier essai (« tu fais tout ») :
 - Le chat du salon (`CHAT`) marche sur les meubles et laisse ses traces de pattes.
 - Dans le cœur : `G.cleCarte` (la carte des commandes revient quand les commandes changent), `G.ckColonnes` (nombre de vignettes par ligne), `M.equipe` (la file ne tourne pas).
 
+## Manettes, choix du joueur, plein écran (lot 50)
+
+Demande du 21 décembre : mieux contrôler le jeu avec les manettes Battletron, revenir au menu par la pause, reprendre son choix de joueur, corriger l'affichage en plein écran.
+
+- `padRoles` dit à quoi sert chaque bouton d'une manette. Pour une manette que Chrome ne range pas lui-même (`mapping` vide), tous les boutons à partir du n° 8 mettent en pause : le bouton + ou Start n'a pas le même numéro partout. Sur une manette à croix « chapeau », les boutons 12 à 15 ne dirigent plus le jeu.
+- Manettes façon Switch (reconnues à leur nom) : B veut dire « retour » dans les menus et les écrans de choix (entrée `r`), et reste le bouton 1 en jeu.
+- Réglages, Manettes et son, « Régler les boutons » : trois appuis (bouton 1, bouton 2, pause), gardés par modèle de manette dans `cfg.pm`. La carte d'une manette dit aussi le numéro et le rôle du bouton pressé. Bloc `<!--MAN0-->`.
+- Pause : un bouton de plus en jeu libre, vers l'écran de choix du jeu (« Changer de niveau », « Changer les options » ou « Changer les joueurs »).
+- Écrans de choix (kart, engin, avion, lutteur, combattant) : bouton 1 valide, bouton 2, B ou bas reprend son choix, jusqu'à ce que tout le monde ait validé. Fonctions communes `selPret`, `selValide`, `selAide`.
+- Un écran ouvert dans une fenêtre basse (moins de 560 px) puis passé en plein écran est redessiné (`reforme`). Avant, il gardait la petite mise en page.
+- Tours de garde : `menusP` place les menus de tours ouverts ensemble, entiers, au-dessus du bandeau du bas et sans chevauchement. Bulles à la couleur du joueur.
+
 ## Installer le jeu sur le téléphone (lot 46)
 
 Le jeu est une application installable. Sur le Pixel, dans Chrome : ouvrir https://duels-en-famille.vercel.app/, menu ⋮, « Installer l'application » (ou « Ajouter à l'écran d'accueil », puis « Installer »).

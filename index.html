@@ -92,7 +92,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 
   <h2>Jeu libre</h2>
   <div class="chips" id="free"></div>
-  <p class="note">Choisis un jeu, puis qui joue. Pour revenir ici pendant une partie : Échap, Start, ou le bouton pause en haut à gauche de l'écran.</p>
+  <p class="note">Choisis un jeu, puis qui joue. Pour revenir ici pendant une partie : Échap, + ou Start sur la manette, ou le bouton pause en haut à gauche de l'écran.</p>
 
   <h2>Tournoi</h2>
   <div class="box">
@@ -110,7 +110,7 @@ tr.first td{font-weight:800;color:var(--c1)}
   <h2>Manettes et son</h2>
   <div class="box">
     <div id="pads"></div>
-    <p class="note">Une seule personne joue au clavier : par défaut, celle qui n'a pas de manette. Ses touches se changent juste en dessous. Sur la manette, les boutons se partagent en deux groupes : action principale et seconde action. Échap ou Start met en pause, M coupe le son.</p>
+    <p class="note">Une seule personne joue au clavier : par défaut, celle qui n'a pas de manette. Ses touches se changent juste en dessous. Sur la manette, les boutons se partagent en deux groupes : action principale et seconde action. Échap, + ou Start met en pause, M coupe le son.</p>
     <div id="kbui"></div>
     <div class="actions">
       <button id="snd"></button>
@@ -138,7 +138,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 /* Chargé en premier, dans son propre bloc : il reste debout même si la suite casse.
    Il tient le numéro de version, le journal des erreurs et l'écran de secours si le jeu ne démarre pas.
    Le reste du code est découpé en blocs : un module qui échoue au chargement n'emporte plus les suivants. */
-const VERSION='20 déc. 2026, lot 49';
+const VERSION='21 déc. 2026, lot 50';
 const ERRS=(function(){
   const KEY='duels_erreurs',MAX=30,o={boot:false,core:false,init:0,on:null,t0:Date.now()};let L=[],wr=0,late=0;
   try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))L=v.filter(e=>e&&typeof e==='object'&&typeof e.m==='string'&&typeof e.t==='number').slice(-MAX)}catch(e){}
@@ -222,6 +222,7 @@ function load(){try{
     cfg.cpuOn=!!cfg.cpuOn;cfg.mute=!!cfg.mute;
     for(const k of['vm','vs'])if(cfg[k]!=null&&!(Number.isInteger(cfg[k])&&cfg[k]>=0&&cfg[k]<=3))delete cfg[k];
     for(const k of['cn','cf'])if(cfg[k]!=null&&(typeof cfg[k]!=='object'||Array.isArray(cfg[k])))delete cfg[k];
+    if(cfg.pm!=null){const o={},ok=j=>Number.isInteger(j)&&j>=0&&j<32;if(typeof cfg.pm==='object'&&!Array.isArray(cfg.pm))for(const id of Object.keys(cfg.pm).slice(0,12)){const c=cfg.pm[id];if(c&&ok(c.x)&&ok(c.b)&&ok(c.s))o[id]={x:c.x,b:c.b,s:c.s}}cfg.pm=o}   /* lot 50 : les boutons des manettes */
     if(cfg.kb!=null){const k=cfg.kb;if(typeof k!=='object'||Array.isArray(k))delete cfg.kb;else{   /* lot 38 : les touches du clavier */
       const t={},lab={};if(k.t&&typeof k.t==='object')for(const a of['up','down','left','right','x','b'])if(Array.isArray(k.t[a]))t[a]=k.t[a].filter(c=>typeof c==='string'&&/^[A-Za-z0-9]{2,24}$/.test(c)).slice(0,2);
       if(k.lab&&typeof k.lab==='object')for(const c in k.lab)if(/^[A-Za-z0-9]{2,24}$/.test(c)&&typeof k.lab[c]==='string')lab[c]=k.lab[c].slice(0,12);
@@ -255,8 +256,20 @@ function kbPlace(){const p=kbPour();if(p!=='auto')return p;
   const L=phase==='play'&&M?(M.b===CPU?[0]:M.c?[0,1,2]:[0,1]):[0,1];
   for(const i of L){const s=PSL[PMAP[i]];if(!s||s.lost>1500)return i}return 0}
 // a = n'importe quel bouton ; x = bouton principal ; b = second bouton
-const BT=['up','down','left','right','a','x','b','start'];
-const inp=[0,1,2].map(()=>({up:false,down:false,left:false,right:false,a:false,x:false,b:false,start:false,p:{}}));
+// r = le bouton B des manettes façon Switch : « retour » dans les menus et les écrans de choix, bouton 1 en jeu
+const BT=['up','down','left','right','a','x','b','start','r'];
+/* lot 50 : à quoi sert chaque bouton d'une manette. Chrome ne range les boutons que des manettes qu'il connaît (mapping 'standard') ;
+   les autres arrivent dans l'ordre du fabricant : le bouton pause (+ ou Start) peut alors porter n'importe quel numéro à partir de 8.
+   cfg.pm : les réglages faits à la main dans Réglages, Manettes et son, par modèle de manette. */
+const PADM={};
+function padRoles(g){const id=String(g.id||''),n=(g.buttons||[]).length,std=g.mapping==='standard',hat=!std&&(g.axes||[]).length>=10,c=cfg.pm&&cfg.pm[id]||null,k=id+'|'+n+'|'+(std?1:hat?2:0)+'|'+(c?c.x+','+c.b+','+c.s:'');
+  if(PADM[k])return PADM[k];
+  const nin=/057e|pro controller|joy-?con|nintendo|switch|battletron/i.test(id),R={x:[0,1,4,6],b:[2,3,5,7],s:[8,9],r:nin&&!c?[0]:[],croix:!hat,nin,regle:!!c};
+  if(std)R.s.push(16,17);
+  else for(let j=10;j<n;j++){if(!hat&&j>=12&&j<=15)continue;if(nin&&(j===10||j===11))continue;R.s.push(j)}
+  if(c){for(const q of['x','b'])R[q]=R[q].filter(j=>j!==c.x&&j!==c.b&&j!==c.s);R.x.push(c.x);R.b.push(c.b);R.s=[c.s]}
+  return PADM[k]=R}
+const inp=[0,1,2].map(()=>({up:false,down:false,left:false,right:false,a:false,x:false,b:false,start:false,r:false,p:{}}));
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;
   audioInit();
@@ -269,13 +282,13 @@ addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 function readSide(k,g){
   const on=c=>Array.isArray(c)?c.some(x=>keys[x]):!!keys[c],kx=on(k.a),kb=on(k.b);
-  const n={up:on(k.up),down:on(k.down),left:on(k.left),right:on(k.right),a:kx||kb,x:kx,b:kb,start:false};
+  const n={up:on(k.up),down:on(k.down),left:on(k.left),right:on(k.right),a:kx||kb,x:kx,b:kb,start:false,r:false};
   if(g){
-    const b=j=>!!(g.buttons[j]&&g.buttons[j].pressed),ax=g.axes||[];
-    if(ax[0]<-.5||b(14))n.left=true;
-    if(ax[0]>.5||b(15))n.right=true;
-    if(ax[1]<-.5||b(12))n.up=true;
-    if(ax[1]>.5||b(13))n.down=true;
+    const R=padRoles(g),b=j=>!!(g.buttons[j]&&g.buttons[j].pressed),bc=j=>R.croix&&b(j),ax=g.axes||[];
+    if(ax[0]<-.5||bc(14))n.left=true;
+    if(ax[0]>.5||bc(15))n.right=true;
+    if(ax[1]<-.5||bc(12))n.up=true;
+    if(ax[1]>.5||bc(13))n.down=true;
     if(ax.length>=10){ // croix codée en "chapeau" sur certaines manettes USB
       const h=(ax[9]+1)*3.5,q=Math.round(h);
       if(h>-.3&&h<7.3&&Math.abs(h-q)<.3){
@@ -285,8 +298,10 @@ function readSide(k,g){
         if(q>=5&&q<=7)n.left=true;
       }
     }
-    for(let j=0;j<8;j++)if(b(j)){n.a=true;if(j===2||j===3||j===5||j===7)n.b=true;else n.x=true}
-    if(b(8)||b(9))n.start=true;
+    if(R.x.some(b))n.a=n.x=true;
+    if(R.b.some(b))n.a=n.b=true;
+    if(R.r.some(b))n.r=true;
+    if(R.s.some(b))n.start=true;
   }
   return n;
 }
@@ -307,6 +322,14 @@ function poll(){
   }
 }
 const ax=(I,pos,neg)=>(I[pos]?1:0)-(I[neg]?1:0);
+/* lot 50 : les écrans où chacun choisit son personnage, son kart, son avion... Bouton 1 : valider. Bouton 2 (ou B, ou bas) : reprendre son choix,
+   tant que tout le monde n'a pas validé, et encore pendant le court instant qui suit. S : l'écran de choix (S.ok, S.done). */
+function selPret(S,I,i){if(!S.ok[i])return false;if(I.p.b||I.p.r||I.p.down){S.ok[i]=false;S.done=0;tone(330,.09,'triangle',.07,0,220)}return true}
+function selValide(S,I,i){if(I.p.a&&!I.p.b&&!I.p.r&&S.t>.4){S.ok[i]=true;SFX.bonus()}}
+function selAide(m,S,go){const noms=v=>S.ok.map((o,i)=>i).filter(i=>S.ok[i]===v&&[m.a,m.b,m.c][i]!==CPU).map(i=>nm([m.a,m.b,m.c][i])),att=noms(false),pr=noms(true),t=touchMode(),b1=t?'A':'bouton 1',b2=t?'B':'bouton 2';
+  if(S.ok.every(Boolean))text(go,W/2,H-18,18,'#ffffff');
+  else if(pr.length&&att.length)text('On attend '+att.join(' et ')+'. '+pr.join(' et ')+' : '+b2+' pour changer de choix',W/2,H-18,16,'#ffe45c');
+  else text('Gauche et droite pour choisir, '+b1+' pour valider, '+b2+' pour changer d\'avis',W/2,H-18,16,'#c9cdf2')}
 
 /* ---------- son ---------- */
 let AC=null,NB=null;
@@ -1651,9 +1674,9 @@ function itemIcon(k,x,y,r){ctx.save();ctx.translate(x,y);
   G.bot=()=>({});
   function ktSelU(m,dt){const S=m.sel;S.t+=dt;
     for(let i=0;i<S.c.length;i++){const I=inp[i];if(i===1&&m.b===CPU)continue;
-      if(S.ok[i]){if(I.p.down&&!S.done){S.ok[i]=false;SFX.move()}continue}
+      if(selPret(S,I,i))continue;
       if(I.p.left){S.c[i]=(S.c[i]+2)%3;SFX.move()}if(I.p.right){S.c[i]=(S.c[i]+1)%3;SFX.move()}
-      if(I.p.a&&S.t>.4){S.ok[i]=true;SFX.bonus()}}
+      selValide(S,I,i)}
     if(S.ok.every(Boolean)){S.done+=dt;if(S.done>.6){m.pv=S.c.slice();[m.a,m.b].concat(S.c.length>2?[m.c]:[]).forEach((id,i)=>{const q=pById(id);if(q)q.kt=S.c[i]});save();m.sel=null;G.reset(m);ready(1.2)}}}
   function ktSelD(m){const S=m.sel,solo=m.b===CPU,cw=268,gap=22,x0=(W-(3*cw+2*gap))/2,y0=PY+62,ch=318;
     const bg=ctx.createLinearGradient(0,PY,0,H);bg.addColorStop(0,'#1a2350');bg.addColorStop(1,'#0b0f26');ctx.fillStyle=bg;ctx.fillRect(0,PY,W,PH);
@@ -1672,7 +1695,7 @@ function itemIcon(k,x,y,r){ctx.save();ctx.translate(x,y);
       for(const i of who){const o=i===2?-5:i*5;ctx.strokeStyle=COL[i];ctx.lineWidth=4;rr(ctx,x-3+o,y0-3+o,cw+6-o*2,ch+6-o*2,14);ctx.stroke();
         const lb=S.ok[i]?'PRÊT':'J'+(i+1),lw=S.ok[i]?52:30,lx=i===2?x+(cw-lw)/2:i?x+cw-lw-6:x+6;ctx.fillStyle=COL[i];rr(ctx,lx,y0+8+o,lw,20,6);ctx.fill();text(lb,lx+lw/2,y0+19+o,13,'#07081a')}}
     for(let i=0;i<(solo?1:S.c.length);i++)text(nm([m.a,m.b,m.c][i])+' : '+KTS[S.c[i]].n,solo||i===2?W/2:i?W-40:40,y0+ch+26,16,COL[i],solo||i===2?'center':i?'right':'left');
-    text(S.ok.every(Boolean)?'En piste !':'Gauche et droite pour choisir, un bouton pour valider, bas pour changer d\'avis',W/2,H-16,14,'#9fb0d6')}
+    selAide(m,S,'En piste !')}
   G.reset=function(m){KC[2]=m.c?COL[2]:'#5be39a';KC[4]=m.c?'#5be39a':'#ff5a5a';   /* à trois, le troisième kart prend la couleur du troisième joueur, dès le choix du kart */
     if(!m.pv&&!m.sel){m.sel={c:[defKt(m.a),defKt(m.b)].concat(m.c?[defKt(m.c)]:[]),ok:[false,m.b===CPU].concat(m.c?[false]:[]),t:0,done:0};return}if(m.sel)return;
     const s=m.S;for(const k in s)delete s[k];PT.length=0;
@@ -2099,9 +2122,9 @@ const defAv=id=>{const p=pById(id);return p&&p.av!=null?p.av%3:0};
 function avSelU(m,dt,key){const S=m.sel;S.t+=dt;
   for(let i=0;i<S.c.length;i++){const I=inp[i];
     if(i===1&&m.b===CPU){if(!S.ok[1]&&S.t>.8){S.c[1]=Math.random()*3|0;S.ok[1]=true;SFX.bonus()}continue}
-    if(S.ok[i]){if(I.p.down&&!S.done){S.ok[i]=false;SFX.move()}continue}
+    if(selPret(S,I,i))continue;
     if(I.p.left){S.c[i]=(S.c[i]+2)%3;SFX.move()}if(I.p.right){S.c[i]=(S.c[i]+1)%3;SFX.move()}
-    if(I.p.a&&S.t>.4){S.ok[i]=true;SFX.bonus()}}
+    selValide(S,I,i)}
   if(S.ok.every(Boolean)){S.done+=dt;if(S.done>.6){m.pv=S.c.slice();[m.a,m.b].concat(S.c.length>2?[m.c]:[]).forEach((id,i)=>{const p=pById(id);if(p)p.av=S.c[i]});save();m.sel=null;GAMES[key].reset(m);ready(1.2)}}}
 function avSelD(m){const S=m.sel,cw=268,gap=22,x0=(W-(3*cw+2*gap))/2,y0=PY+62,ch=318,off=(CLK*30)%SEAH;
   ctx.drawImage(SEA,0,PY+off-SEAH,W,SEAH);ctx.drawImage(SEA,0,PY+off,W,SEAH);ctx.fillStyle='rgba(6,14,36,.82)';ctx.fillRect(0,PY,W,PH);
@@ -2118,7 +2141,7 @@ function avSelD(m){const S=m.sel,cw=268,gap=22,x0=(W-(3*cw+2*gap))/2,y0=PY+62,ch
     for(const i of who){const o=i===2?-5:i*5;ctx.strokeStyle=COL[i];ctx.lineWidth=4;rr(ctx,x-3+o,y0-3+o,cw+6-o*2,ch+6-o*2,14);ctx.stroke();
       const lb=S.ok[i]?'PRÊT':'J'+(i+1),lw=S.ok[i]?52:30,lx=i===2?x+(cw-lw)/2:i?x+cw-lw-6:x+6;ctx.fillStyle=COL[i];rr(ctx,lx,y0+8+o,lw,20,6);ctx.fill();text(lb,lx+lw/2,y0+19+o,13,'#07081a')}}
   for(let i=0;i<S.c.length;i++)text(nm([m.a,m.b,m.c][i])+' : '+AVT[S.c[i]].n,i===2?W/2:i?W-40:40,y0+ch+26,16,COL[i],i===2?'center':i?'right':'left');
-  text(S.ok[0]&&S.ok[1]?'Décollage !':'Gauche et droite pour choisir, un bouton pour valider, bas pour changer d\'avis',W/2,H-16,14,'#9fb0d6')}
+  selAide(m,S,'Décollage !')}
 /* ----- décors du duel : archipel, canyon aux pitons, orage ----- */
 const SPI=[[480,CY,34],[330,PY+122,26],[630,H-122,26]];
 let CANY=null,SEAN=null;
@@ -2717,10 +2740,10 @@ function fightHud(s){
 function selUpdate(m,dt){const S=m.sel,n=FCH.length;S.t+=dt;
   for(let i=0;i<2;i++){const I=inp[i];
     if(i===1&&m.b===CPU){if(!S.ok[1]&&S.t>.9){S.c[1]=Math.random()*n|0;S.ok[1]=true;SFX.bonus()}continue}
-    if(S.ok[i]){if(I.p.down&&!S.done){S.ok[i]=false;SFX.move()}continue}
+    if(selPret(S,I,i))continue;
     if(I.p.left){S.c[i]=(S.c[i]+n-1)%n;SFX.move()}
     if(I.p.right){S.c[i]=(S.c[i]+1)%n;SFX.move()}
-    if(I.p.a&&S.t>.4){S.ok[i]=true;SFX.bonus()}}
+    selValide(S,I,i)}
   if(S.ok[0]&&S.ok[1]){S.done+=dt;
     if(S.done>.7){m.ch=S.c.slice();[m.a,m.b].forEach((id,i)=>{const p=pById(id);if(p)p.ch=S.c[i]});save();m.sel=null;GAMES.fight.reset(m);ready(1.2)}}
 }
@@ -2741,7 +2764,7 @@ function selDraw(m){const S=m.sel,n=FCH.length,cw=132,x0=(W-(n*cw+(n-1)*14))/2,y
     [['Vitesse',C.spd],['Force',C.pow],['Saut',C.jmp],['Résistance',1/C.def]].forEach((q,j)=>{const by=y+74+j*15,v=clamp((q[1]-.6)/.75,.08,1);
       text(q[0],x+18,by,13,'#9aa0d0','left');ctx.fillStyle='#0b0818';ctx.fillRect(x+112,by-5,w-140,9);ctx.fillStyle=C.gi;ctx.fillRect(x+112,by-5,(w-140)*v,9)});
     [['Avant + bouton 2',0],['Arrière + bouton 2',1],['Les deux boutons, jauge pleine',2]].forEach((q,j)=>{const by=y+142+j*20;text(q[0],x+18,by,12,'#9aa0d0','left');text(FM[C.mv[j]].n,x+w-18,by,j===2?15:14,j===2?'#ffd23f':ORANGE,'right')})}
-  text(S.ok[0]&&S.ok[1]?'C\'est parti !':'Gauche et droite pour choisir, un bouton pour valider, bas pour changer d\'avis',W/2,H-16,14,'#9aa0d0');
+  selAide(m,S,'C\'est parti !');
 }
 
 /* ----- règles du combat ----- */
@@ -5305,9 +5328,9 @@ function bigPlane(L,S,col,eng){return layer(L+20,S+20,g=>{g.translate((L+20)/2,(
   function selU(m,dt){const S=m.sel;S.t+=dt;
     for(let i=0;i<S.c.length;i++){const I=inp[i];
       if(i===1&&m.b===CPU){if(!S.ok[1]&&S.t>.8){S.c[1]=Math.random()*3|0;S.ok[1]=true;SFX.bonus()}continue}
-      if(S.ok[i]){if(I.p.down&&!S.done){S.ok[i]=false;SFX.move()}continue}
+      if(selPret(S,I,i))continue;
       if(I.p.left){S.c[i]=(S.c[i]+2)%3;SFX.move()}if(I.p.right){S.c[i]=(S.c[i]+1)%3;SFX.move()}
-      if(I.p.a&&S.t>.4){S.ok[i]=true;SFX.bonus()}}
+      selValide(S,I,i)}
     if(S.ok.every(Boolean)){S.done+=dt;if(S.done>.6){m.sb=S.c.slice();[m.a,m.b].concat(m.c?[m.c]:[]).forEach((id,i)=>{const p=pById(id);if(p)p.sb=S.c[i]});save();m.sel=null;GAMES.sumo.reset(m);ready(1.2)}}}
   function selD(m){const S=m.sel,cw=268,gap=22,x0=(W-(3*cw+2*gap))/2,y0=PY+62,ch=318;
     if(!SC[0])SC[0]=scene(0);ctx.drawImage(SC[0],0,PY,W,PH);ctx.fillStyle='rgba(14,8,5,.8)';ctx.fillRect(0,PY,W,PH);
@@ -5323,7 +5346,7 @@ function bigPlane(L,S,col,eng){return layer(L+20,S+20,g=>{g.translate((L+20)/2,(
       for(const i of who){const o=i===2?-5:i*5;ctx.strokeStyle=COL[i];ctx.lineWidth=4;rr(ctx,x-3+o,y0-3+o,cw+6-o*2,ch+6-o*2,14);ctx.stroke();
         const lb=S.ok[i]?'PRÊT':'J'+(i+1),lw=S.ok[i]?52:30,lx=i===2?x+(cw-lw)/2:i?x+cw-lw-6:x+6;ctx.fillStyle=COL[i];rr(ctx,lx,y0+8+o,lw,20,6);ctx.fill();text(lb,lx+lw/2,y0+19+o,13,'#07081a')}}
     for(let i=0;i<S.c.length;i++)text(nm([m.a,m.b,m.c][i])+' : '+BLD[S.c[i]].n,i===2?W/2:i?W-40:40,y0+ch+26,16,COL[i],i===2?'center':i?'right':'left');
-    text(S.ok.every(Boolean)?'C\'est parti !':'Gauche et droite pour choisir, un bouton pour valider, bas pour changer d\'avis',W/2,H-16,14,'#b9ad9c')}
+    selAide(m,S,'C\'est parti !')}
   function zab(s,n,w){if(s.ar!==0)return;for(let k=0;k<n;k++){const L=w==null?Math.random()<.5:w===0?Math.random()<.75:Math.random()<.25,a=Math.random()*6.283,r=Math.sqrt(Math.random())*R0*.95;
       s.zb.push({x0:L?20+Math.random()*190:W-20-Math.random()*190,y0:PY+30+Math.random()*(PH-60),x1:CX+Math.cos(a)*r,y1:CY+Math.sin(a)*r,t:-Math.random()*.9,d:.7+Math.random()*.4,ro:Math.random()*6,c:pick(['#5b2a6e','#7a2233','#2b3a7a','#6b4a1f'])})}}
   Object.assign(GAMES.sumo,{trois:1,
@@ -6186,18 +6209,18 @@ function padUI(){let box=document.getElementById('padui');
       +'#padui .pc.on{opacity:1;border-color:#aab1ff}#padui .pc.act{transform:scale(1.05);background:#e9ebff}#padui .pc.act b,#padui .pc.act label,#padui .pc.act em{color:#07081a;opacity:1}'
       +'#padui #pswap{align-self:center;padding:8px 14px;border-radius:999px;font-weight:700}#padui .pn{flex-basis:100%;margin:2px 0 0;font-size:13px;opacity:.75}';document.head.appendChild(st);
     box=document.createElement('div');box.id='padui';
-    const carte=i=>'<div class="pc" id="pc'+i+'"><b>Manette '+(i+1)+'</b><label>Joueur <select id="ph'+i+'" aria-label="Joueur qui tient la manette '+(i+1)+'"></select></label><em></em></div>';
+    const carte=i=>'<div class="pc" id="pc'+i+'"><b>Manette '+(i+1)+'</b><label>Joueur <select id="ph'+i+'" aria-label="Joueur qui tient la manette '+(i+1)+'"></select></label><em></em><button type="button" class="prg" id="prg'+i+'">Régler les boutons</button></div>';
     box.innerHTML=[0,1].map(carte).join('<button id="pswap" type="button">⇄ Échanger</button>')+carte(2)
       +'<p class="pn">Chaque joueur garde sa manette d\'un match à l\'autre, qu\'il joue à gauche ou à droite. <a href="#" id="plog2" style="color:inherit">Journal des coupures</a></p>';
     host.parentNode.insertBefore(box,host.nextSibling);
     document.getElementById('pswap').onclick=()=>{const t=PSL[0];PSL[0]=PSL[1];PSL[1]=t;padKey='';try{SFX.click()}catch(e){}};
     document.getElementById('plog2').onclick=e=>{e.preventDefault();PADLOG.open()};
     for(let i=0;i<3;i++)document.getElementById('ph'+i).onchange=function(){const h=padHolders(),v=this.value||null;if(v)for(let k=0;k<3;k++)if(k!==i&&h[k]===v)h[k]=h[i];h[i]=v;cfg.ph=h;save();padKey='';this.blur()}}
-  const now=performance.now(),S=[0,1,2].map(i=>{const s=PSL[i];return!s||s.lost>0?0:(s.act&&now-s.act<450?2:1)}),h=padHolders(),pl=cfg.players.filter(q=>q.on),
-    key=S.join('')+(PSL[0]?PSL[0].idx:'-')+(PSL[1]?PSL[1].idx:'-')+(PSL[2]?PSL[2].idx:'-')+'/'+h.join(',')+'/'+pl.map(q=>q.id+':'+q.n).join('|');
+  const role=[0,1,2].map(i=>window.padDit&&PSL[i]?padDit(PSL[i].idx):''),now=performance.now(),S=[0,1,2].map(i=>{const s=PSL[i];return!s||s.lost>0?0:(role[i]||s.act&&now-s.act<450?2:1)}),h=padHolders(),pl=cfg.players.filter(q=>q.on),
+    key=S.join('')+role.join('/')+(PSL[0]?PSL[0].idx:'-')+(PSL[1]?PSL[1].idx:'-')+(PSL[2]?PSL[2].idx:'-')+'/'+h.join(',')+'/'+pl.map(q=>q.id+':'+q.n).join('|');
   if(key===padKey)return;padKey=key;box.style.display=S[0]||S[1]||S[2]?'':'none';document.getElementById('pswap').style.display=S[0]&&S[1]&&!S[2]?'':'none';document.getElementById('pc2').style.display=S[2]?'':'none';
   for(let i=0;i<3;i++){const e=document.getElementById('pc'+i),se=document.getElementById('ph'+i);e.className='pc'+(S[i]?' on':'')+(S[i]===2?' act':'');
-    e.querySelector('em').textContent=S[i]===2?'C\'est celle-ci !':S[i]?'Appuie sur un bouton pour la repérer':'pas encore reconnue : appuie sur un de ses boutons';
+    e.querySelector('em').textContent=S[i]===2?(role[i]||'C\'est celle-ci !'):S[i]?'Appuie sur un bouton pour la repérer':'pas encore reconnue : appuie sur un de ses boutons';
     if(document.activeElement!==se){se.textContent='';se.add(new Option('au premier match',''));for(const q of pl)se.add(new Option(q.n,q.id));se.value=h[i]||''}}}
 /* manette perdue en plein match : pause automatique et message clair */
 function padWatch(){const el=document.getElementById('padmsg');
@@ -8434,9 +8457,9 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
   function selU(m,dt){const S=m.sel;S.t+=dt;
     for(let i=0;i<S.c.length;i++){const I=inp[i];
       if(i===1&&m.b===CPU){if(!S.ok[1]&&S.t>.8){S.c[1]=Math.random()*3|0;S.ok[1]=true;SFX.bonus()}continue}
-      if(S.ok[i]){if(I.p.down&&!S.done){S.ok[i]=false;SFX.move()}continue}
+      if(selPret(S,I,i))continue;
       if(I.p.left){S.c[i]=(S.c[i]+2)%3;SFX.move()}if(I.p.right){S.c[i]=(S.c[i]+1)%3;SFX.move()}
-      if(I.p.a&&S.t>.4){S.ok[i]=true;SFX.bonus()}}
+      selValide(S,I,i)}
     if(S.ok.every(Boolean)){S.done+=dt;if(S.done>.6){m.pv=S.c.slice();[m.a,m.b].concat(S.c.length>2?[m.c]:[]).forEach((id,i)=>{const p=pById(id);if(p)p.eg=S.c[i]});save();m.sel=null;GAMES.ride.reset(m);ready(1.2)}}}
   function selD(m){const S=m.sel,cw=268,gap=22,x0=(W-(3*cw+2*gap))/2,y0=PY+62,ch=318;
     const bg=ctx.createLinearGradient(0,PY,0,H);bg.addColorStop(0,'#262a6e');bg.addColorStop(.6,'#6b3f8a');bg.addColorStop(1,'#c9744f');ctx.fillStyle=bg;ctx.fillRect(0,PY,W,PH);ctx.fillStyle='rgba(6,8,30,.55)';ctx.fillRect(0,PY,W,PH);
@@ -8455,7 +8478,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       for(const i of who){const o=i===2?-5:i*5;ctx.strokeStyle=COL[i];ctx.lineWidth=4;rr(ctx,x-3+o,y0-3+o,cw+6-o*2,ch+6-o*2,14);ctx.stroke();
         const lb=S.ok[i]?'PRÊT':'J'+(i+1),lw=S.ok[i]?52:30,lx=i===2?x+(cw-lw)/2:i?x+cw-lw-6:x+6;ctx.fillStyle=COL[i];rr(ctx,lx,y0+8+o,lw,20,6);ctx.fill();text(lb,lx+lw/2,y0+19+o,13,'#07081a')}}
     for(let i=0;i<S.c.length;i++)text(nm([m.a,m.b,m.c][i])+' : '+ENGINS[S.c[i]].n,i===2?W/2:i?W-40:40,y0+ch+26,16,COL[i],i===2?'center':i?'right':'left');
-    text(S.ok.every(Boolean)?'C\'est parti !':'Gauche et droite pour choisir, un bouton pour valider, bas pour changer d\'avis',W/2,H-16,14,'#c9cdf2')}
+    selAide(m,S,'C\'est parti !')}
 
   SONGS.ride={bpm:152,roots:[43,40,36,38],bp:[0,null,0,12,null,0,7,null,0,null,0,12,null,7,12,null],
     ch:[[67,71,74],[64,67,71],[64,67,72],[66,69,74]],dr:'k.h.s.hkk.h.s.hh',
@@ -8586,7 +8609,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
   /* ----- le château : cinq niveaux. ch : les chemins (le premier point hors de l'écran), cas : le château, pads : les emplacements.
      hp : les monstres plus solides que d'ordinaire (1 = normal). v : les vagues ; une vague, ce sont des groupes [monstre, nombre, écart en secondes, départ en secondes, chemin] ----- */
   const MONDES=[{n:'Le château',th:'chateau',need:0,niv:[
-    {t:'La route du village',neuf:'les gobelins et les orcs. Construis des tours sur les emplacements de pierre.',or:220,
+    {t:'La route du village',neuf:'les gobelins et les orcs. Construis tes tours où tu veux, sauf sur le chemin.',or:220,
       ch:[[[-30,150],[290,150],[290,410],[650,410],[650,200],[850,200]]],cas:[895,200],
       pads:[[130,95],[210,215],[360,230],[225,320],[365,340],[460,345],[470,475],[580,475],[570,270],[725,330],[745,130],[790,270]],
       v:[[['gob',6,1.3]],[['gob',10,1]],[['gob',6,1],['orc',2,3,5]],[['orc',5,2.2]],[['gob',14,.7]],[['orc',6,1.8],['gob',8,.9,4]]]},
@@ -9469,17 +9492,26 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     if(ko){for(let k=0;k<3;k++){const a=CLK*4+k*2.09;star(x+Math.cos(a)*12,y-r*1.6+Math.sin(a)*4,3.5,CLK*3)}text(Math.ceil(h.ko)+'',x,y+r+12,13,'#fff')}
     else if(h.hp<HERO.hp){const w=28,yy=y-r*2.3;ctx.fillStyle=OL;rr(ctx,x-w/2-1.5,yy-1.5,w+3,6,3);ctx.fill();ctx.fillStyle=h.hp>50?'#5be39a':h.hp>25?'#ffd23f':'#ff5a5a';rr(ctx,x-w/2,yy,Math.max(2,w*h.hp/HERO.hp),3,1.5);ctx.fill()}
     const n=nm(h.id===CPU?CPU:h.id);ctx.font='800 11px '+FNT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle=OL;ctx.strokeText(n,x,y+r+(ko?24:9));ctx.fillStyle=c;ctx.fillText(n,x,y+r+(ko?24:9))}
+  /* lot 50 : où se posent les menus ouverts : entiers dans l'écran, au-dessus du bandeau du bas quand il est là, et jamais l'un sur l'autre */
+  const MNL=138,MNH=118;   /* demi-largeur et demi-hauteur d'un menu, textes compris */
+  function menusP(s){const L=s.h.filter(h=>h.menu&&h.ko<=0).map(h=>{const p=h.menu.p||h.menu.site;return{h,x:p.x,y:p.y}});if(!L.length)return;
+    const bas=(s.cd>0||s.pw>=POUV.n)&&!s.fin?38:4,cl=q=>{q.x=clamp(q.x,MNL,W-MNL);q.y=clamp(q.y,PY+MNH,H-MNH-bas)};L.forEach(cl);
+    if(L.length>1){L.sort((a,b)=>a.x-b.x||a.h.i-b.h.i);for(let n=0;n<40;n++){let ok=true;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],dx=2*MNL-(b.x-a.x),dy=2*MNH-Math.abs(b.y-a.y);
+        if(dx<=.5||dy<=.5)continue;ok=false;const m=dx/2+.5;a.x-=m;b.x+=m;cl(a);cl(b)}if(ok)break}
+      /* encore serrés contre un bord : on les range côte à côte */
+      if(L.some((a,i)=>L.some((b,j)=>j>i&&2*MNL-(b.x-a.x)>2&&2*MNH-Math.abs(b.y-a.y)>2))){const t=2*MNL,x0=clamp(L.reduce((n,q)=>n+q.x,0)/L.length-t*(L.length-1)/2,MNL,W-MNL-t*(L.length-1));L.forEach((q,i)=>{q.x=x0+i*t})}}
+    for(const q of L){const mn=q.h.menu;if(mn.mx==null){mn.mx=q.x;mn.my=q.y}else{const u=1-Math.exp(-14*(PDT||0));mn.mx+=(q.x-mn.mx)*u;mn.my+=(q.y-mn.my)*u}}}
   /* le menu d'un emplacement : quatre bulles autour, une par direction */
   function menuD(s,h){const mn=h.menu,p=mn.p||mn.site,t=mn.p&&mn.p.t,c=COL[h.i];ctx.save();
     ctx.strokeStyle=c;ctx.lineWidth=3;if(s.mz){ctx.strokeRect(p.x-GC/2+1,p.y-GC/2+1,GC-2,GC-2)}else{ctx.beginPath();ctx.arc(p.x,p.y,28,0,7);ctx.stroke()}
     /* près d'un bord, le menu se décale pour rester dans l'écran, relié à la place par un trait */
-    const mx=clamp(p.x,112,W-112),my=clamp(p.y,PY+104,H-100);
+    const mx=mn.mx,my=mn.my;   /* lot 50 : calculés pour tous les menus ouverts ensemble, voir menusP */
     if(mx!==p.x||my!==p.y){ctx.strokeStyle=c;ctx.lineWidth=3;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(mx,my);ctx.stroke();ctx.setLineDash([]);disc(mx,my,7,c)}
-    const bub=(dir,ok,dessin,lab,col)=>{const o={up:[0,-62],right:[62,0],down:[0,62],left:[-62,0]}[dir],x=mx+o[0],y=my+o[1];
-      ctx.globalAlpha=ok?1:.5;disc(x,y,25,OL);disc(x,y,23,ok?'#252a55':'#1c1f3a');if(mn.non>0&&!ok){ctx.strokeStyle='#ff5a5a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,26,0,7);ctx.stroke()}
-      dessin(x,y);ctx.globalAlpha=1;const ty=dir==='down'?y+34:dir==='up'?y-34:y+34;
-      ctx.font='800 12px '+FNT;ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(lab).width+12;ctx.fillStyle='rgba(6,8,20,.85)';rr(ctx,x-w/2,ty-9,w,18,9);ctx.fill();ctx.fillStyle=col||(ok?'#ffe45c':'#9aa0d0');ctx.fillText(lab,x,ty+.5);
-      text(FLE[dir],x+(dir==='left'?-30:dir==='right'?30:0),y+(dir==='up'?-30:dir==='down'?30:0),12,'#fff')};
+    const bub=(dir,ok,dessin,lab,col)=>{const o={up:[0,-68],right:[68,0],down:[0,68],left:[-68,0]}[dir],x=mx+o[0],y=my+o[1];
+      ctx.globalAlpha=ok?1:.5;disc(x,y,27,OL);disc(x,y,25.5,c);disc(x,y,22.5,ok?'#252a55':'#1c1f3a');if(mn.non>0&&!ok){ctx.strokeStyle='#ff5a5a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,26,0,7);ctx.stroke()}
+      dessin(x,y);ctx.globalAlpha=1;const ty=dir==='up'?y-36:y+36;
+      ctx.font='800 13px '+FNT;ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(lab).width+14;ctx.fillStyle='rgba(6,8,20,.9)';rr(ctx,x-w/2,ty-10,w,20,10);ctx.fill();ctx.fillStyle=col||(ok?'#ffe45c':'#9aa0d0');ctx.fillText(lab,x,ty+.5);
+      {const q=.53;disc(mx+o[0]*q,my+o[1]*q,8,OL);text(FLE[dir],mx+o[0]*q,my+o[1]*q+.5,13,'#fff')}};   /* lot 50 : la flèche du côté du centre, plus jamais sur le texte */
     if(!t){TK.forEach((k,j)=>{const T=TT[k];bub(DIRS[j],s.or>=T.c[0],(x,y)=>tour({k,lv:0,a:-1.2},x,y+12,.5),s.th.tours[k]+' · '+T.c[0])})}
     else{const T=TT[t.k];if(t.lv<2)bub('up',s.or>=T.c[t.lv+1],(x,y)=>{tour({k:t.k,lv:t.lv+1,a:-1.2},x,y+12,.5)},'Améliorer · '+T.c[t.lv+1]);
       else if(t.sp==null){/* lot 49 : les deux spécialités */[0,1].forEach(b=>{const S=SPEC[t.k][b];bub(b?'right':'left',s.or>=S.c,(x,y)=>{tour({k:t.k,lv:2,a:-1.2,sp:b},x,y+16,.42)},S.n+' · '+S.c,s.or>=S.c?S.col:null)})}
@@ -9667,7 +9699,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       {const c=s.L.cas,x=clamp(c[0],40,W-40),y=c[1]-s.th.haut<PY+16?c[1]+s.th.haut*.75:c[1]-s.th.haut,low=s.vies<=5;ctx.fillStyle='rgba(6,8,20,.75)';rr(ctx,x-34,y-12,68,24,12);ctx.fill();ctx.fillStyle=low&&Math.sin(CLK*8)>0?'#ff3b3b':'#ff5a7a';
         ctx.beginPath();ctx.moveTo(x-16,y-2);ctx.bezierCurveTo(x-16,y-10,x-6,y-10,x-6,y-4);ctx.bezierCurveTo(x-6,y-10,x+4,y-10,x+4,y-2);ctx.lineTo(x-6,y+8);ctx.closePath();ctx.fill();text(s.vies+'',x+16,y+.5,15,'#fff')}
       ptDraw(1);
-      for(const h of s.h)if(h.menu&&h.ko<=0)menuD(s,h);
+      menusP(s);for(const h of s.h)if(h.menu&&h.ko<=0)menuD(s,h);
       for(const l of s.lb){ctx.globalAlpha=Math.min(1,l.a*1.6);ctx.font='800 15px '+FNT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle=OL;ctx.strokeText(l.t,l.x,l.y);ctx.fillStyle=l.c;ctx.fillText(l.t,l.x,l.y)}ctx.globalAlpha=1;
       /* l'aide : sur une tour, ce que fait le bouton 2 ; sur une place libre, après un instant sans bouger ; ou pourquoi on ne peut pas construire ici */
       for(const h of s.h){if(h.menu||h.ko>0||!h.v)continue;const v=h.v,p=v.p||v.site;let tx='',col=COL[h.i];
@@ -9678,7 +9710,8 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
         else if(v.p)tx='Bouton 2 : changer le cube en tour';
         else if((h.still||0)>.5){const why=pourquoi(s,v.site);tx=why||(s.mz?'Bouton 2 : poser un cube · '+BLOC+' or':'Bouton 2 : construire ici')}
         if(!tx)continue;
-        ctx.font='800 12px '+FNT;const w=ctx.measureText(tx).width+14,y=p.y-(v.p&&v.p.t?70:42);ctx.fillStyle='rgba(6,8,20,.82)';rr(ctx,p.x-w/2,y-10,w,20,10);ctx.fill();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=col;ctx.fillText(tx,p.x,y+.5)}
+        ctx.font='800 12px '+FNT;const w=ctx.measureText(tx).width+14,x=clamp(p.x,w/2+4,W-w/2-4);let y=p.y-(v.p&&v.p.t?70:42);if(y<PY+14)y=Math.min(H-50,p.y+48);   /* lot 50 : entier, même au bord */
+        ctx.fillStyle='rgba(6,8,20,.82)';rr(ctx,x-w/2,y-10,w,20,10);ctx.fill();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=col;ctx.fillText(tx,x,y+.5)}
       ctx.restore();
       if(s.ban&&s.ban.t>0){ctx.globalAlpha=Math.min(1,s.ban.t*2);ctx.font='900 30px '+FNT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=7;ctx.lineJoin='round';ctx.strokeStyle=OL;ctx.strokeText(s.ban.txt,W/2,PY+60);ctx.fillStyle=s.ban.c;ctx.fillText(s.ban.txt,W/2,PY+60);ctx.globalAlpha=1}
       /* lot 49 : la colère des monstres, sous le bandeau de la vague */
@@ -10342,6 +10375,9 @@ function kbResume(){const t=kbTouches(),ou=a=>a.map(kbNom).join(' ou '),jeu=j=>{
    +'.p24 .g-left>button{align-self:flex-start}.p24 .ptiles>span{padding:0 18px;background:#151833;border:2px dashed #3a4078;color:#9aa0d0}.p24 [data-act=tMode]{font-size:26px;padding:16px 30px}'
    +'.p24 .g-left .g-og{margin-top:10px}.p24 .g-left .g-og .rule{font-size:34px;font-weight:800;margin:22px 0 6px !important}.p24 .g-left .g-og .note{font-size:24px !important;line-height:1.6 !important}.p24 .g-left .g-og h2{margin-top:22px}'
    +'.p24 .g-right.det-on .g-opt,.p24 .g-right.det-on .g-notes{display:none}'
+   /* lot 50 : de l'air entre deux rubriques, « Changer » sur la même ligne, nom et étoiles d'un monde sur deux lignes */
+   +'.p24 .g-pg+.g-pg,.p24 .g-opt .g-og+.g-og{margin-top:20px}.p24 .g-qui{gap:10px}.p24 .g-qui .pq,.p24 .g-qui button{padding:0 17px}.p24 .ptiles>button{white-space:pre}'
+   +'.p24 .tu .tl small{display:block;font-size:19px;font-weight:700;opacity:.85;margin-top:3px;white-space:nowrap}.p24 .tu{line-height:1.15}'
    +'.p24 .g-hint{margin-left:auto;font-size:21px;font-weight:600;color:var(--mut);white-space:nowrap}'
    /* lot 25 : les autres écrans (présentation, fin de match, palmarès) et la pause grossissent avec l'écran */
    +'#panel.c25{padding:0}#panel.c25.on{display:flex}#panel.c25>.wrap{margin:auto;flex:none;max-width:none}#panelBody.c25{width:800px;box-sizing:border-box;padding:24px 20px;text-align:center}'
@@ -10408,8 +10444,15 @@ function kbResume(){const t=kbTouches(),ou=a=>a.map(kbNom).join(' ou '),jeu=j=>{
     addEventListener('resize',fit);fit();pret=true}
   function toast(){const er=id('err'),t=er?er.textContent:'';TOAST.textContent=t;TOAST.style.display=t&&S.dataset.vue!=='tour'?'block':'none'}
   /* l'échelle : comme le jeu, l'accueil remplit l'écran. Sur un écran étroit ou bas, la page défile. */
-  function fit(){const w=innerWidth,h=innerHeight;if(!w||!h)return;const pt=w/h<1.15,df=pt||h<560;S.classList.toggle('pt',pt);S.classList.toggle('df',df);
-    const z=pt?w/640:df?w/1200:Math.min(w/1920,h/1080);stg.style.zoom=z;ZZ=z;try{if(PB.classList.contains('p24'))PB.style.zoom=z;else if(PB.classList.contains('c25'))PB.style.zoom=z25()}catch(e){}stg.style.setProperty('--rz',df?Math.max(1,1/z).toFixed(3):'1.5');stg.style.minHeight=df?(h/z)+'px':'';try{const pz=id('pause'),pw=pz&&pz.querySelector('.wrap');if(pw&&pw.parentNode.querySelector('.p-sec')){pz.classList.toggle('z25',!df);pw.style.zoom=!df?Math.max(1,Math.min(w/760,h/470)):''}}catch(e){}}
+  const zP=()=>Math.max(1,Math.min(innerWidth/760,innerHeight/540));   /* lot 50 : la pause a un bouton de plus */
+  function fit(){const w=innerWidth,h=innerHeight;if(!w||!h)return;const pt=w/h<1.15,df=pt||h<560,chg=pret&&df!==S.classList.contains('df');S.classList.toggle('pt',pt);S.classList.toggle('df',df);
+    if(chg)setTimeout(reforme,0);
+    const z=pt?w/640:df?w/1200:Math.min(w/1920,h/1080);stg.style.zoom=z;ZZ=z;try{if(PB.classList.contains('p24'))PB.style.zoom=z;else if(PB.classList.contains('c25'))PB.style.zoom=z25()}catch(e){}stg.style.setProperty('--rz',df?Math.max(1,1/z).toFixed(3):'1.5');stg.style.minHeight=df?(h/z)+'px':'';try{const pz=id('pause'),pw=pz&&pz.querySelector('.wrap');if(pw&&pw.parentNode.querySelector('.p-sec')){pz.classList.toggle('z25',!df);pw.style.zoom=!df?zP():''}}catch(e){}}
+
+  /* lot 50 : un écran ouvert dans une petite fenêtre puis passé en plein écran (ou l'inverse) gardait son ancienne forme, minuscule ou coupée : il est redessiné */
+  function reforme(){try{if(paused||phase==='setup'||phase==='play')return;const f=PB.querySelector('button.foc'),k=f&&cle24(f);
+      if(phase==='pick'){const g=PB.querySelector('[data-act="dplay"]')?'td':PB.querySelector('[data-act="tplay"]')?Object.keys(GAMES).find(q=>GAMES[q].team):F&&F.g;if(g)showPick(g,true)}else habille();
+      fit();const n=k?navEls().findIndex(e=>cle24(e)===k):-1;if(n>=0)navFocus(n)}catch(e){ERRS.add('changement de taille',e)}}
 
   /* ---------- rangement des rubriques existantes ---------- */
   const secs=[];
@@ -10542,7 +10585,8 @@ function kbResume(){const t=kbTouches(),ou=a=>a.map(kbNom).join(' ou '),jeu=j=>{
   const img24=k=>{if(!VIG[k])return null;if(!IMGS[k]){IMGS[k]=mk('img');IMGS[k].alt='';IMGS[k].src=VIG[k]}return IMGS[k]};
   const cle24=e=>(e.dataset.act||'')+'|'+(e.dataset.v||'')+'|'+(e.dataset.q||'');
   function tuile(e,key,glyphe){const im=key&&img24(key),t=mk('span','tl');while(e.firstChild)t.append(e.firstChild);e.classList.add('tu');e.removeAttribute('style');
-    if(im)e.append(im);else{const h=mk('span','th');h.textContent=glyphe||'?';e.append(h)}e.append(t)}
+    if(im)e.append(im);else{const h=mk('span','th');h.textContent=glyphe||'?';e.append(h)}e.append(t);
+    const tn=t.childNodes.length===1&&t.firstChild.nodeType===3?t.textContent.split(' · '):[];if(tn.length===2){t.textContent=tn[0]+' ';const sm=mk('small');sm.textContent=tn[1];t.append(sm)}}
   function ranger24(){const on=phase==='pick'&&!S.classList.contains('df')&&!!PB.querySelector(':scope > .actions');
     PB.classList.toggle('p24',on);PN.classList.toggle('p24',on);PB.style.zoom=on?ZZ:'';if(!on)return false;
     const tdq=!!PB.querySelector('[data-act="dplay"]'),equipe=tdq||!!PB.querySelector('[data-act="tplay"]'),jeu=tdq?'td':equipe?Object.keys(GAMES).find(k=>GAMES[k].team):(F&&F.g);   /* lot 34 : Tours de garde se range comme la cuisine */
@@ -10556,7 +10600,7 @@ function kbResume(){const t=kbTouches(),ou=a=>a.map(kbNom).join(' ou '),jeu=j=>{
       if(!cur){left.append(n);continue}
       if(cur.pers&&n.tagName==='P'){notes.append(n);continue}
       cur.el.append(n)}
-    top.append(tt);{const hi=mk('span','g-hint');hi.textContent='Bouton 2 de la manette : retour';top.append(hi)}
+    top.append(tt);{const hi=mk('span','g-hint');hi.textContent=window.padB&&padB()?'B ou bouton 2 : retour':'Bouton 2 de la manette : retour';top.append(hi)}
     /* qui joue : une case par place, le troisième en un bouton, le détail derrière « Changer » */
     const P=G0.filter(g=>g.pers);
     if(P.length){const h=mk('h2');h.textContent='Qui joue';
@@ -10594,19 +10638,22 @@ function kbResume(){const t=kbTouches(),ou=a=>a.map(kbNom).join(' ou '),jeu=j=>{
     if(!pSec){pSec=mk('div','p-sec');pPlus=mk('div','p-plus');pBtn=mk('button');pBtn.type='button';pBtn.textContent='Dépannage';pBtn.setAttribute('aria-expanded','false');
       pBtn.onclick=()=>{const o=!pPlus.classList.contains('on');pPlus.classList.toggle('on',o);pBtn.setAttribute('aria-expanded',o?'true':'false');try{const k=navEls().indexOf(pBtn);if(k>=0)navFocus(k)}catch(e){}};
       PZA.after(pSec,pPlus)}
-    for(const b of Array.from(PZA.children))if(b.tagName==='BUTTON'&&!/^(unpause|restart|quit)$/.test(b.id))(/commandes|plein écran|fenêtre/i.test(b.textContent)?pSec:pPlus).append(b);
-    for(const i of['unpause','restart','quit']){const b=id(i);if(b)PZA.append(b)}
+    for(const b of Array.from(PZA.children))if(b.tagName==='BUTTON'&&!/^(unpause|restart|choix|quit)$/.test(b.id))(/commandes|plein écran|fenêtre/i.test(b.textContent)?pSec:pPlus).append(b);
+    if(!id('choix')){const b=mk('button');b.type='button';b.id='choix';b.onclick=()=>{if(!M||!M.free)return;const g=M.g;paused=false;showPick(g,true)};PZA.append(b)}   /* lot 50 : de la pause à l'écran de choix du jeu */
+    {const b=id('choix'),Gm=M&&GAMES[M.g]||{};b.style.display=M&&M.free?'':'none';b.textContent=Gm.team||M&&M.g==='td'?'Changer de niveau':Gm.opts||Gm.circuits?'Changer les options':'Changer les joueurs'}
+    for(const i of['unpause','restart','choix','quit']){const b=id(i);if(b)PZA.append(b)}
     let n=0;for(const b of pPlus.children){const course=/^Course/.test(b.textContent)&&!(M&&M.g==='race');b.style.display=course?'none':'';if(!course)n++}
     pPlus.classList.remove('on');pBtn.setAttribute('aria-expanded','false');if(n)pSec.append(pBtn);else pBtn.remove();
-    const z=!S.classList.contains('df');PZ.classList.toggle('z25',z);PZ.querySelector('.wrap').style.zoom=z?Math.max(1,Math.min(innerWidth/760,innerHeight/470)):'';
+    const z=!S.classList.contains('df');PZ.classList.toggle('z25',z);PZ.querySelector('.wrap').style.zoom=z?zP():'';
     try{for(const e of PZ.querySelectorAll('button.foc'))e.classList.remove('foc');const k=navEls().findIndex(e=>e.id==='unpause');if(k>=0)navFocus(k)}catch(e){}}
   const tp0=togglePause;togglePause=function(){tp0();try{if(paused)pause25()}catch(e){ERRS.add('pause',e)}};
   /* le bouton 2 de la manette revient en arrière : il ferme la pause, la file, les réglages, le tournoi et l'écran de sélection */
   const ns0=navStep;navStep=function(dt){try{const home=phase==='setup'&&!paused,Pb=q=>home?!!NP.p[q]:!!(inp[0].p[q]||inp[1].p[q]||inp[2].p[q]);
-      if(guard<=0&&Pb('b')&&!Pb('x')){
+      if(guard<=0&&(Pb('r')||Pb('b')&&!Pb('x'))){
         if(paused){togglePause();return}
         if(home&&pret&&S.dataset.vue!=='home'){vue('home',{file:'bfile',regl:'bregl',tour:'btour'}[S.dataset.vue]);return}
-        if(phase==='pick'&&!paused){toSetup();return}}}catch(e){}
+        if(phase==='pick'&&!paused){toSetup();return}
+        if(Pb('r'))return}}catch(e){}   /* lot 50 : B ne valide jamais dans un menu */
     return ns0(dt)};
   /* « Manettes : ... » et « ... joue avec un coup de pouce » sont ajoutées après coup, juste au-dessus du bouton : elles vont sous « qui joue » */
   if(window.MutationObserver)new MutationObserver(()=>{try{if(!PB.classList.contains('p24'))return;const bas=PB.querySelector('.g-bas'),no=PB.querySelector('.g-notes')||PB.querySelector('.g-right');if(!bas||!no)return;
@@ -10616,7 +10663,56 @@ function kbResume(){const t=kbTouches(),ou=a=>a.map(kbNom).join(' ou '),jeu=j=>{
   window.ACCUEIL={vue,fit,file:()=>humans(),suivant:()=>SUIV,oublie:()=>{for(const k in VU)delete VU[k]}};      /* pour les tests */
 })();
 </script>
-<!--ACCUEIL1--><!--MOB0--><script>
+<!--ACCUEIL1--><!--MAN0--><script>
+"use strict";
+/* lot 50 : régler les boutons d'une manette, à la manette. Trois appuis : bouton 1, bouton 2, pause.
+   Le réglage vaut pour toutes les manettes du même modèle et reste sur l'appareil (cfg.pm). */
+(function(){
+  const D=document,ROL=[['x','Bouton 1','valider, sauter, tirer','Sur la Battletron : A, à droite'],['b','Bouton 2','revenir en arrière, seconde action','Sur la Battletron : B, en bas'],['s','Pause','mettre le jeu en pause','Sur la Battletron : le bouton +']];
+  const lire=()=>{try{return Array.from(navigator.getGamepads?navigator.getGamepads():[]).filter(g=>g&&g.connected!==false)}catch(e){return[]}};
+  const presses=g=>{const R=padRoles(g),l=[];(g.buttons||[]).forEach((q,j)=>{if(q&&q.pressed&&!(R.croix&&j>=12&&j<=15))l.push(j)});return l};
+  /* une manette dont le bouton B est reconnu comme « retour » */
+  window.padB=()=>lire().some(g=>padRoles(g).r.length>0);
+  /* ce que fait le bouton pressé, pour les cartes des réglages : même un bouton sans rôle se voit */
+  window.padDit=i=>{const g=lire().find(q=>q.index===i);if(!g)return'';const l=presses(g);if(!l.length)return'';const R=padRoles(g),j=l[0];
+    return'Bouton n° '+j+' : '+(R.s.includes(j)?'pause':R.r.includes(j)?'bouton 1 en jeu, retour dans les menus':R.b.includes(j)?'bouton 2':R.x.includes(j)?'bouton 1':'sans effet')};
+  const st=D.createElement('style');st.textContent='#padui .prg{margin-top:9px;padding:8px 13px;font-size:14px;border-radius:9px}'
+    +'#manreg{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(6,7,18,.94)}#manreg.on{display:flex}#manreg>div{width:920px;text-align:center;flex:none}'
+    +'#manreg .m1{font-size:24px;font-weight:700;color:var(--mut)}#manreg .m2{font-size:62px;font-weight:800;line-height:1.08;margin:12px 0 6px}#manreg .m3{font-size:27px;color:#c9cdf2;font-weight:600}#manreg svg{width:520px;height:270px;margin:20px auto 8px;display:block}'
+    +'#manreg .m4{font-size:23px;font-weight:700;color:#ffd27a;min-height:32px}#manreg .m5{display:flex;gap:12px;justify-content:center;margin-top:16px}#manreg .m5 span{padding:11px 20px;border-radius:14px;border:2px solid var(--line);background:var(--panel);font-size:20px;font-weight:700;color:var(--mut)}'
+    +'#manreg .m5 span.ok{border-color:var(--ok);color:var(--ok)}#manreg .m5 span.ici{border-color:#fff;color:#fff}#manreg .m6{font-size:19px;color:var(--mut);margin-top:20px}#manreg .m6 button{margin:0 6px;font-size:18px}';D.head.appendChild(st);
+  const box=D.createElement('div');box.id='manreg';box.setAttribute('role','dialog');box.setAttribute('aria-label','Régler les boutons de la manette');box.innerHTML='<div></div>';D.body.appendChild(box);
+  /* le dessin : la manette, avec le bouton attendu allumé */
+  const dessin=n=>{const on=k=>k===n?'fill="#fff" stroke="#fff"':'fill="#3a4078" stroke="#0b0d1d"',r=k=>k===n?19:15;
+    return'<svg viewBox="0 0 520 270" aria-hidden="true"><path d="M120 40h280c62 0 100 58 108 128 6 54-14 84-46 84-40 0-52-66-96-66H154c-44 0-56 66-96 66-32 0-52-30-46-84C20 98 58 40 120 40z" fill="#252a55" stroke="#4a5088" stroke-width="4"/>'
+      +'<circle cx="126" cy="104" r="32" fill="#171a38" stroke="#4a5088" stroke-width="3"/><circle cx="126" cy="104" r="19" fill="#3a4078"/><circle cx="322" cy="158" r="28" fill="#171a38" stroke="#4a5088" stroke-width="3"/><circle cx="322" cy="158" r="17" fill="#3a4078"/>'
+      +'<path d="M187 134h18v16h16v18h-16v16h-18v-16h-16v-18h16z" fill="#3a4078"/>'
+      +'<circle cx="394" cy="70" r="15" '+on(9)+'/><circle cx="360" cy="104" r="15" '+on(9)+'/><circle cx="428" cy="104" r="'+r(0)+'" '+on(0)+'/><circle cx="394" cy="138" r="'+r(1)+'" '+on(1)+'/>'
+      +'<path d="M206 80h22" stroke="#6a70a8" stroke-width="6" stroke-linecap="round"/><path d="M302 69v22M291 80h22" stroke="'+(n===2?'#fff':'#6a70a8')+'" stroke-width="'+(n===2?9:6)+'" stroke-linecap="round"/>'+(n===2?'<circle cx="302" cy="80" r="24" fill="none" stroke="#fff" stroke-width="4"/>':'')+'</svg>'};
+  let Q=null;
+  function peint(){if(!Q)return;const e=box.firstChild;e.style.zoom=Math.max(.42,Math.min(innerWidth/1020,innerHeight/680));
+    const et=ROL.map((q,k)=>'<span class="'+(k<Q.n?'ok':k===Q.n?'ici':'')+'">'+q[1]+(k<Q.n?' ✓':'')+'</span>').join('');
+    e.innerHTML='<div class="m1">Manette '+(Q.sl+1)+'</div><div class="m2">'+(Q.fin?'C\'est réglé':'Appuie sur : '+ROL[Q.n][1].toLowerCase())+'</div><div class="m3">'+(Q.fin?'Vaut pour toutes les manettes de ce modèle.':'Il sert à '+ROL[Q.n][2]+'. '+ROL[Q.n][3]+'.')+'</div>'+dessin(Q.fin?-1:Q.n)
+      +'<div class="m4">'+(Q.msg||'')+'</div><div class="m5">'+et+'</div><div class="m6">'+(Q.fin?'':'Sans appui pendant '+Math.ceil(Q.t)+' s, rien ne change. <button type="button" class="mx">Annuler</button><button type="button" class="mo">Remettre les boutons d\'origine</button>')+'</div>';
+    if(Q.fin)return;e.querySelector('.mx').onclick=ferme;e.querySelector('.mo').onclick=()=>{if(cfg.pm&&Q){delete cfg.pm[Q.id];save()}ferme()}}
+  function ferme(){Q=null;box.classList.remove('on');guard=.4;for(const k in navPadS)navPadS[k]=true;padKey=''}
+  function ouvre(sl){const s=PSL[sl],g=s&&lire().find(q=>q.index===s.idx);if(!g)return;Q={sl,idx:g.index,id:String(g.id||''),n:0,pris:[],t:15,lib:false,msg:'',fin:0,sec:-1};box.classList.add('on');peint()}
+  function pas(dt){const g=lire().find(q=>q.index===Q.idx);if(!g){ferme();return}
+    const l=presses(g);if(Q.fin){Q.fin-=dt;if(Q.fin<=0&&!l.length)ferme();return}
+    Q.t-=dt;if(Q.t<=0){ferme();return}
+    if(!Q.lib){if(!l.length)Q.lib=true}
+    else if(l.length){const j=l[0];Q.lib=false;Q.t=15;if(Q.pris.includes(j)){Q.msg='Ce bouton est déjà pris, choisis-en un autre.';SFX.bad();peint();return}
+      Q.pris.push(j);Q.n++;Q.msg='';try{SFX.bonus()}catch(e){}
+      if(Q.n===3){if(!cfg.pm||typeof cfg.pm!=='object')cfg.pm={};cfg.pm[Q.id]={x:Q.pris[0],b:Q.pris[1],s:Q.pris[2]};save();Q.fin=1.6}peint();return}
+    const c=Math.ceil(Q.t);if(c!==Q.sec){Q.sec=c;const m=box.querySelector('.m6');if(m&&m.firstChild&&m.firstChild.nodeType===3)m.firstChild.textContent='Sans appui pendant '+c+' s, rien ne change. '}}
+  /* pendant le réglage, les menus ne bougent pas */
+  const st0=step;step=function(dt){if(Q){pas(dt);return}st0(dt)};
+  addEventListener('resize',peint);
+  addEventListener('keydown',e=>{if(Q&&e.code==='Escape'){ferme();e.stopImmediatePropagation()}},true);
+  const pu0=padUI;padUI=function(){pu0();for(let i=0;i<3;i++){const b=D.getElementById('prg'+i);if(b&&!b.onclick)b.onclick=()=>ouvre(i);if(b){const v=PSL[i]&&!(PSL[i].lost>0)?'':'none';if(b.style.display!==v)b.style.display=v}}};
+  window.MANREG={ouvre,etat:()=>Q};   /* pour les tests */
+})();
+</script><!--MAN1--><!--MOB0--><script>
 "use strict";
 /* lot 39 : le téléphone. Plein écran, barre d'adresse, rotation, retour dans l'appli : l'affichage se recale,
    et le match se met en pause quand on quitte le jeu. */

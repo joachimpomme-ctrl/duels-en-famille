@@ -974,7 +974,7 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     pas(30);app('b');pas(30);o.choixRetour=phase==='setup'&&/Boum/.test(foc('#setup').textContent);app('a');pas(30);
     va(e=>e.dataset.act==='menu');app('a');pas(30);o.retour=phase==='setup'&&/Boum/.test(foc('#setup').textContent);
     /* une partie lancée et mise en pause à la manette, puis le retour au menu */
-    app('a');pas(30);o.repick=phase==='pick';va(e=>e.dataset.act==='play');app('a');o.partie=phase==='play';pas(60);app('start');pas(30);o.pauseOuverte=paused;app('b');o.pauseRetour=!paused&&phase==='play';pas(30);app('start');o.pause=paused&&!!foc('#pause')&&foc('#pause').id==='unpause';o.pauseRangee=[...document.querySelectorAll('#pause button')].filter(e=>e.offsetParent!==null).length===6&&!document.querySelector('#pause .p-plus').classList.contains('on');
+    app('a');pas(30);o.repick=phase==='pick';va(e=>e.dataset.act==='play');app('a');o.partie=phase==='play';pas(60);app('start');pas(30);o.pauseOuverte=paused;app('b');o.pauseRetour=!paused&&phase==='play';pas(30);app('start');o.pause=paused&&!!foc('#pause')&&foc('#pause').id==='unpause';o.pauseRangee=[...document.querySelectorAll('#pause button')].filter(e=>e.offsetParent!==null).length===7&&!document.querySelector('#pause .p-plus').classList.contains('on');
     app('down');o.pauseBas=foc('#pause').id!=='unpause'&&R(foc('#pause')).top>R(document.getElementById('unpause')).bottom-2;let gq=0;while(foc('#pause').id!=='quit'&&gq++<8)app('right');o.pauseQuit=foc('#pause').id==='quit';app('a');pas(30);o.menu=phase==='setup'&&!paused&&/Boum/.test(foc('#setup').textContent);
     /* le tournoi se lance à la manette */
     ACCUEIL.vue('tour');pas(2);o.tourCadre=foc('#setup').id==='start';va(e=>e.id==='start');app('a');pas(40);o.tournoi=phase==='intro'&&!!T;toSetup();return o});
@@ -2026,5 +2026,57 @@ const ec=await pg.evaluate(()=>{const o=[];toSetup();for(const k of[0,1,2,3]){GA
 bilan.check('Barbouille, lot 48 : « Jouer » reste à l\'écran pour chaque partie',ec.every(Boolean),JSON.stringify(ec));
 await pg.evaluate(()=>toSetup());
 bilan.check('Barbouille : aucune erreur',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
+
+// ---------- 17. lot 50 : manettes, retour au menu, choix du joueur, affichage ----------
+if(P(17)){
+bilan.titre('17. Manettes, choix du joueur, plein écran');
+const PAD=()=>{const f=(i,id,map,n,ax)=>({index:i,connected:true,id,mapping:map,axes:ax,buttons:Array.from({length:n},()=>({pressed:false,value:0}))}),plat=[0,0,0,0],chap=[0,0,0,0,0,0,0,0,0,3.28];
+  window.MODELES={switch:()=>f(0,'Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)','standard',18,plat),switchBrute:()=>f(0,'Pro Controller (Vendor: 057e Product: 2009)','',14,chap),inconnue:()=>f(0,'Bluetooth Gamepad (Vendor: 1234 Product: 5678)','',15,chap),snes:()=>f(0,'USB Gamepad (Vendor: 081f Product: e401)','',10,[0,0]),standard:()=>f(0,'USB Gamepad','standard',17,plat)};
+  window.PADS=[];Object.defineProperty(navigator,'getGamepads',{value:()=>PADS,configurable:true})};
+const {pg,errs,close}=await open(b,{init:PAD});
+await pg.evaluate(()=>{rafOff();cfg.players=[['p0','Ana'],['p1','Bob'],['p2','Cléo']].map(([id,n])=>({id,n,on:true,lvl:0}));save();renderSetup();
+  window.pas=n=>{for(let k=0;k<(n||1);k++){if(M&&M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60);padWatch()}};
+  window.app=(j,i,n)=>{const q=PADS[i||0].buttons[j];q.pressed=true;pas(n||2);q.pressed=false;pas(2)}});
+const pa=await pg.evaluate(()=>{const o={};for(const [k,js] of Object.entries({switch:[8,9,16],switchBrute:[8,9,12],inconnue:[8,9,10,11,12],snes:[8,9],standard:[8,9]}))for(const j of js){PADS=[MODELES[k]()];toSetup();pas(4);startMatch({a:'p0',b:'p1',g:'volley'},true);pas(90);app(j);o[k+j]=paused&&phase==='play';if(paused)togglePause()}
+  /* le bouton Accueil ou un stick enfoncé ne dirige plus le jeu sur une manette à croix « chapeau » */
+  PADS=[MODELES.switchBrute()];const g=PADS[0];g.buttons[13].pressed=true;const r=readSide(NOKEY,g);o.pasDeBas=!r.down;g.buttons[13].pressed=false;g.axes[9]=.1429;o.chapeau=readSide(NOKEY,g).down;toSetup();return o});
+bilan.check('lot 50 : le bouton pause marche sur cinq genres de manettes',Object.values(pa).every(Boolean),JSON.stringify(pa));
+const re=await pg.evaluate(()=>{const o={};PADS=[MODELES.switch()];toSetup();pas(30);
+  /* pause, puis l'écran de choix du jeu, puis B ramène à l'accueil */
+  showPick('td');pas(40);app(1);pas(100);o.joue=phase==='play'&&M.g==='td';app(9);o.pause=paused;app(13);app(13);const f=document.querySelector('#pause .foc');o.niveau=!!f&&f.textContent==='Changer de niveau';app(1);o.choix=phase==='pick'&&!paused&&!!document.querySelector('[data-act="dplay"]');
+  pas(40);app(0);o.retour=phase==='setup';pas(40);
+  showPick('volley');pas(40);app(1);pas(100);app(9);app(12);const q=document.querySelector('#pause .foc');for(let k=0;k<8&&document.querySelector('#pause .foc').id!=='quit';k++)app(13);o.principal=document.querySelector('#pause .foc').id==='quit';app(1);o.accueil=phase==='setup'&&!paused;
+  /* en tournoi, pas de choix du jeu */
+  T={sched:[{a:'p0',b:'p1',g:'pong'}],i:0,stats:{p0:{j:0,v:0,pf:0,pc:0},p1:{j:0,v:0,pf:0,pc:0}},names:{}};startMatch({a:'p0',b:'p1',g:'pong'},false);pas(10);togglePause();o.tournoi=document.getElementById('choix').style.display==='none';togglePause();T=null;toSetup();return o});
+bilan.check('lot 50 : de la pause au choix du niveau ou au menu principal, à la manette, B pour revenir',Object.values(re).every(Boolean),JSON.stringify(re));
+const rg=await pg.evaluate(()=>{const o={};PADS=[MODELES.inconnue()];toSetup();pas(4);padUI();const id=PADS[0].id;
+  document.getElementById('prg0').click();o.ouvert=!!MANREG.etat();pas(2);app(1);app(1);o.pris=MANREG.etat().n===1&&/déjà pris/.test(document.querySelector('#manreg .m4').textContent);app(0);app(6);o.range=JSON.stringify(cfg.pm[id])==='{"x":1,"b":0,"s":6}';pas(140);o.ferme=!MANREG.etat();
+  const R=padRoles(PADS[0]);o.roles=R.x.includes(1)&&!R.x.includes(0)&&R.b.includes(0)&&R.s.join()==='6';
+  startMatch({a:'p0',b:'p1',g:'volley'},true);pas(90);app(8);o.plusLa=!paused;app(6);o.pause=paused;togglePause();toSetup();
+  /* sans appui, rien ne change ; et on peut remettre les boutons d'origine */
+  document.getElementById('prg0').click();pas(60*16);o.abandon=!MANREG.etat()&&!!cfg.pm[id];document.getElementById('prg0').click();document.querySelector('#manreg .mo').click();o.origine=!cfg.pm[id]&&!MANREG.etat();
+  /* un réglage abîmé est écarté au chargement */
+  const sv=localStorage.getItem(KEY),d=JSON.parse(sv);d.cfg.pm={a:{x:1,b:0,s:9},b:{x:'z',b:0,s:9},c:5};localStorage.setItem(KEY,JSON.stringify(d));load();o.relu=Object.keys(cfg.pm).join()==='a';cfg.pm={};save();return o});
+bilan.check('lot 50 : régler les boutons d\'une manette, à la manette',Object.values(rg).every(Boolean),JSON.stringify(rg));
+const ch=await pg.evaluate(()=>{const o={},po=poll;poll=function(){};PADS=[];const calme=()=>{for(const I of inp)for(const q of BT){I[q]=false;I.p[q]=false}},app=(i,...q)=>{for(const k of q){inp[i].p[k]=true;inp[i][k]=true}pas(1);calme();pas(1)};
+  for(const g of['race','plane','raid','sumo','ride','fight']){const trois=g!=='fight',r=[];toSetup();calme();startMatch({a:'p0',b:'p1',c:trois?'p2':null,g},true);calme();pas(40);const S=M.sel;r.push(!!S);
+    app(0,'a','b');r.push(!S.ok[0]);app(0,'a','x');r.push(S.ok[0]);app(0,'a','b');r.push(!S.ok[0]);app(0,'a','x');app(0,'a','x','r');r.push(!S.ok[0]);app(0,'a','x');app(0,'down');r.push(!S.ok[0]);
+    app(0,'right');app(0,'a','x');app(1,'a','x');if(trois){pas(80);r.push(M.sel===S);app(1,'a','b');r.push(!S.ok[1]&&S.ok[0]);app(1,'a','x');app(2,'a','x')}
+    r.push(S.ok.every(Boolean)&&S.done>0);app(0,'a','b');r.push(!S.ok[0]&&S.done===0);pas(80);r.push(M.sel===S);render();app(0,'a','x');pas(80);r.push(!M.sel);o[g]=r.every(Boolean)||r.join()}
+  poll=po;toSetup();return o});
+bilan.check('lot 50 : chacun reprend son choix tant que tout le monde n\'a pas validé (six jeux)',Object.values(ch).every(v=>v===true),JSON.stringify(ch));
+const me=await pg.evaluate(()=>{const o={ok:true,n:0},G=GAMES.td,al=rng(11),po=poll;poll=function(){};G.TDC.m=1;G.TDC.k=0;startMatch({a:'p0',b:'p1',c:'p2',g:'td'},true);M.cc=null;M.freeze=0;const s=M.S;s.cd=99;
+  for(let k=0;k<300;k++){s.cd=k%2?99:0;s.h.forEach((h,i)=>{h.ko=0;h.x=20+al()*920;h.y=70+al()*460;h.menu=k%3<i?null:{site:{x:h.x,y:h.y},t:1,non:0,vd:0}});render();const L=s.h.filter(h=>h.menu).map(h=>h.menu);o.n+=L.length;
+    for(const a of L){if(a.mx<137||a.mx>W-137||a.my<PY+117||a.my>H-117-(s.cd>0?37:0))o.ok=o.ok===true?JSON.stringify([a.mx,a.my]):o.ok;for(const c of L)if(a!==c&&Math.abs(a.mx-c.mx)<272&&Math.abs(a.my-c.my)<232)o.ok=o.ok===true?'chevauche '+k+JSON.stringify(L.map(q=>[q.site.x|0,q.site.y|0,q.mx|0,q.my|0])):o.ok}}
+  poll=po;toSetup();return o});
+bilan.check('lot 50, Tours de garde : les menus de tours restent entiers et ne se chevauchent jamais',me.ok===true&&me.n>400,JSON.stringify(me));
+await close();
+for(const [g,sel] of[['td','[data-act=dplay]'],['cuisine','[data-act=tplay]'],['race','[data-act=play]']]){const {pg,errs,close}=await open(b,{appareil:{viewport:{width:1440,height:520}}});
+  await pg.evaluate(g=>{cfg.players=[['p0','Joachim'],['p1','Baptiste'],['p2','Claire']].map(([id,n])=>({id,n,on:true,lvl:0}));save();renderSetup();showPick(g)},g);await pg.waitForTimeout(150);
+  const f=()=>pg.evaluate(sel=>{const pb=document.getElementById('panelBody'),r=pb.getBoundingClientRect(),j=pb.querySelector(sel).getBoundingClientRect(),q=[...pb.querySelectorAll('.g-qui>*')].map(e=>e.getBoundingClientRect().top|0);return{p24:pb.classList.contains('p24'),large:r.width>innerWidth*.98&&r.width<=innerWidth+1,entier:r.bottom<=innerHeight+1&&j.bottom<=innerHeight&&j.top>0,ligne:new Set(q).size===1}},sel);
+  const a=await f();await pg.setViewportSize({width:1920,height:1080});await pg.waitForTimeout(300);const c=await f();await pg.setViewportSize({width:1440,height:520});await pg.waitForTimeout(300);const d=await f();await pg.setViewportSize({width:1280,height:720});await pg.waitForTimeout(300);const e=await f();
+  bilan.check('lot 50 : '+g+', écran de choix ouvert en petite fenêtre puis en plein écran',!a.p24&&!d.p24&&[c,e].every(q=>q.p24&&q.large&&q.entier&&q.ligne)&&errs.length===0,JSON.stringify([a,c,d,e,errs[0]]));await close()}
+bilan.check('lot 50 : aucune erreur',errs.length===0,errs[0]);
+}
 
 await b.close();bilan.fin();
