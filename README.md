@@ -21,6 +21,10 @@ Demande du 25 décembre : faire un tournoi avec tous les cousins (8 à 10), alor
 - Entre deux matchs, l'écran annonce qui joue ensuite.
 - Un écran de tournoi trop haut rétrécit pour que le bouton reste visible (`cale`). La fin d'un tournoi tient sur un écran, podium à gauche, classement et récompenses à droite.
 
+Lot 52 : la présentation d'un match reste entière à l'écran même avec toutes les règles ouvertes (elle s'élargit, puis rétrécit). Prénoms longs entiers dans la file.
+
+Lot 53, la coupe à trois : chacun joue trois matchs courts à trois (`trios` : une fois à chaque place, jamais deux fois le même adversaire à partir de sept), seulement dans les jeux qui déclarent `trois`. Classement aux victoires puis au total des points marqués. À sept ou plus : les six premiers en deux demi-finales, puis les deux gagnants et le meilleur deuxième en finale. À cinq ou six : les trois premiers en finale. Ni avance ni coup de pouce. Même état `T.coupe`, avec `tr` et `nd` (nombre de demi-finales), `m.c` et `m.w` de 0 à 2.
+
 ## Roues libres (lot 27)
 
 - Course à figures vue de profil, idée de Paul. Chacun choisit trottinette, skate ou vélo, et dévale la même piste dans son bandeau d'écran. À 2 ou 3, ou contre l'ordi.

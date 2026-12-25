@@ -2097,6 +2097,22 @@ const cp=await pg.evaluate(async()=>{const o={};
     toSetup();if(!r.every(Boolean))o[n+'/'+tour]=r.map((v,k)=>v?'':k).filter(v=>v!=='').join()}
   return o});
 bilan.check('lot 51 : la coupe de 5 à 12 joueurs, du premier match au podium, avec reprise après fermeture',Object.keys(cp).length===0,JSON.stringify(cp));
+const c3=await pg.evaluate(async()=>{const o={},fin=()=>{M.cc=null;M.sel=null;const w=Math.random()*3|0;M.score=[0,1,2].map(k=>k===w?M.to:Math.random()*M.to|0);endMatch();return[M.a,M.b,M.c][w]};
+  for(let n=5;n<=12;n++)for(let tour=0;tour<5;tour++){tous(n);cfg.mode='coupe3';startTournament();const C=T.coupe,r=[],c={},pr={};
+    r.push(C.nq===n);T.sched.forEach(m=>{const I=[m.a,m.b,m.c];r.push(new Set(I).size===3,!!GAMES[m.g].trois);I.forEach(i=>{c[i]=(c[i]||0)+1});for(const x of[0,1,2])for(let y=0;y<x;y++){const k=[I[x],I[y]].sort().join();pr[k]=(pr[k]||0)+1}});r.push(Object.values(c).length===n&&Object.values(c).every(v=>v===3));if(n>=7)r.push(Object.values(pr).every(v=>v===1));
+    let ch=null,g=0;while(phase!=='final'&&g++<40){r.push(phase==='intro',document.querySelectorAll('#panelBody .vs .card').length===3,await voit());if(tour===0){const x=JSON.stringify(T);save();T=null;load();r.push(!!T&&JSON.stringify(T)===x)}
+      advance();r.push(M.c===T.sched[T.i].c,M.score.length===3,M.to===T.sched[T.i].to);if(T.i>=C.nq)r.push(M.g!=='raid');ch=fin();r.push(phase==='result',await voit(),new Set(ranking().map(q=>q.i)).size===n);advance()}
+    const B=document.querySelector('#panelBody');r.push(g===n+(n>=7?3:1),B.querySelector('.title').textContent===nm(ch)+' remporte la coupe',await voit(),T===null);toSetup();if(!r.every(Boolean))o[n+'/'+tour]=r.map((v,k)=>v?'':k).filter(v=>v!=='').join()}
+  /* une panne : le match passe sur un autre jeu à trois */
+  tous(8);startTournament();const g0=T.sched[0].g;for(let k=0;k<2;k++){advance();crash(new Error('essai'))}const m=T.sched[0];if(!(phase==='intro'&&m.g!==g0&&GAMES[m.g].trois&&m.c))o.panne=m.g;toSetup();
+  const gs=cfg.games;cfg.games={pong:true};T=null;startTournament();if(T||!/à trois/.test(document.querySelector('#err').textContent))o.sansJeu=1;cfg.games=gs;renderSetup();return o});
+bilan.check('lot 53 : la coupe à trois de 5 à 12 joueurs, du premier match au podium, reprise, panne, jeux à trois seulement',Object.keys(c3).length===0,JSON.stringify(c3));
+const vrai=await pg.evaluate(()=>{const o={},T3=Object.keys(GAMES).filter(k=>GAMES[k].trois&&!GAMES[k].team&&!GAMES[k].coop),po=poll,nb=()=>ERRS.list().reduce((a,e)=>a+(e.n||1),0),e0=nb();poll=function(){};
+  for(const g of T3){tous(8);cfg.mode='coupe3';startTournament();T.sched[0].g=g;T.sched[0].to=2;showIntro();advance();for(let k=0;k<400&&phase==='play';k++){if(M.sel)M.sel.ok=[true,true,true];if(M.cc&&!M.cc.done){M.cc.ok=[true,true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60);if(k%40===0)render()}
+    if(phase==='play'){M.freeze=0;M.pending=false;M.score=[0,0,M.to-1];point(2);for(let k=0;k<200&&phase==='play';k++)step(1/60)}
+    if(phase!=='result'||T.i!==1||nb()!==e0)o[g]=[phase,T&&T.i,JSON.stringify(ERRS.list().slice(-1))];toSetup()}
+  poll=po;o.n=T3.length;return o});
+bilan.check('lot 53 : chaque jeu à trois tourne pour de vrai dans une coupe et rend la main',Object.keys(vrai).length===1&&vrai.n===10,JSON.stringify(vrai));
 const au=await pg.evaluate(async()=>{const o={};
   for(const n of[8,10,12])for(const mode of['rapide','soiree','roi']){tous(n);cfg.mode=mode;startTournament();const r=[!!T,!T.coupe,Object.keys(T.stats).length===n];if(mode==='soiree')r.push(T.sched.length===n*(n-1)/2);
     let g=0;while(phase!=='final'&&g++<120){r.push(await voit());advance();fin51();r.push(await voit());if(mode==='roi'&&T.i>=T.sched.length)r.push(Object.values(T.stats).some(s=>s.v===5));advance()}r.push(phase==='final',await voit());toSetup();if(!r.every(Boolean))o[mode+n]=r.map((v,k)=>v?'':k).filter(v=>v!=='').join()}
@@ -2114,6 +2130,12 @@ const ec51=await pg.evaluate(()=>{const o={};tous(12);const R=[...document.query
 bilan.check('lot 51 : douze au plus, la file sur deux colonnes, refus à quatre, panne, données abîmées',Object.values(ec51).every(Boolean),JSON.stringify(ec51));
 for(const [w,h] of[[1280,720],[1440,900],[915,412]]){await pg.setViewportSize({width:w,height:h});const v=await pg.evaluate(async()=>{ACCUEIL.fit();tous(10);cfg.mode='coupe';startTournament();const r=[await voit()];advance();fin51();r.push(await voit());toSetup();return r});
   bilan.check('lot 51 : dix joueurs, boutons visibles en '+w+' × '+h,h<560||v.every(Boolean),JSON.stringify(v))}
+for(const [w,h] of[[1920,1080],[1920,970],[1920,1200],[1280,720],[1024,768],[3840,2160]]){await pg.setViewportSize({width:w,height:h});
+  const v=await pg.evaluate(async()=>{const o=[];tous(10);cfg.players.forEach((p,i)=>{p.n='Jean-Christoph';p.lvl=i%3;p.aid=(i+1)%3});ACCUEIL.fit();cfg.mode='coupe';
+    for(const g of Object.keys(GAMES).filter(k=>!GAMES[k].team&&!GAMES[k].coop)){startTournament();const m=T.sched[0];m.g=g;m.to=Math.min(3,GAMES[g].to||5);showIntro();if(!await voit())o.push(g);
+      const l=[...document.querySelectorAll('#panelBody button')].find(b=>/toutes les règles/.test(b.textContent));if(l)l.click();if(!await voit())o.push(g+' règles');toSetup()}
+    ACCUEIL.vue('file');for(const e of document.querySelectorAll('#frows .fn,#frows .fe'))if(e.scrollWidth>e.clientWidth+1)o.push('file '+e.textContent);toSetup();return[...new Set(o)]});
+  bilan.check('lot 52 : règles entières ouvertes et noms longs, rien ne sort de l\'écran en '+w+' × '+h,v.length===0,v.join())}
 bilan.check('lot 51 : aucune erreur',errs.length===0,errs[0]);await close();
 }
 
