@@ -139,7 +139,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 /* Chargé en premier, dans son propre bloc : il reste debout même si la suite casse.
    Il tient le numéro de version, le journal des erreurs et l'écran de secours si le jeu ne démarre pas.
    Le reste du code est découpé en blocs : un module qui échoue au chargement n'emporte plus les suivants. */
-const VERSION='25 déc. 2026, lot 53';
+const VERSION='25 déc. 2026, lot 54';
 const ERRS=(function(){
   const KEY='duels_erreurs',MAX=30,o={boot:false,core:false,init:0,on:null,t0:Date.now()};let L=[],wr=0,late=0;
   try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))L=v.filter(e=>e&&typeof e==='object'&&typeof e.m==='string'&&typeof e.t==='number').slice(-MAX)}catch(e){}
@@ -320,7 +320,7 @@ function poll(){
   for(let i=0;i<3;i++){
     let n=raw[i];
     if(vs){
-      if(i===0){n={};for(const q of BT)n[q]=raw[0][q]||raw[1][q]}
+      if(i===0){n={};for(const q of BT)n[q]=raw[0][q]||raw[1][q]||raw[2][q]}
       else if(i===1){n=(!paused&&M.freeze<=0)?(M.G.bot(M,1)||{}):{};n.a=n.a||n.x||n.b}
     }
     const s=inp[i];
@@ -6192,19 +6192,31 @@ const PSL=[null,null,null];
 let PMAP=[0,1,2];
 function padHolders(){const h=Array.isArray(cfg.ph)?cfg.ph:[],ok=id=>typeof id==='string'&&cfg.players.some(q=>q.id===id&&q.on),r=[0,1,2].map(i=>ok(h[i])&&(i<2||PSL[2])?h[i]:null);if(r[0]&&r[0]===r[1])r[1]=null;if(r[2]&&(r[2]===r[0]||r[2]===r[1]))r[2]=null;return r}
 /* chacun reprend la manette qu'il tenait ; les autres prennent la première libre. c : le troisième joueur, s'il y en a un. */
-function padPlan(a,b,c){const h=padHolders();if(a===CPU||b===CPU)return{map:[0,1,2],was:[null,null,null],h};
-  const ids=[a,b].concat(c?[c]:[]),map=ids.map(id=>h.indexOf(id)),used={};for(const x of map)if(x>=0)used[x]=1;
-  const libre=()=>{let f=0;while(used[f])f++;used[f]=1;return f};
-  for(let k=0;k<map.length;k++)if(map[k]<0)map[k]=libre();if(!c)map.push(libre());
-  return{map,was:map.map(x=>h[x]||null),h}}
+/* lot 54 : seules les manettes branchées comptent. Celui qui tient une manette branchée la garde ; les autres prennent une manette branchée libre ;
+   s'il n'en reste pas, ils ont une place sans manette (clavier). vif : cette place a une manette branchée. Une coupure de moins d'1,5 s ne change rien. */
+const padVif=i=>!!PSL[i]&&PSL[i].lost<1500,padVifs=()=>[0,1,2].filter(padVif);
+function padPlan(a,b,c){const h=padHolders();if(a===CPU||b===CPU)return{map:[0,1,2],was:[null,null,null],vif:[0,1,2].map(padVif),h};
+  const ids=[a,b].concat(c?[c]:[]),map=ids.map(id=>{const i=h.indexOf(id);return i>=0&&padVif(i)?i:-1}),used={};for(const x of map)if(x>=0)used[x]=1;
+  const met=(k,i)=>{map[k]=i;used[i]=1};
+  for(const i of padVifs())if(!used[i]){const k=map.indexOf(-1);if(k>=0)met(k,i)}
+  ids.forEach((id,k)=>{const i=h.indexOf(id);if(map[k]<0&&i>=0&&!used[i])met(k,i)});
+  for(let k=0;k<3;k++)if(map[k]==null||map[k]<0){let f=0;while(used[f])f++;met(k,f)}
+  return{map,was:map.map(x=>h[x]||null),vif:map.map(padVif),h}}
+/* ce qu'on dit à chacun avant un match. n : combien de joueurs */
+function padMot(pl,i,id,n){if(padVifs().length&&!pl.vif[i]){const p=kbPour(),k=p!=='auto'&&p<n?p:pl.vif.slice(0,n).indexOf(false);return k===i?'Au clavier':'Sans manette : branches-en une'}
+  const w=pl.was[i],m=pl.map[i]+1;return w===id?'Garde la manette '+m:w?'Prend la manette '+m+', celle de '+nm(w):'Manette '+m}
 function padAssign(a,b,c){const pl=padPlan(a,b,c);PMAP=pl.map;if(a!==CPU&&b!==CPU){const h=padHolders(),ids=[a,b].concat(c?[c]:[]);for(let i=0;i<3;i++)if(ids.includes(h[i]))h[i]=null;if(!c&&!PSL[2])h[2]=null;ids.forEach((id,k)=>{h[pl.map[k]]=id});cfg.ph=h;save()}}
 function padLine(a,b){if(a===CPU||b===CPU)return'';const pl=padPlan(a,b);return'Manettes : '+nm(a)+' la '+(pl.map[0]+1)+', '+nm(b)+' la '+(pl.map[1]+1)+'.'}
+/* lot 54 : hors partie, une manette retirée laisse sa place : les suivantes avancent d'un numéro, avec le joueur qui les tient */
+function padSerre(){for(let i=0;i<2;i++)if(!PSL[i]){let j=i+1;while(j<3&&!PSL[j])j++;if(j>2)return;const h=Array.isArray(cfg.ph)?cfg.ph.slice(0,3):[];
+    PSL[i]=PSL[j];PSL[j]=null;h[i]=h[j]||null;h[j]=null;cfg.ph=[h[0]||null,h[1]||null,h[2]||null];padKey='';save()}}
 function padSlots(list){const now=performance.now(),live={};for(const g of list)live[g.index]=g;
   for(const k of Object.keys(live).map(Number).sort((a,b)=>a-b)){if(PSL.some(q=>q&&q.idx===k))continue;
-    let f=-1;for(let i=0;i<3&&f<0;i++)if(!PSL[i])f=i;for(let i=0;i<3&&f<0;i++)if(!live[PSL[i].idx])f=i;
+    let f=-1;for(let i=0;i<3&&f<0;i++)if(PSL[i]&&!live[PSL[i].idx])f=i;for(let i=0;i<3&&f<0;i++)if(!PSL[i])f=i;   /* lot 54 : une manette rebranchée reprend d'abord la place de celle qui manque */
     if(f>=0)PSL[f]={idx:k,seen:now,last:null,lost:0,warn:false}}
   for(let i=0;i<3;i++){const s=PSL[i];if(!s)continue;if(live[s.idx]){s.seen=now;s.lost=0;s.warn=false}else s.lost=now-s.seen}
-  if(phase!=='play')for(let i=0;i<3;i++)if(PSL[i]&&PSL[i].lost>4000)PSL[i]=null;
+  if(phase!=='play')for(let i=0;i<3;i++)if(PSL[i]&&PSL[i].lost>2500)PSL[i]=null;
+  if(phase!=='play')padSerre();
   return[0,1,2].map(i=>(PSL[i]&&live[PSL[i].idx])||null)}
 function padRead(i,sl,g){const s=PSL[sl],K=i===KS?(KMK||kbMap()):KMV;if(g){const r=readSide(K,g);if(s){s.last=r;const k=readSide(K,null);if(BT.some(q=>r[q]&&!k[q]))s.act=performance.now()}return r}
   const k=readSide(K,null);if(s&&s.last&&s.lost<220){const r={};for(const q of BT)r[q]=s.last[q]||k[q];return r}   /* micro-coupure : on garde le dernier état */
@@ -6233,16 +6245,22 @@ function padUI(){let box=document.getElementById('padui');
   for(let i=0;i<3;i++){const e=document.getElementById('pc'+i),se=document.getElementById('ph'+i);e.className='pc'+(S[i]?' on':'')+(S[i]===2?' act':'');
     e.querySelector('em').textContent=S[i]===2?(role[i]||'C\'est celle-ci !'):S[i]?'Appuie sur un bouton pour la repérer':'pas encore reconnue : appuie sur un de ses boutons';
     if(document.activeElement!==se){se.textContent='';se.add(new Option('au premier match',''));for(const q of pl)se.add(new Option(q.n,q.id));se.value=h[i]||''}}}
+/* lot 54 : une manette du match ne répond plus. S'il en reste une branchée que personne n'utilise dans ce match, son joueur la prend ; sinon il passe au clavier (kbPlace). */
+function padRelais(sl){if(M.b===CPU)return padVifs().length?'La manette '+(sl+1)+' ne répond plus. Continue avec une autre manette branchée.':'';
+  const k=PMAP.indexOf(sl),I=[M.a,M.b,M.c],q=nm(I[k]),n=M.c?3:2,li=padVifs().find(i=>PMAP.indexOf(i)>=n);
+  if(li!=null){const z=PMAP.indexOf(li),h=padHolders(),w=h[li];PMAP[z]=sl;PMAP[k]=li;h[sl]=null;h[li]=I[k];cfg.ph=h;save();return'La manette '+(sl+1)+' ne répond plus. '+q+' prend la manette '+(li+1)+(w&&w!==I[k]?', celle de '+nm(w):'')+'.'}
+  const p=kbPour(),pris=I.slice(0,n).some((x,i)=>i<k&&!padVif(PMAP[i]));
+  return p!=='auto'&&p!==k||pris?'':'La manette '+(sl+1)+' ne répond plus. '+q+' peut continuer au clavier, ou la rebrancher : elle reprendra sa place.'}
 /* manette perdue en plein match : pause automatique et message clair */
 function padWatch(){const el=document.getElementById('padmsg');
   if(phase==='setup')padUI();
   if(phase!=='play'||!M){if(el)el.textContent='';return}
   /* seules comptent les manettes du match en cours */
-  const enjeu=M.c?[0,1,2]:M.b===CPU?[0,1]:[PMAP[0],PMAP[1]];let lost=-1;for(const i of enjeu)if(PSL[i]&&PSL[i].lost>900)lost=i;
+  const enjeu=M.b===CPU?[0,1,2]:M.c?PMAP.slice():[PMAP[0],PMAP[1]];let lost=-1;for(const i of enjeu)if(PSL[i]&&PSL[i].lost>900)lost=i;
   if(lost<0){if(el&&!paused)el.textContent='';return}
   const s=PSL[lost];if(s.warn)return;s.warn=true;
   let e=el;if(!e){const pz=document.querySelector('#pause .actions');if(pz){e=document.createElement('p');e.id='padmsg';e.style.cssText='color:#ffd27a;font-weight:700;margin:0 0 14px;max-width:440px';pz.parentNode.insertBefore(e,pz)}}
-  const hd=padHolders()[lost];if(e)e.textContent='La manette '+(lost+1)+(hd?', celle de '+nm(hd)+',':'')+' ne répond plus. Appuie sur un de ses boutons pour la réveiller, puis reprends la partie.';
+  const mot=padRelais(lost),hd=padHolders()[lost];if(e)e.textContent=mot||'La manette '+(lost+1)+(hd?', celle de '+nm(hd)+',':'')+' ne répond plus. Appuie sur un de ses boutons pour la réveiller, puis reprends la partie.';
   if(!paused)togglePause()}
 
 /* ================= journal des manettes : d'où viennent les coupures ? ================= */
@@ -6319,7 +6337,7 @@ const PADLOG=(function(){
 (function(){const sm0=startMatch,si0=showIntro,rp0=renderPick;
   startMatch=function(d,free){padAssign(d.a,d.b,d.c);sm0(d,free)};
   showIntro=function(){si0();try{const m=T&&T.sched[T.i];if(!m||m.b===CPU||m.a===CPU)return;const pl=padPlan(m.a,m.b),sp=document.querySelectorAll('#panelBody .vs .card span');
-    [m.a,m.b].forEach((id,i)=>{if(!sp[i])return;const n=pl.map[i]+1,w=pl.was[i];sp[i].textContent=w===id?'Garde la manette '+n:w?'Prend la manette '+n+', celle de '+nm(w):'Manette '+n})}catch(e){}};
+    [m.a,m.b].forEach((id,i)=>{if(sp[i])sp[i].textContent=padMot(pl,i,id,2)})}catch(e){}};
   renderPick=function(keep){rp0(keep);try{const t=F?padLine(F.a,F.b):'',ac=document.querySelector('#panelBody .actions');if(t&&ac){const n=document.createElement('p');n.className='note';n.textContent=t;ac.parentNode.insertBefore(n,ac)}}catch(e){}}})();
 
 /* ================= plein écran à tout moment, écran maintenu allumé ================= */
@@ -6624,8 +6642,8 @@ const touchMode=()=>TOUCH&&padCount===0;
       if(C){const k=B.querySelector('.kicker'),go=B.querySelector('.go'),hc=Array.from(B.querySelectorAll('.hc')).find(e=>/d'avance/.test(e.textContent));
         if(k)k.textContent='Coupe · '+etape(T.i);if(go)go.textContent='Premier à '+m.to+' points.';
         const d=lvlOf(m.a)-lvlOf(m.b),n=Math.min(Math.abs(d),m.to-1);if(hc){if(n)hc.textContent=nm(d>0?m.a:m.b)+' démarre avec '+pl(n,'point','points')+' d\'avance.';else hc.remove()}}
-      if(m.c){B.querySelectorAll('.hc').forEach(e=>e.remove());const pl=padPlan(m.a,m.b,m.c),w=i=>pl.was[i],v=B.querySelector('.vs');   /* à trois, ni avance ni coup de pouce, comme en jeu libre */
-        v.classList.add('v3');v.innerHTML=trio(m).map((id,i)=>'<div class="card c'+i+'"><b>'+esc(nm(id))+'</b><span>'+(w(i)===id?'Garde la manette '+(pl.map[i]+1):w(i)?'Prend la manette '+(pl.map[i]+1)+', celle de '+esc(nm(w(i))):'Manette '+(pl.map[i]+1))+'</span></div>').join('')}
+      if(m.c){B.querySelectorAll('.hc').forEach(e=>e.remove());const pl=padPlan(m.a,m.b,m.c),v=B.querySelector('.vs');   /* à trois, ni avance ni coup de pouce, comme en jeu libre */
+        v.classList.add('v3');v.innerHTML=trio(m).map((id,i)=>'<div class="card c'+i+'"><b>'+esc(nm(id))+'</b><span>'+esc(padMot(pl,i,id,3))+'</span></div>').join('')}
       const s=suite(T.i+1);avant(s?'<p class="roiq">Ensuite : '+s+'.</p>':C&&T.i===C.nq-1?'<p class="roiq">Dernier match de qualification.</p>':'')}catch(e){ERRS.add('coupe',e)}};
   const em0=endMatch;endMatch=function(){if(!M||M.free||!T||T.roi){em0();return}
     if(M.c&&T.coupe&&T.coupe.tr){fin3();return}
@@ -10647,6 +10665,9 @@ function kbResume(){const t=kbTouches(),ou=a=>a.map(kbNom).join(' ou '),jeu=j=>{
   function apres(){if(!pret)installe();classer();tuiles();majPads(true)}
   /* les manettes sont surveillées à chaque image : la bande suit quand on en branche une ou qu'on appuie dessus */
   const pw0=padWatch;padWatch=function(){pw0();try{if(pret&&phase==='setup')majPads()}catch(e){}};
+  /* lot 54 : une manette branchée ou retirée pendant l'annonce d'un match ou le choix des joueurs : l'écran se met à jour tout seul */
+  let vifs=null;const pw54=padWatch;padWatch=function(){pw54();try{const k=padVifs().join();if(vifs===null||phase==='play'||phase==='setup'){vifs=k;return}if(k===vifs)return;vifs=k;
+      if(phase==='intro'&&T&&T.sched[T.i])showIntro();else if(phase==='pick'&&F&&PB.querySelector('[data-act="play"]'))renderPick(true)}catch(e){}};
   /* une flèche de retour, toujours au même endroit, sur chaque écran qui ramène à l'accueil */
   const RET='<button type="button" class="ret23" data-act="menu" aria-label="Retour à l\'accueil">'+FL+'</button>';
   const pn0=panel;panel=function(html,keep){let fk=null;try{const f=keep&&PB.querySelector('button.foc');if(f)fk=cle24(f)}catch(e){}
@@ -10676,7 +10697,7 @@ function kbResume(){const t=kbTouches(),ou=a=>a.map(kbNom).join(' ou '),jeu=j=>{
     const ac=PB.querySelector('.actions'),re=ac&&ac.querySelector('[data-act="rematch"]');if(!re)return;
     let k=0;for(let i=1;i<ids.length;i++)if(M.score[i]<=M.score[k])k=i;
     const sort=ids[k],entre=att[0],nx=ids.slice();nx[k]=entre;SUIV={g:M.g,ids:nx,sort};
-    let pad='';try{const pl=padPlan(nx[0],nx[1],nx[2]),w=pl.was[k];pad=' et prend la manette '+(pl.map[k]+1)+(w&&w!==entre?', celle de '+nm(w):'')}catch(e){}
+    let pad='';try{const pl=padPlan(nx[0],nx[1],nx[2]),w=pl.was[k];pad=padVifs().length&&!pl.vif[k]?', sans manette ou au clavier':' et prend la manette '+(pl.map[k]+1)+(w&&w!==entre?', celle de '+nm(w):'')}catch(e){}
     const p=mk('p','note');p.id='filemsg';p.style.fontSize='17px';p.style.color='#e6e9ff';p.textContent=nm(sort)+' passe au bout de la file. '+nm(entre)+' entre'+pad+'.';ac.parentNode.insertBefore(p,ac);
     const b=mk('button','big');b.type='button';b.dataset.act='suiv';b.setAttribute('data-main','');b.textContent='Match suivant';ac.insertBefore(b,ac.firstChild);
     re.classList.remove('big');re.removeAttribute('data-main');re.textContent='Revanche, les mêmes';try{navInit()}catch(e){}}

@@ -25,6 +25,12 @@ Lot 52 : la présentation d'un match reste entière à l'écran même avec toute
 
 Lot 53, la coupe à trois : chacun joue trois matchs courts à trois (`trios` : une fois à chaque place, jamais deux fois le même adversaire à partir de sept), seulement dans les jeux qui déclarent `trois`. Classement aux victoires puis au total des points marqués. À sept ou plus : les six premiers en deux demi-finales, puis les deux gagnants et le meilleur deuxième en finale. À cinq ou six : les trois premiers en finale. Ni avance ni coup de pouce. Même état `T.coupe`, avec `tr` et `nd` (nombre de demi-finales), `m.c` et `m.w` de 0 à 2.
 
+## Manettes retirées et rebranchées (lot 54)
+
+- Seules les manettes branchées comptent (`padVif`). `padPlan` les donne d'abord à ceux qui les tiennent, puis aux autres joueurs du match ; ceux qui restent jouent au clavier.
+- Hors partie, une manette retirée depuis 2,5 s libère sa place et les suivantes avancent d'un numéro avec leur joueur (`padSerre`). L'annonce du match se met à jour toute seule.
+- En partie : pause, puis le joueur prend une manette branchée qui ne sert pas dans ce match, sinon le clavier (`padRelais`). Rebranchée, même sous un autre numéro, la manette reprend la place qui manque. Une coupure de moins de 0,9 s ne change rien.
+
 ## Roues libres (lot 27)
 
 - Course à figures vue de profil, idée de Paul. Chacun choisit trottinette, skate ou vélo, et dévale la même piste dans son bandeau d'écran. À 2 ou 3, ou contre l'ordi.

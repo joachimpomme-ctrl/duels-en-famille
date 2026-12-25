@@ -2139,4 +2139,36 @@ for(const [w,h] of[[1920,1080],[1920,970],[1920,1200],[1280,720],[1024,768],[384
 bilan.check('lot 51 : aucune erreur',errs.length===0,errs[0]);await close();
 }
 
+// ---------- 19. lot 54 : manettes retirées et rebranchées ----------
+if(P(19)){
+bilan.titre('19. Manettes retirées et rebranchées');
+const {pg,errs,close}=await open(b,{init:()=>{window.PADS=[];Object.defineProperty(navigator,'getGamepads',{value:()=>PADS,configurable:true});let d=0;const n0=performance.now.bind(performance);performance.now=()=>n0()+d;window.avance=ms=>{d+=ms}}});
+const m=await pg.evaluate(()=>{rafOff();const o={},f=i=>({index:i,connected:true,id:'USB Gamepad',mapping:'',axes:[0,0],buttons:Array.from({length:10},()=>({pressed:false}))}),txt=()=>document.querySelector('#panelBody .vs').textContent;
+  cfg.players=['Ana','Bob','Cléo','Dan','Eva','Fil','Gus','Hal'].map((n,i)=>({id:'p'+i,n,on:true,lvl:0}));cfg.ph=null;save();renderSetup();
+  const pas=(n,ms)=>{for(let k=0;k<n;k++){avance(ms||16);if(M&&M.cc&&!M.cc.done){M.cc.ok=[true,true,true];M.cc.t=2;ccTick()}if(M&&M.sel)M.sel.ok=[true,true,true];step(1/60);padWatch()}},
+    sent=i=>{const g=PADS.find(q=>q.index===i);g.axes[0]=1;pas(1);const v=[0,1,2].filter(k=>inp[k].right);g.axes[0]=0;pas(1);return v.join()};
+  PADS=[f(0),f(1),f(2)];pas(5);cfg.mode='coupe3';startTournament();const m=()=>T.sched[T.i];m().g='boum';showIntro();pas(3);advance();pas(100);
+  const [A,B,C]=PMAP.slice();o.trois=[0,1,2].every(i=>sent(i)===String(PMAP.indexOf(i)));
+  /* une manette retirée en pleine partie à trois : pause, le joueur passe au clavier, les autres gardent la leur */
+  PADS=PADS.filter(g=>g.index!==0);pas(80);o.pause=paused&&/clavier/.test(document.querySelector('#padmsg').textContent);togglePause();pas(60);const k0=PMAP.indexOf(0);o.clavier=kbPlace()===k0;keys.ArrowRight=true;pas(1);o.clavier=o.clavier&&inp[k0].right;keys.ArrowRight=false;pas(1);o.autres=[1,2].every(i=>sent(i)===String(PMAP.indexOf(i)))&&!paused;
+  /* rebranchée sous un autre numéro : elle reprend sa place */
+  PADS.push(f(5));pas(3);o.revient=sent(5)===String(k0);
+  /* retirée pour de bon : au match suivant, deux manettes numérotées 1 et 2, le troisième au clavier */
+  PADS=PADS.filter(g=>g.index!==5);pas(80);if(paused)togglePause();M.cc=null;M.sel=null;M.score=[M.to,0,0];endMatch();pas(200);o.serre=padVifs().join()==='0,1'&&!PSL[2];advance();pas(3);
+  o.annonce=(txt().match(/manette [12]/gi)||[]).length>=2&&/Au clavier/.test(txt())&&!/manette 3/i.test(txt());
+  /* branchée pendant l'annonce : l'écran suit */
+  PADS.push(f(7));pas(3);o.suit=/manette 3/i.test(txt())&&!/Au clavier/.test(txt());PADS.pop();pas(200);o.suit2=/Au clavier/.test(txt());
+  advance();pas(100);o.matchs=[...PADS].every(g=>sent(g.index)!=='')&&kbPlace()===PMAP.indexOf(2);toSetup();T=null;
+  /* en duel avec trois manettes : celle de la réserve prend le relais */
+  PADS=[];pas(200);PADS=[f(0),f(1),f(2)];pas(5);cfg.ph=['p0','p1','p2'];startMatch({a:'p0',b:'p1',g:'volley'},true);pas(100);PADS=PADS.filter(g=>g.index!==1);pas(80);o.relais=paused&&/Bob prend la manette 3, celle de Cléo/.test(document.querySelector('#padmsg').textContent);togglePause();o.relais=o.relais&&sent(2)==='1'&&sent(0)==='0';pas(100);o.pasDeRepause=!paused;
+  /* une troisième manette qui part pendant un duel ne dérange personne */
+  toSetup();pas(200);PADS=[f(0),f(1),f(2)];pas(5);startMatch({a:'p0',b:'p1',g:'volley'},true);pas(100);const hors=[0,1,2].find(i=>PMAP.indexOf(i)===2),ix=PSL[hors].idx;PADS=PADS.filter(g=>g.index!==ix);pas(100);o.reserve=!paused;
+  /* coupure courte : rien ne bouge */
+  const g=PADS[0],p0=PMAP.join();PADS=PADS.slice(1);pas(20);PADS.unshift(g);pas(5);o.courte=!paused&&PMAP.join()===p0;toSetup();
+  /* il ne reste que la dernière manette : elle devient la 1 et pilote seul contre l'ordi */
+  PADS=[f(0),f(1),f(2)];pas(5);PADS=[PADS[2]];pas(200);o.seule=padVifs().join()==='0';startMatch({a:'p0',b:CPU,g:'volley'},true);pas(100);o.ordi=sent(2)==='0';toSetup();return o});
+bilan.check('lot 54 : le jeu s\'adapte aux manettes branchées (retrait, retour, relais, annonce, clavier)',Object.values(m).every(Boolean),JSON.stringify(m));
+bilan.check('lot 54 : aucune erreur',errs.length===0,errs[0]);await close();
+}
+
 await b.close();bilan.fin();
