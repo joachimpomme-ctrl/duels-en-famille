@@ -11,6 +11,16 @@ Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier
 - Les anciennes rubriques ne sont pas réécrites : le bloc « lot 23 » les range dans l'écran Réglages (un onglet par titre) ou Tournoi. Si ce bloc ne se charge pas, l'ancien accueil reste en place.
 - Les vignettes sont intégrées au fichier (table `VIG`). Pour en refaire une : `tests/vignettes.mjs`.
 
+## Tournois à huit ou dix, la coupe (lot 51)
+
+Demande du 25 décembre : faire un tournoi avec tous les cousins (8 à 10), alors que la liste s'arrêtait à cinq présents.
+
+- Douze joueurs présents au plus (`MAXP`). À plus de six, la file et les classements passent sur deux colonnes.
+- Nouveau tournoi, la coupe, à partir de cinq : deux matchs courts chacun, un seul classement, les quatre premiers en demi-finale, puis petite finale et finale en matchs entiers. À dix : 14 matchs. Bloc entre `<!--COUPE0-->` et `<!--COUPE1-->`, état dans `T.coupe`, repris si on ferme la page.
+- Pas d'Avions : mission à partir des demi-finales (les joueurs y sont alliés). L'ordi ne participe pas à la coupe.
+- Entre deux matchs, l'écran annonce qui joue ensuite.
+- Un écran de tournoi trop haut rétrécit pour que le bouton reste visible (`cale`). La fin d'un tournoi tient sur un écran, podium à gauche, classement et récompenses à droite.
+
 ## Roues libres (lot 27)
 
 - Course à figures vue de profil, idée de Paul. Chacun choisit trottinette, skate ou vélo, et dévale la même piste dans son bandeau d'écran. À 2 ou 3, ou contre l'ordi.

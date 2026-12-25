@@ -69,6 +69,7 @@ th{color:var(--mut);font-weight:600;text-align:left;font-size:13px;padding:6px 8
 td{padding:8px;border-bottom:1px solid var(--line)}
 td:first-child{color:var(--mut);width:30px}
 tr.first td{font-weight:800;color:var(--c1)}
+.t2{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;align-items:start}.t2 td{padding:5px 8px}.overlay td:nth-child(2),.overlay th:nth-child(2){text-align:left}.overlay th:nth-child(n+3){text-align:center}.t2 td:nth-child(2){max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:600px){h1{font-size:32px}.title{font-size:34px}.vs{flex-direction:column}.lvl{width:98px;padding:10px 4px;font-size:14px}.tog,.del,.sp{width:40px}}
 </style>
 </head>
@@ -82,7 +83,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 
   <h2>Joueurs · <span id="pcount"></span></h2>
   <div class="box" id="players"></div>
-  <p class="note">De 1 à 5 joueurs : coche ceux qui jouent, ajoute un invité avec le bouton du bas. Seul, tu joues contre l'ordi. Le bouton « Avance » donne des points d'avance à un joueur contre ceux qui en ont moins.</p>
+  <p class="note">De 1 à 12 joueurs : coche ceux qui jouent, ajoute un invité avec le bouton du bas. Seul, tu joues contre l'ordi. Le bouton « Avance » donne des points d'avance à un joueur contre ceux qui en ont moins.</p>
 
   <div id="teambox" style="display:none">
   <h2>Jouer ensemble</h2>
@@ -138,7 +139,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 /* Chargé en premier, dans son propre bloc : il reste debout même si la suite casse.
    Il tient le numéro de version, le journal des erreurs et l'écran de secours si le jeu ne démarre pas.
    Le reste du code est découpé en blocs : un module qui échoue au chargement n'emporte plus les suivants. */
-const VERSION='21 déc. 2026, lot 50';
+const VERSION='25 déc. 2026, lot 51';
 const ERRS=(function(){
   const KEY='duels_erreurs',MAX=30,o={boot:false,core:false,init:0,on:null,t0:Date.now()};let L=[],wr=0,late=0;
   try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))L=v.filter(e=>e&&typeof e==='object'&&typeof e.m==='string'&&typeof e.t==='number').slice(-MAX)}catch(e){}
@@ -185,7 +186,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;
 function wrapA(d){while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d}
 
 /* ---------- état ---------- */
-const KEY='duels-famille-v2',OLDKEY='duels-famille-v1',MAXP=5,CPU='cpu';
+const KEY='duels-famille-v2',OLDKEY='duels-famille-v1',MAXP=12,CPU='cpu';
 const DEFG={pong:true,race:true,plane:true,fight:true,tron:true,stars:true,reflex:false,sumo:true};   /* épreuves éclair : hors sélection au départ, à cocher dans les réglages */
 const CFGV=2;
 const CPUL=['Facile','Moyen','Fort'],LV=['Sans avance','Avance +1','Avance +2'];
@@ -203,6 +204,10 @@ function okT(t){try{
     if(k>=t.i&&!GAMES[m.g])return false;if(!t.stats[m.a]||!t.stats[m.b])return false}
   if(t.log!=null)t.log=Array.isArray(t.log)?t.log.filter(m=>ob(m)&&typeof m.a==='string'&&typeof m.b==='string'&&!!GAMES[m.g]&&Array.isArray(m.s)&&num(m.s[0])&&num(m.s[1])):[];
   if(t.roi!=null){const R=t.roi;if(!ob(R)||!Array.isArray(R.q)||R.q.some(i=>typeof i!=='string'||!t.stats[i])||!ob(R.cs)||!ob(R.bs)||!(R.goal>=1))return false;if(!Array.isArray(R.deck))R.deck=[]}
+  if(t.coupe!=null){const C=t.coupe,n=t.sched.length;   /* lot 51 : la coupe */
+    if(!ob(C)||!Number.isInteger(C.nq)||C.nq<1||!(t.i<C.nq?n===C.nq:t.i<C.nq+2?n===C.nq+2:n===C.nq+4)||t.sched.some(m=>!(m.to>=1)))return false;
+    if(t.i>=C.nq&&!(Array.isArray(C.o)&&C.o.length>=4&&C.o.every(i=>typeof i==='string'&&t.stats[i])))return false;
+    if(t.i<C.nq)C.o=null;if(!Array.isArray(C.deck))C.deck=[]}
   return true}catch(e){return false}}
 function load(){try{
   let d=JSON.parse(localStorage.getItem(KEY)||'null');
@@ -218,7 +223,7 @@ function load(){try{
     if(!cfg.players.length)cfg.players=[{id:newId(),n:'Joueur 1',on:true,lvl:0}];
     /* chaque réglage reprend une valeur connue : un champ abîmé ne peut plus casser un écran */
     for(const k in g)g[k]=!!g[k];
-    if(!['rapide','soiree','roi'].includes(cfg.mode))cfg.mode='rapide';
+    if(!['rapide','soiree','roi','coupe'].includes(cfg.mode))cfg.mode='rapide';
     cfg.cpuOn=!!cfg.cpuOn;cfg.mute=!!cfg.mute;
     for(const k of['vm','vs'])if(cfg[k]!=null&&!(Number.isInteger(cfg[k])&&cfg[k]>=0&&cfg[k]<=3))delete cfg[k];
     for(const k of['cn','cf'])if(cfg[k]!=null&&(typeof cfg[k]!=='object'||Array.isArray(cfg[k])))delete cfg[k];
@@ -592,9 +597,12 @@ function showFinal(){
   T=null;save();
 }
 function ranking(){return Object.keys(T.stats).map(i=>Object.assign({i},T.stats[i])).sort((x,y)=>y.v-x.v||(y.pf-y.pc)-(x.pf-x.pc)||y.pf-x.pf)}
-function table(){
-  return '<table><tr><th></th><th>Joueur</th><th>Matchs</th><th>Victoires</th><th>Écart de points</th></tr>'+
-    ranking().map((r,k)=>{const e=r.pf-r.pc;return '<tr'+(k===0&&r.j?' class="first"':'')+'><td>'+(k+1)+'</td><td>'+esc(nm(r.i))+'</td><td>'+r.j+'</td><td>'+r.v+'</td><td>'+(e>0?'+':'')+e+'</td></tr>'}).join('')+'</table>';
+/* lot 51 : au-delà de six joueurs, le classement passe sur deux colonnes pour tenir à l'écran */
+function deuxCol(tete,L){const t=l=>'<table>'+tete+l.join('')+'</table>',h=Math.ceil(L.length/2);
+  return L.length>6?'<div class="t2">'+t(L.slice(0,h))+t(L.slice(h))+'</div>':'<div class="t1">'+t(L)+'</div>'}
+function table(){const R=ranking(),g=R.length>6;
+  return deuxCol('<tr><th></th><th>Joueur</th><th>'+(g?'M.':'Matchs')+'</th><th>'+(g?'V.':'Victoires')+'</th><th>'+(g?'Écart':'Écart de points')+'</th></tr>',
+    R.map((r,k)=>{const e=r.pf-r.pc;return '<tr'+(k===0&&r.j?' class="first"':'')+'><td>'+(k+1)+'</td><td>'+esc(nm(r.i))+'</td><td>'+r.j+'</td><td>'+r.v+'</td><td>'+(e>0?'+':'')+e+'</td></tr>'}));
 }
 function advance(){
   if(paused)return;
@@ -638,6 +646,7 @@ function roundRobin(ids){
   }
   return out;
 }
+const duree=m=>{if(m<50)return m+' min';const q=Math.max(6,Math.round(m/10))*10;return(q/60|0)+' h'+(q%60?' '+q%60:'')};
 function buildPairs(ids,mode){
   const n=ids.length;let pairs=[];
   if(mode==='rapide'){
@@ -722,7 +731,7 @@ function renderSetup(focusId){
     if(p.id===focusId)setTimeout(()=>{n.focus();n.select()},0);
   });
   const add=document.createElement('button');add.className='add';add.textContent='+ Ajouter un joueur';
-  add.onclick=()=>{const p={id:newId(),n:'Invité',on:humans().length<MAXP,lvl:0};cfg.players.push(p);save();renderSetup(p.id)};
+  add.onclick=()=>{let k=1,n='Invité';while(cfg.players.some(q=>q.n===n))n='Invité '+(++k);const p={id:newId(),n,on:humans().length<MAXP,lvl:0};cfg.players.push(p);save();renderSetup(p.id)};
   P.append(add);
   const r=document.createElement('div');r.className='prow cpu'+(con?'':' off');
   const t=document.createElement('button');t.className='tog'+(con?' sel':'');t.textContent=con?'✓':'·';
@@ -745,7 +754,7 @@ function renderSetup(focusId){
   [['rapide','Partie rapide'],['soiree','Soirée']].forEach(([k,lab])=>{
     const n=ids.length>=2?buildPairs(ids,k).length:0,min=Math.round(n*2);
     const b=document.createElement('button');
-    b.textContent=lab+(n?' · '+n+' matchs, environ '+(min>=50?'1 h':min+' min'):'');
+    b.textContent=lab+(n?' · '+n+' matchs, environ '+duree(min):'');
     if(cfg.mode===k)b.className='sel';b.onclick=()=>{cfg.mode=k;save();renderSetup()};Mo.append(b)});
   const R=$('#resume');
   if(T){R.style.display='';R.textContent='Reprendre le tournoi en cours (match '+(T.i+1)+' / '+T.sched.length+')'}else R.style.display='none';
@@ -856,7 +865,7 @@ function crash(e,info){
     if(!free&&T&&T.sched&&T.sched[T.i]){
       const m=T.sched[T.i],key=T.i+'|'+m.g;CRN=key===CRK?CRN+1:1;CRK=key;let swap=false;
       if(CRN>=2||!GAMES[m.g]){const gs=Object.keys(GAMES).filter(k=>cfg.games[k]&&k!==m.g);
-        if(gs.length){m.g=gs[Math.random()*gs.length|0];if(T.roi){const t=GAMES[m.g].to||5;m.to=t>=5?3:t===3?2:t}swap=true;CRK='';save()}}
+        if(gs.length){m.g=gs[Math.random()*gs.length|0];if(T.roi||T.coupe){const t=GAMES[m.g].to||5;m.to=T.coupe&&m.t!=='q'?t:t>=5?3:t===3?2:t}swap=true;CRK='';save()}}
       showIntro();
       const ac=$('#panelBody .actions');
       if(ac)ac.insertAdjacentHTML('beforebegin','<p class="hc">'+esc(name)+' s\'est arrêté sur un souci technique. '+(swap?'Ce match se jouera sur un autre jeu.':'Le match est à rejouer, les scores du tournoi sont intacts.')+'</p>');
@@ -6368,7 +6377,7 @@ const PADLOG=(function(){
     const cr=document.querySelector('#players .prow.cpu'),sp=cr&&cr.querySelector('.sp');if(sp){const d=document.createElement('div');d.className='aid';d.style.visibility='hidden';cr.insertBefore(d,sp)}
     try{palm()}catch(e){ERRS.add('palmarès',e)}};
   const note=document.querySelector('#setup .note');
-  if(note)note.textContent='De 1 à 5 joueurs : coche ceux qui jouent, ajoute un invité avec le bouton du bas. Seul, tu joues contre l\'ordi. « Avance » donne des points d\'avance contre ceux qui en ont moins. « Aide » donne un coup de pouce pendant la partie contre ceux qui en ont moins : raquette plus grande, bouclier, joker, plus de vitesse ou de résistance selon le jeu.';
+  if(note)note.textContent='De 1 à 12 joueurs : coche ceux qui jouent, ajoute un invité avec le bouton du bas. Seul, tu joues contre l\'ordi. « Avance » donne des points d\'avance contre ceux qui en ont moins. « Aide » donne un coup de pouce pendant la partie contre ceux qui en ont moins : raquette plus grande, bouclier, joker, plus de vitesse ou de résistance selon le jeu.';
   const aidLine=(a,b)=>{const d=aidOf(a)-aidOf(b);return d?'<p class="hc">'+E(nm(d>0?a:b))+' joue avec '+(Math.abs(d)>1?'un gros coup de pouce':'un coup de pouce')+'.</p>':''};
   const addLine=h=>{if(!h)return;const body=document.querySelector('#panelBody'),act=body&&body.querySelector('.actions');if(act)act.insertAdjacentHTML('beforebegin',h)};
   const si0=showIntro;showIntro=function(){si0();const m=T&&T.sched[T.i];if(m)addLine(aidLine(m.a,m.b))};
@@ -6500,8 +6509,8 @@ const touchMode=()=>TOUCH&&padCount===0;
   const GOAL=5,short=t=>t>=5?3:t===3?2:t,pl=(n,a,b)=>n+' '+(n>1?b:a),names=L=>L.map(i=>esc(nm(i))).join(', ');
   const st=document.createElement('style');st.textContent='.roiq{font-size:15px;color:var(--mut);margin:6px 0 0}.roiq b{color:var(--txt)}';document.head.appendChild(st);
   function mk(R,a,b){const gs=Object.keys(GAMES).filter(k=>cfg.games[k]);if(!R.deck||!R.deck.length)R.deck=shuffle(gs.slice());let g=R.deck.pop();if(!GAMES[g]||!cfg.games[g])g=gs[0]||Object.keys(GAMES)[0];return{a,b,g,to:short(GAMES[g].to||5)}}
-  function roiTable(){const R=T.roi;return'<table><tr><th></th><th>Joueur</th><th>Victoires</th><th>Série en cours</th><th>Meilleure série</th><th>Matchs</th></tr>'+
-    ranking().map((r,k)=>'<tr'+(k===0&&r.v?' class="first"':'')+'><td>'+(k+1)+'</td><td>'+esc(nm(r.i))+'</td><td>'+r.v+' sur '+R.goal+'</td><td>'+(R.cs[r.i]||0)+'</td><td>'+(R.bs[r.i]||0)+'</td><td>'+r.j+'</td></tr>').join('')+'</table>'}
+  function roiTable(){const R=T.roi,L=ranking(),g=L.length>6;return deuxCol('<tr><th></th><th>Joueur</th><th>'+(g?'V.':'Victoires')+'</th><th>'+(g?'Série':'Série en cours')+'</th><th>'+(g?'Record':'Meilleure série')+'</th><th>'+(g?'M.':'Matchs')+'</th></tr>',
+    L.map((r,k)=>'<tr'+(k===0&&r.v?' class="first"':'')+'><td>'+(k+1)+'</td><td>'+esc(nm(r.i))+'</td><td>'+r.v+(g?'':' sur '+R.goal)+'</td><td>'+(R.cs[r.i]||0)+'</td><td>'+(R.bs[r.i]||0)+'</td><td>'+r.j+'</td></tr>'))}
   /* accueil : troisième choix à côté de « Partie rapide » et « Soirée » */
   const rs0=renderSetup;renderSetup=function(f){rs0(f);try{const on=!touchMode(),Mo=$('#modes');
       if(Mo&&on){const n=humans().length,b=document.createElement('button');b.textContent='Le gagnant reste · '+(n>=3?'premier à '+GOAL+' victoires':'à trois joueurs ou plus');if(cfg.mode==='roi')b.className='sel';b.onclick=()=>{cfg.mode='roi';save();renderSetup()};Mo.append(b)}
@@ -6517,7 +6526,7 @@ const touchMode=()=>TOUCH&&padCount===0;
   /* le bouton de l'accueil gardait en mémoire l'ancien lancement : on le rebranche sur celui-ci */
   {const sb=$('#start');if(sb)sb.onclick=()=>startTournament()}
   /* matchs raccourcis : le nombre de points gagnants du match en cours remplace celui du jeu, le temps du lancement */
-  const sm0=startMatch;startMatch=function(d,free){let to=0;if(!free&&T&&T.roi){const m=T.sched[T.i];if(m&&m.a===d.a&&m.b===d.b&&m.g===d.g)to=m.to|0}
+  const sm0=startMatch;startMatch=function(d,free){let to=0;if(!free&&T&&(T.roi||T.coupe)){const m=T.sched[T.i];if(m&&m.a===d.a&&m.b===d.b&&m.g===d.g)to=m.to|0}
     if(to<1){sm0(d,free);return}const G=GAMES[d.g],own=Object.prototype.hasOwnProperty.call(G,'to'),t0=G.to;G.to=to;try{sm0(d,free)}finally{if(own)G.to=t0;else delete G.to}};
   const si0=showIntro;showIntro=function(){si0();if(!T||!T.roi)return;try{const R=T.roi,m=T.sched[T.i],body=$('#panelBody'),k=body.querySelector('.kicker'),go=body.querySelector('.go'),ac=body.querySelector('.actions'),
       hc=Array.from(body.querySelectorAll('.hc')).find(e=>/d'avance/.test(e.textContent));
@@ -6533,16 +6542,81 @@ const touchMode=()=>TOUCH&&padCount===0;
     const done=T.stats[win].v+1>=R.goal;let ch=null;
     if(!done){R.q.push(los);ch=R.q.shift();T.sched.push(w?mk(R,ch,win):mk(R,win,ch))}   /* le vainqueur garde son côté */
     em0();
-    try{const body=$('#panelBody'),k=body.querySelector('.kicker'),tb=body.querySelector('table'),ac=body.querySelector('.actions'),s=R.cs[win];
+    try{const body=$('#panelBody'),k=body.querySelector('.kicker'),tb=body.querySelector('.t1,.t2'),ac=body.querySelector('.actions'),s=R.cs[win];
       if(k)k.textContent='Le gagnant reste · match '+T.i+' · '+g;if(tb)tb.outerHTML=roiTable();
       let h='<p class="hc">'+esc(nm(win))+(done?' atteint '+R.goal+' victoires.':' reste en jeu'+(s>1?' : '+s+' victoires d\'affilée.':'.'))+'</p>';
       if(!done)h+='<p class="roiq"><b>'+esc(nm(ch))+'</b> entre en jeu.'+(R.q.length?' Ensuite : '+names(R.q)+'.':'')+'</p>';
       if(ac)ac.insertAdjacentHTML('beforebegin',h)}catch(e){}};
   const sf0=showFinal;showFinal=function(){const roi=!!(T&&T.roi),tb=roi?roiTable():'',w=roi?nm(ranking()[0].i):'';sf0();if(!roi)return;
-    try{const body=$('#panelBody'),k=body.querySelector('.kicker'),t=body.querySelector('.title'),tbs=body.querySelectorAll('table');
+    try{const body=$('#panelBody'),k=body.querySelector('.kicker'),t=body.querySelector('.title'),tbs=body.querySelectorAll('.t1,.t2');
       if(k)k.textContent='Le gagnant reste · partie terminée';if(t)t.textContent=w+' gagne la partie';if(tbs.length)tbs[tbs.length-1].outerHTML=tb}catch(e){}};
 })();
 </script>
+<!--COUPE0--><script>
+"use strict";
+/* ================= lot 51 : la coupe, pour jouer à huit ou dix ================= */
+/* Qualifications : deux matchs courts chacun, un seul classement. Les quatre premiers vont en demi-finale (1er contre 4e, 2e contre 3e),
+   puis petite finale et finale, en matchs entiers. T.coupe : nq (nombre de matchs de qualification), o (classement figé), deck (jeux à tirer).
+   Chaque match de T.sched porte t : q, d, p ou f, puis w (0 ou 1, le gagnant) et s (le score) une fois joué. */
+(function(){
+  const MINI=5,short=t=>t>=5?3:t===3?2:t,E=i=>'<b>'+esc(nm(i))+'</b>',pl=(n,a,b)=>n+' '+(n>1?b:a);
+  const st=document.createElement('style');st.textContent='.cpt{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;margin:14px auto 0;max-width:640px;text-align:left}.cpt h3{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut);margin:0;font-weight:700}'
+    +'.cpm{border:2px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;margin-bottom:6px}.cpm.f{border-color:var(--c1)}.cpm div{display:flex;justify-content:space-between;gap:10px;padding:6px 12px;font-size:17px;font-weight:600;color:var(--mut)}.cpm div+div{border-top:1px solid var(--line)}'
+    +'.cpm div.g{color:#fff;font-weight:800}.cpm div.a{color:var(--txt)}.t1 tr.qf td:first-child,.t2 tr.qf td:first-child{color:var(--ok);font-weight:800}';document.head.appendChild(st);
+  function mk(C,a,b,t){let gs=Object.keys(GAMES).filter(k=>cfg.games[k]);if(t!=='q'&&gs.some(k=>k!=='raid')){gs=gs.filter(k=>k!=='raid');C.deck=C.deck.filter(k=>k!=='raid')}   /* pas de finale en alliés (Avions : mission) */
+    if(!C.deck.length)C.deck=shuffle(gs.slice());let g=C.deck.pop();if(!GAMES[g]||!cfg.games[g])g=gs[0]||Object.keys(GAMES)[0];
+    const to=GAMES[g].to||5;return{a,b,g,t,to:t==='q'?short(to):to}}
+  const ko=()=>T.sched.slice(T.coupe.nq),gagnant=m=>m.w?m.b:m.a,perdant=m=>m.w?m.a:m.b;
+  function etape(k){const C=T.coupe,q=k-C.nq;return q<0?'qualifications, match '+(k+1)+' sur '+C.nq:['première demi-finale','deuxième demi-finale','petite finale','finale'][q]}
+  /* classement : celui des qualifications, puis figé ; à la fin, les quatre premiers viennent des finales */
+  const rk0=ranking;ranking=function(){const L=rk0(),o=T&&T.coupe&&T.coupe.o;return o?o.map(i=>L.find(r=>r.i===i)).filter(Boolean):L};
+  function carte(m,f){const l=(i,k)=>m?'<div class="'+(m.w==null?'a':m.w===k?'g':'')+'"><span>'+esc(nm(i))+'</span><span>'+(m.s?m.s[k]:'')+'</span></div>':'<div><span>à venir</span></div>';
+    return'<div class="cpm'+(f?' f':'')+'">'+l(m&&m.a,0)+l(m&&m.b,1)+'</div>'}
+  function tableau(){const K=ko();return'<div class="cpt"><h3>Demi-finales</h3><h3>Finale</h3>'+carte(K[0])+carte(K[3],1)+'<span></span><h3>Petite finale</h3>'+carte(K[1])+carte(K[2])+'</div>'}
+  function lancer(){const ids=shuffle(humans().slice()),gs=Object.keys(GAMES).filter(k=>cfg.games[k]);
+    if(ids.length<MINI){$('#err').textContent='La coupe se joue à cinq ou plus : coche d\'autres joueurs.';return}
+    if(!gs.length){$('#err').textContent='Choisis au moins un mini-jeu.';return}
+    $('#err').textContent='';const C={nq:0,o:null,deck:[]},stats={},names={};for(const i of ids){stats[i]={j:0,v:0,pf:0,pc:0};names[i]=nm(i)}   /* ordre tiré au sort : il départage les égalités parfaites */
+    const sched=buildPairs(ids,'rapide').map(p=>mk(C,p[0],p[1],'q'));C.nq=sched.length;T={sched,i:0,stats,names,coupe:C};save();audioInit();showIntro()}
+
+  /* écran Tournoi : le quatrième choix et une ligne qui explique le choix fait */
+  const DIT={rapide:'Chacun joue deux matchs, puis le classement donne le gagnant.',soiree:'Tout le monde rencontre tout le monde.',roi:'Le vainqueur garde sa place, le suivant de la liste vient le défier.',
+    coupe:'Deux matchs courts chacun. Les quatre premiers vont en demi-finale, puis petite finale et finale.'};
+  const rs0=renderSetup;renderSetup=function(f){rs0(f);try{const on=!touchMode(),Mo=$('#modes'),n=humans().length;if(!Mo||!on)return;
+      const b=document.createElement('button');b.dataset.m='coupe';const nb=n>=MINI?buildPairs(humans(),'rapide').length+4:0;
+      b.textContent='Coupe · '+(nb?nb+' matchs, environ '+duree(nb*2):'à cinq joueurs ou plus');if(cfg.mode==='coupe')b.className='sel';b.onclick=()=>{cfg.mode='coupe';save();renderSetup()};Mo.append(b);
+      let p=$('#modedit');if(!p){p=document.createElement('p');p.id='modedit';p.className='note';Mo.after(p)}p.textContent=n>2?DIT[cfg.mode]||'':'';
+      const S=$('#start');if(S&&cfg.mode==='coupe')S.textContent='Lancer la coupe';
+      const R=$('#resume');if(R&&T&&T.coupe)R.textContent='Reprendre la coupe ('+etape(T.i)+')'}catch(e){ERRS.add('coupe',e)}};
+  const st0=startTournament;startTournament=function(){if(cfg.mode==='coupe'&&!touchMode())lancer();else st0()};
+  {const sb=$('#start');if(sb)sb.onclick=()=>startTournament()}
+
+  const avant=h=>{const a=document.querySelector('#panelBody .actions');if(a&&h)a.insertAdjacentHTML('beforebegin',h)};
+  /* à plus de trois, on annonce le match d'après : les suivants se préparent */
+  function suite(k){const m=T.sched[k];if(!m||Object.keys(T.stats).length<4)return'';return E(m.a)+' contre '+E(m.b)}
+  const si0=showIntro;showIntro=function(){si0();if(!T||T.roi)return;try{const C=T.coupe,m=T.sched[T.i],B=$('#panelBody');
+      if(C){const k=B.querySelector('.kicker'),go=B.querySelector('.go'),hc=Array.from(B.querySelectorAll('.hc')).find(e=>/d'avance/.test(e.textContent));
+        if(k)k.textContent='Coupe · '+etape(T.i);if(go)go.textContent='Premier à '+m.to+' points.';
+        const d=lvlOf(m.a)-lvlOf(m.b),n=Math.min(Math.abs(d),m.to-1);if(hc){if(n)hc.textContent=nm(d>0?m.a:m.b)+' démarre avec '+pl(n,'point','points')+' d\'avance.';else hc.remove()}}
+      const s=suite(T.i+1);avant(s?'<p class="roiq">Ensuite : '+s+'.</p>':C&&T.i===C.nq-1?'<p class="roiq">Dernier match avant les demi-finales.</p>':'')}catch(e){ERRS.add('coupe',e)}};
+  const em0=endMatch;endMatch=function(){if(!M||M.free||!T||T.roi){em0();return}
+    const C=T.coupe,m=T.sched[T.i];if(C&&m){m.w=M.score[0]>M.score[1]?0:1;m.s=M.score.slice()}
+    em0();
+    if(C){const K=ko(),k=T.i-C.nq;
+      if(k===0){C.o=ranking().map(r=>r.i);T.sched.push(mk(C,C.o[0],C.o[3],'d'),mk(C,C.o[1],C.o[2],'d'))}
+      else if(k===2)T.sched.push(mk(C,perdant(K[0]),perdant(K[1]),'p'),mk(C,gagnant(K[0]),gagnant(K[1]),'f'));
+      else if(k===4){const q=[gagnant(K[3]),perdant(K[3]),gagnant(K[2]),perdant(K[2])];C.o=q.concat(C.o.filter(i=>!q.includes(i)))}
+      save()}
+    try{const B=$('#panelBody');
+      if(C){const k=B.querySelector('.kicker'),tb=B.querySelector('.t1,.t2'),bt=B.querySelector('[data-act="adv"]'),fini=T.i>=T.sched.length;
+        if(k)k.textContent='Coupe · '+etape(T.i-1)+' · '+M.G.name;if(bt)bt.textContent=fini?'Podium':T.i===C.nq?'Les demi-finales':T.i===C.nq+3?'La finale':'Match suivant';
+        if(T.i>C.nq){if(tb)tb.outerHTML=tableau()}
+        else{B.querySelectorAll('.t1 tr,.t2 tr').forEach(r=>{const c=r.querySelector('td');if(c&&+c.textContent<=4)r.classList.add('qf')});
+          avant('<p class="roiq">'+(T.i===C.nq?'Demi-finales : '+E(C.o[0])+' contre '+E(C.o[3])+', '+E(C.o[1])+' contre '+E(C.o[2])+'.':'Les quatre premiers vont en demi-finale.')+'</p>')}}
+      if(!C||T.i!==C.nq){const s=suite(T.i);if(s)avant('<p class="roiq">À suivre : '+s+'.</p>')}}catch(e){ERRS.add('coupe',e)}};
+  const sf0=showFinal;showFinal=function(){const C=T&&T.coupe;sf0();if(!C)return;try{const B=$('#panelBody'),k=B.querySelector('.kicker'),t=B.querySelector('.title');if(k)k.textContent='Coupe terminée';if(t)t.textContent=t.textContent.replace('le tournoi','la coupe')}catch(e){}};
+})();
+</script><!--COUPE1-->
 <script>
 "use strict";
 
@@ -10382,6 +10456,7 @@ function kbResume(){const t=kbTouches(),ou=a=>a.map(kbNom).join(' ou '),jeu=j=>{
    /* lot 25 : les autres écrans (présentation, fin de match, palmarès) et la pause grossissent avec l'écran */
    +'#panel.c25{padding:0}#panel.c25.on{display:flex}#panel.c25>.wrap{margin:auto;flex:none;max-width:none}#panelBody.c25{width:800px;box-sizing:border-box;padding:24px 20px;text-align:center}'
    +'.c25 .actions{justify-content:center}.c25 .ret23{position:fixed;top:12px;left:16px;width:40px;height:40px;margin:0}.c25 .chips{justify-content:center}'
+   +'#panelBody.c25.fin51{width:1560px;display:grid;grid-template-columns:600px minmax(0,1fr);gap:0 56px;align-items:center}.fin51 .awards{grid-template-columns:repeat(3,minmax(0,1fr))}.fin51 .fd h2{margin:14px 0 6px}.fin51 .podium{height:270px}'
    +'#pause .actions{flex-direction:column;align-items:stretch;gap:10px}#pause .actions button{width:100%;padding:14px 18px;font-size:19px}#pause .actions button.big{font-size:26px;padding:20px 18px}'
    +'#pause .p-sec,#pause .p-plus{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}#pause .p-plus{display:none}#pause .p-plus.on{display:flex}'
    +'#pause.z25{padding:0}#pause.z25.on{display:flex}#pause.z25>.wrap{margin:auto;flex:none;width:480px;max-width:none;text-align:center;padding:20px;box-sizing:border-box}'
@@ -10395,6 +10470,9 @@ function kbResume(){const t=kbTouches(),ou=a=>a.map(kbNom).join(' ou '),jeu=j=>{
    +'.fr .fn{font-size:34px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:280px}.fr .fe{font-size:23px;font-weight:600;color:#c9cdf2;white-space:nowrap;flex:1;min-width:0;overflow:hidden}'
    +'#stg .fr button{height:60px;border-radius:14px;font-size:23px;font-weight:800;flex:none}#stg .fr .fm{width:60px;padding:0}#stg .fr .ft{width:170px}#stg .fr .ft.oui{background:#1d3b33;border-color:var(--ok);color:var(--ok)}'
    +'#ferr{font-size:22px;min-height:26px}'
+   /* lot 51 : à plus de six, la file passe sur deux colonnes, de haut en bas puis à droite */
+   +'#setup:not(.df) #fpan.duo{width:1720px;padding:32px 40px}#setup:not(.df) .duo #frows{display:grid;grid-auto-flow:column;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--nr),auto);gap:10px 24px;max-height:760px;overflow:auto;padding:6px;margin:-6px}'
+   +'#setup:not(.df) .duo .fr{gap:14px;height:82px}#setup:not(.df) .duo .fn{width:210px;font-size:30px}#setup:not(.df) .duo .fe{font-size:21px}#stg .duo .fr .ft{width:130px}#setup:not(.df) .duo .fr button{height:56px}'
    +'#vRegl,#vTour{padding:44px 64px 24px;gap:30px}.vh{display:flex;align-items:center;justify-content:flex-start;gap:24px;flex:none}'
    +'#rbody{display:flex;gap:48px;align-items:flex-start;flex:1;min-height:0}#rtabs{width:380px;flex:none;display:flex;flex-direction:column;gap:10px}'
    +'#stg #rtabs button{height:88px;padding:0 28px;border-radius:16px;font-size:30px;font-weight:700;text-align:left;background:var(--panel)}#stg #rtabs button.sel{background:var(--c0);color:#06202b;border-color:var(--c0);font-weight:800}'
@@ -10447,7 +10525,7 @@ function kbResume(){const t=kbTouches(),ou=a=>a.map(kbNom).join(' ou '),jeu=j=>{
   const zP=()=>Math.max(1,Math.min(innerWidth/760,innerHeight/540));   /* lot 50 : la pause a un bouton de plus */
   function fit(){const w=innerWidth,h=innerHeight;if(!w||!h)return;const pt=w/h<1.15,df=pt||h<560,chg=pret&&df!==S.classList.contains('df');S.classList.toggle('pt',pt);S.classList.toggle('df',df);
     if(chg)setTimeout(reforme,0);
-    const z=pt?w/640:df?w/1200:Math.min(w/1920,h/1080);stg.style.zoom=z;ZZ=z;try{if(PB.classList.contains('p24'))PB.style.zoom=z;else if(PB.classList.contains('c25'))PB.style.zoom=z25()}catch(e){}stg.style.setProperty('--rz',df?Math.max(1,1/z).toFixed(3):'1.5');stg.style.minHeight=df?(h/z)+'px':'';try{const pz=id('pause'),pw=pz&&pz.querySelector('.wrap');if(pw&&pw.parentNode.querySelector('.p-sec')){pz.classList.toggle('z25',!df);pw.style.zoom=!df?zP():''}}catch(e){}}
+    const z=pt?w/640:df?w/1200:Math.min(w/1920,h/1080);stg.style.zoom=z;ZZ=z;try{if(PB.classList.contains('p24'))PB.style.zoom=z;else if(PB.classList.contains('c25'))cale()}catch(e){}stg.style.setProperty('--rz',df?Math.max(1,1/z).toFixed(3):'1.5');stg.style.minHeight=df?(h/z)+'px':'';try{const pz=id('pause'),pw=pz&&pz.querySelector('.wrap');if(pw&&pw.parentNode.querySelector('.p-sec')){pz.classList.toggle('z25',!df);pw.style.zoom=!df?zP():''}}catch(e){}}
 
   /* lot 50 : un écran ouvert dans une petite fenêtre puis passé en plein écran (ou l'inverse) gardait son ancienne forme, minuscule ou coupée : il est redessiné */
   function reforme(){try{if(paused||phase==='setup'||phase==='play')return;const f=PB.querySelector('button.foc'),k=f&&cle24(f);
@@ -10520,8 +10598,8 @@ function kbResume(){const t=kbTouches(),ou=a=>a.map(kbNom).join(' ou '),jeu=j=>{
     if(!p.on&&humans().length>=MAXP){E.textContent=MAXP+' joueurs au plus dans la file.';return}
     if(p.on&&humans().length<=1){E.textContent='Il faut au moins un joueur dans la file.';return}
     p.on=!p.on;save();renderSetup()}
-  function renderFile(){const R=id('frows');if(!R)return;R.textContent='';
-    const pres=cfg.players.filter(p=>p.on),E=PADS,ki=kbi(E,pres.length),dev=k=>pres.length>1&&k<2?(aPad(E,k)?', manette '+(E.map[k]+1):k===ki?', au clavier':', sans manette ni clavier'):'',ETAT=['joue'+dev(0),'joue'+dev(1),'entre au prochain match'];
+  function renderFile(){const R=id('frows');if(!R)return;R.textContent='';const duo=cfg.players.length>6;id('fpan').classList.toggle('duo',duo);R.style.setProperty('--nr',Math.ceil(cfg.players.length/2));
+    const pres=cfg.players.filter(p=>p.on),E=PADS,ki=kbi(E,pres.length),dev=k=>pres.length>1&&k<2?(aPad(E,k)?', manette '+(E.map[k]+1):k===ki?', au clavier':duo?', sans manette':', sans manette ni clavier'):'',ETAT=['joue'+dev(0),'joue'+dev(1),duo?'joue ensuite':'entre au prochain match'];
     pres.concat(cfg.players.filter(p=>!p.on)).forEach((p,k)=>{const on=p.on,r=mk('div','fr'+(on?'':' off'));if(on&&k<3)r.style.borderColor=COL[k];
       const i=mk('span','fi');i.textContent=on?k+1:'';i.style.background=on?(COL[k]||'#8087bd'):'transparent';
       const n=mk('span','fn');n.textContent=p.n;const e=mk('span','fe');e.textContent=on?(pres.length===1?'joue contre l\'ordi':ETAT[k]||'attend son tour'):'absent ce soir';
@@ -10629,9 +10707,18 @@ function kbResume(){const t=kbTouches(),ou=a=>a.map(kbNom).join(' ou '),jeu=j=>{
   /* Les écrans qui ne sont pas des écrans de sélection gardent leur contenu, centré et agrandi d'un bloc avec l'écran. */
   const z25=()=>Math.max(1,Math.min(innerWidth/800,innerHeight/470));
   function habille(){const r=ranger24(),c=!r&&!S.classList.contains('df')&&(phase==='result'||phase==='intro'||phase==='final'||phase==='pick');
-    PB.classList.toggle('c25',c);PN.classList.toggle('c25',c);if(c)PB.style.zoom=z25();
+    PB.classList.remove('fin51');PB.classList.toggle('c25',c);PN.classList.toggle('c25',c);if(c)PB.style.zoom=z25();
     if(c&&phase==='result'&&M&&M.free){const m=PB.querySelector('.actions [data-act="menu"]'),k=PB.querySelector('.actions [data-act="pick"]');if(m)m.textContent='Changer de jeu';if(k)k.textContent='Changer les joueurs'}
     return r}
+  /* lot 51 : un écran plus haut que la fenêtre rétrécit juste ce qu'il faut (jusqu'à moitié), pour que le bouton reste visible */
+  function cale(){if(!PB.classList.contains('c25'))return;const z=PB.classList.contains('fin51')?Math.min(innerWidth/1600,innerHeight/560):z25();PB.style.zoom=z;const h=PB.getBoundingClientRect().height;
+    if(h>innerHeight)PB.style.zoom=Math.max(z*.5,z*innerHeight/h*.995);if(PB.style.zoom!==String(z)||PB.classList.contains('fin51'))PN.scrollTop=0}
+  if(window.MutationObserver)new MutationObserver(()=>{try{cale()}catch(e){}}).observe(PB,{childList:true,subtree:true});
+  /* la fin d'un tournoi tient sur un écran : le podium à gauche, le classement et les récompenses à droite. Avant, l'écran s'ouvrait tout en bas et cachait le podium. */
+  const sf0=showFinal;showFinal=function(){sf0();try{if(!PB.classList.contains('c25'))return;PB.classList.add('fin51');const g=mk('div','fg'),d=mk('div','fd'),L=Array.from(PB.children);let rec=0,cl=[],aw=[],w=null;
+      for(const n of L){if(n.classList.contains('ret23'))continue;if(n.tagName==='H2')w=/Classement/.test(n.textContent)?cl:aw;
+        if(n.classList.contains('rec')){if(rec++<4)g.append(n);else n.remove()}else if(n.classList.contains('actions')||!w)g.append(n);else w.push(n)}
+      const ac=g.querySelector('.actions');if(ac)g.append(ac);d.append(...cl,...aw);PB.append(g,d);cale()}catch(e){ERRS.add('fin de tournoi',e)}};
   /* la pause : trois gros boutons, deux petits, le dépannage replié */
   const PZ=id('pause'),PZA=PZ&&PZ.querySelector('.actions');let pSec=null,pPlus=null,pBtn=null;
   function pause25(){if(!PZA)return;
