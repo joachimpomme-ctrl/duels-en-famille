@@ -135,6 +135,12 @@ Trois vérifications supplémentaires couvrent le nom du troisième pilote aprè
 
 Pour les essais prolongés, lancer `JEUX=race npm run long`. La partie des changements de jeu parcourt tout le catalogue. La sélection de l’affichage accéléré peut conduire au rendu classique si WebGL est indisponible. Pour confirmer l’affichage accéléré, vérifier aussi `GX.ok` et les appels de dessin après une image de Course.
 
+### Lot 58, partie 21
+
+`PARTIES=21 npm run rapide` vérifie Combat. Deux scénarios reproduisent les appuis perdus pendant l’arrêt sur impact, le deuxième poing et l’uppercut avec bas relâché avant la reprise. La suite couvre aussi la durée de conservation, la remise à zéro, l’ordi, les deux boutons de part et d’autre des 75 ms et à la reprise, la garde, la projection, les six super coups, le point de K.-O. et l’égalité au temps.
+
+Pour les essais prolongés, lancer `JEUX=fight npm run long`. La partie des changements de jeu conserve le catalogue entier.
+
 ## Vignettes de l'accueil
 
 `node vignettes.mjs <jeu> [secondes]` fait tourner un jeu tout seul et en tire l'image 640 × 360 de sa vignette. La ligne affichée se colle dans la table `VIG` du bloc « lot 23 » de `index.html`. Un jeu sans vignette s'affiche quand même, avec son initiale. La vignette de Roues libres est une image composée à la main (un vélo en plein saut, cadré serré), pas une capture de ce script : à cette taille, deux bandeaux entiers sont illisibles.

@@ -4,6 +4,14 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Combat (lot 58)
+
+- Pendant l’arrêt sur impact et dans les 110 dernières millisecondes de récupération au sol, chaque joueur humain peut préparer un coup. Le dernier appui et sa direction sont conservés au maximum 190 ms, arrêt compris. La fenêtre des deux boutons reste à 75 ms. Le jeu oublie la commande si le combattant est touché, tombe, passe en l’air ou change de manche. L’ordi garde sa logique.
+- À la manette, les deux boutons servent à la projection au contact ou au super coup à pleine jauge. Le rappel s’affiche sous la jauge pleine. La commande tactile existante est conservée.
+- Le poing reste tendu pendant le contact. Le balayage soulève une étincelle au pied, la garde produit un arc bleu et la projection trace la rotation en orange. La chute fait réagir le sol. Les sons distinguent le blocage, le balayage, l’uppercut et la projection.
+- Les six combattants ont des tenues enrichies, une affiche animée pour leur super et un salut propre. Le K.-O. conserve le ralenti, avec un flash adouci, un public sonore et un résultat qui laisse les combattants visibles. Les trois décors s’animent.
+- Réglages du bloc Combat dans `index.html`. `ATTENTE` et `DOUBLE` sont en secondes. `FSTYLE` décrit les couleurs, la hauteur du son et les poses. Le dessin ne modifie ni les caractéristiques, ni les zones de frappe, ni la durée des attaques. Le zoom maximal reste à 1,4 en jeu.
+
 ## Course (lot 57)
 
 - La Puce, la Comète et le Rhino ont chacun leur carrosserie, leur aileron et leur régime moteur. Les pneus tournent indépendamment de la coque. Le pilote accompagne le virage, les feux s’allument au freinage et le kart se tasse au contact.
