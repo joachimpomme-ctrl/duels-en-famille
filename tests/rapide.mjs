@@ -2291,4 +2291,58 @@ if(P(20)){
   await close();
 }
 
+// ---------- 21. Combat : coups, arrêts sur impact et fins de manche ----------
+if(P(21)){
+  bilan.titre('21. Combat');
+  const {pg,errs,close}=await open(b);
+  const r=await pg.evaluate(()=>{
+    rafOff();poll=()=>{};cfg.mute=true;
+    cfg.players=[0,1].map(i=>({id:'p'+i,n:'Joueur '+(i+1),on:true,lvl:0}));
+    const g=GAMES.fight,r={},I=inp[0];
+    const pose=(i=0,d=62)=>{
+      for(const q of inp)for(const k of BT)q[k]=q.p[k]=false;
+      startMatch({a:'p0',b:'p1',g:'fight'},true);
+      M.sel=M.cc=null;M.freeze=0;M.ch=[i,(i+1)%6];M.arena=i%3;g.reset(M);
+      const s=M.S;s.f[0].x=410;s.f[1].x=410+d;return s
+    };
+    const pas=(n=1,dt=1/60)=>{for(let j=0;j<n;j++){
+      PDT=dt;CLK+=dt;ptUpdate(dt);g.update(M,dt);
+      for(const q of inp)for(const k of BT)q.p[k]=false
+    }};
+    let s=pose();I.p.x=true;pas(6);const hp=s.f[1].hp,temps=s.time;
+    I.p.x=true;pas();r.arret=s.hs>0&&s.time===temps&&s.f[1].hp===hp;
+    pas(28);r.suite=s.cb[0].n===2&&s.f[1].hp<hp;
+    s=pose();I.p.x=true;pas(6);I.p.b=true;I.down=true;pas();I.down=false;pas(12);
+    r.sens=s.f[0].atk?.k==='up';
+    s=pose();I.p.x=true;pas(6);I.p.b=true;pas();g.reset(M);pas(16);
+    r.raz=M.S.f.every(p=>!p.atk&&p.hp===100);
+    s=pose(0,200);I.p.b=true;pas(4);I.p.x=true;pas(35);r.expire=!s.f[0].atk;
+    s=pose();s.hs=.22;I.p.b=true;pas(18);r.expire=r.expire&&!s.f[0].atk;
+    s=pose();M.b=CPU;s.hs=.05;inp[1].p.x=true;pas(8);r.ordi=!s.f[1].atk;
+    s=pose();s.hs=.02;I.p.x=true;pas(2);I.p.b=true;pas();r.jonction=s.f[0].atk?.k==='th';
+    const double=ms=>{
+      const s=pose(0,51);I.p.x=true;pas();pas(2,.03);I.p.b=true;pas(1,(ms-60)/1000);
+      return s.f[0].atk.k
+    };
+    r.double=double(70)==='th'&&double(80)==='p';
+    s=pose();inp[1].down=true;I.p.x=true;pas(6);g.draw(M);
+    r.garde=s.f[1].hp>hp&&s.f[1].hp<100&&s.cb[0].n===0;
+    s=pose(2,50);I.p.x=I.p.b=true;pas(10);g.draw(M);
+    r.projection=s.f[1].air&&s.f[1].x<s.f[0].x&&s.f[1].kdn;
+    r.supers=FCH.map((C,i)=>{
+      const s=pose(i,105),p=s.f[0];p.en=100;I.p.x=I.p.b=true;pas();pas(22);g.draw(M);
+      const lance=p.atk?.id===C.mv[2]&&s.cine?.i===0&&p.en===0;
+      pas(70);g.draw(M);return lance&&!s.cine&&s.time<45
+    }).every(Boolean);
+    s=pose();s.f[1].hp=1;I.p.x=true;pas(18);g.draw(M);
+    for(let i=0;i<200&&!M.freeze;i++)pas();
+    r.ko=M.score.join()==='1,0'&&M.freeze>0;render();
+    s=pose();s.time=.01;pas(20);render();r.egalite=M.score.join()==='0,0'&&/galité/.test(M.msg);
+    return r
+  });
+  for(const [k,t] of Object.entries({arret:'temps et dégâts figés à l’impact',suite:'un seul poing mémorisé à l’impact',sens:'direction de l’uppercut mémorisée',raz:'aucune commande après remise à zéro',expire:'appui trop ancien oublié',ordi:'aucun coup en attente pour l’ordi',jonction:'double appui à la sortie du gel',double:'deux boutons à 70 et 80 ms',garde:'garde et dégâts réduits',projection:'passage derrière sur projection',supers:'les six super coups et leur reprise',ko:'un seul point au K.-O.',egalite:'égalité au temps'}))bilan.check('Combat : '+t,r[k]);
+  bilan.check('Combat : aucune erreur de page, journal vide',!errs.length&&!(await journal(pg)).length,errs[0]);
+  await close()
+}
+
 await b.close();bilan.fin();
