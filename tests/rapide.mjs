@@ -307,6 +307,37 @@ bilan.titre('7. Course : embranchements');
       startMatch({a:'p0',b:'p1',g:'race'},true);karts(2);s=depart();o.duel=M.c===null&&s.nh===2&&s.np===2&&G.kc[2]==='#5be39a'&&G.kc[4]==='#ff5a5a'&&s.c.map(k=>k.hum?1:0).join('')==='110000';adv(20);render();M.freeze=0;musicTick();arrive(s,[1]);o.duelPoint=M.score.join()==='0,1'&&/Bob gagne la course/.test(M.msg);
       startMatch({a:'p0',b:CPU,g:'race'},true);karts(1);s=depart();o.ordi=s.nh===1&&s.np===2;adv(20);render();toSetup();return o});
     bilan.check('Course à trois : choix du troisième et des karts, grille à six, quatre quarts d\'écran, premier à l\'arrivée, égalité, fin de match, retour au duel',Object.values(c).every(Boolean)&&errs.length===0,JSON.stringify(c)+(errs[0]||''));
+    const retours=await pg.evaluate(()=>{
+      const G=GAMES.race,texte=ctx.fillText,lu=[];
+      ctx.fillText=function(t,...a){lu.push(String(t));return texte.call(this,t,...a)};
+      try{
+        const poser=n=>{
+          const m=M={a:'p0',b:'p1',c:n===3?'p2':null,S:{},score:Array(n).fill(0),to:2,freeze:0,last:-1,pv:[0,1,2],tk0:0,rd:0,g:'race',G};
+          G.reset(m);const s=m.S;s.t=10;
+          for(const I of inp)for(const k of BT)I[k]=I.p[k]=false;
+          for(const c of s.c)Object.assign(c,{lap:0,z:10000+c.i*2000,x:0,sp:9000});
+          return s
+        };
+        const s=poser(3),[a,b,c]=s.c;
+        s.rks.push({br:-1,z:a.z-100,x:0,o:c,l:3,v:12000});
+        G.update(M,1/60);
+        const tir=a.spin>0&&a.note.txt.includes(nm(M.c))&&c.note.txt.includes(nm(M.a));
+        inp[1].down=true;G.update(M,1/60);
+        const frein=b.fx.frein>0&&b.sp<9000&&Number.isFinite(G.regime(b));
+        G.reset(M);const repos=M.S.c.every(k=>!k.fx.jet&&!k.fx.choc&&!k.fx.frein&&!k.fx.gain);
+        const ligne=(n,ecart)=>{
+          const s=poser(n),p=s.c.slice(0,n);
+          p.forEach((q,i)=>Object.assign(q,{lap:1,z:s.T.L-10-(i===n-1?0:i===0?ecart:900),x:[-.6,.6,0][i]}));
+          G.update(M,1/60);lu.length=0;G.draw(M);G.drawMessage(M);
+          return s.res.length===6&&M.score[n-1]===(ecart?1:0)&&M.freeze===(ecart?2.8:1.1)&&
+            (ecart?lu.includes('PHOTO-FINISH')&&lu.includes('≈ 0,5 kart')&&lu.includes(nm(n===3?M.c:M.b)):lu.includes('ÉGALITÉ')&&!lu.includes('PHOTO-FINISH'))
+        };
+        return{tir,frein,repos,duel:ligne(2,170),trio:ligne(3,170),nul:ligne(3,0)}
+      }finally{ctx.fillText=texte;M=null}
+    });
+    bilan.check('Course à trois : le tir du troisième joueur porte son nom',retours.tir);
+    bilan.check('Course : frein, régime et remise à zéro des effets',retours.frein&&retours.repos);
+    bilan.check('Course : écart à la ligne à deux et trois, égalité sans vainqueur',retours.duel&&retours.trio&&retours.nul,JSON.stringify(retours));
     const f=await pg.evaluate(()=>{let seed=2718;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;let bad=0;const calme=()=>{for(let i=0;i<3;i++)for(const k of BT){inp[i][k]=false;inp[i].p[k]=false}};
       const pas=()=>{if(M.cc&&!M.cc.done){M.cc.ok.fill(true);M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)};
       startMatch({a:'p0',b:'p1',c:'p2',g:'race'},true);calme();for(let k=0;k<40;k++)pas();for(let i=0;i<3;i++){inp[i].p.a=true;inp[i].a=true}pas();calme();for(let k=0;k<60;k++)pas();

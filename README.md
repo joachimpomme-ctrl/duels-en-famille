@@ -4,6 +4,16 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Course (lot 57)
+
+- La Puce, la Comète et le Rhino ont chacun leur carrosserie, leur aileron et leur régime moteur. Les pneus tournent indépendamment de la coque. Le pilote accompagne le virage, les feux s’allument au freinage et le kart se tasse au contact.
+- Le turbo élargit la vue et les traits de vitesse restent sur les bords. En dérapage, deux repères indiquent les seuils existants de charge. La fumée prend la couleur du sol. Un kart dépassé s’efface en passant derrière la caméra.
+- Les tribunes s’animent autour du portique. Les cinq ciels accueillent des oiseaux, une étoile filante, des reflets ou des ballons. Le public se fait entendre quand un joueur prend la tête, puis au dernier tour et à l’arrivée.
+- Une flèche indique une place gagnée. L’alerte de tir indique le sens du projectile. Les messages de touche identifient aussi le troisième pilote.
+- Le ralenti existant mène à une photo-finish si l’écart reste inférieur à cinq longueurs de kart. Le dessin compare les deux premiers pilotes qui jouent le point. Une longueur correspond à la distance de contact (340 unités). L’écart est estimé au pas de simulation décisif. Un franchissement simultané reste une égalité. À trois, le résultat occupe le quatrième quart.
+- Les cinq parcours, les embranchements, les objets, les commandes, les caractéristiques et le décompte des points sont conservés. Les deux affichages utilisent les mêmes dessins en mémoire. Les effets les plus coûteux suivent la réduction de qualité automatique.
+- Dans le bloc Course, `RECUL` règle l’ouverture au turbo et `DEPASSEMENT` la durée du signal de gain de place. `regime` ajuste les moteurs et `ambiance` les tribunes. La distance `CONTACT` intervient aussi dans les collisions.
+
 ## Sumo en 2D (lot 56)
 
 - Au contact, le lutteur touché se tasse selon sa masse et la force du coup. Sur la glace, les éclats sont clairs. Le décor bouge moins, surtout à trois.
