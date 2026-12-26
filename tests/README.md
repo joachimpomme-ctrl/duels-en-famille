@@ -109,6 +109,16 @@ Lot 40, partie 13 : la partie longue de Tours de garde. Les vagues des 20 niveau
 
 Lot 49, partie 13 : Tours de garde sous pression. Cinq mondes dont la chambre (entrées au bord, doudou libre, meubles dans la grille, vagues et plan de l'ordi valables), des saboteurs dès le deuxième niveau ; construire là où se tient le héros (refusé sur le chemin, dans l'eau, la rivière, contre le château ou une tour) ; le saboteur qui abîme une tour et la réparation ; le meneur (colère qui monte, qui baisse, plafond, fuites comptées) ; les spécialités (tireur d'élite, blizzard, gel total, pas assez d'or) ; le pouvoir d'équipe (charge, lancement pendant une vague, frappe, monstres figés, appel de vague entre deux) ; le labyrinthe (cubes, trajet rallongé, passage jamais fermé, tour sur un cube, vente, jouet qui contourne le mur, avion qui passe au-dessus) ; l'ordi seul gagne le premier niveau de la chambre ; le dessin de chaque niveau de la chambre et des saboteurs.
 
+### Lot 55, partie 20
+
+Lancer `PARTIES=20 npm run rapide` pour les trois régressions.
+
+1. Fin de Boum à trois en jeu libre, score 0, 1, 3. Lire le palmarès enregistré et vérifier les trois participations, le vainqueur et le jeu gagné.
+2. Confirmer les joueurs un par un et laisser passer le délai après chaque appui. La carte reste ouverte jusqu’au dernier, en duel et à trois.
+3. Vérifier la fiche sans manette, les messages d’attente à deux et à trois, puis connecter deux manettes simulées et retrouver la carte des commandes.
+
+Les scénarios existants qui passent automatiquement la carte confirment désormais aussi la troisième place. Les simulations en temps réel à plusieurs fournissent les manettes manquantes en complément du clavier. Le test de connexion démarre avec zéro manette et pilote lui-même les branchements.
+
 ## Vignettes de l'accueil
 
 `node vignettes.mjs <jeu> [secondes]` fait tourner un jeu tout seul et en tire l'image 640 × 360 de sa vignette. La ligne affichée se colle dans la table `VIG` du bloc « lot 23 » de `index.html`. Un jeu sans vignette s'affiche quand même, avec son initiale. La vignette de Roues libres est une image composée à la main (un vélo en plein saut, cadré serré), pas une capture de ce script : à cette taille, deux bandeaux entiers sont illisibles.

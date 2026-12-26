@@ -7,8 +7,17 @@ const ENSEMBLE=['cuisine'],TOUS=JEUX.concat(ENSEMBLE,['cuisined','ride','td','ba
 const P2=[{id:'p0',n:'Papa',on:true,lvl:0},{id:'p1',n:'Baptiste',on:true,lvl:0}];
 const seuls=(...g)=>Object.fromEntries(TOUS.filter(k=>k!=='cuisine').map(k=>[k,g.includes(k)]));   // tous les jeux du tournoi, la cuisine en équipe n'en fait pas partie
 const reglages=(extra={})=>JSON.stringify(Object.assign({cfg:{players:P2,games:seuls('pong','tron'),mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}},extra));
-const attendJeu=async(pg,max=14000)=>{for(let t=0;t<max;t+=250){await pg.evaluate(()=>passe());if(await pg.evaluate(()=>enJeu()))return true;await pg.waitForTimeout(250)}return false};
-const attendArret=async(pg,max=20000)=>{for(let t=0;t<max;t+=250){if(await pg.evaluate(()=>{passe();return phase!=='play'}))return true;await pg.waitForTimeout(250)}return false};
+// Les scénarios qui passent les écrans de choix jouent aussi à plusieurs.
+// Leur fournir une manette par humain en plus du clavier, sans remplacer les simulateurs dédiés.
+const passeAvecManettes=()=>{
+  if(M&&M.b!==CPU&&!Object.hasOwn(navigator,'getGamepads')){
+    const pads=Array.from({length:M.c?2:1},(_,index)=>({index,connected:true,id:'USB Gamepad',mapping:'',axes:[0,0],buttons:Array.from({length:10},()=>({pressed:false}))}));
+    Object.defineProperty(navigator,'getGamepads',{value:()=>pads,configurable:true});
+  }
+  passe();
+};
+const attendJeu=async(pg,max=14000)=>{for(let t=0;t<max;t+=250){await pg.evaluate(passeAvecManettes);if(await pg.evaluate(()=>enJeu()))return true;await pg.waitForTimeout(250)}return false};
+const attendArret=async(pg,max=20000)=>{for(let t=0;t<max;t+=250){await pg.evaluate(passeAvecManettes);if(await pg.evaluate(()=>phase!=='play'))return true;await pg.waitForTimeout(250)}return false};
 const journal=pg=>pg.evaluate(()=>ERRS.list());
 // PARTIES=2,4 ne lance que ces parties du test
 const P=n=>!process.env.PARTIES||process.env.PARTIES.split(',').includes(String(n));
@@ -273,7 +282,7 @@ bilan.titre('7. Course : embranchements');
     const P3=[{id:'p0',n:'Ana',on:true,lvl:0},{id:'p1',n:'Bob',on:true,lvl:0},{id:'p2',n:'Cléo',on:true,lvl:0}];
     const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:P3,games:{},mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}})}});
     const c=await pg.evaluate(()=>{rafOff();poll=function(){};const o={},G=GAMES.race,q=s=>document.querySelector('#panelBody '+s),tx=()=>document.querySelector('#panelBody').textContent;
-      const calme=()=>{for(let i=0;i<3;i++)for(const k of BT){inp[i][k]=false;inp[i].p[k]=false}},adv=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)}};
+      const calme=()=>{for(let i=0;i<3;i++)for(const k of BT){inp[i][k]=false;inp[i].p[k]=false}},adv=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok.fill(true);M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)}};
       const karts=n=>{calme();adv(40);for(let i=0;i<n;i++){inp[i].p.a=true;inp[i].a=true}adv(1);calme();adv(60);return!M.sel&&!!M.S.T},depart=()=>{let n=0;while((M.S.go>0||M.freeze>0||M.pending)&&n++<900)adv(1);return M.S};
       const arrive=(s,l)=>{for(const i of l){const k=s.c[i];k.lap=1;k.z=s.T.L-40;k.sp=9000;k.br=-1;k.fall=0;k.spin=0}adv(2)};
       /* l'écran du jeu libre */
@@ -299,7 +308,7 @@ bilan.titre('7. Course : embranchements');
       startMatch({a:'p0',b:CPU,g:'race'},true);karts(1);s=depart();o.ordi=s.nh===1&&s.np===2;adv(20);render();toSetup();return o});
     bilan.check('Course à trois : choix du troisième et des karts, grille à six, quatre quarts d\'écran, premier à l\'arrivée, égalité, fin de match, retour au duel',Object.values(c).every(Boolean)&&errs.length===0,JSON.stringify(c)+(errs[0]||''));
     const f=await pg.evaluate(()=>{let seed=2718;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;let bad=0;const calme=()=>{for(let i=0;i<3;i++)for(const k of BT){inp[i][k]=false;inp[i].p[k]=false}};
-      const pas=()=>{if(M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)};
+      const pas=()=>{if(M.cc&&!M.cc.done){M.cc.ok.fill(true);M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)};
       startMatch({a:'p0',b:'p1',c:'p2',g:'race'},true);calme();for(let k=0;k<40;k++)pas();for(let i=0;i<3;i++){inp[i].p.a=true;inp[i].a=true}pas();calme();for(let k=0;k<60;k++)pas();
       poll=function(){for(let i=0;i<3;i++){const I=inp[i];for(const q of BT){if(q==='start')continue;const v=rnd()<(q==='b'?.05:q==='left'||q==='right'?.3:.12);I.p[q]=v&&!I[q];I[q]=v}I.a=I.x||I.b;I.p.a=I.p.x||I.p.b}};
       let n=0;for(;n<4000&&phase==='play';n++){pas();if(n%15===0)render();const s=M.S;if(s&&s.c)for(const k of s.c)if(!isFinite(k.x)||!isFinite(k.z)||!isFinite(k.sp))bad++}
@@ -683,7 +692,7 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
   const r=await pg.evaluate(gr=>{window.CUISDLY=.5;const rp=poll,R0=Math.random;Math.random=()=>(gr=(gr*1664525+1013904223)>>>0)/4294967296;
     poll=function(){for(let i=0;i<3;i++){const s=inp[i];let nn=(M&&phase==='play'&&!paused&&M.freeze<=0)?(M.G.bot(M,i)||{}):{};nn.a=nn.a||nn.x||nn.b;for(const q of BT){const v=!!nn[q]&&q!=='start';s.p[q]=v&&!s[q];s[q]=v}}};
     GAMES.cuisine.cur.lieu=0;GAMES.cuisine.cur.niv=null;GAMES.cuisine.cur.solo=false;GAMES.cuisine.cur.trio='p2';F={a:'p0',b:'p1',c:'p2',g:'cuisine',t:{}};startMatch({a:'p0',b:'p1',c:'p2',g:'cuisine'},true);show(null);
-    let n=0;while(n<400*60&&phase==='play'){n++;if(M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;ptUpdate(PDT);step(1/60)}
+    let n=0;while(n<400*60&&phase==='play'){n++;if(M.cc&&!M.cc.done){M.cc.ok.fill(true);M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;ptUpdate(PDT);step(1/60)}
     render();poll=rp;Math.random=R0;const s=M.S,rec=GAMES.cuisine.rec().fete||{};return{phase,trio:s.trio,servis:s.served,sc:s.sc,rec:rec.trio?rec.trio.n:'',duo:!!rec.duo,txt:document.querySelector('#panelBody').textContent.slice(0,90)}},Number(process.env.GRAINE||5));if(process.env.VOIR)console.log('   service à trois :',r.servis,'plats,',r.sc,'points');   /* graine 5 : 10 plats et 190 points, le record à trois est donc bien écrit */
   bilan.check('cuisine à trois : service complet, les trois noms à la fin, record rangé à part',r.phase==='result'&&r.trio&&r.servis>=1&&/Ana, Bob et Cléo/.test(r.txt)&&(process.env.GRAINE?r.sc<=0||r.rec==='Ana, Bob et Cléo':r.sc>0&&r.rec==='Ana, Bob et Cléo')&&!r.duo,JSON.stringify(r));
   /* « Rejouer » garde les trois ; puis un service à deux redevient un service à deux, avec ses seuils */
@@ -704,7 +713,7 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     document.querySelector('#panelBody [data-act="play"]').click();o.lance=phase==='play'&&M.c==='p2'&&M.score.join()==='0,0,0'&&M.S.p.length===3;return o});
   bilan.check('Boum à trois : le troisième joueur se choisit pour Boum seulement, jamais contre l\'ordi',Object.values(u).every(Boolean),JSON.stringify(u));
   const t=await pg.evaluate(()=>{const o={},pl=poll;poll=function(){};const calme=()=>{for(let i=0;i<3;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}};calme();
-    const adv=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)}};adv(150);M.freeze=0;window.BOUMNOMOB=1;
+    const adv=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok.fill(true);M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)}};adv(150);M.freeze=0;window.BOUMNOMOB=1;
     let s=M.S;const C=15,R=11,cell=(x,y)=>s.g[y*C+x];
     o.coins=s.p.map(p=>p.x+','+p.y).join(' ')==='0,0 14,10 14,0'&&!cell(13,0)&&!cell(14,1)&&!cell(1,10)&&!cell(0,9)&&!cell(1,0)&&!cell(13,10);
     /* le troisième pose une bombe et s'éloigne ; les deux autres ne bougent pas */
@@ -725,7 +734,7 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
   /* entrées au hasard pour trois joueurs */
   const f=await pg.evaluate(()=>{let seed=4242;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296,pl=poll;let bad=0;
     startMatch({a:'p0',b:'p1',c:'p2',g:'boum'},true);poll=function(){for(let i=0;i<3;i++){const I=inp[i];for(const q of BT){if(q==='start')continue;const v=rnd()<(q==='x'?.06:.28);I.p[q]=v&&!I[q];I[q]=v}I.a=I.x||I.b;I.p.a=I.p.x||I.p.b}};
-    let n=0;for(;n<6000&&phase==='play';n++){if(M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60);if(n%20===0)render();const s=M.S;if(s.p)for(const p of s.p)if(!isFinite(p.x)||!isFinite(p.y))bad++}
+    let n=0;for(;n<6000&&phase==='play';n++){if(M.cc&&!M.cc.done){M.cc.ok.fill(true);M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60);if(n%20===0)render();const s=M.S;if(s.p)for(const p of s.p)if(!isFinite(p.x)||!isFinite(p.y))bad++}
     poll=pl;return{n,bad,phase,score:M?M.score.join():'',j:ERRS.list().length}});
   bilan.check('Boum à trois : entrées au hasard pour trois joueurs',f.bad===0&&f.j===0&&(f.n===6000||f.phase==='result'),JSON.stringify(f));
   bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
@@ -734,12 +743,12 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
   const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:P3,games:{},mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}})}});
   await pg.evaluate(()=>{rafOff();window.pl0=poll;poll=function(){};
     window.calme=()=>{for(let i=0;i<3;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}};
-    window.adv=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)}};
+    window.adv=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok.fill(true);M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)}};
     window.go=()=>{let n=0;while((M.freeze>0||M.pending)&&n++<900)adv(1);return M.S};
     window.hasard=(g,pret)=>{let seed=977;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;let bad=0;
       startMatch({a:'p0',b:'p1',c:'p2',g},true);calme();if(pret)pret();
       poll=function(){for(let i=0;i<3;i++){const I=inp[i];for(const q of BT){if(q==='start')continue;const v=rnd()<(q==='x'||q==='b'?.08:.28);I.p[q]=v&&!I[q];I[q]=v}I.a=I.x||I.b;I.p.a=I.p.x||I.p.b}};
-      let n=0;for(;n<5000&&phase==='play';n++){if(M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60);if(n%20===0)render();const s=M.S;if(s&&s.p)for(const p of s.p)if(!isFinite(p.x)||!isFinite(p.y))bad++}
+      let n=0;for(;n<5000&&phase==='play';n++){if(M.cc&&!M.cc.done){M.cc.ok.fill(true);M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60);if(n%20===0)render();const s=M.S;if(s&&s.p)for(const p of s.p)if(!isFinite(p.x)||!isFinite(p.y))bad++}
       poll=function(){};calme();return{n,bad,phase,score:M?M.score.join():'',j:ERRS.list().length}}});
   const u=await pg.evaluate(()=>{const o={},n=()=>document.querySelectorAll('#panelBody [data-act="T3"]').length;
     showPick('tron');o.tron=n()===2;showPick('sumo');o.sumo=n()===2;showPick('volley');o.volley=n()===0;toSetup();return o});
@@ -796,7 +805,7 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
   const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:P3,games:{},mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}})}});
   await pg.evaluate(()=>{rafOff();poll=function(){};
     window.calme=()=>{for(let i=0;i<3;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}};
-    window.adv=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)}};
+    window.adv=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok.fill(true);M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)}};
     window.go=()=>{let n=0;while((M.freeze>0||M.pending)&&n++<900)adv(1);return M.S}});
   const u=await pg.evaluate(()=>{const o={},n=()=>document.querySelectorAll('#panelBody [data-act="T3"]').length;showPick('plane');o.plane=n()===2;showPick('stars');o.etoiles=n()===0;toSetup();return o});
   bilan.check('Avions : le troisième joueur se choisit pour le duel d\'avions, pas pour la Chasse aux étoiles',Object.values(u).every(Boolean),JSON.stringify(u));
@@ -834,7 +843,7 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
   const f=await pg.evaluate(()=>{let seed=31337;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;let bad=0;
     startMatch({a:'p0',b:'p1',c:'p2',g:'plane'},true);calme();adv(40);for(let i=0;i<3;i++){inp[i].p.a=true;inp[i].a=true}adv(1);calme();adv(60);
     poll=function(){for(let i=0;i<3;i++){const I=inp[i];for(const q of BT){if(q==='start')continue;const v=rnd()<(q==='b'?.1:.3);I.p[q]=v&&!I[q];I[q]=v}I.a=I.x||I.b;I.p.a=I.p.x||I.p.b}};
-    let n=0;for(;n<5000&&phase==='play';n++){if(M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60);if(n%20===0)render();const s=M.S;if(s&&s.p)for(const p of s.p)if(!isFinite(p.x)||!isFinite(p.y))bad++}
+    let n=0;for(;n<5000&&phase==='play';n++){if(M.cc&&!M.cc.done){M.cc.ok.fill(true);M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60);if(n%20===0)render();const s=M.S;if(s&&s.p)for(const p of s.p)if(!isFinite(p.x)||!isFinite(p.y))bad++}
     poll=function(){};return{n,bad,phase,score:M?M.score.join():'',j:ERRS.list().length}});
   bilan.check('Avions à trois : entrées au hasard pour trois joueurs',f.bad===0&&f.j===0&&(f.n===5000||f.phase==='result'),JSON.stringify(f));
   bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
@@ -843,11 +852,11 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
   const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:P3,games:{},mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}})}});
   await pg.evaluate(()=>{rafOff();poll=function(){};window.ARTNOBOX=1;window.ARTN=1;   /* lot 33 : un char par joueur, comme au lot 20 */
     window.calme=()=>{for(let i=0;i<3;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}};
-    window.adv=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)}};
+    window.adv=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok.fill(true);M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)}};
     window.go=()=>{let n=0;while((M.freeze>0||M.pending)&&n++<900)adv(1);return M.S};
     window.hasard=(g,N)=>{let seed=1234;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;let bad=0;startMatch({a:'p0',b:'p1',c:'p2',g},true);calme();
       poll=function(){for(let i=0;i<3;i++){const I=inp[i];for(const q of BT){if(q==='start')continue;const v=rnd()<(q==='b'?.04:.25);I.p[q]=v&&!I[q];I[q]=v}I.a=I.x||I.b;I.p.a=I.p.x||I.p.b}};
-      let n=0;for(;n<N&&phase==='play';n++){if(M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60);if(n%20===0)render();const s=M.S,L=s&&(s.b||s.p);if(L)for(const p of L)if(!isFinite(p.x)||!isFinite(p.y))bad++}
+      let n=0;for(;n<N&&phase==='play';n++){if(M.cc&&!M.cc.done){M.cc.ok.fill(true);M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60);if(n%20===0)render();const s=M.S,L=s&&(s.b||s.p);if(L)for(const p of L)if(!isFinite(p.x)||!isFinite(p.y))bad++}
       poll=function(){};calme();return{n,bad,phase,score:M?M.score.join():'',j:ERRS.list().length}}});
   const u=await pg.evaluate(()=>{const o={},n=()=>document.querySelectorAll('#panelBody [data-act="T3"]').length,tx=()=>document.querySelector('#panelBody').textContent;
     showPick('golf');o.golf=n()===2;document.querySelector('#panelBody [data-act="T3"][data-v="p2"]').click();o.noteGolf=/premier dans le trou/.test(tx());
@@ -906,7 +915,7 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
   const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:P3,games:{},mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}})}});
   await pg.evaluate(()=>{rafOff();poll=function(){};
     window.calme=()=>{for(let i=0;i<3;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}};
-    window.adv=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)}};
+    window.adv=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok.fill(true);M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60)}};
     window.go=()=>{let n=0;while((M.freeze>0||M.pending)&&n++<900)adv(1);return M.S};
     window.avions=n=>{calme();adv(40);for(let i=0;i<n;i++){inp[i].p.a=true;inp[i].a=true}adv(1);calme();adv(60);return go()}});
   const w=await pg.evaluate(()=>{const o={},tx=()=>document.querySelector('#panelBody').textContent;
@@ -930,7 +939,7 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
   bilan.check('Avions : mission à trois : choix à trois, trois avions, balle, bonus, retour au centre, le plus de points, égalité, fin de match, retour à deux',Object.values(w).every(Boolean)&&errs.length===0,JSON.stringify(w)+(errs[0]||''));
   const f=await pg.evaluate(()=>{let seed=4242;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;let bad=0;startMatch({a:'p0',b:'p1',c:'p2',g:'raid'},true);avions(3);
     poll=function(){for(let i=0;i<3;i++){const I=inp[i];for(const q of BT){if(q==='start')continue;const v=rnd()<(q==='b'?.1:q==='x'?.6:.25);I.p[q]=v&&!I[q];I[q]=v}I.a=I.x||I.b;I.p.a=I.p.x||I.p.b}};
-    let n=0;for(;n<6000&&phase==='play';n++){if(M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60);if(n%20===0)render();const s=M.S;if(s&&s.p)for(const p of s.p)if(!isFinite(p.x)||!isFinite(p.y)||!isFinite(p.sc))bad++}
+    let n=0;for(;n<6000&&phase==='play';n++){if(M.cc&&!M.cc.done){M.cc.ok.fill(true);M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;step(1/60);if(n%20===0)render();const s=M.S;if(s&&s.p)for(const p of s.p)if(!isFinite(p.x)||!isFinite(p.y)||!isFinite(p.sc))bad++}
     poll=function(){};calme();return{n,bad,phase,score:M?M.score.join():'',pts:M&&M.S&&M.S.p?M.S.p.map(p=>p.sc).join():'',j:ERRS.list().length}});
   bilan.check('Avions : mission à trois : entrées au hasard pour trois joueurs',f.bad===0&&f.j===0&&(f.n===6000||f.phase==='result'),JSON.stringify(f));
   bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
@@ -2169,6 +2178,51 @@ const m=await pg.evaluate(()=>{rafOff();const o={},f=i=>({index:i,connected:true
   PADS=[f(0),f(1),f(2)];pas(5);PADS=[PADS[2]];pas(200);o.seule=padVifs().join()==='0';startMatch({a:'p0',b:CPU,g:'volley'},true);pas(100);o.ordi=sent(2)==='0';toSetup();return o});
 bilan.check('lot 54 : le jeu s\'adapte aux manettes branchées (retrait, retour, relais, annonce, clavier)',Object.values(m).every(Boolean),JSON.stringify(m));
 bilan.check('lot 54 : aucune erreur',errs.length===0,errs[0]);await close();
+}
+
+if(P(20)){
+  bilan.titre('20. Palmarès, carte et manettes à deux et trois');
+  const {pg,close}=await open(b,{init:()=>{window.PADS=[];Object.defineProperty(navigator,'getGamepads',{value:()=>PADS})}});
+  const r=await pg.evaluate(()=>{
+    rafOff();
+    cfg.players=[1,2,3].map(i=>({id:'p'+i,n:'Joueur '+i,on:true,lvl:0}));
+    const trio={a:'p1',b:'p2',c:'p3',g:'boum'},duo={a:'p1',b:'p2',g:'pong'};
+    F={...trio,t:{}};startMatch(trio,true);M.score=[0,1,3];endMatch();
+    const pl=JSON.parse(localStorage.getItem('duels-famille-palmares-v1')).pl;
+    const palm=cfg.players.every(({id},i)=>pl[id]?.mj===1&&pl[id].mv===Number(i===2)&&
+      (pl[id].g.boum||0)===Number(i===2));
+    const pad=index=>({index,connected:true,id:'USB Gamepad',mapping:'',axes:[0,0],buttons:Array.from({length:10},()=>({pressed:false}))});
+    const messages=[],dessine=ctx.fillText;
+    ctx.fillText=function(t,...args){messages.push(t);return dessine.call(this,t,...args)};
+    const image=()=>{messages.length=0;frame(performance.now());return messages.join(' ')};
+    toSetup();F={...duo,t:{}};renderPick(false);
+    const fiche=document.querySelector('#panelBody').textContent;
+    startMatch(duo,true);
+    const deux=image();
+    toSetup();startMatch({...trio,g:'tron'},true);
+    const trois=image();PADS.push(pad(0));image();const un=image();
+    PADS.push(pad(1));image();const assez=image();
+    ctx.fillText=dessine;
+    const manque=!/la [12]|manette [12]/i.test(fiche)&&/branche/i.test(fiche)&&
+      /Branche 1 manette/.test(deux)&&/Branche 2 manettes/.test(trois)&&
+      /Branche 1 manette/.test(un)&&!/Branche/.test(assez)&&/LES COMMANDES/.test(assez);
+    function confirme(d,n){
+      toSetup();startMatch(d,true);
+      const c=M.cc;if(!c)throw Error(JSON.stringify([d,ERRS.list().slice(-3)]));c.t=1;PDT=1/60;
+      for(let i=0;i<n;i++){
+        if(c.done)return false;
+        inp[i].p.x=true;ccTick();inp[i].p.x=false;
+        for(let j=0;j<40;j++)ccTick();
+      }
+      return c.done;
+    }
+    const carte=confirme({...duo,g:'volley'},2)&&confirme({...trio,g:'golf'},3);
+    return{palm,carte,manque};
+  });
+  bilan.check('Jeu libre à trois : trois matchs inscrits et victoire du troisième',r.palm);
+  bilan.check('Carte : attendre chaque joueur à deux et trois',r.carte);
+  bilan.check('Manettes absentes : nombre à brancher et reprise après connexion',r.manque);
+  await close();
 }
 
 await b.close();bilan.fin();

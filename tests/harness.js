@@ -8,7 +8,7 @@
   // lancer une partie libre, comme le ferait l'écran de choix
   window.partie=(g,cpu)=>{F={a:cfg.players[0].id,b:cpu||cfg.players.length<2?CPU:cfg.players[1].id,g,t:{}};cfg.cpuOn=true;startMatch({a:F.a,b:F.b,g},true);passe()};
   // sauter l'écran de choix (voiture, avion, combattant) et le rappel des commandes
-  window.passe=()=>{if(!M)return;if(M.sel)M.sel.ok=[true,true];if(M.cc&&!M.cc.done){M.cc.ok=[true,true];M.cc.t=2}};
+  window.passe=()=>{if(!M)return;if(M.sel)M.sel.ok=[true,true];if(M.cc&&!M.cc.done){M.cc.ok.fill(true);M.cc.t=2}};
   window.enJeu=()=>!!M&&phase==='play'&&!M.sel&&M.freeze<=0&&(!M.cc||M.cc.done);
   window.gagne=()=>{M.score[0]=M.to-1;M.freeze=0;M.pending=false;point(0)};
   const scan=(o,path,d,seen,out,mx)=>{if(d>7||out.length>6)return;if(typeof o==='number'){if(!isFinite(o))out.push(path+'='+o);return}
