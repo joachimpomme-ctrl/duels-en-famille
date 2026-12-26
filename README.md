@@ -4,6 +4,14 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Sumo en 2D (lot 56)
+
+- Au contact, le lutteur touché se tasse selon sa masse et la force du coup. Sur la glace, les éclats sont clairs. Le décor bouge moins, surtout à trois.
+- La garde au bon moment renvoie deux arcs bleus avec un double claquement. L’amulette Garde de fer a une annonce et un son distincts. La prise fait pivoter le lanceur. Un sillage montre le sens de la projection et l’ombre reste au sol.
+- À trois, la première élimination fait voler la paille et le duel continue. À la fin de la manche, le vainqueur lève les bras. Le bandeau de résultat se place dans la moitié opposée du cercle. Une égalité garde une annonce neutre.
+- Réglages visuels dans la constante `FX` du bloc Sumo. Durées en secondes et hauteur du bond en pixels logiques. La pendule des effets suit la pause. La prise, les entrées, la physique, le score, les variantes et la durée de fin de manche gardent leurs réglages précédents.
+- Le rendu commun appelle `drawMessage` si le jeu le propose. Seul Sumo l’utilise pour ses résultats. Les autres annonces conservent le dessin commun.
+
 ## Palmarès et commandes à deux et trois (lot 55)
 
 - En jeu libre à trois, le palmarès compte un match pour chacun, une victoire pour le gagnant et remet à zéro les séries des deux autres. Les anciens totaux sont conservés.

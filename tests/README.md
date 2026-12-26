@@ -119,6 +119,16 @@ Lancer `PARTIES=20 npm run rapide` pour les trois régressions.
 
 Les scénarios existants qui passent automatiquement la carte confirment désormais aussi la troisième place. Les simulations en temps réel à plusieurs fournissent les manettes manquantes en complément du clavier. Le test de connexion démarre avec zéro manette et pilote lui-même les branchements.
 
+### Lot 56, partie 11
+
+Lancer `PARTIES=11 npm run rapide`. Le test dessine aussi le choix des lutteurs avant de démarrer la manche. Trois contrôles complètent les tests des variantes.
+
+1. Comparer un impact, une parade au bon moment et une garde de fer. Vérifier le sens du recul, le type d’effet, le texte du renvoi et l’absence de pause.
+2. Vérifier la prise de 300 ms et la direction du lancer à trois.
+3. Vérifier le premier départ sans point à trois, la célébration du dernier en piste, la durée de pause et la remise à zéro des effets.
+
+Pour les essais prolongés, lancer `JEUX=sumo npm run long`. La partie des changements de jeu parcourt toujours le catalogue entier.
+
 ## Vignettes de l'accueil
 
 `node vignettes.mjs <jeu> [secondes]` fait tourner un jeu tout seul et en tire l'image 640 × 360 de sa vignette. La ligne affichée se colle dans la table `VIG` du bloc « lot 23 » de `index.html`. Un jeu sans vignette s'affiche quand même, avec son initiale. La vignette de Roues libres est une image composée à la main (un vélo en plein saut, cadré serré), pas une capture de ce script : à cette taille, deux bandeaux entiers sont illisibles.

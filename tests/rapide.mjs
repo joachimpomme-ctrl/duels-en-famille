@@ -1465,7 +1465,7 @@ bilan.titre('11. Sumo : les variantes');
     o.liste=G.circuits.join()==='Classique,Sur la glace,Taureau'&&G.ckTitre==='Variante';
     showPick('sumo');o.boutons=document.querySelectorAll('#panelBody [data-act="CK"]').length===4;
     document.querySelector('#panelBody [data-act="CK"][data-v="2"]').click();o.note=/taureau traverse/.test(document.querySelector('#panelBody').textContent);
-    document.querySelector('#panelBody [data-act="play"]').click();M.cc=null;o.choixLutteur=!!M.sel;M.sel=null;M.sb=[0,1];G.reset(M);let vs=[];for(let k=0;k<5;k++){vs.push(M.S.vr);M.freeze=0;M.pending=false;G.reset(M)}o.fixe=vs.every(v=>v===2);toSetup();
+    document.querySelector('#panelBody [data-act="play"]').click();M.cc=null;o.choixLutteur=!!M.sel;render();M.sel=null;M.sb=[0,1];G.reset(M);let vs=[];for(let k=0;k<5;k++){vs.push(M.S.vr);M.freeze=0;M.pending=false;G.reset(M)}o.fixe=vs.every(v=>v===2);toSetup();
     showPick('sumo');document.querySelector('#panelBody [data-act="play"]').click();M.cc=null;M.sel=null;M.sb=[0,1];G.reset(M);vs=[];for(let k=0;k<12;k++){vs.push(M.S.vr);M.freeze=0;M.pending=false;G.reset(M)}
     o.trois=new Set(vs.slice(0,3)).size===3;o.jamaisDeuxFois=vs.every((v,k)=>k===0||v!==vs[k-1]);o.seq=vs.join('');toSetup();
     startMatch({a:'p0',b:'p1',g:'sumo'},false);M.cc=null;M.sel=null;M.sb=[0,1];G.reset(M);o.tournoi=M.vf===-1;toSetup();return o});
@@ -1511,6 +1511,41 @@ bilan.titre('11. Sumo : les variantes');
       o[v+(tr?'t':'d')+lv]=fin===3&&nan===0?1:fin+'/'+nan}
     cfg.cpu=1;window.SUMV=null;return o});
   bilan.check('Sumo : ordi contre ordi dans chaque variante, à deux et à trois, les manches se terminent',Object.values(bt).every(v=>v===1),JSON.stringify(bt));
+
+  // Lot 56. Les effets suivent le résultat du geste, sans suspension du combat.
+  const gestes=await pg.evaluate(()=>{
+    const attaque=type=>{
+      const s=prep(0,false),[a,b]=s.p;
+      Object.assign(a,{x:445,y:CY,fx:1,fy:0,atk:.32,pw:.94,vx:540});
+      Object.assign(b,{x:514,y:CY});
+      if(type==='parade')inp[1].p.b=inp[1].b=true;
+      if(type==='fer')b.pwr={k:'fer',t:4};
+      pas(1);render();
+      const net=M.freeze===0&&s.effets.some(f=>f.type===type);
+      if(type==='contact')return net&&b.vx>0&&s.n.hit===1;
+      return net&&a.vx<0&&!b.pwr&&s.n.par===1&&s.lb.some(l=>l.t===(type==='fer'?'Garde de fer !':'Parade parfaite !'));
+    };
+    const contact=attaque('contact'),parade=attaque('parade'),fer=attaque('fer');
+    const s=prep(0,true),[a,b,c]=s.p;
+    Object.assign(a,{x:445,y:CY,tcd:0});Object.assign(b,{x:514,y:CY});c.y=CY-130;
+    inp[0].p.x=inp[0].x=inp[0].p.b=inp[0].b=true;
+    pas(1);calme();inp[0].down=true;
+    G.update(M,.01);render();
+    for(let i=0;i<28;i++)G.update(M,.01);
+    const prise=!!a.gr&&s.n.thr===0;
+    G.update(M,.02);render();
+    const projection=s.n.thr===1&&b.vy>0&&b.y>a.y&&M.freeze===0;
+    calme();c.x=W/2+230;pas(1);render();
+    const continueJeu=!!c.out&&!s.finSumo&&!M.pending&&!M.freeze&&M.score.join()==='0,0,0';
+    b.x=W/2+230;pas(1);render();
+    const point=!!s.finSumo&&s.ko?.w===0&&M.pending&&M.freeze===1.2&&M.score.join()==='1,0,0';
+    suivant();const propre=!M.S.finSumo&&!M.S.effets.length&&M.S.p.every(p=>!p.recul&&!p.renvoi);
+    window.SUMV=null;
+    return {contact,parade,fer,prise,projection,continueJeu,point,propre}
+  });
+  bilan.check('Sumo : charge, parade précise et garde de fer identifiables sans pause',gestes.contact&&gestes.parade&&gestes.fer,JSON.stringify(gestes));
+  bilan.check('Sumo : prise de 300 ms et lancement dans le sens choisi',gestes.prise&&gestes.projection,JSON.stringify(gestes));
+  bilan.check('Sumo : le duel continue à la première sortie, salut au point puis effets remis à zéro',gestes.continueJeu&&gestes.point&&gestes.propre,JSON.stringify(gestes));
 
   // dessin
   const de=await pg.evaluate(()=>{let n=0;for(const v of[1,2])for(const tr of[false,true]){const s=prep(v,tr);if(v===2)s.tauT=0;bots(40);render();bots(60);render();n++}window.SUMV=null;return n});
