@@ -4,6 +4,13 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Palmarès et commandes à deux et trois (lot 55)
+
+- En jeu libre à trois, le palmarès compte un match pour chacun, une victoire pour le gagnant et remet à zéro les séries des deux autres. Les anciens totaux sont conservés.
+- Quand la carte des commandes apparaît, chaque joueur humain confirme sa propre case. La touche du clavier est indiquée pour le joueur concerné.
+- À deux, il faut au moins une manette et le clavier. À trois, deux manettes et le clavier. Chacun peut aussi utiliser sa propre manette. Si une commande manque, le match attend et affiche le nombre de manettes à brancher. Appuyer sur un bouton pour que le navigateur détecte la manette. Bouton 2 ou Échap ouvre la pause pour quitter.
+- Le jeu en solo et contre l'ordinateur reste accessible sans manette.
+
 ## Accueil (lot 23)
 
 - L'accueil tient sur un écran, dessiné pour 1920 × 1080 et mis à l'échelle comme le jeu : une vignette par jeu, la file, le tournoi, les réglages.
