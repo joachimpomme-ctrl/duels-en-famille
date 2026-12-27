@@ -2493,11 +2493,73 @@ if(P(24)){
     s=depart();s.p[0].hp=s.p[1].hp=1;g.hurt(s,0);pas();render();r.survie=!M.pending&&s.wk.length===1;
     g.hurt(s,1);pas();render();r.victoire=M.score.join()==='0,0,1'&&s.finT>0;
     g.reset(M);r.reset=!s.finT&&!s.wk.length&&!s.chocs.length&&s.p.every(p=>!p.menace&&!p.trace.length);
+    /* Le scénario à trois de la partie 8 neutralise les obstacles, y compris dans le canyon. */
+    s=depart(1);s.ob=null;pas();
+    try{render();r.sansPitons=true}catch{r.sansPitons=false}
     return r
   });
-  const noms={vies:'blindage des trois avions',sons:'trois timbres',gaz:'moteur et consommation en postcombustion',silence:'moteur coupé après élimination',trace:'traînées bornées et distinctes',pause:'aucune accumulation à temps nul',bord:'traînée coupée au bord',alerte:'seule la cible est avertie',nuage:'perte du guidage dans un nuage',eloigne:'missile qui s’éloigne',reprise:'reprise de la poursuite',bouclier:'bouclier et fin d’alerte',piton:'collision avec le piton',delai:'préavis de la foudre',foudre:'une seule touche',survie:'la manche continue à deux',victoire:'le troisième marque',reset:'réinitialisation entre manches'};
+  const noms={sansPitons:'canyon sans obstacles à trois',vies:'blindage des trois avions',sons:'trois timbres',gaz:'moteur et consommation en postcombustion',silence:'moteur coupé après élimination',trace:'traînées bornées et distinctes',pause:'aucune accumulation à temps nul',bord:'traînée coupée au bord',alerte:'seule la cible est avertie',nuage:'perte du guidage dans un nuage',eloigne:'missile qui s’éloigne',reprise:'reprise de la poursuite',bouclier:'bouclier et fin d’alerte',piton:'collision avec le piton',delai:'préavis de la foudre',foudre:'une seule touche',survie:'la manche continue à deux',victoire:'le troisième marque',reset:'réinitialisation entre manches'};
   for(const [k,t] of Object.entries(noms))bilan.check('Avions : '+t,r[k]);
   bilan.check('Avions : aucune erreur de page, journal vide',!errs.length&&!(await journal(pg)).length,errs[0]);
+  await close()
+}
+
+// ---------- 25. Avions : mission ----------
+if(P(25)){
+  bilan.titre('25. Avions : mission');
+  const {pg,errs,close}=await open(b);
+  const r=await pg.evaluate(()=>{
+    rafOff();poll=()=>{};cfg.mute=true;
+    cfg.players=[0,1,2].map(i=>({id:'p'+i,n:'Joueur '+(i+1),on:true,lvl:0}));
+    const g=GAMES.raid,r={};
+    function vol(n=3){
+      for(const I of inp)for(const k of BT)I[k]=I.p[k]=false;
+      startMatch({a:'p0',b:'p1',c:n===3?'p2':null,g:'raid'},true);
+      M.sel=M.cc=null;M.freeze=0;M.pv=[0,1,2].slice(0,n);g.reset(M);
+      const s=M.S;s.wv=3;
+      s.p.forEach(p=>{p.inv=10;p.sh=false});return s
+    }
+    function pas(n=1,dt=1/60){
+      for(let j=0;j<n;j++){PDT=dt;CLK+=dt;ptUpdate(dt);g.update(M,dt)}
+    }
+    let s=vol(2);pas();const premier=s.en[0];render();
+    r.entree=s.boss&&premier.hp===55&&premier.annonce==null;
+    pas(166);r.descente=premier.cd<0&&premier.annonce==null&&!s.eb.length;
+    pas(60);render();r.annonce=premier.annonce===0&&!s.eb.length;
+    pas(27);r.eventail=s.eb.length===7&&premier.pat===1;
+    function boss(mode,hp=55){
+      s=vol();pas();const e=s.en[0];
+      Object.assign(e,{y:176,pat:mode,cd:.4,hp});pas(2);render();
+      if(e.annonce!==mode||s.eb.length||s.en.length!==1)return false;
+      pas(23);render();return e.pat===mode+1
+    }
+    r.cercle=boss(1)&&s.eb.length===13;
+    r.furie=boss(1,21)&&s.eb.length===18;
+    r.renfort=boss(2)&&s.en.map(e=>e.k).join()==='B,k,k';
+    r.mines=boss(3)&&s.en.map(e=>e.k).join()==='B,m,m,m';
+    const mine=s.en[1];s.en=[mine];mine.arm=.01;pas();render();
+    r.eclats=s.eb.length===8&&s.eb.every(b=>Math.abs(Math.hypot(b.vx,b.vy)-185)<.01);
+    s=vol();s.boss=true;pas(10);const p=s.p[2];
+    r.traces=s.p.every(q=>q.trace.length>1);
+    Object.assign(p,{sc:100,hp:1,inv:0});
+    s.eb.push({x:p.x,y:p.y,vx:0,vy:0,l:1});pas();render();
+    r.perte=p.sc===0&&p.dead===3&&s.pop[0].txt==='-100'&&!p.trace;
+    pas(142);render();r.attente=p.dead>0&&p.dead<1&&!p.trace;
+    pas(39);render();r.retour=p.dead<=0&&p.hp===4&&p.x===480&&p.inv>1.9&&p.trace.length===1;
+    s=vol();pas();const b=s.en[0];Object.assign(b,{y:176,hp:5});
+    s.ms.push({x:480,y:177,a:0,o:2,l:1});pas();render();
+    r.bonus=s.kb===2&&s.p[2].sc===560&&!s.en.length&&s.epave.n===1;
+    pas(40,0);render();r.pause=s.epave.n===1&&s.epave.t===0;
+    pas(102);render();r.salve=s.epave.n===7&&s.end>0;
+    pas(54);render();r.point=M.score.join()==='0,0,1'&&s.gagnant===2;
+    g.reset(M);r.reset=!s.epave&&s.gagnant==null&&s.wv===-1&&!s.en.length;
+    s=vol(2);s.t=190;s.p[0].sc=100;pas(13);render();
+    r.temps=s.gagnant===0&&!s.epave&&M.score.join()==='1,0';
+    return r
+  });
+  const noms={entree:'entrée du boss à deux',descente:'aucune fausse annonce en altitude',annonce:'préavis avant le premier tir',eventail:'sept tirs en éventail',cercle:'treize tirs en couronne',furie:'dix-huit tirs en furie',renfort:'deux renforts',mines:'trois mines',eclats:'huit éclats par mine',traces:'trois traînées',perte:'perte réelle sous 200 points',attente:'aucune traînée avant le retour',retour:'retour protégé du troisième au centre',bonus:'missile et coup final',pause:'explosions suspendues à temps nul',salve:'sept explosions avant le point',point:'point du troisième',reset:'manche suivante sans épave',temps:'fin au temps à deux'};
+  for(const [k,t] of Object.entries(noms))bilan.check('Mission : '+t,r[k]);
+  bilan.check('Mission : aucune erreur de page, journal vide',!errs.length&&!(await journal(pg)).length,errs[0]);
   await close()
 }
 

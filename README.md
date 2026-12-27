@@ -4,6 +4,13 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Avions, la mission (lot 62)
+
+- Les pilotes ont les mêmes repères que dans le duel, du choix de l’avion aux traînées propres à chaque joueur. Au-dessus du détroit, les nuages sont décoratifs. Les tirs ennemis se reconnaissent à leur tête ronde cerclée de sombre et à leur queue orange.
+- Le Kraken annonce ses quatre attaques. Les lignes montrent l’éventail, les arcs annoncent la couronne, les chevrons signalent les renforts et les trois cercles indiquent le largage de mines. Les repères suivent la visée jusqu’au tir. Une mine amorcée montre son rayon dangereux et les huit directions de ses éclats.
+- Le temps restant est visible. Un pilote abattu perd au plus 200 points, comme avant. La perte affichée tient compte des points disponibles. Une balise indique où il revient. La fin de manche distingue la destruction du boss de la victoire aux points.
+- Dans le bloc de la mission, `PREAVIS` règle la durée des signaux du boss (0,95 s), `RETOUR` celle de la balise (1,2 s) et `INTERVALLE` l’écart entre les explosions (0,26 s). Les vagues, les commandes, les dégâts et le départage sont conservés.
+
 ## Avions, le duel (lot 61)
 
 - Les trois modèles ont leur propre silhouette et leur propre son de moteur. Les ailes s’inclinent dans le virage et le fuselage reste visible pendant le demi-tour. Le choix de l’avion rappelle les trois points de vie du Faucon et de la Guêpe, les quatre du Buffle et son double canon.
