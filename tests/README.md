@@ -165,6 +165,12 @@ Pour un essai à trois, reprendre le premier tremplin du skatepark avec les troi
 
 `JEUX=raid npm run long` vérifie les parties prolongées. Au vidéoprojecteur, essayer trois appareils identiques, suivre une mine au milieu des tirs et comparer les alertes sonores des quatre attaques avec la musique. Mettre en pause à la première explosion, puis reprendre pour vérifier le déroulement de la fin de manche.
 
+### Lot 63, partie 26
+
+`PARTIES=26 npm run rapide` lance les 19 contrôles des préavis et pouvoirs de Tours de garde. Les cinq boss, le changement de cible, les saboteurs, le maintien des deux boutons par J3, l’impact dans les cinq mondes, le bilan et la réinitialisation sont couverts. La partie 13 conserve les tests de progression, de combat et de construction.
+
+`JEUX=td npm run long` vérifie les parties prolongées. Au vidéoprojecteur, essayer trois héros groupés, deux menus voisins et une attaque de boss pendant un pouvoir collectif. Vérifier la lisibilité des insignes, le niveau des bruitages avec la musique et la distinction entre alerte et panne.
+
 ## Vignettes de l'accueil
 
 `node vignettes.mjs <jeu> [secondes]` fait tourner un jeu tout seul et en tire l'image 640 × 360 de sa vignette. La ligne affichée se colle dans la table `VIG` du bloc « lot 23 » de `index.html`. Un jeu sans vignette s'affiche quand même, avec son initiale. La vignette de Roues libres est une image composée à la main (un vélo en plein saut, cadré serré), pas une capture de ce script : à cette taille, deux bandeaux entiers sont illisibles.

@@ -2563,4 +2563,71 @@ if(P(25)){
   await close()
 }
 
+// ---------- 26. Tours de garde, signaux et pouvoirs ----------
+if(P(26)){
+  bilan.titre('26. Tours de garde : signaux et pouvoirs');
+  const {pg,errs,close}=await open(b);
+  const r=await pg.evaluate(()=>{
+    rafOff();poll=()=>{};cfg.mute=true;
+    cfg.players=[0,1,2].map(i=>({id:'p'+i,n:'Joueur '+(i+1),on:true,lvl:0}));
+    const g=GAMES.td,r={};
+    function partie(m,n=3){
+      for(const I of inp)for(const k of BT)I[k]=I.p[k]=false;
+      Object.assign(g.TDC,{m,k:0,b:'p1',lg:0});
+      startMatch({a:'p0',b:'p1',c:n===3?'p2':null,g:'td'},true);
+      M.cc=null;M.freeze=0;const s=M.S;
+      s.cd=0;s.wi=s.L.v.length-1;s.q=[{t:30,k:'gob',p:0}];return s
+    }
+    function pas(n=1,dt=1/60){
+      for(let j=0;j<n;j++){PDT=dt;CLK+=dt;ptUpdate(dt);g.update(M,dt)}
+    }
+    function arrive(s,k){
+      s.q.unshift({t:0,k,p:0});pas();
+      const e=s.e[0];e.sl=2;e.sf=1;e.bt=.7;return e
+    }
+    function pose(s,x,y){
+      const p={x,y,t:{x,y,k:'arc',lv:0,a:0,neuf:0,tir:0,cd:12,pan:0,feu:0}};
+      s.pads.push(p);return p.t
+    }
+    for(const [m,k] of ['dra','rei','vai','cap','roi'].entries()){
+      const s=partie(m,m%2?2:3),e=arrive(s,k);
+      e.d=315;pas();const t=pose(s,e.x+65,e.y);
+      pas();render();const vu=e.signal&&s.n.feu===0&&!s.n.ponte;
+      const avant=e.bt;pas(4,0);const fixe=e.bt===avant;pas(43);render();
+      r[k]=vu&&fixe&&!e.signal&&(e.T.ponte?s.n.ponte===1&&s.e.length===1+e.T.pn:s.n.feu===1&&t.feu>0)
+    }
+    let s=partie(0),e=arrive(s,'dra');e.d=400;pas();
+    r.vide=!e.signal;
+    const a=pose(s,e.x+100,e.y);pas();const b=pose(s,e.x+60,e.y);
+    pas(44);r.cible=a.feu===0&&b.feu>0&&s.n.feu===1;
+    s=partie(0);e=arrive(s,'sap');e.d=320;pas();
+    const t=pose(s,e.x+40,e.y),autre=pose(s,e.x+100,e.y);t.pan=.1;pas();render();
+    r.sab=e.signal&&!s.n.tirsab;pas(44);render();
+    r.tir=s.n.tirsab===1&&s.pr[0].p.t===autre&&!autre.pan;
+    pas(44);r.panne=autre.pan>0&&s.n.casse===1;
+    for(let m=0;m<5;m++){
+      s=partie(m);const h=s.h[2];h.x=480;h.y=300;
+      s.pw=g.POUV.n;inp[2].x=inp[2].b=true;pas(28);render();
+      const attente=!s.n.pouvoir&&h.ap>0;pas();inp[2].x=inp[2].b=false;
+      const fx=s.fx.filter(q=>q.k==='chute'),p=s.pr[0];
+      const pret=attente&&s.pw===0&&s.n.pouvoir===1&&fx.length===10&&fx.every(q=>Math.abs(p.fl-p.t-q.t)<1e-6);
+      pas(17);render();pas(17);render();
+      const touche=s.fx.some(q=>q.k==='echo')&&!s.fx.some(q=>q.k==='chute')&&!s.pr.length;
+      pas(60);r['monde'+m]=pret&&touche&&!s.fx.length
+    }
+    s=partie(0);e=arrive(s,'dra');g.blesse(s,e,e.hp+1,0);s.q=[];s.vies=18;
+    pas(2);M.freeze=1;render();
+    r.gagne=s.fin.win===1&&s.fin.vies===18&&s.n.kills===1&&s.fx.some(q=>q.k==='bris'&&q.boss);
+    g.reset(M);r.reset=!M.S.fx.length&&!M.S.fin&&!M.S.pw;
+    s=partie(0,2);e=arrive(s,'gob');s.vies=1;e.d=s.C[0].len;pas();M.freeze=1;render();
+    r.perdu=s.fin.win===0&&s.n.fuites===1&&!s.n.kills;
+    return r
+  });
+  const noms={dra:'dragon',rei:'reine',vai:'vaisseau mère',cap:'capitaine',roi:'roi des moutons',vide:'pas de tour à portée',cible:'changement de cible avant la frappe',sab:'préavis du saboteur',tir:'tir vers une tour en état',panne:'panne à l’impact',gagne:'victoire après le boss',reset:'réinitialisation',perdu:'défaite à deux'};
+  for(const [k,t] of Object.entries(noms))bilan.check('Tours de garde : '+t,r[k]);
+  ['château','jardin','espace','pirates','chambre'].forEach((t,i)=>bilan.check('Pouvoir de J3, délai et retombées : '+t,r['monde'+i]));
+  bilan.check('Tours de garde : aucune erreur de page, journal vide',!errs.length&&!(await journal(pg)).length,errs[0]);
+  await close()
+}
+
 await b.close();bilan.fin();
