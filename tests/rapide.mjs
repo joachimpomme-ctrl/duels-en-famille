@@ -2345,4 +2345,52 @@ if(P(21)){
   await close()
 }
 
+// ---------- 22. Boum : origine des flammes, mèches et effets ----------
+if(P(22)){
+  bilan.titre('22. Boum');
+  const {pg,errs,close}=await open(b);
+  const r=await pg.evaluate(()=>{
+    rafOff();poll=()=>{};cfg.mute=true;
+    cfg.players=[0,1,2].map(i=>({id:'p'+i,n:'Joueur '+(i+1),on:true,lvl:0}));
+    const g=GAMES.boum,r={},q=(x,y)=>15*y+x;
+    const pose=(n=3,ly=0)=>{
+      for(const I of inp)for(const k of BT)I[k]=I.p[k]=false;
+      startMatch({a:'p0',b:'p1',c:n===3?'p2':null,g:'boum'},true);
+      M.cc=null;M.freeze=0;M.ly=(ly+2)%3;g.reset(M);const s=M.S;
+      s.g.fill(0);s.it.fill(0);s.hid.fill(0);s.t=4;
+      for(const p of s.p)p.sh=false;
+      return s
+    };
+    const bombe=(s,o,x,y,t=.01,rayon=3)=>{
+      const b={x,y,vx:0,vy:0,t,r:rayon,o,age:2.3-t,belt:false,dead:false,pass:s.p.map(()=>false)};
+      s.p[o].out++;s.bm.push(b);return b
+    };
+    const pas=(n=1,dt=1/60)=>{for(let j=0;j<n;j++){PDT=dt;CLK+=dt;ptUpdate(dt);g.update(M,dt)}};
+    let s=pose();bombe(s,2,13,0);pas();
+    r.origine=!s.p[2].alive&&s.n.self===1&&!s.n.kill&&!s.n.chain&&!s.fin;
+    s=pose();bombe(s,2,1,0);pas();
+    r.adverse=!s.p[0].alive&&s.n.kill===1&&!s.n.chain&&!s.n.self;
+    s=pose();bombe(s,0,9,0);bombe(s,2,12,0,2);pas();r.delai=s.p[2].alive&&s.bm.length===1&&s.bm[0].t<=.08;
+    pas(6);r.chaine=s.combo?.n===2&&s.n.self===1&&s.n.chain===1&&!s.p[2].alive;render();
+    s=pose(2);const b=bombe(s,1,2,0,.7);pas();
+    r.alerte=!s.p[0].peur;b.t=.55;pas();r.alerte&&=s.p[0].peur&&!s.p[1].peur;
+    s.g[q(1,0)]=2;pas();r.abri=!s.p[0].peur;
+    s.g[q(1,0)]=1;pas();r.abri&&=!s.p[0].peur;
+    s.g[q(1,0)]=0;b.vx=1;pas();r.mobile=!s.p[0].peur;
+    s=pose(2);s.g[q(5,4)]=2;s.hid[q(5,4)]=4;s.g[q(3,3)]=1;
+    bombe(s,1,3,4);pas();r.mur=s.fa[q(4,4)]>0&&!s.fa[q(6,4)]&&!s.fa[q(3,2)]&&s.g[q(5,4)]===4&&!s.it[q(5,4)];
+    pas(30);r.bonus=s.g[q(5,4)]===0&&s.it[q(5,4)]===4&&!s.ex.length&&s.fa[q(4,4)]<=0;
+    s=pose();s.p[0].sh=true;bombe(s,2,1,0);pas();render();
+    r.protection=s.p[0].alive&&!s.p[0].sh&&s.p[0].inv>1&&s.n.sh===1;
+    s=pose();bombe(s,0,1,0);bombe(s,2,13,0);pas(64);render();
+    r.point=s.win===1&&M.score.join()==='0,1,0'&&M.freeze>0;
+    s=pose(2);bombe(s,0,1,0);bombe(s,1,14,9);pas(64);render();
+    r.nul=s.fin&&s.win===-1&&M.score.join()==='0,0'&&/galité/.test(M.msg);
+    return r
+  });
+  for(const [k,t] of Object.entries({origine:'la bombe du troisième joueur le touche',adverse:'le troisième joueur touche le premier',delai:'délai de propagation',chaine:'chaîne terminée par le troisième joueur',alerte:'alerte en fin de mèche dans la portée',abri:'alerte bloquée par caisse et pilier',mobile:'aucune prédiction sur une bombe mobile',mur:'arrêt sur les murs et les caisses',bonus:'bonus à la fin de la combustion',protection:'un bouclier absorbe la flamme',point:'un seul point au survivant',nul:'égalité sans point'}))bilan.check('Boum : '+t,r[k]);
+  bilan.check('Boum : aucune erreur de page, journal vide',!errs.length&&!(await journal(pg)).length,errs[0]);
+  await close()
+}
+
 await b.close();bilan.fin();
