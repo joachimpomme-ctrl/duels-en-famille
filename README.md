@@ -4,6 +4,14 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Boum (lot 59)
+
+- Les trois pilotes ont des casques distincts, un portrait animé et les mêmes compteurs. Le chantier, la banquise et l’usine ont chacun leurs matériaux et un paysage animé sur les côtés.
+- L’anneau autour d’une bombe indique le temps restant et le trait sur la coque rappelle la couleur du joueur. Dans les 580 dernières millisecondes, la mèche crépite. Les pilotes dans l’axe d’une bombe immobile prennent peur. Les caisses et les murs les protègent du signal comme du souffle. Une bombe poussée ou sur un tapis garde son anneau, sans prédiction de sa destination.
+- Pendant une réaction en chaîne, le son monte à chaque relais et une pancarte indique la longueur de la chaîne. Les caisses éclatent, puis les bonus apparaissent quand le feu s’éteint. Le compteur arrondit à la seconde supérieure pour éviter un zéro prématuré. Une croix annonce la chute d’un mur. Le vainqueur salue à la fin de la manche.
+- Les statistiques distinguent désormais une bombe du troisième joueur d’une réaction en chaîne. Commandes, aides, terrains, bonus, durée des mèches et attribution des points sont conservés.
+- Dans le bloc Boum, `ALERTE` règle la durée du signal en secondes, `ACCENT` la couleur des éclats et `horloge` la durée d’affichage de la chaîne. Les graphismes sont dessinés en 2D et les bruitages utilisent le synthétiseur du jeu.
+
 ## Combat (lot 58)
 
 - Pendant l’arrêt sur impact et dans les 110 dernières millisecondes de récupération au sol, chaque joueur humain peut préparer un coup. Le dernier appui et sa direction sont conservés au maximum 190 ms, arrêt compris. La fenêtre des deux boutons reste à 75 ms. Le jeu oublie la commande si le combattant est touché, tombe, passe en l’air ou change de manche. L’ordi garde sa logique.

@@ -141,6 +141,12 @@ Pour les essais prolongés, lancer `JEUX=race npm run long`. La partie des chang
 
 Pour les essais prolongés, lancer `JEUX=fight npm run long`. La partie des changements de jeu conserve le catalogue entier.
 
+### Lot 59, partie 22
+
+`PARTIES=22 npm run rapide` vérifie Boum à deux et à trois. Treize contrôles couvrent l’origine des flammes du troisième joueur, le délai et le compteur de chaîne, l’alerte sur une bombe immobile, les obstacles, une bombe en mouvement, la combustion des caisses et la sortie des bonus, le bouclier, le point de manche et l’égalité. Le dernier contrôle vérifie les erreurs de page et le journal.
+
+Pour le contrôle visuel, comparer une pose de bombe au chantier, un bouclier sur la banquise et trois explosions successives à l’usine. Vérifier à trois que le portrait du joueur 3 reste lisible, puis essayer une bombe poussée et son arrêt avec le bouton 2.
+
 ## Vignettes de l'accueil
 
 `node vignettes.mjs <jeu> [secondes]` fait tourner un jeu tout seul et en tire l'image 640 × 360 de sa vignette. La ligne affichée se colle dans la table `VIG` du bloc « lot 23 » de `index.html`. Un jeu sans vignette s'affiche quand même, avec son initiale. La vignette de Roues libres est une image composée à la main (un vélo en plein saut, cadré serré), pas une capture de ce script : à cette taille, deux bandeaux entiers sont illisibles.
