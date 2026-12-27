@@ -4,6 +4,14 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Roues libres (lot 60)
+
+- Les démonstrations du choix d’engin montrent la trottinette, le skate et le vélo dans trois des six mondes. Le casque, la posture et la figure distinguent les pilotes. Dans son bandeau, chacun voit mieux son propre pilote quand les trajectoires se croisent.
+- La traînée suit les roues dans les loopings et les figures. Le canon affiche le casque du pilote et un anneau avant le départ. Le saut, la figure et la réception ont des bruitages propres à chaque engin.
+- À la descente, si la figure reste tenue, « Relâche ! » avertit de l’approche du sol. Le signal est une estimation visuelle. Il ne valide aucune figure et ne relâche jamais le bouton. Les terrains, la physique, les commandes, les aides et le barème restent ceux des lots 27 à 30.
+- Les annonces de gain, de figure et de rattrapage ont chacune leur ligne. Le bilan distingue les points gagnés en piste et le bonus d’arrivée, puis met en évidence le vainqueur au total.
+- Dans le bloc Roues libres, `ANTICIPE` fixe l’horizon de l’alerte (18 pas de 1/60 s) et `TRAINEE` la durée du sillage (0,21 s). Les réglages de course sont décrits plus bas.
+
 ## Boum (lot 59)
 
 - Les trois pilotes ont des casques distincts, un portrait animé et les mêmes compteurs. Le chantier, la banquise et l’usine ont chacun leurs matériaux et un paysage animé sur les côtés.

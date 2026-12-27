@@ -147,6 +147,12 @@ Pour les essais prolongés, lancer `JEUX=fight npm run long`. La partie des chan
 
 Pour le contrôle visuel, comparer une pose de bombe au chantier, un bouclier sur la banquise et trois explosions successives à l’usine. Vérifier à trois que le portrait du joueur 3 reste lisible, puis essayer une bombe poussée et son arrêt avec le bouton 2.
 
+### Lot 60, partie 23
+
+`PARTIES=9,23 npm run rapide` couvre les règles de Roues libres et les indications à l’écran. La partie 23 contrôle la fenêtre de relâchement, les points d’une figure tenue et d’une figure lâchée, les cas où le signal doit rester absent, la durée de vie des traînées et l’absence de modification des pilotes pendant le dessin dans les six mondes.
+
+Pour un essai à trois, reprendre le premier tremplin du skatepark avec les trois engins, puis tester le canon sur la base lunaire. Vérifier depuis le canapé que chacun suit son pilote et distingue le gain de la figure. Pour les essais prolongés, lancer `JEUX=ride npm run long`.
+
 ## Vignettes de l'accueil
 
 `node vignettes.mjs <jeu> [secondes]` fait tourner un jeu tout seul et en tire l'image 640 × 360 de sa vignette. La ligne affichée se colle dans la table `VIG` du bloc « lot 23 » de `index.html`. Un jeu sans vignette s'affiche quand même, avec son initiale. La vignette de Roues libres est une image composée à la main (un vélo en plein saut, cadré serré), pas une capture de ce script : à cette taille, deux bandeaux entiers sont illisibles.
