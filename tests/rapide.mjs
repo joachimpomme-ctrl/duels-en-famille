@@ -2447,4 +2447,58 @@ if(P(23)){
   await close()
 }
 
+// ---------- 24. Avions : duel ----------
+if(P(24)){
+  bilan.titre('24. Avions : duel');
+  const {pg,errs,close}=await open(b);
+  const r=await pg.evaluate(()=>{
+    rafOff();poll=()=>{};cfg.mute=true;
+    cfg.players=[0,1,2].map(i=>({id:'p'+i,n:'Joueur '+(i+1),on:true,lvl:0}));
+    const g=GAMES.plane,r={};
+    const depart=(ar=0,n=3)=>{
+      for(const I of inp)for(const k of BT)I[k]=I.p[k]=false;
+      startMatch({a:'p0',b:'p1',c:n===3?'p2':null,g:'plane'},true);
+      M.sel=M.cc=null;M.freeze=0;M.pv=[0,1,2].slice(0,n);M.ar=(ar+2)%3;g.reset(M);
+      const s=M.S;s.itT=s.ltT=99;s.cl=[];
+      s.p.forEach((p,i)=>Object.assign(p,{x:120+i*320,y:135+i*120,a:0,pa:0,sh:false,inv:0}));
+      return s
+    };
+    const pas=(n=1,dt=1/60)=>{for(let k=0;k<n;k++){CLK+=dt;PDT=dt;ptUpdate(dt);g.update(M,dt)}};
+    let s=depart();r.vies=s.p.map(p=>p.hp).join()==='3,3,4';
+    const son=engine,appels=[];
+    try{
+      engine=(...a)=>appels.push(a);g.moteurs(s);
+      r.sons=new Set(appels.map(a=>a[3])).size===3;
+      inp[0].b=true;pas(6);g.moteurs(s);
+      r.gaz=appels[3][1]>appels[0][1]&&Math.abs(s.p[0].fuel-(1-.1/1.8))<1e-6&&Math.abs(s.p[0].x-158)<.01;
+      s.p[2].hp=0;g.moteurs(s);r.silence=appels[8][2]===0
+    }finally{engine=son}
+    s=depart();pas(36);const p=s.p[0];
+    r.trace=p.trace.length>4&&p.trace.length<30&&s.p[2].trace!==p.trace;
+    const longueur=p.trace.length;pas(40,0);r.pause=p.trace.length===longueur;
+    p.x=W+20;pas(2);r.bord=p.x<0&&p.trace.length===1;
+    s=depart();const cible=s.p[2],q={x:cible.x-132,y:cible.y+25,a:0,o:0,l:2.4};
+    s.ms.push(q);pas();render();
+    r.alerte=!!cible.menace&&!s.p[0].menace&&!s.p[1].menace&&q.a<0;
+    s.cl=[{x:cible.x,y:cible.y,r:48,v:10}];const cap=q.a;
+    pas();render();r.nuage=!cible.menace&&q.a===cap;
+    s.cl=[];q.a=Math.PI;pas();r.eloigne=!cible.menace;
+    q.a=0;pas();r.reprise=!!cible.menace;
+    cible.sh=true;q.x=cible.x-8;q.y=cible.y;pas();render();
+    r.bouclier=!cible.sh&&!cible.menace&&!s.ms.length&&cible.hp===4&&s.chocs[0].sh;
+    s=depart(1,2);const pic=s.ob[0];Object.assign(s.p[0],{x:pic.x-pic.r-13,y:pic.y});
+    pas();render();r.piton=s.n.sp===1&&s.p[0].hp===2;
+    s=depart(2);s.lt={x:s.p[0].x,y:s.p[0].y,t:1.13,sd:5,hit:false};
+    pas();r.delai=!s.lt.hit&&s.p[0].hp===3;pas();render();r.foudre=s.lt.hit&&s.n.lt===1&&s.p[0].hp===2;
+    s=depart();s.p[0].hp=s.p[1].hp=1;g.hurt(s,0);pas();render();r.survie=!M.pending&&s.wk.length===1;
+    g.hurt(s,1);pas();render();r.victoire=M.score.join()==='0,0,1'&&s.finT>0;
+    g.reset(M);r.reset=!s.finT&&!s.wk.length&&!s.chocs.length&&s.p.every(p=>!p.menace&&!p.trace.length);
+    return r
+  });
+  const noms={vies:'blindage des trois avions',sons:'trois timbres',gaz:'moteur et consommation en postcombustion',silence:'moteur coupé après élimination',trace:'traînées bornées et distinctes',pause:'aucune accumulation à temps nul',bord:'traînée coupée au bord',alerte:'seule la cible est avertie',nuage:'perte du guidage dans un nuage',eloigne:'missile qui s’éloigne',reprise:'reprise de la poursuite',bouclier:'bouclier et fin d’alerte',piton:'collision avec le piton',delai:'préavis de la foudre',foudre:'une seule touche',survie:'la manche continue à deux',victoire:'le troisième marque',reset:'réinitialisation entre manches'};
+  for(const [k,t] of Object.entries(noms))bilan.check('Avions : '+t,r[k]);
+  bilan.check('Avions : aucune erreur de page, journal vide',!errs.length&&!(await journal(pg)).length,errs[0]);
+  await close()
+}
+
 await b.close();bilan.fin();

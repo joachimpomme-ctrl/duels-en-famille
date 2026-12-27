@@ -153,6 +153,12 @@ Pour le contrôle visuel, comparer une pose de bombe au chantier, un bouclier su
 
 Pour un essai à trois, reprendre le premier tremplin du skatepark avec les trois engins, puis tester le canon sur la base lunaire. Vérifier depuis le canapé que chacun suit son pilote et distingue le gain de la figure. Pour les essais prolongés, lancer `JEUX=ride npm run long`.
 
+### Lot 61, partie 24
+
+`PARTIES=24 npm run rapide` lance les 19 contrôles du duel d’avions. Ils couvrent les trois modèles, les commandes des moteurs, la consommation, les traînées, le ciblage d’un missile à trois, la perte et la reprise du guidage, le bouclier, un piton, la foudre, les éliminations et la remise à zéro.
+
+`JEUX=plane npm run long` vérifie les parties prolongées. Pour le contrôle visuel, croiser trois avions du même modèle, puis vérifier la lisibilité du demi-tour sur la tranche et celle du cercle de foudre. À la manette, vérifier aussi le niveau sonore du moteur en postcombustion avec la musique et la distinction entre alerte et perte de guidage.
+
 ## Vignettes de l'accueil
 
 `node vignettes.mjs <jeu> [secondes]` fait tourner un jeu tout seul et en tire l'image 640 × 360 de sa vignette. La ligne affichée se colle dans la table `VIG` du bloc « lot 23 » de `index.html`. Un jeu sans vignette s'affiche quand même, avec son initiale. La vignette de Roues libres est une image composée à la main (un vélo en plein saut, cadré serré), pas une capture de ce script : à cette taille, deux bandeaux entiers sont illisibles.

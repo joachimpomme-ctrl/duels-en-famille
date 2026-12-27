@@ -4,6 +4,14 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Avions, le duel (lot 61)
+
+- Les trois modèles ont leur propre silhouette et leur propre son de moteur. Les ailes s’inclinent dans le virage et le fuselage reste visible pendant le demi-tour. Le choix de l’avion rappelle les trois points de vie du Faucon et de la Guêpe, les quatre du Buffle et son double canon.
+- Chacun retrouve son avion à sa traînée, même si les trois joueurs ont choisi le même modèle. Un trait continu pour le premier, deux filets pour le deuxième et des tirets pour le troisième. Les traînées raccourcissent au croisement et s’interrompent au passage d’un bord à l’autre.
+- Le chevron rouge indique d’où arrive un missile guidé proche. Le nuage coupe le guidage et le missile poursuit sa route en ligne droite, toujours capable de toucher sa cible. Une fois la cible à découvert, le missile peut reprendre sa poursuite.
+- L’archipel accueille récifs et bateaux. Les pitons du canyon ont une bordure claire. Dans l’orage, le temps avant la foudre se lit sur le cercle de danger. Les impacts distinguent bouclier, dégâts et destruction. Le point apparaît en bas de l’écran.
+- Réglages visuels dans le bloc du duel, `SILLAGE` pour la durée maximale de la traînée (0,41 s) et `PROCHE` pour la portée de l’alerte (295 pixels logiques). `MOTEURS` règle le régime de base, la hausse en postcombustion et le timbre de chaque modèle. Le moteur commun conserve son timbre d’origine par défaut. Les commandes, les caractéristiques des appareils et les règles de touche sont conservées.
+
 ## Roues libres (lot 60)
 
 - Les démonstrations du choix d’engin montrent la trottinette, le skate et le vélo dans trois des six mondes. Le casque, la posture et la figure distinguent les pilotes. Dans son bandeau, chacun voit mieux son propre pilote quand les trajectoires se croisent.
