@@ -4,6 +4,14 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Coupe à trois, palmarès et rotation des chars (lot 65)
+
+- Dans Tournoi, « Coupe à trois » est disponible dès trois joueurs humains. Il faut trois manettes, ou deux manettes et le clavier. Seuls les jeux cochés qui se jouent à trois peuvent être tirés. La coupe en duels reste accessible à partir de cinq joueurs.
+- À trois inscrits, trois matchs courts donnent le classement final aux victoires puis aux points marqués. À quatre, chacun se repose une fois pendant les quatre qualifications. Les trois premiers jouent ensuite une finale entière. Dans les deux cas, chacun occupe les trois places une fois avant le classement. Les formats de cinq à douze restent identiques.
+- Chaque match de la coupe à trois alimente le palmarès et le journal dès la fin du match. Pour les distinctions, on compare chaque score au meilleur des deux autres. Une coupe commencée avant la mise à jour conserve son classement. Seuls les nouveaux matchs enrichissent le journal et les totaux existants.
+- La carte des commandes retient chaque confirmation pour le jeu et le joueur pendant la session. Si un joueur ne l’a jamais confirmée, la carte revient et tout le groupe valide. Une revanche après validation reste directe.
+- À trois dans Artillerie, les équipes passent au centre à tour de rôle, J3, J1, J2. Tous les chars d’une équipe changent de zone ensemble. La rotation continue lors des revanches en jeu libre. Les couleurs, les manettes, le score, les munitions et l’ordre des tours restent attachés aux joueurs.
+
 ## Artillerie (lot 64)
 
 - Le châssis suit la pente, les chenilles avancent avec le char et le canon reste dans l’axe réel du tir. La charge affiche aussi son pourcentage. Le cadrage inclut les équipiers debout et un repère suit les obus qui passent au-dessus de l’écran.

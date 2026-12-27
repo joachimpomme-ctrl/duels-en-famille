@@ -177,6 +177,16 @@ Pour un essai à trois, reprendre le premier tremplin du skatepark avec les troi
 
 `PARTIES=12,27 npm run rapide` ajoute les contrôles historiques en équipes. `JEUX=artil npm run long` vérifie les parties prolongées et la mémoire. En famille, essayer les neuf chars sur les forteresses, la visée sur une pente et une grappe à contre-jour. Vérifier de loin la jauge de charge, les repères hors écran et le volume du sifflement pendant un raid.
 
+### Lot 65, partie 28
+
+`PARTIES=28 npm run rapide` lance 32 contrôles des coupes à trois, du palmarès, des cartes interrompues et de la rotation d’Artillerie.
+
+- À trois, quatre et sept inscrits, vérifier le calendrier, chaque place, le filtrage des jeux, la sauvegarde et la reprise, le journal, les séries, les titres et les distinctions. Vérifier aussi les seuils des deux formats de coupe.
+- Quitter une carte sans confirmer, en interrompre une autre après deux validations, puis vérifier que tous doivent confirmer à la reprise et que la revanche est directe. Le scénario du lot 25 simule désormais les appuis avant de vérifier la mémorisation.
+- Après un abandon, sur quatre manches puis une revanche, vérifier la zone de départ de chaque équipe, les identités et les stocks partagés pour un, deux et trois chars par joueur.
+
+À essayer sur le canapé avec deux manettes et le clavier, puis trois manettes. Vérifier que chacun repère ses chars à chaque changement de côté.
+
 ## Vignettes de l'accueil
 
 `node vignettes.mjs <jeu> [secondes]` fait tourner un jeu tout seul et en tire l'image 640 × 360 de sa vignette. La ligne affichée se colle dans la table `VIG` du bloc « lot 23 » de `index.html`. Un jeu sans vignette s'affiche quand même, avec son initiale. La vignette de Roues libres est une image composée à la main (un vélo en plein saut, cadré serré), pas une capture de ce script : à cette taille, deux bandeaux entiers sont illisibles.

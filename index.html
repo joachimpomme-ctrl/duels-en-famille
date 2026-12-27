@@ -139,7 +139,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 /* Chargé en premier, dans son propre bloc : il reste debout même si la suite casse.
    Il tient le numéro de version, le journal des erreurs et l'écran de secours si le jeu ne démarre pas.
    Le reste du code est découpé en blocs : un module qui échoue au chargement n'emporte plus les suivants. */
-const VERSION='27 déc. 2026, lot 64';
+const VERSION='27 déc. 2026, lot 65';
 const ERRS=(function(){
   const KEY='duels_erreurs',MAX=30,o={boot:false,core:false,init:0,on:null,t0:Date.now()};let L=[],wr=0,late=0;
   try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))L=v.filter(e=>e&&typeof e==='object'&&typeof e.m==='string'&&typeof e.t==='number').slice(-MAX)}catch(e){}
@@ -202,7 +202,8 @@ function okT(t){try{
   for(const id in t.stats)if(!okS(t.stats[id]))return false;
   for(let k=0;k<t.sched.length;k++){const m=t.sched[k];if(!ob(m)||typeof m.a!=='string'||typeof m.b!=='string'||typeof m.g!=='string')return false;
     if(k>=t.i&&!GAMES[m.g])return false;if(!t.stats[m.a]||!t.stats[m.b])return false}
-  if(t.log!=null)t.log=Array.isArray(t.log)?t.log.filter(m=>ob(m)&&typeof m.a==='string'&&typeof m.b==='string'&&!!GAMES[m.g]&&Array.isArray(m.s)&&num(m.s[0])&&num(m.s[1])):[];
+  if(t.log!=null)t.log=Array.isArray(t.log)?t.log.filter(m=>ob(m)&&typeof m.a==='string'&&typeof m.b==='string'&&!!GAMES[m.g]&&Array.isArray(m.s)&&num(m.s[0])&&num(m.s[1])&&
+    (m.c==null||typeof m.c==='string'&&num(m.s[2]))):[];
   if(t.roi!=null){const R=t.roi;if(!ob(R)||!Array.isArray(R.q)||R.q.some(i=>typeof i!=='string'||!t.stats[i])||!ob(R.cs)||!ob(R.bs)||!(R.goal>=1))return false;if(!Array.isArray(R.deck))R.deck=[]}
   if(t.coupe!=null){const C=t.coupe,n=t.sched.length;   /* lot 51 : la coupe */
     if(!ob(C)||!Number.isInteger(C.nq)||C.nq<1||!(C.tr?(C.o||t.i>=C.nq)&&t.i>=C.nq?(C.nd===2?n===C.nq+(t.i<C.nq+2?2:3):C.nd===0&&n===C.nq+1):n===C.nq&&(C.nd===0||C.nd===2):t.i<C.nq?n===C.nq:t.i<C.nq+2?n===C.nq+2:n===C.nq+4)||t.sched.some(m=>!(m.to>=1)))return false;
@@ -5946,7 +5947,14 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
       if(ok||n===9){D=d;break}}
     /* un replat sous chaque char, et un dégagement en V au-dessus : jamais de fosse aux parois raides autour du départ */
     for(let i=0;i<s.p.length;i++){const e=s.p[i].k?150:280;D.ops.push({t:'r',x:X[i]-40,y:Y[i],w:80,h:40,r:8},{c:1,pad:1,t:'p',p:[[X[i]-40,Y[i]],[X[i]+40,Y[i]],[X[i]+e,Y[i]-e*.86],[X[i]-e,Y[i]-e*.86]]})}   /* lot 33 : un dégagement plus petit pour les chars en plus */
-    rd(D);paint(D,TH[s.th]);s.tp=k;for(let i=0;i<s.p.length;i++){s.p[i].x=X[i];s.p[i].y=drop(X[i],Y[i]-30)}}
+    rd(D);paint(D,TH[s.th]);s.tp=k;
+    /* À trois, décaler les emplacements par groupes de trois chars, sans déplacer
+       les manettes, les munitions ou le tour de jeu. Au centre, J3 puis J1 puis J2. */
+    if(!m.pn)m.depart=m.c&&m.free&&F&&F.g===m.g?F.prochainCentre||0:0;
+    const tour=m.c?(m.depart+m.pn)%3:0;
+    for(let i=0;i<s.p.length;i++){
+      const p=s.p[i],j=p.k*s.np+(p.tm+s.np-tour)%s.np;
+      p.x=X[j];p.y=drop(X[j],Y[j]-30)}}
   /* lot 33 : les chars en plus, du côté de leur équipe, sur le dessus du terrain, à plat, hors de l'eau, à bonne distance de tous les autres. force : dernier essai, on pose quand même. */
   function place(s,X,Y,force){const np=s.np,B=np>2?[[130,WW*.33],[WW*.67,WW-130],[WW*.36,WW*.64]]:[[130,WW/2-140],[WW/2+140,WW-130]];
     const bad=i=>X[i]==null||Y[i]>WL0-70||Y[i]<110;
@@ -6321,7 +6329,7 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
   /* lot 33 : les équipes encore debout, et le char qui jouera pour une équipe (celui qui joue, ou son suivant encore debout) */
   const equipes=s=>{const r=[];for(const p of s.p)if(p.hp>0&&!r.includes(p.tm))r.push(p.tm);return r.sort((a,b)=>a-b)};
   function suiv(s,t){const a=s.p[s.turn];if(a&&a.tm===t)return s.turn;let k=s.lk?s.lk[t]:-1;for(let h=0;h<s.nc;h++){k=(k+1)%s.nc;const j=k*s.np+t;if(s.p[j]&&s.p[j].hp>0)return j}return t}
-  GAMES.artil={name:'Artillerie',to:2,trois:1,n3:'À trois, chacun joue à son tour. La dernière équipe qui a encore un char marque le point.',
+  GAMES.artil={name:'Artillerie',to:2,trois:1,n3:'À trois, les équipes changent de position à chaque manche. Chacun joue à son tour. La dernière équipe qui a encore un char marque le point.',
     opts:[{id:'nch',titre:'Chars par joueur',choix:['1 char','2 chars','3 chars'],get:()=>NCH-1,set:k=>{NCH=clamp(k+1,1,3);try{localStorage.setItem('duels_artil_chars',String(NCH))}catch(e){}},
       note:()=>NCH>1?'Chacun son tour, et à chaque fois le char suivant de l\'équipe. Munitions communes à l\'équipe.':'Un char chacun.'}],
     keys:{d:'Haut et bas : angle du canon. Gauche et droite : déplacer le char',x:'Maintenir : la puissance monte. Relâcher : feu',b:'Changer d\'arme, ou choisir « Moteur » pour rouler loin sans tirer'},
@@ -6386,7 +6394,11 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
         if(!s.sh.length){s.ph='boom';s.pt=Math.max(s.pt,.95)}}
       else if(s.ph==='boom'){s.pt-=dt;
         if(s.pt<=0&&!s.p.some(p=>p.air)&&!s.mi.some(q=>q.arm>=0)&&!s.ba.some(q=>q.arm>=0)&&s.wl<=s.wlT+.5){const al=equipes(s);   /* à trois, ou avec plusieurs chars, un char détruit ne finit pas la manche : la dernière équipe debout marque */
-          if(al.length<2){s.ph='end';if(!al.length)drawRound();else point(al[0])}else this.next(s)}}},
+          if(al.length<2){
+            s.ph='end';if(!al.length)drawRound();else point(al[0]);
+            /* Seule une victoire de match décale le départ de la revanche. */
+            if(m.done&&m.c&&m.free&&F&&F.g===m.g)F.prochainCentre=(m.depart+m.pn+1)%3
+          }else this.next(s)}}},
     draw(m){const s=m.S;if(!s.p||!TC)return;const T=TH[s.th],C=s.cam,ct=camT(s),kk=1-Math.exp(-PDT*3.2);C.x+=(ct.x-C.x)*kk;C.y+=(ct.y-C.y)*kk;C.z+=(ct.z-C.z)*kk;
       const z=C.z,u=1/z,vw=W/z,vh=PH/z,X0=C.x-vw/2,Y0=C.y-vh/2,sx=x=>(x-C.x)*z+W/2,sy=y=>(y-C.y)*z+PY+PH/2;
       ctx.save();ctx.beginPath();ctx.rect(0,PY,W,PH);ctx.clip();
@@ -8223,15 +8235,13 @@ function bigPlane(L,S,col,eng){return layer(L+20,S+20,g=>{g.translate((L+20)/2,(
   };
   for(const k in KEYS)if(GAMES[k]&&!Object.getOwnPropertyDescriptor(GAMES[k],'keys'))GAMES[k].keys=KEYS[k];
   const CX=ORANGE,CB='#b48cff',FT='px "Avenir Next","Trebuchet MS",system-ui,sans-serif';
-  let last='';
   const mk=()=>({ok:M.c?[false,false,false]:[false,M.b===CPU],t:0,hl:{d:0,x:0,b:0},who:{d:-1,x:-1,b:-1},done:false,d:1.1});
   const sm0=startMatch,rd0=ready;
   let arm=false;
-  startMatch=function(d,free){arm=true;try{sm0(d,free)}finally{arm=false}if(!M)return;const k=(M.G.cleCarte?M.G.cleCarte():M.g)+'|'+M.a+'|'+M.b+'|'+(M.c||'');
-    if(!M.G.keys||k===last){if(!M.sel)rd0(1.3);return}
-    last=k;M.cc=mk();if(!M.sel){M.freeze=9;M.msg=''}};
+  startMatch=function(d,free){arm=true;try{sm0(d,free)}finally{arm=false}if(!M)return;
+    if(!M.G.keys){if(!M.sel)rd0(1.3);return}
+    M.cc=mk();if(!M.sel){M.freeze=9;M.msg=''}};
   ready=function(d){if(arm)return;if(M&&M.cc&&!M.cc.done&&!M.sel){M.freeze=9;M.msg='';M.cc.d=Math.min(d,1.1);return}rd0(d)};
-  const ts0=toSetup;toSetup=function(){last='';ts0()};
   const pz=document.querySelector('#pause .actions');
   if(pz){const b=document.createElement('button');b.id='seekeys';b.textContent='Revoir les commandes';pz.insertBefore(b,document.querySelector('#restart'));
     b.onclick=()=>{if(!M||!M.G.keys||M.sel)return;togglePause();M.cc=mk();M.cc.again=true;M.cc.keep=[M.freeze,M.msg];M.freeze=9;M.msg=''}}
@@ -8269,7 +8279,7 @@ function bigPlane(L,S,col,eng){return layer(L+20,S+20,g=>{g.translate((L+20)/2,(
       for(let i=0;i<ids.length;i++){const I=inp[i];
         if(I.up||I.down||I.left||I.right){c.hl.d=.25;c.who.d=i}
         if(I.x){c.hl.x=.25;c.who.x=i}if(I.b){c.hl.b=.25;c.who.b=i}
-        if((I.p.x||(i===0&&c.tap))&&c.t>.5&&!c.ok[i]){c.ok[i]=true;tone(660+i*220,.09,'triangle',.07);tone(990+i*220,.12,'triangle',.06,.08)}}
+        if((I.p.x||(i===0&&c.tap))&&c.t>.5&&!c.ok[i]){c.ok[i]=true;if(c.vus)c.vus.add(ids[i]);tone(660+i*220,.09,'triangle',.07);tone(990+i*220,.12,'triangle',.06,.08)}}
       if(ids.every((_,i)=>c.ok[i])&&c.t>.9){c.okT=(c.okT||0)+(PDT||1/60);if(c.okT>.45){c.done=true;
         if(c.again){M.freeze=Math.max(.8,c.keep[0]);M.msg=c.keep[1]||'';if(!M.pending&&!M.done&&M.freeze<=.81)M.msg='Prêt ?'}else rd0(c.d);return}}}
     ctx.save();ctx.fillStyle='rgba(6,7,22,.86)';ctx.fillRect(0,PY,W,PH);
@@ -8554,10 +8564,24 @@ const PADLOG=(function(){
 
   /* ----- journal du tournoi, récompenses, podium ----- */
   const em0=endMatch;
-  endMatch=function(){try{if(M){const w=M.score.indexOf(Math.max(...M.score));recMatch(M.c?ids3():[M.a,M.b],M.g,w);if(!M.free&&T){(T.log=T.log||[]).push({a:M.a,b:M.b,g:M.g,s:M.score.slice()})}}}catch(e){ERRS.add('palmarès',e,M&&M.g)}em0()};
+  /* La coupe à trois a sa propre fin de match. Elle passe par le même
+     enregistrement que les duels et le jeu libre, avant la sauvegarde. */
+  window.inscritMatch=function(){
+    if(!M)return;
+    try{
+      const ids=M.c?ids3():[M.a,M.b],w=M.score.indexOf(Math.max(...M.score));
+      recMatch(ids,M.g,w);
+      if(!M.free&&T){
+        const m={a:M.a,b:M.b,g:M.g,s:M.score.slice()};if(M.c)m.c=M.c;
+        (T.log=T.log||[]).push(m)}
+    }catch(e){ERRS.add('palmarès',e,M.g)}};
+  endMatch=function(){inscritMatch();em0()};
   function awards(){const log=T.log||[],ids=Object.keys(T.stats).filter(i=>i!==CPU),S={};
     for(const i of ids)S[i]={j:0,pc:0,st:0,bst:0,mg:0,mt:'',one:0,pl:0,g:{}};
-    for(const m of log)for(const sd of[0,1]){const id=sd?m.b:m.a,q=S[id];if(!q)continue;const me=m.s[sd],ot=m.s[1-sd],win=me>ot;q.j++;q.pc+=ot;
+    /* En trio, la marge du vainqueur se mesure face au meilleur des deux autres. */
+    for(const m of log)for(const sd of m.c?[0,1,2]:[0,1]){
+      const id=[m.a,m.b,m.c][sd],q=S[id];if(!q)continue;
+      const me=m.s[sd],ot=m.c?Math.max(m.s[(sd+1)%3],m.s[(sd+2)%3]):m.s[1-sd],win=me>ot;q.j++;q.pc+=ot;
       if(win){q.st++;q.bst=Math.max(q.bst,q.st);if(me-ot>q.mg){q.mg=me-ot;q.mt=me+' à '+ot+' ('+GAMES[m.g].name+')'}if(me-ot===1)q.one++;q.g[m.g]=(q.g[m.g]||0)+1}else{q.st=0;q.pl+=me}}
     const top=id=>{const g=S[id].g,k=Object.keys(g).sort((x,y)=>g[y]-g[x])[0];return k?[k,g[k]]:[null,0]},pl=(n,a,b)=>n+' '+(n>1?b:a);
     const A=[['Série en or',id=>S[id].bst,2,id=>pl(S[id].bst,'victoire','victoires')+' d\'affilée'],
@@ -8710,7 +8734,7 @@ const touchMode=()=>TOUCH&&padCount===0;
    puis petite finale et finale, en matchs entiers. T.coupe : nq (nombre de matchs de qualification), o (classement figé), deck (jeux à tirer).
    Chaque match de T.sched porte t : q, d, p ou f, puis w (0 ou 1, le gagnant) et s (le score) une fois joué. */
 (function(){
-  const MINI=5,short=t=>t>=5?3:t===3?2:t,E=i=>'<b>'+esc(nm(i))+'</b>',pl=(n,a,b)=>n+' '+(n>1?b:a);
+  const MINI=5,MINI3=3,short=t=>t>=5?3:t===3?2:t,E=i=>'<b>'+esc(nm(i))+'</b>',pl=(n,a,b)=>n+' '+(n>1?b:a);
   const st=document.createElement('style');st.textContent='.cpt{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;margin:14px auto 0;max-width:640px;text-align:left}.cpt h3{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut);margin:0;font-weight:700}'
     +'.cpm{border:2px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;margin-bottom:6px}.cpm.f{border-color:var(--c1)}.cpm div{display:flex;justify-content:space-between;gap:10px;padding:6px 12px;font-size:17px;font-weight:600;color:var(--mut)}.cpm div+div{border-top:1px solid var(--line)}'
     +'.v3 .card{padding:14px 10px}.v3 .card b{font-size:25px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.v3 .card span{font-size:14px}.c2{border-color:#ff7ab8}.c2 b{color:#ff7ab8}.cpm div.g{color:#fff;font-weight:800}.cpm div.a{color:var(--txt)}.t1 tr.qf td:first-child,.t2 tr.qf td:first-child{color:var(--ok);font-weight:800}';document.head.appendChild(st);
@@ -8719,7 +8743,9 @@ const touchMode=()=>TOUCH&&padCount===0;
     const to=GAMES[g].to||5,m={a,b,g,t,to:t==='q'?short(to):to};if(c)m.c=c;return m}
   const C3=()=>!!(T&&T.coupe&&T.coupe.tr);
   const ko=()=>T.sched.slice(T.coupe.nq),trio=m=>[m.a,m.b,m.c],gagnant=m=>C3()?trio(m)[m.w]:m.w?m.b:m.a,perdant=m=>m.w?m.a:m.b;
-  function etape(k){const C=T.coupe,q=k-C.nq;return q<0?'qualifications, match '+(k+1)+' sur '+C.nq:C.tr?(C.nd?['première demi-finale','deuxième demi-finale','finale']:['finale'])[q]:['première demi-finale','deuxième demi-finale','petite finale','finale'][q]}
+  function etape(k){const C=T.coupe,q=k-C.nq;
+    if(C.tr&&C.nq===3)return 'match '+(k+1)+' sur 3';
+    return q<0?'qualifications, match '+(k+1)+' sur '+C.nq:C.tr?(C.nd?['première demi-finale','deuxième demi-finale','finale']:['finale'])[q]:['première demi-finale','deuxième demi-finale','petite finale','finale'][q]}
   /* classement : celui des qualifications, puis figé ; à la fin, les quatre premiers viennent des finales */
   const rk0=ranking;ranking=function(){const L=rk0(),o=T&&T.coupe&&T.coupe.o;return o?o.map(i=>L.find(r=>r.i===i)).filter(Boolean):L};
   function carte(m,f){const l=(i,k)=>m?'<div class="'+(m.w==null?'a':m.w===k?'g':'')+'"><span>'+esc(nm(i))+'</span><span>'+(m.s?m.s[k]:'')+'</span></div>':'<div><span>à venir</span></div>';
@@ -8728,7 +8754,10 @@ const touchMode=()=>TOUCH&&padCount===0;
     return'<div class="cpt"><h3>Demi-finales</h3><h3>Finale</h3>'+carte(K[0])+carte(K[3],1)+'<span></span><h3>Petite finale</h3>'+carte(K[1])+carte(K[2])+'</div>'}
   /* la coupe à trois : chacun joue trois matchs de trois, une fois à chaque place. À sept ou plus, personne ne croise deux fois le même joueur en qualification.
      On prend à chaque fois ceux qui attendent depuis le plus longtemps. */
-  function trios(ids){const n=ids.length,L=ids.map((_,i)=>[i,(i+1)%n,(i+3)%n]),vu=ids.map(()=>-9),nb=ids.map(()=>0),out=[];
+  function trios(ids){
+    /* Avec 3 ou 4 inscrits, trois places consécutives donnent un trio
+       différent à chaque rotation à quatre, et une place de chaque à trois. */
+    const n=ids.length,pas=n<5?2:3,L=ids.map((_,i)=>[i,(i+1)%n,(i+pas)%n]),vu=ids.map(()=>-9),nb=ids.map(()=>0),out=[];
     while(L.length){let bk=0,bs=-1e9;L.forEach((m,k)=>{const t=out.length,q=Math.min(3,...m.map(i=>t-vu[i]))*100+m.reduce((a,i)=>a+Math.min(9,t-vu[i])-3*nb[i],0);if(q>bs){bs=q;bk=k}});
       const m=L.splice(bk,1)[0];m.forEach(i=>{vu[i]=out.length;nb[i]++});out.push(m.map(i=>ids[i]))}
     return out}
@@ -8739,14 +8768,19 @@ const touchMode=()=>TOUCH&&padCount===0;
     else if(C.nd&&k===2){const R=K.slice(0,2).map(m=>{const p=place(m,C.o)[1];return{i:trio(m)[p],r:m.s[p]/m.to}}).sort((x,y)=>y.r-x.r||C.o.indexOf(x.i)-C.o.indexOf(y.i));T.sched.push(mk(C,gagnant(K[0]),gagnant(K[1]),'f',R[0].i))}
     else if(T.i===T.sched.length&&k>0){const f=T.sched[T.i-1],q=place(f,C.o).map(x=>trio(f)[x]);C.o=q.concat(C.o.filter(i=>!q.includes(i)))}}
   function fin3(){const C=T.coupe,m=T.sched[T.i],I=trio(m),Z=T.stats;m.s=M.score.slice();m.w=m.s.indexOf(Math.max(...m.s));
-    I.forEach((id,k)=>{const z=Z[id];z.j++;z.pf+=m.s[k];if(k===m.w)z.v++});T.i++;suite3();save();phase='result';guard=1.2;
+    if(window.inscritMatch)inscritMatch();
+    const direct=C.nq===3;   /* trois inscrits : tout le monde joue les trois matchs, le classement suffit */
+    I.forEach((id,k)=>{const z=Z[id];z.j++;z.pf+=m.s[k];if(k===m.w)z.v++});T.i++;
+    if(!direct)suite3();
+    save();phase='result';guard=1.2;
     const fini=T.i>=T.sched.length,q=T.i<=C.nq,s=suite(T.i),nq=C.nd?6:3;
-    panel('<div class="kicker">'+(C.nd||T.i<C.nq?'Coupe à trois':'Coupe')+' · '+etape(T.i-1)+' · '+esc(M.G.name)+'</div><div class="title">'+esc(nm(I[m.w]))+' gagne</div><p class="tally">'+I.map((id,k)=>esc(nm(id))+' '+m.s[k]).join(' · ')+'</p>'+
-      (q||!C.nd?table():tableau())+'<p class="roiq">'+(T.i<C.nq?(C.nd?'Les six premiers vont en demi-finale.':'Les trois premiers vont en finale.'):T.i===C.nq+2&&C.nd?'En finale : les deux gagnants et le meilleur deuxième.':'')+'</p>'+(s?'<p class="roiq">À suivre : '+s+'.</p>':'')+
+    panel('<div class="kicker">'+(direct||C.nd||T.i<C.nq?'Coupe à trois':'Coupe')+' · '+etape(T.i-1)+' · '+esc(M.G.name)+'</div><div class="title">'+esc(nm(I[m.w]))+' gagne</div><p class="tally">'+I.map((id,k)=>esc(nm(id))+' '+m.s[k]).join(' · ')+'</p>'+
+      (q||!C.nd?table():tableau())+'<p class="roiq">'+(direct?'Classement aux victoires, puis aux points marqués.':T.i<C.nq?(C.nd?'Les six premiers vont en demi-finale.':'Les trois premiers vont en finale.'):T.i===C.nq+2&&C.nd?'En finale : les deux gagnants et le meilleur deuxième.':'')+'</p>'+(s?'<p class="roiq">À suivre : '+s+'.</p>':'')+
       '<div class="actions"><button class="big" data-act="adv" data-main>'+(fini?'Podium':T.i===T.sched.length-1&&T.i>=C.nq+(C.nd||0)?'La finale':T.i===C.nq?'Les demi-finales':'Match suivant')+'</button><button data-act="menu">Menu principal</button></div>');
-    if(q)document.querySelectorAll('#panelBody .t1 tr,#panelBody .t2 tr').forEach(r=>{const c=r.querySelector('td');if(c&&+c.textContent<=nq)r.classList.add('qf')})}
+    if(q&&!direct)document.querySelectorAll('#panelBody .t1 tr,#panelBody .t2 tr').forEach(r=>{const c=r.querySelector('td');if(c&&+c.textContent<=nq)r.classList.add('qf')})}
   function lancer(tr){const ids=shuffle(humans().slice()),gs=Object.keys(GAMES).filter(k=>cfg.games[k]);
-    if(ids.length<MINI){$('#err').textContent='La coupe se joue à cinq ou plus : coche d\'autres joueurs.';return}
+    if(tr&&ids.length<MINI3){$('#err').textContent='La coupe à trois se joue à trois joueurs ou plus.';return}
+    if(!tr&&ids.length<MINI){$('#err').textContent='La coupe se joue à cinq ou plus : coche d\'autres joueurs.';return}
     if(!gs.length){$('#err').textContent='Choisis au moins un mini-jeu.';return}
     if(tr&&!gs.some(k=>GAMES[k].trois)){$('#err').textContent='Aucun jeu coché ne se joue à trois : coche par exemple Boum ou la Course.';return}
     $('#err').textContent='';const C={nq:0,o:null,deck:[]},stats={},names={};for(const i of ids){stats[i]={j:0,v:0,pf:0,pc:0};names[i]=nm(i)}   /* ordre tiré au sort : il départage les égalités parfaites */
@@ -8755,12 +8789,16 @@ const touchMode=()=>TOUCH&&padCount===0;
   /* écran Tournoi : le quatrième choix et une ligne qui explique le choix fait */
   const DIT={rapide:'Chacun joue deux matchs, puis le classement donne le gagnant.',soiree:'Tout le monde rencontre tout le monde.',roi:'Le vainqueur garde sa place, le suivant de la liste vient le défier.',
     coupe:'Deux matchs courts chacun. Les quatre premiers vont en demi-finale, puis petite finale et finale.',
-    coupe3:'Trois matchs courts à trois pour chacun, dans les jeux à trois. Puis demi-finales et finale, à trois aussi. Il faut trois manettes, ou deux et le clavier.'};
+    coupe3:'Trois matchs courts chacun. '};
+  function explique3(n){
+    if(n<MINI3)return 'Coche au moins trois joueurs pour jouer à trois.';
+    const fin=n===3?'Classement aux victoires, puis aux points marqués.':n<7?'Les trois premiers vont en finale.':'Les six premiers jouent les demi-finales, puis les trois qualifiés jouent la finale.';
+    return DIT.coupe3+fin+' Trois manettes, ou deux et le clavier.'}
   const rs0=renderSetup;renderSetup=function(f){rs0(f);try{const on=!touchMode(),Mo=$('#modes'),n=humans().length;if(!Mo||!on)return;
       const b=document.createElement('button');b.dataset.m='coupe';const nb=n>=MINI?buildPairs(humans(),'rapide').length+4:0;
       b.textContent='Coupe · '+(nb?nb+' matchs, environ '+duree(nb*2):'à cinq joueurs ou plus');if(cfg.mode==='coupe')b.className='sel';b.onclick=()=>{cfg.mode='coupe';save();renderSetup()};Mo.append(b);
-      {const b3=document.createElement('button');b3.dataset.m='coupe3';const n3=n>=MINI?n+(n>=7?3:1):0;b3.textContent='Coupe à trois · '+(n3?n3+' matchs, environ '+duree(n3*2):'à cinq joueurs ou plus');if(cfg.mode==='coupe3')b3.className='sel';b3.onclick=()=>{cfg.mode='coupe3';save();renderSetup()};Mo.append(b3)}
-      let p=$('#modedit');if(!p){p=document.createElement('p');p.id='modedit';p.className='note';Mo.after(p)}p.textContent=n>2?DIT[cfg.mode]||'':'';
+      {const b3=document.createElement('button');b3.dataset.m='coupe3';const n3=n<MINI3?0:n===3?3:n+(n>=7?3:1);b3.textContent='Coupe à trois · '+(n3?n3+' matchs, environ '+duree(n3*2):'à trois joueurs ou plus');if(cfg.mode==='coupe3')b3.className='sel';b3.onclick=()=>{cfg.mode='coupe3';save();renderSetup()};Mo.append(b3)}
+      let p=$('#modedit');if(!p){p=document.createElement('p');p.id='modedit';p.className='note';Mo.after(p)}p.textContent=cfg.mode==='coupe3'?explique3(n):n>2?DIT[cfg.mode]||'':'';
       const S=$('#start');if(S&&/^coupe/.test(cfg.mode))S.textContent='Lancer la coupe';
       const R=$('#resume');if(R&&T&&T.coupe)R.textContent='Reprendre la coupe ('+etape(T.i)+')'}catch(e){ERRS.add('coupe',e)}};
   const st0=startTournament;startTournament=function(){if(/^coupe/.test(cfg.mode)&&!touchMode())lancer(cfg.mode==='coupe3');else st0()};
@@ -8775,7 +8813,7 @@ const touchMode=()=>TOUCH&&padCount===0;
         const d=lvlOf(m.a)-lvlOf(m.b),n=Math.min(Math.abs(d),m.to-1);if(hc){if(n)hc.textContent=nm(d>0?m.a:m.b)+' démarre avec '+pl(n,'point','points')+' d\'avance.';else hc.remove()}}
       if(m.c){B.querySelectorAll('.hc').forEach(e=>e.remove());const pl=padPlan(m.a,m.b,m.c),v=B.querySelector('.vs');   /* à trois, ni avance ni coup de pouce, comme en jeu libre */
         v.classList.add('v3');v.innerHTML=trio(m).map((id,i)=>'<div class="card c'+i+'"><b>'+esc(nm(id))+'</b><span>'+esc(padMot(pl,i,id,3))+'</span></div>').join('')}
-      const s=suite(T.i+1);avant(s?'<p class="roiq">Ensuite : '+s+'.</p>':C&&T.i===C.nq-1?'<p class="roiq">Dernier match de qualification.</p>':'')}catch(e){ERRS.add('coupe',e)}};
+      const s=suite(T.i+1);avant(s?'<p class="roiq">Ensuite : '+s+'.</p>':C&&C.nq>3&&T.i===C.nq-1?'<p class="roiq">Dernier match de qualification.</p>':'')}catch(e){ERRS.add('coupe',e)}};
   const em0=endMatch;endMatch=function(){if(!M||M.free||!T||T.roi){em0();return}
     if(M.c&&T.coupe&&T.coupe.tr){fin3();return}
     const C=T.coupe,m=T.sched[T.i];if(C&&m){m.w=M.score[0]>M.score[1]?0:1;m.s=M.score.slice()}
@@ -13609,11 +13647,15 @@ function kbResume(){const t=kbTouches(),ou=a=>a.map(kbNom).join(' ou '),jeu=j=>{
   /* ceux qui jouent passent en tête de file, dans l'ordre de leurs places */
   function devant(d){const ids=[d.a,d.b,d.c].filter(q=>q&&q!==CPU),ps=ids.map(q=>cfg.players.find(p=>p.id===q&&p.on)).filter(Boolean);if(!ps.length)return;
     const pres=cfg.players.filter(p=>p.on);if(ps.every((p,i)=>pres[i]===p))return;cfg.players=ps.concat(cfg.players.filter(p=>!ps.includes(p)));save()}
-  /* la carte des commandes ne revient pas à chaque match : chaque joueur la voit une fois par jeu, tant que la page reste ouverte.
-     Elle reste disponible dans la pause, « Revoir les commandes ». */
-  const VU={};
-  function commandes(){if(!M||!M.cc||M.cc.done)return;const hs=[M.a,M.b,M.c].filter(q=>q&&q!==CPU),ck=M.G.cleCarte?M.G.cleCarte():M.g,v=VU[ck]||(VU[ck]={});   /* lot 48 : une carte par jeu de commandes */
-    if(hs.length&&hs.every(q=>v[q])){M.cc=null;if(!M.sel)ready(1.3);return}hs.forEach(q=>{v[q]=1})}
+  /* Une carte par jeu de commandes et par joueur. Seul l’appui dans ccTick
+     confirme la lecture. Si la carte s’ouvre, tout le groupe doit être prêt. */
+  const VU=new Map();
+  function commandes(){
+    if(!M||!M.cc||M.cc.done)return;
+    const hs=[M.a,M.b,M.c].filter(q=>q&&q!==CPU),ck=M.G.cleCarte?M.G.cleCarte():M.g;
+    if(!VU.has(ck))VU.set(ck,new Set());
+    M.cc.vus=VU.get(ck);
+    if(hs.length&&hs.every(q=>M.cc.vus.has(q))){M.cc=null;if(!M.sel)ready(1.3)}}
   const sm0=startMatch;startMatch=function(d,free){try{if(free&&d&&GAMES[d.g]&&!GAMES[d.g].team)devant(d)}catch(e){}const r=sm0(d,free);try{commandes()}catch(e){ERRS.add('commandes',e)}return r};
   function tourne(){if(phase!=='result'||!M||!M.free||M.G.team||M.G.coop||M.equipe||M.b===CPU)return;
     const ids=M.c?[M.a,M.b,M.c]:[M.a,M.b],att=humans().filter(q=>!ids.includes(q));if(!att.length)return;
@@ -13726,7 +13768,7 @@ function kbResume(){const t=kbTouches(),ou=a=>a.map(kbNom).join(' ou '),jeu=j=>{
     for(const n of Array.from(bas.children))if(n.tagName==='P'){n.removeAttribute('style');n.classList.add('note');if(/coup de pouce/.test(n.textContent))n.style.color='var(--ok)';no.append(n)}}catch(e){}}).observe(PB,{childList:true,subtree:true});
   /* dans un écran rangé ou dans la pause, la manette ne s'arrête que sur ce qui se voit */
   const ne0=navEls;navEls=function(){const l=ne0();return paused||(phase==='pick'&&PB.classList.contains('p24'))?l.filter(e=>e.offsetParent!==null):l};
-  window.ACCUEIL={vue,fit,file:()=>humans(),suivant:()=>SUIV,oublie:()=>{for(const k in VU)delete VU[k]}};      /* pour les tests */
+  window.ACCUEIL={vue,fit,file:()=>humans(),suivant:()=>SUIV,oublie:()=>VU.clear()};      /* pour les tests */
 })();
 </script>
 <!--ACCUEIL1--><!--MAN0--><script>
