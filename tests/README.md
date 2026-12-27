@@ -171,6 +171,12 @@ Pour un essai à trois, reprendre le premier tremplin du skatepark avec les troi
 
 `JEUX=td npm run long` vérifie les parties prolongées. Au vidéoprojecteur, essayer trois héros groupés, deux menus voisins et une attaque de boss pendant un pouvoir collectif. Vérifier la lisibilité des insignes, le niveau des bruitages avec la musique et la distinction entre alerte et panne.
 
+### Lot 64, partie 27
+
+`PARTIES=27 npm run rapide` lance 10 contrôles sur Artillerie. À deux puis à trois, l’ordi doit retenir un tir qui croiserait un équipier et tirer dès que la voie est libre. Le test vérifie la puissance au lâcher, y compris le dernier pas de charge. Il fait aussi rebondir la balise sur une tourelle, vérifie le passage au joueur suivant, puis contrôle une téléportation sur sol libre et le journal.
+
+`PARTIES=12,27 npm run rapide` ajoute les contrôles historiques en équipes. `JEUX=artil npm run long` vérifie les parties prolongées et la mémoire. En famille, essayer les neuf chars sur les forteresses, la visée sur une pente et une grappe à contre-jour. Vérifier de loin la jauge de charge, les repères hors écran et le volume du sifflement pendant un raid.
+
 ## Vignettes de l'accueil
 
 `node vignettes.mjs <jeu> [secondes]` fait tourner un jeu tout seul et en tire l'image 640 × 360 de sa vignette. La ligne affichée se colle dans la table `VIG` du bloc « lot 23 » de `index.html`. Un jeu sans vignette s'affiche quand même, avec son initiale. La vignette de Roues libres est une image composée à la main (un vélo en plein saut, cadré serré), pas une capture de ce script : à cette taille, deux bandeaux entiers sont illisibles.

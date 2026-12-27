@@ -4,6 +4,14 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Artillerie (lot 64)
+
+- Le châssis suit la pente, les chenilles avancent avec le char et le canon reste dans l’axe réel du tir. La charge affiche aussi son pourcentage. Le cadrage inclut les équipiers debout et un repère suit les obus qui passent au-dessus de l’écran.
+- Chaque terrain a un décor lointain, du moulin des vallons au château des forteresses. Les éclats, les bords des cratères et les tourelles projetées sont purement visuels. Les tirs lourds, la descente de l’obus et la destruction d’un char ont des sons distincts.
+- L’ordi vérifie le risque pour ses équipiers après son erreur de visée puis au lâcher. Il peut changer d’angle, choisir l’obus simple ou prolonger la charge. L’estimation utilise les positions du moment. Un effondrement, une réaction en chaîne ou une cible qui bouge peuvent encore provoquer des dégâts alliés.
+- Si une balise de téléportation rebondit encore sur un obstacle après six secondes, elle se dissipe. Le char reste sur place et la partie reprend. Le contact avec le sol garde son effet habituel.
+- Les commandes, les stocks communs, les variantes, les dégâts et les réglages balistiques du lot 33 sont conservés. Les effets ne consomment aucun tirage aléatoire supplémentaire dans la simulation.
+
 ## Tours de garde (lot 63)
 
 - Les tours gagnent des renforts au deuxième niveau et de nouveaux détails au troisième. Les huit spécialités ont des insignes distincts. Le canon recule au départ du boulet, les éclairs relient les cibles et la glace distingue le ralentissement de l’immobilisation.
