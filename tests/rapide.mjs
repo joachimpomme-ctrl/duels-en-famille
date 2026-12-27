@@ -1118,7 +1118,10 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     fin([M.to-1,0]);o.finGrande=q('#panelBody').classList.contains('c25')&&!q('#panelBody').classList.contains('p24')&&q('#panelBody [data-act="menu"]:not(.ret23)').textContent==='Changer de jeu'&&q('#panelBody [data-act="pick"]').textContent==='Changer les joueurs'&&!!q('#panelBody .ret23');
     /* Cléo entre : elle n'a pas vu la carte de ce jeu, elle revient */
     q('#panelBody [data-act="suiv"]').click();o.nouvelle=M.b==='p2'&&carte();
-    /* Ana et Cléo l'ont vue toutes les deux : plus de carte, le match démarre */
+    /* Le match a été lancé, mais quitter sans valider ne suffit plus.
+       Simuler les deux appuis avant de vérifier que la carte est retenue. */
+    M.cc.t=1;PDT=1/60;inp[0].p.x=inp[1].p.x=true;ccTick();inp[0].p.x=inp[1].p.x=false;
+    for(let i=0;i<35;i++)ccTick();o.validee=M.cc.done;
     toSetup();startMatch({a:'p0',b:'p2',g:'volley'},true);o.plusDeCarte=!carte()&&M.freeze>0&&M.freeze<2;
     /* un autre jeu : la carte revient */
     toSetup();startMatch({a:'p0',b:'p2',g:'sumo'},true);o.autreJeu=!!M.cc||!!M.sel;
@@ -2677,6 +2680,90 @@ if(P(27)){
   bilan.check('Artillerie : le joueur suivant prend la main',r.tour);
   bilan.check('Artillerie : la balise sur sol libre téléporte toujours',r.tele);
   bilan.check('Artillerie : journal vide',!errs.length&&!(await journal(pg)).length,errs[0]);
+  await close()
+}
+
+// ---------- 28. Coupe à trois, cartes interrompues et départs d’Artillerie ----------
+if(P(28)){
+  bilan.titre('28. Coupe à trois, confirmations et rotation des chars');
+  const {pg,errs,close}=await open(b);
+  const r=await pg.evaluate(()=>{
+    rafOff();cfg.mute=true;PDT=1/60;
+    const r={},palm=()=>JSON.parse(localStorage.getItem('duels-famille-palmares-v1')||'{"pl":{}}').pl;
+    function inscrits(n){
+      T=null;cfg.cpuOn=false;cfg.players=Array.from({length:n},(_,i)=>({id:'j'+i,n:'Joueur '+(i+1),on:true,lvl:0}));
+      cfg.games=Object.fromEntries(Object.keys(GAMES).map(g=>[g,g==='boum'||g==='pong']));cfg.mode='coupe3';toSetup()}
+    inscrits(2);startTournament();r.minimum=!T&&/trois/.test($('#err').textContent);
+    inscrits(4);cfg.mode='coupe';startTournament();r.duel=!T&&/cinq/.test($('#err').textContent);
+    for(const n of [7,3,4]){
+      inscrits(n);const attendu=n===3?3:n===4?5:10;
+      r['choix'+n]=$('[data-m="coupe3"]').textContent.includes(attendu+' matchs');
+      const avant=palm();startTournament();if(!T)continue;
+      const pos=humans().map(id=>['a','b','c'].map(k=>T.sched.filter(m=>m[k]===id).length));
+      r['places'+n]=T.sched.length===n&&pos.every(p=>p.join()==='1,1,1');
+      let ok=true,repris=true,comptes=true,log=true,gagnant;
+      for(let j=0;j<attendu&&T;j++){
+        const m=T.sched[T.i],ids=[m.a,m.b,m.c];ok=ok&&m.g==='boum'&&new Set(ids).size===3&&phase==='intro';
+        advance();ok=ok&&M.c===m.c&&M.score.length===3&&M.to===m.to;
+        const pl=palm();M.cc=null;M.freeze=0;M.score=[1,0,M.to];endMatch();
+        log=log&&T.log?.length===j+1&&T.log[j].c===m.c&&T.log[j].s.join()===M.score.join();
+        const ap=palm();
+        comptes=comptes&&ids.every((id,i)=>ap[id]?.mj===(pl[id]?.mj||0)+1&&ap[id].mv===(pl[id]?.mv||0)+(i===2?1:0)&&
+          (ap[id].g.boum||0)===(pl[id]?.g.boum||0)+(i===2?1:0)&&ap[id].cs===(i===2?(pl[id]?.cs||0)+1:0));
+        if(j===0||j===n-1&&n>3){
+          const copie=JSON.stringify(T);save();T=null;load();
+          repris=repris&&copie===JSON.stringify(T)&&JSON.stringify(palm())===JSON.stringify(ap);if(!T)break}
+        if(j===attendu-1)gagnant=n===3?ranking()[0].i:m.c;
+        advance()
+      }
+      r['fin'+n]=ok&&phase==='final'&&!T&&$('#panelBody .title').textContent===nm(gagnant)+' remporte la coupe';
+      r['reprise'+n]=repris;
+      r['palmares'+n]=comptes&&log&&humans().every(id=>palm()[id]?.tp===(avant[id]?.tp||0)+1&&palm()[id].t===(avant[id]?.t||0)+(id===gagnant?1:0));
+      r['distinctions'+n]=document.querySelectorAll('#panelBody .aw').length===n
+    }
+    inscrits(3);ACCUEIL.oublie();
+    const d={a:'j0',b:'j1',g:'volley'},tr={...d,c:'j2',g:'boum'};
+    function confirme(i){M.cc.t=1;inp[i].p.x=true;ccTick();inp[i].p.x=false}
+    function quitte(){togglePause();$('#quit').click()}
+    startMatch(d,true);quitte();startMatch(d,true);r.retour=!!M.cc;
+    startMatch(tr,true);confirme(0);confirme(1);startMatch(tr,true);
+    r.partiel=!!M.cc&&!M.cc.done;
+    if(M.cc){
+      confirme(2);for(let i=0;i<38;i++)ccTick();r.attend=!M.cc.done;
+      confirme(0);confirme(1);for(let i=0;i<38;i++)ccTick();r.confirme=M.cc.done;
+      startMatch(tr,true);r.revanche=!M.cc&&M.freeze>0&&M.freeze<2
+    }
+    window.ARTTPL=0;const g=GAMES.artil;
+    for(const nc of [1,2,3]){
+      window.ARTN=nc;F={...tr,g:'artil',t:{}};startMatch(F,true);
+      const positions=()=>[0,1,2].map(i=>M.S.p.filter(p=>p.tm===i).map(p=>p.x));
+      quitte();startMatch(F,true);
+      let ok=true;const x0=positions();
+      r['relance'+nc]=Math.max(...x0[0])<Math.min(...x0[2])&&Math.max(...x0[2])<Math.min(...x0[1]);
+      for(let k=0;k<4;k++){
+        if(k)g.reset(M);
+        const x=positions(),[a,b,c]=[0,2,1].map(i=>x[(i+k)%3]);
+        ok=ok&&Math.max(...a)<Math.min(...b)&&Math.max(...b)<Math.min(...c)&&M.S.p.every((p,i)=>p.tm===i%3&&p.k===Math.floor(i/3)&&p.am===M.S.p[p.tm].am)
+      }
+      M.cc=null;M.freeze=0;M.score=[1,1,1];
+      for(const p of M.S.p)if(p.tm!==0)p.hp=0;
+      M.S.ph='boom';M.S.pt=0;g.update(M,1/60);
+      ok=ok&&M.done&&M.score.join()==='2,1,1';
+      endMatch();$('#panelBody [data-act="rematch"]').click();
+      const [milieu,gauche,droite]=positions();
+      r['chars'+nc]=ok&&Math.max(...gauche)<Math.min(...milieu)&&Math.max(...milieu)<Math.min(...droite)
+    }
+    return r
+  });
+  bilan.check('Coupe à trois : minimum de trois humains',r.minimum);
+  bilan.check('Coupe en duels : minimum de cinq conservé',r.duel);
+  for(const n of [3,4,7])for(const [k,t] of Object.entries({choix:'nombre de matchs affiché',places:'trois matchs chacun, une fois par place',fin:'podium et vainqueur',reprise:'reprise sans double compte',palmares:'journal, séries, vainqueurs et titre',distinctions:'une distinction par joueur'}))
+    bilan.check('Coupe à trois, '+n+' inscrits : '+t,r[k+n]);
+  for(const [k,t] of Object.entries({retour:'quitter sans confirmer',partiel:'interruption après deux validations',attend:'les trois joueurs doivent confirmer la carte affichée',confirme:'départ après confirmation',revanche:'revanche directe après validation'}))
+    bilan.check('Carte : '+t,r[k]);
+  for(const n of [1,2,3])bilan.check('Artillerie : abandon sans changer de place avec '+n+' char(s) par équipe',r['relance'+n]);
+  for(const n of [1,2,3])bilan.check('Artillerie : rotation sur quatre manches et la revanche avec '+n+' char(s) par équipe',r['chars'+n]);
+  bilan.check('Coupe, carte et Artillerie : journal vide',!errs.length&&!(await journal(pg)).length,errs[0]);
   await close()
 }
 
