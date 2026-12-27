@@ -2767,4 +2767,69 @@ if(P(28)){
   await close()
 }
 
+// ---------- 29. Accueil illustré, console et téléphone ----------
+if(P(29)){
+  const players=Array.from({length:4},(_,i)=>({id:'p'+i,n:'Joueur '+(i+1),on:true,lvl:0}));
+  const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players,games:{},mode:'rapide',v:2}})}});
+  await pg.emulateMedia({reducedMotion:'reduce'});
+  const r=await pg.evaluate(async()=>{
+    rafOff();navOn=true;await document.fonts.ready;
+    const q=s=>document.querySelector(s),t=[...document.querySelectorAll('#grille button.play')],fonds=new Set(),images=new Set();
+    const o={titres:true,affiches:true};
+    for(const b of t){
+      navFocus(navEls().indexOf(b));
+      const k=b.dataset.g,g=GAMES[k],im=b.querySelector('img'),scene=q('#scene67'),style=getComputedStyle(scene.firstElementChild);
+      o.titres&&=q('#grille .vedette67')===b&&q('#nom67').textContent===g.name&&q('#mode67').textContent===b.querySelector('.tg').textContent;
+      o.affiches&&=scene.dataset.jeu===k&&!!q('#but67').textContent&&im.naturalWidth>0&&style.backgroundImage!=='none'&&style.animationName==='none';
+      fonds.add(scene.firstElementChild.className+style.backgroundPosition);images.add(im.style.left+'/'+im.style.top);
+    }
+    o.uniques=fonds.size===18&&images.size===18;
+    o.file=q('#bfile').querySelectorAll('img.masc67').length===3&&!q('#mstrip .mc')&&q('#bfile').textContent.includes('Joueur 4');
+    const avant=JSON.stringify(cfg.players);
+    for(let i=0;i<4;i++){
+      const k=q('#scene67').dataset.jeu;
+      q('#surprise67').click();
+      const f=q('#grille .foc'),g=f&&GAMES[f.dataset.g];
+      if(!g||!(g.coop||g.team)||f.dataset.g===k||q('#scene67').dataset.jeu!==f.dataset.g)return o;
+    }
+    o.solo=JSON.stringify(cfg.players)===avant&&phase==='setup';
+    return o
+  });
+  bilan.check('Accueil : les 18 illustrations, titres et formats suivent le cadre, animations réduites',r.titres&&r.affiches&&r.uniques,JSON.stringify(r));
+  bilan.check('Accueil : trois mascottes et quatre inscrits, seules les commandes réelles sont annoncées',r.file);
+  bilan.check('Accueil : sans manette, la surprise propose un jeu en solo différent et conserve la file',r.solo);
+  await pg.hover('#grille [data-g=sumo]');
+  await pg.click('#choix67');
+  bilan.check('Accueil : survol puis Choisir ouvrent la fiche du jeu montré',await pg.evaluate(()=>phase==='pick'&&F.g==='sumo'));
+  await pg.click('#panelBody .ret23');
+  bilan.check('Accueil : le retour retrouve la même affiche et la même vignette',await pg.evaluate(()=>document.querySelector('#scene67').dataset.jeu==='sumo'&&document.querySelector('#grille .foc')?.dataset.g==='sumo'));
+  const trio=await pg.evaluate(()=>{
+    const pads=Array.from({length:2},(_,index)=>({index,connected:true,id:'USB Gamepad',mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}));
+    Object.defineProperty(navigator,'getGamepads',{value:()=>pads});
+    for(let i=0;i<4;i++)step(1/60);
+    renderSetup();
+    if(document.querySelectorAll('#mstrip .mc').length!==2)return false;
+    for(let i=0;i<24;i++){
+      document.querySelector('#surprise67').click();
+      const g=GAMES[document.querySelector('#scene67').dataset.jeu];
+      if(!g.trois&&!g.team&&!g.coop)return false;
+    }
+    return true
+  });
+  bilan.check('Accueil : à deux manettes plus clavier, la surprise accepte trois joueurs',trio);
+  for(const [width,height] of [[1280,720],[915,412],[412,915]]){
+    await pg.setViewportSize({width,height});
+    const v=await pg.evaluate(()=>{
+      ACCUEIL.fit();const q=s=>document.querySelector(s),r=e=>e.getBoundingClientRect(),t=[...document.querySelectorAll('#grille .play')];
+      const dans=e=>r(e).left>=-1&&r(e).right<=innerWidth+1&&r(e).width>0;
+      return q('#setup').scrollWidth<=innerWidth+1&&[...t,...document.querySelectorAll('#hdr button,#bfile,#mstrip .mc')].every(dans)
+        &&t.every(b=>{const n=b.querySelector('.tn');return n.scrollHeight<=n.clientHeight+1&&n.scrollWidth<=n.clientWidth+1})
+        &&(innerHeight<560||innerWidth<600||q('#setup').scrollHeight<=innerHeight+1)
+    });
+    bilan.check('Accueil : commandes et titres à '+width+' × '+height,v)
+  }
+  bilan.check('Accueil illustré : journal vide',!errs.length&&!(await journal(pg)).length,errs[0]);
+  await close()
+}
+
 await b.close();bilan.fin();

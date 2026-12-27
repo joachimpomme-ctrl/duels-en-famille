@@ -4,6 +4,14 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Accueil illustré (lot 67)
+
+- Les 18 jeux restent visibles sur un écran 16:9. À la manette, la croix déplace le cadre et le bouton principal ouvre la fiche. À la souris, survoler une vignette change l’affiche. Un clic ou un appui tactile ouvre directement la fiche. Le bouton « Choisir » ouvre celle du jeu affiché.
+- Le titre, la consigne courte et le nombre de joueurs suivent le choix. Les deux jeux en équipe portent la mention « Coop 1–3 ». En portrait, la grille passe à deux colonnes et la consigne détaillée reste sur la fiche. Pour couper les animations du menu, activer la réduction des animations dans le système.
+- « Surprenez-nous ! » propose un autre jeu et laisse la confirmation au groupe. Le tirage tient compte des présents, des manettes détectées et d’une place au clavier, dans la limite de trois. Pour une seule place disponible, il propose les jeux en équipe jouables en solo. Les autres jeux restent accessibles directement, y compris contre l’ordinateur.
+- Les trois mascottes repèrent les premières places dans la file. Elles changent de joueur quand la file tourne. Ouvrir la file pour modifier l’ordre ou les présences. La ligne des manettes conserve les affectations, les témoins d’activité et l’accès aux réglages.
+- Dans le bloc `ACCUEIL0`, `AFFICHES` associe chaque jeu à son dessin et à sa consigne. `DESSINS` contient les vignettes illustrées. Les grandes scènes sont des fonds WebP intégrés, les captures de `VIG` restent sur les fiches. Le mouvement de fond se règle dans `souffle67`. La police Fredoka est intégrée sous licence SIL Open Font License 1.1, reproduite dans le fichier.
+
 ## Cuisine en équipe et en duel (lot 66)
 
 - Les tickets de commande sont plus hauts, le plat et le titre agrandis. À moins de 25 % de patience, le ticket devient orange et indique les secondes restantes. Les tickets servis ou perdus affichent leur résultat. Leur largeur s'adapte aux commandes et aux défis de carrière. Le duel ne gagne pas de limite de patience.

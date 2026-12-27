@@ -211,7 +211,19 @@ cmp /tmp/cuisine-avant/etats.json /tmp/cuisine-apres/etats.json
 
 La référence ne teste pas les nouveaux éléments visuels : elle rejoue exactement les mêmes scénarios pour comparer les états seconde par seconde (160 empreintes). À la livraison du lot, les états sont identiques. Les scènes sont en silence ; le contrôle audio vérifie les appels sans écoute. À vérifier en famille : recettes lisibles au vidéoprojecteur, joueurs identifiables dans une bousculade, équilibre des volumes avec la musique, commandes et alertes à trois.
 
-## Vignettes de l'accueil
+### Lot 67, partie 29
+
+Depuis `tests`, lancer `PARTIES=29 npm run rapide` pour les 10 contrôles de l’accueil illustré. Les parties 8 et 9 continuent de vérifier la navigation à la manette, les retours, la rotation de la file et les titres des 18 vignettes.
+
+- Vérifier les 18 couples vignette et affiche avec la réduction des animations. Le cadre, le nom et le format du jeu doivent rester synchronisés.
+- Vérifier la file à quatre, le tirage sans manette puis avec deux manettes et un clavier, le survol, « Choisir », le retour à la bonne vignette et les dimensions à 1280 × 720, 915 × 412 et 412 × 915.
+- Lancer `npm run installable` pour le démarrage sans réseau et le renouvellement du cache.
+
+Sur le matériel de la famille, essayer une sélection rapide depuis le canapé. Vérifier la lecture des titres, la distinction entre la couleur d’une place et le numéro d’une manette, puis ouvrir le troisième jeu avec le bouton principal. Sur téléphone, tester les deux orientations, y compris avec un tournoi en cours.
+
+## Captures des fiches de jeu
+
+Depuis le lot 67, les illustrations de l’accueil sont distinctes des captures de cette table. La grille utilise aussi ces captures comme solution de repli pour un jeu sans affiche.
 
 `node vignettes.mjs <jeu> [secondes]` fait tourner un jeu tout seul et en tire l'image 640 × 360 de sa vignette. La ligne affichée se colle dans la table `VIG` du bloc « lot 23 » de `index.html`. Un jeu sans vignette s'affiche quand même, avec son initiale. La vignette de Roues libres est une image composée à la main (un vélo en plein saut, cadré serré), pas une capture de ce script : à cette taille, deux bandeaux entiers sont illisibles.
 
