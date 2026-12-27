@@ -2630,4 +2630,54 @@ if(P(26)){
   await close()
 }
 
+// ---------- 27. Artillerie, décision au lâcher et fin de vol ----------
+if(P(27)){
+  bilan.titre('27. Artillerie : tir allié et téléporteur');
+  const {pg,errs,close}=await open(b);
+  const r=await pg.evaluate(()=>{
+    rafOff();poll=()=>{};cfg.mute=true;
+    cfg.players=[0,1,2].map(i=>({id:'p'+i,n:'Joueur '+(i+1),on:true,lvl:0}));
+    const g=GAMES.artil,r={};window.ARTN=2;window.ARTTPL=0;window.ARTNOBOX=1;
+    function partie(n){
+      for(const I of inp)for(const k of BT)I[k]=I.p[k]=false;
+      startMatch({a:'p0',b:'p1',c:n===3?'p2':null,g:'artil'},true);
+      M.cc=null;M.freeze=0;const s=M.S;s.turn=0;s.wind=0;s.ba=[];s.mi=[];return s
+    }
+    for(const n of [2,3]){
+      const s=partie(n),p=s.p[0],ami=s.p[n];
+      Object.assign(p,{x:300,y:100,dir:1,a:5,wp:0});
+      Object.assign(ami,{x:400,y:90});s.chg=true;s.pw=.5;
+      s.bb={n:0,f:80,w:0,q:true,wp:0,a:5,pw:.5};
+      r['ami'+n]=!!g.bot(M,0).x;
+      ami.sunk=true;ami.hp=0;r['libre'+n]=!g.bot(M,0).x;
+      inp[0].x=false;g.update(M,1/60);
+      r['charge'+n]=s.sh.length===1&&Math.abs(p.last.pw-(.5+1/90))<1e-8
+    }
+    for(const coincé of [true,false]){
+      const s=partie(2),p=s.p[1],x=p.x,y=p.y;
+      // Sur la tourelle, la balise rebondit verticalement. Dans le témoin, elle tombe sur le même sol libre.
+      if(!coincé){p.sunk=true;p.hp=0}
+      s.ph='fly';s.sh=[{x,y:y-36.1,vx:0,vy:0,k:8,own:0,tr:[],age:0,fz:0}];
+      for(let f=0;f<600&&s.ph==='fly';f++)g.update(M,1/60);
+      if(coincé){
+        r.vol=s.ph==='boom'&&!s.sh.length&&!s.n.tp&&p.hp===p.hm;
+        for(let f=0;f<120&&s.ph==='boom';f++)g.update(M,1/60);
+        r.tour=s.tn===1&&s.ph==='aim'&&s.p[s.turn].tm===1
+      }else r.tele=s.n.tp===1&&s.p[0].x===x;
+      render()
+    }
+    return r
+  });
+  for(const n of [2,3]){
+    bilan.check('Artillerie à '+n+' : l’ordi retient un tir sur son équipier',r['ami'+n]);
+    bilan.check('Artillerie à '+n+' : il tire quand la voie est libre',r['libre'+n]);
+    bilan.check('Artillerie à '+n+' : puissance exacte au lâcher',r['charge'+n])
+  }
+  bilan.check('Artillerie : fin du rebond perpétuel sans dégâts ni téléportation',r.vol);
+  bilan.check('Artillerie : le joueur suivant prend la main',r.tour);
+  bilan.check('Artillerie : la balise sur sol libre téléporte toujours',r.tele);
+  bilan.check('Artillerie : journal vide',!errs.length&&!(await journal(pg)).length,errs[0]);
+  await close()
+}
+
 await b.close();bilan.fin();
