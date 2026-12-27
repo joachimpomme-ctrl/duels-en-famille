@@ -2393,4 +2393,58 @@ if(P(22)){
   await close()
 }
 
+// ---------- 23. Roues libres : lisibilité des figures et des réceptions ----------
+if(P(23)){
+  bilan.titre('23. Roues libres');
+  const {pg,errs,close}=await open(b);
+  const r=await pg.evaluate(()=>{
+    rafOff();poll=()=>{};cfg.mute=true;
+    cfg.players=[0,1,2].map(i=>({id:'p'+i,n:'Joueur '+(i+1),on:true,lvl:0}));
+    const g=GAMES.ride,r={};
+    const depart=(monde,n)=>{
+      for(const I of inp)for(const k of BT)I[k]=I.p[k]=false;
+      startMatch({a:'p0',b:'p1',c:n===3?'p2':null,g:'ride'},true);
+      M.cc=null;M.freeze=0;M.sel=null;M.pv=[0,1,2].slice(0,n);M.pf=monde;g.reset(M);return M.S
+    };
+    const pas=()=>{PDT=1/60;CLK+=PDT;ptUpdate(PDT);g.update(M,PDT)};
+    const vol=(lache)=>{
+      const s=depart(0,3),p=s.p[0],I=inp[0];
+      p.x=130;p.sp=p.E.v;
+      let tot=false,rappel=false,nom=false;
+      for(let j=0;j<57;j++){
+        I.p.x=j===0;I.b=!lache||j<43;pas();
+        if(g.relache(s.T,p)){if(p.vy<=0)tot=true;else rappel=true}
+        if(g.scoreVol(p)==='Tailwhip')nom=true;
+        if(j===42||j===52)render()
+      }
+      return {tot,rappel,nom,tenu:s.n.tenu,pts:p.score,alerte:g.relache(s.T,p)}
+    };
+    const a=vol(false),b=vol(true);
+    r.temps=!a.tot&&a.rappel&&!a.alerte&&b.rappel&&!b.alerte;
+    r.relache=a.nom&&b.nom&&a.tenu===1&&!b.tenu&&a.pts===25&&b.pts===65;
+    let s=depart(0,2);const p=s.p[0],T=s.T;
+    const alerte=(x,y,vx)=>g.relache(T,{...p,mode:1,air:{hold:true},x,y,vx,vy:130});
+    r.toile=!alerte(T.tramps[0].x0+5,T.tramps[0].y-8,180);
+    r.eau=!alerte(T.pits[0].x0+10,T.pits[0].y-8,180);
+    r.cable=!alerte(T.zips[0].x0-6,T.zips[0].yg-15,240);
+    r.canon=!alerte(T.canons[0].x0-10,T.canons[0].y-15,240);
+    p.turbo=3;for(let j=0;j<24;j++)pas();
+    r.trace=p.trace.length>1&&p.trace.length<=14&&s.p[1].trace.length===0;
+    for(let j=0;j<50;j++)g.update(M,0);
+    r.pause=p.trace.length<=14;
+    g.reset(M);r.reset=M.S.p.every(q=>!q.trace.length);
+    r.images=true;
+    for(let k=0;k<6;k++){
+      s=depart(k,2+k%2);s.p[0].turbo=1;s.p[1].obj='missile';
+      pas();const avant=JSON.stringify(s.p);render();render();
+      if(avant!==JSON.stringify(s.p))r.images=false
+    }
+    return r
+  });
+  const noms={temps:'rappel uniquement à la descente',relache:'figure tenue ou lâchée, barème inchangé',toile:'aucun rappel sur trampoline',eau:'aucun rappel dans le bassin',cable:'entrée en tyrolienne',canon:'entrée au canon',trace:'traînées courtes et indépendantes',pause:'aucun cumul à temps arrêté',reset:'nouvelle manche sans trace',images:'dessin des six mondes sans modifier les pilotes'};
+  for(const [k,nom] of Object.entries(noms))bilan.check('Roues libres : '+nom,r[k]);
+  bilan.check('Roues libres : aucune erreur de page, journal vide',!errs.length&&!(await journal(pg)).length,errs[0]);
+  await close()
+}
+
 await b.close();bilan.fin();
