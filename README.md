@@ -4,6 +4,13 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Tours de garde (lot 63)
+
+- Les tours gagnent des renforts au deuxième niveau et de nouveaux détails au troisième. Les huit spécialités ont des insignes distincts. Le canon recule au départ du boulet, les éclairs relient les cibles et la glace distingue le ralentissement de l’immobilisation.
+- Le dragon et le capitaine annoncent la tour qu’ils visent. Les saboteurs cherchent la tour en état la plus proche. La cible suit les changements sur la carte jusqu’au tir. Les points autour de la reine, du vaisseau mère et du roi des moutons annoncent le nombre de renforts.
+- Les héros gardent leur couleur et un repère court en mêlée. Le cercle de maintien suit le délai réel de chaque action. Les cinq pouvoirs ont chacun leurs projectiles, leurs retombées et leur bruitage. Le bilan de la partie emploie les mêmes seuils d’étoiles que la sauvegarde.
+- Dans le bloc de Tours de garde, `SIGNES` règle la durée du préavis des boss (1,15 s), des saboteurs (0,85 s) et des retombées (0,82 s). Les commandes, prix, portées, dégâts, vagues et clés de sauvegarde sont conservés.
+
 ## Avions, la mission (lot 62)
 
 - Les pilotes ont les mêmes repères que dans le duel, du choix de l’avion aux traînées propres à chaque joueur. Au-dessus du détroit, les nuages sont décoratifs. Les tirs ennemis se reconnaissent à leur tête ronde cerclée de sombre et à leur queue orange.
