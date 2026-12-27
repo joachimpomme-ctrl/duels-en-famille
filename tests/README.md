@@ -155,9 +155,15 @@ Pour un essai à trois, reprendre le premier tremplin du skatepark avec les troi
 
 ### Lot 61, partie 24
 
-`PARTIES=24 npm run rapide` lance les 19 contrôles du duel d’avions. Ils couvrent les trois modèles, les commandes des moteurs, la consommation, les traînées, le ciblage d’un missile à trois, la perte et la reprise du guidage, le bouclier, un piton, la foudre, les éliminations et la remise à zéro.
+`PARTIES=24 npm run rapide` lance les 20 contrôles du duel d’avions. Ils couvrent les trois modèles, les commandes des moteurs, la consommation, les traînées, le ciblage d’un missile à trois, la perte et la reprise du guidage, le bouclier, un piton, la foudre, les éliminations et la remise à zéro.
 
 `JEUX=plane npm run long` vérifie les parties prolongées. Pour le contrôle visuel, croiser trois avions du même modèle, puis vérifier la lisibilité du demi-tour sur la tranche et celle du cercle de foudre. À la manette, vérifier aussi le niveau sonore du moteur en postcombustion avec la musique et la distinction entre alerte et perte de guidage.
+
+### Lot 62, partie 25
+
+`PARTIES=25 npm run rapide` lance les 20 contrôles de la mission. Ils couvrent l’arrivée du boss, ses quatre attaques, le nombre de tirs en furie, les mines, les traînées, le score plancher, le retour du troisième pilote, la destruction du boss et les fins de manche. La partie 24 inclut aussi le rendu du canyon sans obstacles, comme dans la partie 8 qui isole les tirs à trois.
+
+`JEUX=raid npm run long` vérifie les parties prolongées. Au vidéoprojecteur, essayer trois appareils identiques, suivre une mine au milieu des tirs et comparer les alertes sonores des quatre attaques avec la musique. Mettre en pause à la première explosion, puis reprendre pour vérifier le déroulement de la fin de manche.
 
 ## Vignettes de l'accueil
 
