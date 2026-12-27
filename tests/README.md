@@ -187,6 +187,30 @@ Pour un essai à trois, reprendre le premier tremplin du skatepark avec les troi
 
 À essayer sur le canapé avec deux manettes et le clavier, puis trois manettes. Vérifier que chacun repère ses chars à chaque changement de côté.
 
+### Lot 66, Cuisine en équipe et en duel
+
+Depuis `tests` :
+
+```
+PARTIES=8 npm run rapide
+node cuisine-revue.mjs /tmp/cuisine-apres
+JEUX=cuisine,cuisined npm run long
+npm run rapide
+```
+
+Le nouveau script vérifie les quatre modes (solo, duo, trio, duel), trois captures par mode à 10, 20 et 40 secondes, un dessin sans mutation d'état ni tirage de hasard supplémentaire hors tremblement d'écran, et les erreurs de page. En carrière à trois, il force six tickets dont un servi et un parti, vérifie les insignes, le temps restant, les deux mentions et la séparation des tickets et des défis. Il contrôle aussi la création des sons de commande et de cuisson et son absence en mode muet. Au total, 29 contrôles ; les PNG restent hors du dépôt.
+
+Pour reproduire la comparaison du lot 66, depuis `tests` :
+
+```
+git show a3c3fb79aa6f9f00e90225fbcb43672d8fae9ea1:index.html > /tmp/cuisine-reference.html
+JEU=/tmp/cuisine-reference.html node cuisine-revue.mjs /tmp/cuisine-avant --reference
+node cuisine-revue.mjs /tmp/cuisine-apres
+cmp /tmp/cuisine-avant/etats.json /tmp/cuisine-apres/etats.json
+```
+
+La référence ne teste pas les nouveaux éléments visuels : elle rejoue exactement les mêmes scénarios pour comparer les états seconde par seconde (160 empreintes). À la livraison du lot, les états sont identiques. Les scènes sont en silence ; le contrôle audio vérifie les appels sans écoute. À vérifier en famille : recettes lisibles au vidéoprojecteur, joueurs identifiables dans une bousculade, équilibre des volumes avec la musique, commandes et alertes à trois.
+
 ## Vignettes de l'accueil
 
 `node vignettes.mjs <jeu> [secondes]` fait tourner un jeu tout seul et en tire l'image 640 × 360 de sa vignette. La ligne affichée se colle dans la table `VIG` du bloc « lot 23 » de `index.html`. Un jeu sans vignette s'affiche quand même, avec son initiale. La vignette de Roues libres est une image composée à la main (un vélo en plein saut, cadré serré), pas une capture de ce script : à cette taille, deux bandeaux entiers sont illisibles.

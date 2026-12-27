@@ -4,6 +4,13 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Cuisine en équipe et en duel (lot 66)
+
+- Les tickets de commande sont plus hauts, le plat et le titre agrandis. À moins de 25 % de patience, le ticket devient orange et indique les secondes restantes. Les tickets servis ou perdus affichent leur résultat. Leur largeur s'adapte aux commandes et aux défis de carrière. Le duel ne gagne pas de limite de patience.
+- Chaque cuisinier porte un insigne de joueur numéroté, en plus de sa couleur. Les pas, le couteau, le fouet et la mousse de vaisselle rendent les gestes distincts. Les trois flèches d'aide sont séparées.
+- Les jauges des postes sont plus larges. Un plat prêt porte une coche, un plat près de brûler un point d'exclamation. Le guichet s'illumine quand un plat est servi. Les sons de découpe et de cuisson sont ajustés, le signal d'alerte et la réussite sont distincts.
+- Les effets sont communs aux deux modes. Dans le bloc Cuisine, `paint` contient les réglages visuels (ticket de 60 pixels, jauge de 48 pixels, seuil d'urgence de 25 %), et `snd` les niveaux et timbres sonores. Les recettes, le barème, les délais, les commandes, les bots et les sauvegardes ne changent pas.
+
 ## Coupe à trois, palmarès et rotation des chars (lot 65)
 
 - Dans Tournoi, « Coupe à trois » est disponible dès trois joueurs humains. Il faut trois manettes, ou deux manettes et le clavier. Seuls les jeux cochés qui se jouent à trois peuvent être tirés. La coupe en duels reste accessible à partir de cinq joueurs.
