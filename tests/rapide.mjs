@@ -3255,8 +3255,8 @@ if(P(34)){
     r.musique&&=themes[0]!==themes.at(-1);
     r.autres=true;
     for(const m of [2,3,4]){
-      s=partie(m,2,false);avance(3);T.k=0;G.showTD(true);
-      r.autres&&=T.m===m&&!s.duel&&!bouton()&&s.e.some(e=>e.T.boss)
+      s=partie(m,2,false);avance(180);T.k=0;G.showTD(true);
+      r.autres&&=T.m===m&&!!bouton()&&s.duel?.e?.chef&&s.e.some(e=>e.T.boss&&e===s.duel.e)
     }
     const a=G.SAV();a.e['0-0']=2;a.l['1-0']=3;G.garde();
     const historique=()=>JSON.stringify([a.e,a.l]),avant=historique();
@@ -3282,7 +3282,7 @@ if(P(34)){
     dra1:'une tour seul',dra2:'deux tours à deux',dra3:'trois tours à trois',rei1:'un œuf seul',rei2:'deux œufs à deux',rei3:'trois œufs à trois',
     drapare:'protection au bouton 1',reipare:'œufs brisés au bouton 1',draannonce:'préavis du feu',reiannonce:'préavis de la ponte',
     draimpact:'feu sans intervention',reiimpact:'éclosion sans intervention',vente:'pas de transfert de feu à la vente',
-    chute:'mort avant victoire',fete:'célébration',autres:'trois autres boss inchangés',fuite:'boss échappé en défi',
+    chute:'mort avant victoire',fete:'célébration',autres:'trois autres boss rencontrés en campagne et accessibles sur la fiche',fuite:'boss échappé en défi',
     defaite:'pas de record après une défaite',record:'meilleur temps sans étoiles ni niveau ouvert',rejoue:'revanche directe',retour:'retour à la campagne',journal:'journal vide'
   }))test(nom,o[k],o);
   await pg.reload();
@@ -3301,5 +3301,106 @@ if(P(34)){
   });
   test('anciennes victoires reconnues et temps invalide rejeté',ancien);
   test('aucune erreur navigateur',errs.length===0,errs);await close()
+}
+// ---------- 35. Tours de garde, trois ripostes différentes ----------
+if(P(35)){
+  bilan.titre('35. Tours de garde, vaisseau, capitaine et roi');
+  const {pg,errs,close}=await open(b,{appareil:{viewport:{width:1280,height:720}}});
+  const resultats=await pg.evaluate(()=>{
+    rafOff();poll=()=>{};
+    cfg.players=[0,1,2].map(i=>({id:'p'+i,n:'Joueur '+(i+1),on:true,lvl:0}));save();
+    const G=GAMES.td,T=G.TDC,a=G.SAV(),r={},themes=new Set();
+    function test(titre,ok){r[titre]=(r[titre]??true)&&!!ok}
+    function avance(n=1){
+      for(let j=0;j<n&&!M.done;j++){PDT=1/60;CLK+=PDT;G.update(M,PDT);ptUpdate(PDT)}
+    }
+    function frappe(i=0){
+      inp[i].x=inp[i].p.x=true;avance();inp[i].x=inp[i].p.x=false
+    }
+    function debut(m,n,direct=true){
+      for(const I of inp)for(const k of BT)I[k]=I.p[k]=false;
+      Object.assign(T,{m,k:4,b:n===1?'__seul':'p1',c:n===3?'p2':null,lg:1,defi:1,assaut:direct});
+      startMatch({a:'p0',b:n===1?CPU:'p1',c:T.c,g:'td'},true);M.cc=null;M.freeze=0;
+      const s=M.S;s.wi=s.L.v.length-2;s.cd=.01;avance();
+      return s
+    }
+    function combat(m,n,phase){
+      const s=debut(m,n),b=s.duel;
+      test(b.k+' · défi financé avant la dernière vague',s.assaut&&s.or>=1500&&s.L.v.length>=4&&s.L.v.length<=6);
+      avance(60);render();frappe(n-1);avance(3);
+      test(b.k+' · arrivée passée sans coup',!b.intro&&!s.n.coups&&b.e.chef);
+      s.q=[];s.e=[b.e];
+      for(let j=0;j<3;j++){
+        const x=260+j*170,y=260;
+        s.pads.push({x,y,t:{k:'arc',x,y,lv:0,a:0,feu:0,tir:0,neuf:0,pan:0,cd:200},j})
+      }
+      const musique=SONGS.td;themes.add(musique);
+      if(phase===2){
+        G.blesse(s,b.e,1e8,0);G.blesse(s,b.e,1e8,0);
+        test(b.k+' · seuil de vie protégé',b.e.hp===b.e.hm/2&&b.e.phase===2&&b.mue>0);
+        test(b.k+' · musique accélérée',SONGS.td.bpm>musique.bpm&&SONGS.td.lead.length===64);
+        render();avance(130)
+      }else avance(185);
+      render();return s
+    }
+    const avant=JSON.stringify([a.e,a.l]);
+    for(const [m,k] of [[2,'vai'],[3,'cap'],[4,'roi']]){
+      T.m=m;T.k=0;G.showTD(true);
+      test(k+' · accès fermé',!document.querySelector('[data-act=dboss]'));
+      const campagne=debut(m,1,false);avance(180);
+      test(k+' · arrivée automatique',campagne.duel.e.k===k&&!campagne.duel.intro&&a.vus[k]);
+      toSetup();T.k=0;G.showTD(true);
+      const bouton=document.querySelector('[data-act=dboss]');
+      test(k+' · accès à la manette',bouton&&navEls().includes(bouton)&&bouton.getBoundingClientRect().bottom<=720);
+      bouton.click();test(k+' · raccourci',M.S.assaut&&M.S.mi===m);
+      for(const n of [1,2,3])for(const phase of [1,2]){
+        const s=combat(m,n,phase),b=s.duel,Q=b.cibles,q=Q[0];
+        test(k+' · effectif des deux phases à '+n,Q.length===(phase===1?Math.max(1,n-1):n)&&new Set(Q.map(x=>x.i)).size===Q.length);
+        test(k+' · délai de trajet',Q.every(q=>b.duree>=2+Math.hypot(s.h[q.i].x-q.x,s.h[q.i].y-q.y)/150));
+        if(m===4)test('Nuages sur le chemin, loin du doudou',Q.every(q=>!s.mz.bl[q.case]&&s.mz.d[q.case]>=7));
+        if(n!==1)continue;
+        const h=s.h[0];h.x=q.x;h.y=q.y;
+        if(m===2){
+          frappe();avance(27);test('Un coup ne ferme pas le rayon',Q.length===1&&q.charge>0);
+          inp[0].x=true;avance(64);inp[0].x=false
+        }else if(m===3){
+          frappe();test('Le boulet ne repart pas avant le signal',!b.signal&&Q.length===1);
+          for(let j=0;j<600&&!b.signal;j++)avance();
+          render();const hp=b.e.hp;frappe();
+          test('Renvoi au vert, le capitaine perd des PV',b.signal&&b.e.hp<hp&&!q.tour.feu)
+        }else{
+          for(let j=0;j<=phase;j++){
+            test('Le nuage demande un coup par point',Q.length===1&&q.coups===phase+1-j);
+            frappe();avance(26)
+          }
+        }
+        test(k+' · contre possible seul en phase '+phase,!b.cibles.length&&!b.ruee&&b.effets.some(f=>f.ok));
+        const l=combat(m,1,phase),d=l.duel,menace=d.cibles[0];
+        d.reste=.01;avance();render();
+        if(m===2)test('Aliens et renfort blindé en phase 2',l.e.filter(e=>e.k==='zog').length===2&&l.e.filter(e=>e.k==='bcl').length===phase-1);
+        if(m===3)test('Tour neutralisée sans renvoi',menace.tour.fk==='tir'&&menace.tour.feu>(phase===2?5:3));
+        if(m===4)test('Moutons au bon endroit et ruée si le nuage subsiste',d.ruee>0&&l.e.filter(e=>e.k==='pou'&&Math.hypot(e.lx-menace.x,e.ly-menace.y)<3).length===phase+1)
+      }
+      const s=combat(m,2,2),b=s.duel;
+      G.blesse(s,b.e,1e8,0);avance(26);render();
+      test(k+' · mort sans attaque résiduelle',b.vaincu&&b.mort>0&&!b.cibles.length&&!M.done);
+      avance(80);render();test(k+' · célébration',M.done&&M.victoireBoss&&s.fin.win);
+      s.t=210+m;endMatch();
+      test(k+' · record isolé',a.records[k+'-1-2']===(210+m)*100&&JSON.stringify([a.e,a.l])===avant)
+    }
+    test('Trois thèmes différents',themes.size===3);
+    const s=combat(3,1,1),q=s.duel.cibles[0];s.pads.splice(s.pads.indexOf(q.p),1);avance(2);
+    test('Tour vendue, tir annulé',!s.duel.cibles.length&&!s.n.feu);
+    const lab=combat(4,1,1),nuage=lab.duel.cibles[0];lab.mz.bl[nuage.case]=1;lab.duel.reste=.01;avance();
+    test('Case occupée entre-temps, retour à l’entrée',lab.e.filter(e=>e.k==='pou'&&e.x<40).length===2);
+    test('Journal vide',!ERRS.list.length);return r
+  });
+  for(const [titre,ok] of Object.entries(resultats))bilan.check('Boss · '+titre,ok);
+  await pg.reload();
+  bilan.check('Boss · rencontres et records après rechargement',await pg.evaluate(()=>{
+    const a=GAMES.td.SAV();
+    return ['vai','cap','roi'].every((k,i)=>a.vus[k]&&a.records[k+'-1-2']===(212+i)*100)
+  }));
+  bilan.check('Boss · navigateur sans erreur',!errs.length,errs);await close()
 }
 await b.close();bilan.fin();
