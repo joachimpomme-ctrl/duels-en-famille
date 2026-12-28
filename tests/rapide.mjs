@@ -2832,4 +2832,63 @@ if(P(29)){
   await close()
 }
 
+// ---------- 30. Fiches illustrées, du choix du jeu à la confirmation ----------
+if(P(30)){
+  bilan.titre('30. Fiches des 18 jeux');
+  const players=Array.from({length:3},(_,i)=>({id:'p'+i,n:'Joueur '+(i+1),on:true,lvl:0}));
+  const store={'duels-famille-v2':JSON.stringify({cfg:{players,games:{},mode:'rapide',v:2}})};
+  const {pg,errs,close}=await open(b,{store,appareil:{viewport:{width:1280,height:720}}});
+  const r=await pg.evaluate(async()=>{
+    rafOff();await document.fonts.ready;
+    const pads=Array.from({length:3},(_,index)=>({index,connected:true,id:'USB Gamepad',mapping:'standard',axes:[0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}));
+    Object.defineProperty(navigator,'getGamepads',{value:()=>pads});
+    for(let i=0;i<5;i++)step(1/60);
+    const q=s=>document.querySelector('#panelBody '+s),pb=document.getElementById('panelBody'),o={images:[],cadre:[],trio:[],regles:[],retour:[]};
+    const entier=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1};
+    const contenu=()=>[...pb.querySelectorAll('.g-qui,.g-opt,.g-left,.g-bas,.pq,.g-qui button,.tl')].filter(e=>e.offsetParent)
+      .every(e=>e.scrollHeight<=e.clientHeight+2&&e.scrollWidth<=e.clientWidth+2&&(!e.clientHeight||entier(e)));
+    const jeux=[...document.querySelectorAll('#grille button.play')].map(e=>e.dataset.g);o.nombre=jeux.length;
+    for(const k of jeux){
+      const carte=document.querySelector('#grille [data-g="'+k+'"]');carte.click();await Promise.resolve();
+      const fond=q('.scene68 i'),im=q('.g-img'),jouer=q('[data-main]');
+      if(!fond||fond.parentElement.dataset.jeu!==k||getComputedStyle(fond).backgroundImage==='none'||!im||!entier(im))o.images.push(k);
+      if(!pb.classList.contains('p24')||!entier(jouer)||!contenu()||pb.querySelectorAll('.pq .masc67').length!==2)o.cadre.push(k);
+      const trois=q('[data-q=trois]');
+      if(trois){
+        trois.click();await Promise.resolve();
+        if(!q('[data-q=trois].oui .masc67')||!entier(q('[data-main]'))||!contenu())o.trio.push(k)
+      }
+      const lire=q('.regles68');
+      if(lire){
+        const texte=q('.rule'),court=texte.textContent,action=q('[data-main]'),y=action.getBoundingClientRect().top;
+        lire.click();const ok=texte.textContent.length>court.length&&entier(texte)&&entier(action)&&Math.abs(action.getBoundingClientRect().top-y)<2;
+        lire.click();if(!ok||texte.textContent!==court||!entier(q('.g-img'))||!entier(q('.pq')))o.regles.push(k)
+      }
+      q('.ret23').click();if(phase!=='setup'||document.querySelector('#scene67').dataset.jeu!==k)o.retour.push(k)
+    }
+    return o
+  });
+  for(const [k,nom] of Object.entries({images:'illustrations et captures de jeu',cadre:'deux joueurs et options sur un écran',trio:'troisième place et variantes visibles',regles:'règles dépliées et repliées sans déplacer Jouer',retour:'retour à la bonne vignette'}))
+    bilan.check('Fiches : '+nom,r.nombre===18&&!r[k].length,JSON.stringify(r[k]));
+  await pg.evaluate(()=>{showPick('race');document.querySelector('#panelBody [data-act="CK"][data-v="2"]').click()});
+  await pg.click('#panelBody [data-q=det]');
+  await pg.click('#panelBody [data-act=R][data-v=cpu]');
+  await pg.click('#panelBody [data-q=det]');
+  bilan.check('Fiches : le circuit est conservé après le choix de l’ordi',await pg.evaluate(()=>F.b===CPU&&F.ck===2&&!!document.querySelector('#panelBody [data-act=CK].sel[data-v="2"]')));
+  bilan.check('Fiches : journal vide',!errs.length&&!(await journal(pg)).length,errs[0]);await close();
+  const tel=await open(b,{store,appareil:{viewport:{width:412,height:915},hasTouch:true,isMobile:true}});
+  for(const [width,height,k] of [[412,915,'sumo'],[915,412,'race']]){
+    await tel.pg.setViewportSize({width,height});await tel.pg.waitForTimeout(120);
+    await tel.pg.tap('#grille [data-g="'+k+'"]');
+    const v=await tel.pg.evaluate(()=>{
+      const p=document.getElementById('panel'),q=s=>p.querySelector(s),r=q('.title').getBoundingClientRect();
+      const visible=r.top>=0&&r.bottom<=innerHeight&&p.scrollWidth<=innerWidth+1;
+      const b=q('.regles68'),a=q('.rule').textContent;b.click();const long=q('.rule').textContent.length>a.length;b.click();
+      const retour=q('.ret23');retour.click();return visible&&long&&phase==='setup'
+    });
+    bilan.check('Fiches tactiles : titre, règles et retour à '+width+' × '+height,v&&!tel.errs.length,tel.errs[0])
+  }
+  await tel.close()
+}
+
 await b.close();bilan.fin();

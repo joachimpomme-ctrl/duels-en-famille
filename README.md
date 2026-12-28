@@ -4,6 +4,15 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Fiches des 18 jeux (lot 68)
+
+- Après le choix d’un jeu, son illustration accompagne le titre. Sur grand écran, la fiche affiche aussi une capture de partie, les joueurs avec leurs mascottes de place et les options du jeu. Sans option à choisir, la fiche rappelle les commandes de la manette à partir des indications du jeu.
+- « Changer » ouvre le choix des participants. Le bouton rose ajoute ou retire le troisième joueur quand la configuration le permet. Le jaune indique la sélection et l’action principale, le cadre blanc suit la manette.
+- « Lire toutes les règles » permet d’afficher les consignes longues, puis de les replier. Les règles dépliées prennent les deux colonnes sur grand écran et laissent le bouton de départ à sa place.
+- En équipe, les mondes, niveaux et objectifs sont regroupés à gauche. La capture de partie reste visible près du bouton de départ et laisse la place au choix des joueurs quand on le déplie.
+- Sur petit écran, la fiche se lit en une seule colonne. À l’ouverture au toucher, elle commence au titre. Les sélecteurs restent dépliés. L’animation d’entrée respecte la réduction des animations du système.
+- Dans le bloc `ACCUEIL0`, `illustrer` partage les images entre accueil et fiches. `.fiche68` règle la présentation, `.scene68` le cadrage et `entree68` l’arrivée du panorama. Les règles et les options viennent toujours des mini-jeux.
+
 ## Accueil illustré (lot 67)
 
 - Les 18 jeux restent visibles sur un écran 16:9. À la manette, la croix déplace le cadre et le bouton principal ouvre la fiche. À la souris, survoler une vignette change l’affiche. Un clic ou un appui tactile ouvre directement la fiche. Le bouton « Choisir » ouvre celle du jeu affiché.
