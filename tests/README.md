@@ -299,6 +299,10 @@ En contre-épreuve, `SANS_RIPOSTE=1` garde uniquement Costaud et retire le bouto
 
 Sans `MONDES`, le script du lot 72 mesure désormais les cinq mondes. Le filtre accepte leurs indices de 0 à 4, dans l’ordre de la fiche. Pour reproduire seulement le lot 72, utiliser `MONDES=0,1`. Le nombre de héros et la difficulté sont croisés pour chaque boss. L’ordi moyen connaît les coordonnées exactes des cibles et le moment précis du signal du capitaine. Vérifier en famille la perception du signal, le passage de relais sur un rayon et le nombre de coups restants sur les nuages.
 
+### Lot 74, partie 36
+
+`PARTIES=10,36 npm run rapide` vérifie les variantes de Volley puis les gestes. La partie 36 distingue la frappe placée, le smash et le simple rebond. Elle vérifie qu’un plongeon sans contact ne donne pas de sauvetage, que plusieurs dessins ne déplacent ni les joueurs ni la balle, que les points au sol ou sur explosion sont attribués au bon côté et que les effets disparaissent au point suivant.
+
 ## Captures des fiches de jeu
 
 Depuis le lot 67, les illustrations de l’accueil sont distinctes des captures de cette table. La grille utilise aussi ces captures comme solution de repli pour un jeu sans affiche.

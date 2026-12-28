@@ -4,6 +4,14 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Volley (lot 74)
+
+Le geste accompagne le contact. Une frappe au sol repart en cloche, le smash laisse un sillage court, le simple rebond sur le corps reste discret. Un plongeon réussi sur une balle basse et descendante déclenche « Sauvé ! » et une réaction des tribunes. En fin de mèche, le compte à rebours et le tic-tac ont priorité.
+
+Le bandeau au sol compte les passages du filet et conserve la jauge de chaleur. Le son de la frappe se renforce après 4, 8 puis 14 passages. Entre les points, le gagnant bondit et le bandeau rappelle le score. La dernière victoire reste annoncée par l’écran de résultat commun.
+
+Les seuils, durées et limites des réactions sont regroupés dans `TRIBUNE`. Les variantes, la gravité des terrains, les vitesses, la portée, le nombre de touches et les commandes restent inchangés.
+
 ## Tours de garde • Espace, île et chambre (lot 73)
 
 Sur la fiche, choisissez un monde déjà terminé ou dont vous avez rencontré le boss depuis sa mise à jour. « Affronter le boss » lance un défi d’environ trois à cinq minutes. Le record est propre au monde, à la difficulté et au nombre de héros. Le temps de préparation compte, la présentation est exclue. Les étoiles et les niveaux ouverts dépendent uniquement de la campagne.

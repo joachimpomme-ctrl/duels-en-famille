@@ -3403,4 +3403,51 @@ if(P(35)){
   }));
   bilan.check('Boss · navigateur sans erreur',!errs.length,errs);await close()
 }
+// ---------- 36. Volley, sensations et lecture de l’échange ----------
+if(P(36)){
+  bilan.titre('36. Volley, gestes et point');
+  const {pg,errs,close}=await open(b);
+  const a=await pg.evaluate(()=>{
+    rafOff();poll=()=>{};cfg.mute=true;
+    const r={};
+    function scene(v=0){
+      window.VOLV=v;window.VOLT=1;
+      startMatch({a:'p0',b:'p1',g:'volley'},true);M.cc=null;M.freeze=0;M.msg='';
+      for(const I of inp)for(const k of BT)I[k]=I.p[k]=false;
+      const s=M.S;s.t=4;s.p[0].x=240;
+      Object.assign(s.b,{x:292,y:423,vx:-150,vy:115,last:1,lt:2});return s
+    }
+    function pas(n=1){
+      for(let j=0;j<n&&!M.pending&&!M.done;j++){PDT=1/60;CLK+=PDT;M.G.update(M,PDT);ptUpdate(PDT);inp[0].p.x=false}
+      render()
+    }
+    let s=scene();inp[0].x=inp[0].p.x=true;pas();
+    r.place=s.impact?.genre==='place'&&s.n.hit===1&&!s.n.smash&&!s.sauve&&s.b.vy<0;
+    s=scene();Object.assign(s.p[0],{y:316,gr:false,vy:50});s.b.y=248;inp[0].x=inp[0].p.x=true;pas();
+    r.smash=s.impact?.genre==='smash'&&s.n.smash===1&&s.hs===.07&&s.b.sm>0;
+    s=scene();s.b.x=410;s.b.y=390;inp[0].x=inp[0].p.x=true;pas();
+    r.essai=s.n.dive===1&&!s.n.hit&&!s.sauve;
+    s=scene();s.b.x=355;inp[0].x=inp[0].p.x=true;pas(8);
+    r.sauve=s.sauve?.genre==='plongeon'&&s.sauve.i===0&&s.n.dive===1&&s.n.hit===1;
+    s=scene();s.b.x=240;s.b.y=410;pas();
+    r.corps=s.impact?.genre==='corps'&&!s.sauve&&s.n.hit===1;
+    r.terrains=true;
+    for(let k=0;k<4;k++){
+      s=scene(k);s.vn=k;
+      for(const t of [0,4,8,14,100]){
+        s.cross=t;s.heat=Math.min(1.8,t*.08);s.b.y=38;
+        if(k===1)s.fu=1.5;
+        const avant=JSON.stringify([M.score,s.b,s.p,s.cross,s.heat,s.fu]);render();render();
+        r.terrains&&=avant===JSON.stringify([M.score,s.b,s.p,s.cross,s.heat,s.fu])
+      }
+    }
+    s=scene(1);s.fu=.001;pas();r.bombe=s.fin==='bombe'&&s.marque?.i===1&&M.score[1]===1;
+    s=scene();Object.assign(s.b,{x:745,y:472,vx:50,vy:500});pas(3);
+    r.point=M.pending&&s.marque?.i===0&&M.score[0]===1;
+    M.G.reset(M);r.suite=!s.impact&&!s.sauve&&!s.marque&&s.cross===0;
+    return r
+  });
+  for(const [k,t] of Object.entries({place:'frappe placée',smash:'smash et durée du choc',essai:'plongeon sans contact',sauve:'sauvetage bas réussi',corps:'simple rebond sur le corps',terrains:'dessin sans effet sur le jeu, quatre variantes et quatre terrains',bombe:'point du ballon bombe',point:'point au sol attribué au bon joueur',suite:'échange suivant sans effet résiduel'}))bilan.check('Volley · '+t,a[k],a);
+  bilan.check('Volley · aucune erreur de page',!errs.length,errs);await close()
+}
 await b.close();bilan.fin();
