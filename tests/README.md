@@ -237,6 +237,7 @@ Depuis `tests`, lancer `PARTIES=28,31 npm run rapide` pour la coupe à trois et 
 
 - Les 20 contrôles de la partie 31 couvrent le résultat en duel et en trio, les mascottes, le passage de manette, les boutons 1 et 2, le débranchement, la file, la revanche et le cumul après remplacement manuel.
 - Les essais collectifs passent par Barbouille, Cuisine et Tours de garde. Les essais en tournoi vérifient le départ direct, le classement sans égalité, les deux types de départage en duel, le rechargement et le podium.
+- Dans la partie 8, le contrôle du lot 25 mesure la largeur du résultat et la visibilité du bouton principal. Il vérifie la mascotte et les libellés. L’introduction conserve le contrôle de la classe `c25`.
 - Dans la partie 28, chacun des trois inscrits gagne une fois avec le même total de points. Le test exige maintenant un quatrième match, recharge le tournoi avant ce départage, vérifie le journal et le palmarès des quatre matchs et compare le podium au vainqueur réel.
 - À essayer au vidéoprojecteur avec les manettes physiques. Vérifier la lisibilité du passage à trois, alterner rotation et revanche, puis débrancher et rebrancher une manette sur le résultat. Sur téléphone, pivoter entre le résultat et la revanche.
 

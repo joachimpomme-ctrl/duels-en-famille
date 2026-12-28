@@ -1115,7 +1115,12 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
   const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:P4,games:{},mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}})}});
   const c=await pg.evaluate(()=>{rafOff();const o={},q=s=>document.querySelector(s),carte=()=>!!(M&&M.cc&&!M.cc.done),fin=sc=>{passe();M.score=sc;M.freeze=0;M.pending=false;point(sc.indexOf(Math.max.apply(null,sc)));endMatch()};
     startMatch({a:'p0',b:'p1',g:'volley'},true);o.premiere=carte();
-    fin([M.to-1,0]);o.finGrande=q('#panelBody').classList.contains('c25')&&!q('#panelBody').classList.contains('p24')&&q('#panelBody [data-act="menu"]:not(.ret23)').textContent==='Changer de jeu'&&q('#panelBody [data-act="pick"]').textContent==='Changer les joueurs'&&!!q('#panelBody .ret23');
+    fin([M.to-1,0]);
+    // La fin du lot 69 occupe la largeur de l'écran. L'introduction garde la mise à l'échelle c25.
+    const cadre=q('#panelBody').getBoundingClientRect(),action=q('#panelBody [data-main]').getBoundingClientRect();
+    o.finGrande=!!q('#panel.resultat69 .titre69 .masc67')&&!q('#panelBody').classList.contains('p24')&&
+      cadre.width>=innerWidth*.9&&cadre.left>=-1&&cadre.right<=innerWidth+1&&action.height>0&&action.top>=0&&action.bottom<=innerHeight+1&&
+      q('#panelBody [data-act="menu"]:not(.ret23)').textContent==='Changer de jeu'&&q('#panelBody [data-act="pick"]').textContent==='Changer les joueurs'&&!!q('#panelBody .ret23');
     /* Cléo entre : elle n'a pas vu la carte de ce jeu, elle revient */
     q('#panelBody [data-act="suiv"]').click();o.nouvelle=M.b==='p2'&&carte();
     /* Le match a été lancé, mais quitter sans valider ne suffit plus.
