@@ -4,6 +4,24 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Tours de garde (lot 71)
+
+Sur la fiche, choisissez séparément la durée et la difficulté avec la croix et le bouton de validation. Les 25 niveaux gardent leurs vagues. **Normale** reprend l’ancienne partie longue, de 12 à 16 vagues. **Découverte** reprend la courte, de 6 à 8 vagues.
+
+- **Tranquille** conserve les PV et les départs du lot 70. **Costaud** augmente progressivement la résistance, plus lentement au début à trois. **Infernal** va plus loin et laisse moins de répit en cas de fuite. Le meneur reste actif dans les trois cas.
+- Sur les onze cartes qui ont deux entrées, à deux ou trois héros, certaines vagues arrivent simultanément des deux côtés. L’alerte et les deux flèches apparaissent entre les vagues pour laisser le temps de se répartir. Aucun départ resserré en solo, en Tranquille ni sur une vague de boss.
+- Après la moitié des vagues, ouvrez le menu d’une tour déjà spécialisée avec le bouton 2 et appuyez en haut. La spécialité reste active. L’équipe peut avoir deux tours légendaires à la fois. Vendre en libère une et rembourse 60 % du prix total investi.
+- Dans la sauvegarde locale `duels_td`, les anciens tableaux `e` (Découverte) et `l` (Normale) restent séparés. Les trois difficultés partagent les meilleurs scores de chaque durée. Gagner dans l’une ou l’autre durée ouvre la suite. Au passage au lot 71, la première sélection devient Normale et Costaud, puis le jeu retient les choix `lg` et `defi`.
+
+| Tour | Légende | Or | Effet supplémentaire |
+|---|---|---:|---|
+| Archers | Pluie de flèches | 320 | Deux autres cibles à 75 % des dégâts |
+| Canon | Mortier royal | 360 | Des braises brûlent les ennemis au sol pendant 2 s |
+| Glace | Hiver éternel | 320 | Tous les trois tirs, gel de zone de 1,2 s. Les boss ralentissent de moitié |
+| Éclair | Tempête divine | 380 | Trois sauts de plus, avec 90 % des dégâts conservés par saut |
+
+Pour ajuster le jeu, voir `DEFIS`, `PRESSION` et `LEGENDE` en tête du bloc TD. À pleine pression, avant les facteurs du niveau, de la vague et du meneur, les multiplicateurs de PV à un, deux et trois sont respectivement de 1 / 1,35 / 1,70 en Tranquille, 1,10 / 1,70 / 2,30 en Costaud et 1,38 / 2,10 / 2,82 en Infernal. Sous dix vies, une partie du surcroît disparaît. Les doubles assauts sont possibles à partir de la vague 3, puis toutes les trois vagues en Costaud ou toutes les deux en Infernal. Les intervalles y sont réduits de 18 %.
+
 ## Menus et mascottes des joueurs (lot 70)
 
 - Chaque profil reçoit automatiquement une mascotte. Les douze premiers dessins sont distincts et les profils supplémentaires portent un numéro sur leur dessin. L’ordinateur a son propre robot. L’image suit le profil après un changement de nom, de place ou de manette, y compris si deux joueurs ont le même nom. Les couleurs des bordures continuent à indiquer les places de jeu.

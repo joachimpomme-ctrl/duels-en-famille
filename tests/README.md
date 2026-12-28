@@ -250,6 +250,26 @@ Depuis `tests`, lancer `PARTIES=32 npm run rapide` pour les 19 contrôles des me
 - Modifier la sélection du tournoi, comparer les portraits de la présentation aux participants et ceux du podium au classement. Contrôler les largeurs de la file, des réglages et du tournoi en portrait et paysage.
 - Au vidéoprojecteur, essayer la rotation avec trois manettes, puis avec deux manettes et le clavier. Vérifier que chacun reconnaît sa mascotte après une permutation et que la mise en évidence des commandes reste visible depuis le canapé.
 
+### Lot 71, partie 33
+
+Depuis `tests`, lancer `PARTIES=13,26,30,33 npm run rapide`. La partie 13 sélectionne explicitement Découverte et Tranquille pour conserver les contrôles du format court et les valeurs de PV historiques. Elle vérifie aussi le nouveau libellé de la partie de 12 à 16 vagues.
+
+Les 17 contrôles de la partie 33 couvrent les valeurs par défaut, le choix à la croix, le rechargement, les anciennes étoiles et les niveaux ouverts, les PV, les vagues des 25 cartes, les doubles départs et leurs exclusions. Ils testent aussi le moment du premier achat, le budget partagé, la limite de deux légendes, la revente et les quatre effets.
+
+Pour comparer les parties de durée normale à une version précédente, depuis `tests` dans une copie avec l’historique du lot 70, lancer les commandes suivantes.
+
+```sh
+git show 668feaa:index.html > /tmp/td70.html
+JEU=/tmp/td70.html DEFIS=-1 node mesure-td.mjs > /tmp/avant.csv
+node mesure-td.mjs > /tmp/apres.csv
+```
+
+Le script lance une partie par niveau et par effectif (1, 2, 3 héros), sans dessin, avec le même générateur de nombres pseudo-aléatoires réinitialisé par carte et effectif. Les héros utilisent l’ordi moyen à 60 pas par seconde. Le temps simulé comprend la préparation et les intervalles entre vagues. Les défaites comptent pour zéro vie. L’or est celui de l’équipe à la fin, sans revente. Les lignes CSV portent les codes -1 pour la référence, 0 pour Tranquille, 1 pour Costaud et 2 pour Infernal. Un seul essai par configuration ne permet pas d’estimer les chances de victoire d’une famille.
+
+Pour étudier les achats, ajouter `TOURS=3` aux deux commandes Node. Après la troisième construction, le test cesse de proposer de nouveaux emplacements à l’ordi dans les quatre mondes libres. Il ne change ni l’or, ni les prix, ni les ordres déjà engagés. La chambre conserve son propre plan. Garder ces résultats à part.
+
+Sur le matériel de la famille, essayer Les deux portes à trois en Costaud. Vérifier si tout le monde voit les deux entrées à temps, si la première défaite donne envie d’essayer un autre placement et si la légende arrive assez tôt pour servir.
+
 ## Captures des fiches de jeu
 
 Depuis le lot 67, les illustrations de l’accueil sont distinctes des captures de cette table. La grille utilise aussi ces captures comme solution de repli pour un jeu sans affiche.

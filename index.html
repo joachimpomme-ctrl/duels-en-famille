@@ -139,7 +139,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 /* Chargé en premier, dans son propre bloc : il reste debout même si la suite casse.
    Il tient le numéro de version, le journal des erreurs et l'écran de secours si le jeu ne démarre pas.
    Le reste du code est découpé en blocs : un module qui échoue au chargement n'emporte plus les suivants. */
-const VERSION='28 déc. 2026, lot 70';
+const VERSION='28 déc. 2026, lot 71';
 const ERRS=(function(){
   const KEY='duels_erreurs',MAX=30,o={boot:false,core:false,init:0,on:null,t0:Date.now()};let L=[],wr=0,late=0;
   try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))L=v.filter(e=>e&&typeof e==='object'&&typeof e.m==='string'&&typeof e.t==='number').slice(-MAX)}catch(e){}
@@ -11203,7 +11203,16 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
   DEFG.ride=true;cfg.games.ride=true;
 })();
 </script>
-<!--ROUES1--><!--TD0--><script>
+<!--ROUES1-->
+<style>
+#panel .titre71{display:none}
+#panel .choix71{display:flex;flex-wrap:wrap;gap:14px 32px}
+#panel .choix71 strong{display:block;color:#ffdc66;margin-bottom:10px;font-size:19px}
+#panel.fiche68.p24 .choix71 strong{font-size:29px}
+#panel.fiche68.p24 .g-og .choix71 .chips{gap:10px}
+#panel.fiche68.p24 .g-og .choix71 .chips button{font-size:23px;padding:14px 15px}
+</style>
+<!--TD0--><script>
 "use strict";
 /* ================= TOURS DE GARDE : défense de tours, tous ensemble, un héros par joueur (lot 34 ; le jardin, lot 35 ; la base spatiale et l'île aux pirates, lots 36 et 37) =================
    Les monstres suivent un chemin jusqu'au château. Chaque joueur dirige un héros : il court, construit et améliore les tours sur les emplacements, et tape les monstres.
@@ -11220,6 +11229,27 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     /* lot 49. LIBRE : construction libre (écart au chemin, entre deux tours, au château). MENEUR : la colère des monstres, qui monte après une vague sans fuite et retombe quand ça passe.
        SABO : les saboteurs (écart entre deux tirs, portée) et le temps de réparation. POUV : le pouvoir d'équipe (monstres à arrêter pour le charger, rayon, dégâts, monstres figés). ORX : or des monstres. BLOC : prix d'un cube du labyrinthe */
     LIBRE={route:ROUTE+15,tour:44,cas:78},MENEUR={plus:.1,moins:.06,max:1.8},SABO={t:[6,8.5],portee:175,rep:1.2},POUV={n:30,r:150,d:240,st:1.8},ORX=1,BLOC=10;
+  /* Lot 71. Surcroît progressif de PV, en plus du meneur et des vagues longues.
+     pvj est le bonus par héros supplémentaire à pleine pression. Le répit
+     retire une partie du surcroît si le château est en danger. */
+  const DEFIS=[
+    {n:'Tranquille',pv:1,pvj:PVJ,repit:0,fronts:0},
+    {n:'Costaud',pv:1.10,pvj:.60,repit:.85,fronts:3},
+    {n:'Infernal',pv:1.38,pvj:.72,repit:.35,fronts:2}],
+    PRESSION={depart:.15,plein:.78,alerte:10,intervalle:.82},
+    LEGENDE={max:2,seuil:.5,
+      arc:{n:'Pluie de flèches',c:320,extra:2,force:.75},
+      can:{n:'Mortier royal',c:360,duree:2,force:.55},
+      gla:{n:'Hiver éternel',c:320,periode:3,gel:1.2},
+      ecl:{n:'Tempête divine',c:380,sauts:3,force:.9}};
+  function solidite(s){
+    const D=DEFIS[s.defi],j=s.nh-1,base=1+PVJ*j;
+    const u=clamp(s.wi/((s.L.v.length-1)*PRESSION.plein),0,1);
+    const repit=D.repit*clamp(1-s.vies/PRESSION.alerte,0,1);
+    /* En trio, donner le temps de construire avant la pleine montée. */
+    const progression=s.nh===3?u*u:u;
+    return base+(D.pv+D.pvj*j-base)*(PRESSION.depart+(1-PRESSION.depart)*progression)*(1-repit)
+  }
   /* Préavis et durée des retombées en secondes. Maintien et vol du pouvoir inchangés. */
   const SIGNES={boss:1.15,sabotage:.85,echo:.82},MAINTIEN=APPEL_T*.6,CHUTE=.55;
   const TT={
@@ -11467,12 +11497,13 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
 
   /* ----- l'état d'une partie ----- */
   const KEY='duels_td';
-  let SAV={e:{},l:{},lg:0};try{const d=JSON.parse(localStorage.getItem(KEY)||'null');for(const t of['e','l'])if(d&&d[t]&&typeof d[t]==='object'&&!Array.isArray(d[t]))for(const k in d[t]){const v=d[t][k]|0;if(v>=0&&v<=3)SAV[t][k]=v}if(d&&d.lg===1)SAV.lg=1}catch(e){}
+  let SAV={e:{},l:{},lg:1,defi:1};try{const d=JSON.parse(localStorage.getItem(KEY)||'null');for(const t of['e','l'])if(d&&d[t]&&typeof d[t]==='object'&&!Array.isArray(d[t]))for(const k in d[t]){const v=d[t][k]|0;if(v>=0&&v<=3)SAV[t][k]=v}/* Avant le lot 71, lg=0 était enregistré même sans choix explicite. */
+    if(d&&Number.isInteger(d.defi)&&DEFIS[d.defi]){SAV.defi=d.defi;if(d.lg===0)SAV.lg=0}}catch(e){}
   const garde=()=>{try{localStorage.setItem(KEY,JSON.stringify(SAV))}catch(e){}};
   const eto=(m,k)=>SAV.e[m+'-'+k]|0,etoL=(m,k)=>SAV.l[m+'-'+k]|0,total=()=>Object.values(SAV.e).reduce((a,b)=>a+b,0);
   const mOuvert=m=>total()>=MONDES[m].need,nOuvert=(m,k)=>mOuvert(m)&&(k===0||eto(m,k-1)>0||etoL(m,k-1)>0);   /* une victoire, normale ou longue, ouvre le niveau suivant */
   /* TDC : ce que la prochaine partie utilise. mate : le joueur 2 (un joueur, 'cpu' pour l'ordi, 'seul') */
-  const TDC={m:0,k:0,a:null,b:null,c:null,lg:SAV.lg};   /* lg : partie longue */
+  const TDC={m:0,k:0,a:null,b:null,c:null,lg:SAV.lg,defi:SAV.defi};   /* lg : durée normale (ancienne partie longue) */
   /* partie longue : deux fois plus de vagues. Les vagues du niveau sauf la dernière ; puis autant de vagues renforcées, chacune mêlant
      deux vagues de la seconde moitié du niveau ; la dernière vague du niveau ferme la marche, plus fournie. m : solidité de chaque vague */
   function longues(v){const N=v.length,o=v.slice(0,N-1).map(V=>({V,m:1})),lo=Math.max(0,Math.floor(N/2)-1),hi=N-2,nb=hi-lo+1;
@@ -11484,9 +11515,9 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
   function nouveau(m){const P=prepare(TDC.m,TDC.k),lg=!!TDC.lg,hs=[];let L=P.L;if(lg){const q=longues(L.v);L=Object.assign({},L,{v:q.v,vm:q.m})}const mate=m.b===CPU?(TDC.b==='cpu'?'cpu':null):m.b;
     hs.push({i:0,id:m.a});if(mate)hs.push({i:1,id:mate==='cpu'?CPU:mate});if(m.c&&mate&&mate!=='cpu')hs.push({i:2,id:m.c});
     /* lot 49 : pads, ce sont maintenant les tours posées (et les cubes du labyrinthe), là où le héros les a construites. dir : la colère des monstres ; fw : vies perdues pendant la vague ; pw : la charge du pouvoir */
-    const s={P,L,lg,vm:1,C:P.C,th:TH[P.th],mi:TDC.m,nh:hs.length,vies:window.TDVIES||VIES,or:L.or,wi:-1,cd:window.TDDEBUT!=null?window.TDDEBUT:PAUSE.debut,q:[],wt:0,fs:0,e:[],pr:[],fx:[],lb:[],sacs:[],t:0,fin:null,ban:null,sh:0,
+    const s={P,L,lg,defi:TDC.defi,braises:[],vm:1,C:P.C,th:TH[P.th],mi:TDC.m,nh:hs.length,vies:window.TDVIES||VIES,or:L.or,wi:-1,cd:window.TDDEBUT!=null?window.TDDEBUT:PAUSE.debut,q:[],wt:0,fs:0,e:[],pr:[],fx:[],lb:[],sacs:[],t:0,fin:null,ban:null,sh:0,
       pads:[],nid:0,bt:{},dir:1,fw:0,pw:0,
-      n:{kills:0,fuites:0,construit:0,ameliore:0,vendu:0,coups:0,sacs:0,appel:0,feu:0,ko:0,depense:0,casse:0,repare:0,spec:0,pouvoir:0,cubes:0,colere:0}};
+      n:{leg:0,kills:0,fuites:0,construit:0,ameliore:0,vendu:0,coups:0,sacs:0,appel:0,feu:0,ko:0,depense:0,casse:0,repare:0,spec:0,pouvoir:0,cubes:0,colere:0}};
     if(P.lab){s.mz={bl:new Uint8Array(P.obs),d:new Float32Array(GX*GY),B:L.lab};carte(s)}
     s.h=hs.map((q,j)=>{const a=-Math.PI/2+(j-(hs.length-1)/2)*.9,x=clamp(L.cas[0]-70+Math.cos(a)*10-j*26,30,W-30),y=clamp(L.cas[1]+30+j*8,PY+30,H-30);
       return{i:q.i,id:q.id,x,y,fx:-1,fy:0,hp:HERO.hp,ko:0,cd:0,sw:0,touch:9,menu:null,pad:-1,walk:0,ai:q.id===CPU}});
@@ -11536,14 +11567,38 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
   const pourquoi=(s,site)=>s.mz?okCase(s,site.i):okSite(s,site.x,site.y);
 
   /* ----- les vagues ----- */
+  /* Les deux colonnes partent ensemble. Resserrer les départs, garder les groupes,
+     les entrées et les vagues de boss tels quels dans les données des niveaux. */
+  function doubleFront(s,i){
+    const pas=DEFIS[s.defi].fronts,V=s.L.v[i];
+    return !!(pas&&s.nh>1&&s.C.length===2&&V&&i>=2&&(i-2)%pas===0&&
+      !V.some(g=>EN[g[0]].boss)&&V.some(g=>!g[4])&&V.some(g=>g[4]===1))
+  }
+  function annonce(s,V){
+    const n=s.wi+1,fin=n===s.L.v.length;
+    if(s.double)return 'Deux fronts !';
+    if(fin)return 'Vague '+n+' : la dernière !';
+    let air=0,lourds=0,total=0;
+    for(const [k,q] of V){
+      if(EN[k].vol)air+=q;if(EN[k].vi>=3)lourds+=q;total+=q
+    }
+    const titre=lourds>=2?'Siège':air>=total/2?'Assaut aérien':total>=24?'Horde':'';
+    return 'Vague '+n+(titre?' · '+titre:'')
+  }
   function vague(s){
     /* lot 49 : le meneur. Rien n'est passé depuis la vague d'avant : les monstres s'énervent. Des vies perdues : ils se calment un peu */
     if(s.wi>=0){if(!s.fw){const o=s.dir;s.dir=Math.min(MENEUR.max,s.dir+MENEUR.plus);if(s.dir>o){s.n.colere++;s.col={t:2.6,txt:'Rien n\'est passé : les '+s.th.qui+' s\'énervent !'}}}else s.dir=Math.max(1,s.dir-MENEUR.moins*s.fw)}s.fw=0;
     s.wi++;s.wt=0;s.fs=0;s.cd=-1;const V=s.L.v[s.wi];s.q=[];s.vm=s.L.vm?s.L.vm[s.wi]||1:1;
     for(const g of V)for(let j=0;j<g[1];j++)s.q.push({t:(g[3]||0)+j*g[2],k:g[0],p:Math.min(g[4]||0,s.C.length-1)});
-    s.q.sort((a,b)=>a.t-b.t);const bo=V.map(g=>EN[g[0]]).find(T=>T.boss),boss=!!bo;s.ban={t:2.4,txt:boss?bo.arr:'Vague '+(s.wi+1)+(s.wi===s.L.v.length-1?' : la dernière !':''),c:boss?'#ff6a5c':'#ffe45c'};
+    s.double=doubleFront(s,s.wi);
+    if(s.double){
+      const debut=[Infinity,Infinity];
+      for(const q of s.q)debut[q.p]=Math.min(debut[q.p],q.t);
+      for(const q of s.q)q.t=(q.t-debut[q.p])*PRESSION.intervalle
+    }
+    s.q.sort((a,b)=>a.t-b.t);const bo=V.map(g=>EN[g[0]]).find(T=>T.boss),boss=!!bo;s.ban={t:2.4,txt:boss?bo.arr:annonce(s,V),c:boss||s.double?'#ff6a5c':'#ffe45c'};
     if(boss){SFX.roar&&SFX.roar();tone(80,.9,'sawtooth',.08,0,40)}else seq([392,0,523],'square',.05,.09)}
-  function spawn(s,k,p,d){const T=EN[k],mu=(1+PVJ*(s.nh-1))*(s.L.hp||1)*(s.vm||1)*(s.dir||1),hp=T.hp*mu,c=s.C[p],q=pos(c,d||0);
+  function spawn(s,k,p,d){const T=EN[k],mu=solidite(s)*(s.L.hp||1)*(s.vm||1)*(s.dir||1),hp=T.hp*mu,c=s.C[p],q=pos(c,d||0);
     const e={k,T,p,d:d||0,hp,hm:hp,sl:0,sf:0,off:(Math.random()-.5)*(T.boss?6:16),x:q.x,y:q.y,a:q.a,fl:0,an:Math.random()*6,bt:T.ponte?T.pt:T.sab?SABO.t[0]*.4:3,mort:false,hop:T.saut?1+Math.random()*1.5:0,jt:0,bo:(T.bo||0)*mu,bom:(T.bo||0)*mu,bh:9,vx:0,vy:0};
     /* le labyrinthe : les jouets au sol vont d'abord à la case d'entrée, puis de case en case */
     if(s.mz&&!T.vol){e.lx=q.x;e.ly=q.y;const en=s.mz.B.ent[p]||s.mz.B.ent[0];e.tg=en[1]*GX+en[0];e.mv=s.mz.v}
@@ -11567,15 +11622,36 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
         burst(e.x,e.y-10,14,140,.5,3,e.k==='blo'?['#9bff7a','#3fd84a','#fff']:['#ff9f3a','#ffe45c','#fff'],{add:true,drag:2.5});seq([880,1175],'sine',.04,.05)}}}
   /* fort : le plus solide à portée (le tireur d'élite) ; sinon le plus avancé */
   function cible(s,t,R,air,fort){let b=null;for(const e of s.e){if(e.mort||(!air&&e.T.vol))continue;if(Math.hypot(e.x-t.x,e.y-t.y)>R+e.T.r*.5)continue;if(!b||(fort?e.hp>b.hp:e.d>b.d))b=e}return b}
+  function frein(e){
+    const lent=e.sl>0?e.sf:0;
+    return e.givre>0?Math.max(lent,e.T.boss?.5:1):lent
+  }
   function tire(s,t){const R=ts(t,'r'),air=ts(t,'air'),e=cible(s,t,R,air,ts(t,'fort'));if(!e)return;t.a=Math.atan2(e.y-t.y,e.x-t.x);t.cd=ts(t,'cd');t.tir=.15;
     const ox=t.x,oy=t.y-22,dg=ts(t,'d');
+    if(t.leg&&t.k==='arc'){
+      let reste=LEGENDE.arc.extra;
+      for(const o of s.e){
+        if(o===e||o.mort||Math.hypot(o.x-t.x,o.y-t.y)>R+o.T.r*.5)continue;
+        s.pr.push({k:'fl',x:ox,y:oy,e:o,v:650,d:dg*LEGENDE.arc.force,phys:1});
+        if(!--reste)break
+      }
+    }
+    if(t.leg&&t.k==='gla'){
+      t.pulsation=((t.pulsation||0)+1)%LEGENDE.gla.periode;
+      if(!t.pulsation){
+        for(const o of s.e)if(!o.mort&&Math.hypot(o.x-t.x,o.y-t.y)<=R+o.T.r*.5){
+          o.givre=LEGENDE.gla.gel
+        }
+        s.fx.push({k:'bliz',x:t.x,y:t.y,r:R,t:.5})
+      }
+    }
     if(t.k==='arc'){s.pr.push({k:'fl',x:ox,y:oy,e,v:t.sp===1?900:560,d:dg,phys:1,gros:t.sp===1});tone(t.sp===1?600:1500,.04,'triangle',.025,0,700)}
     else if(t.k==='gla'&&ts(t,'zone')){/* le blizzard : tout ce qui est à portée, d'un coup */for(const o of s.e){if(o.mort||Math.hypot(o.x-t.x,o.y-t.y)>R+o.T.r*.5)continue;blesse(s,o,dg,0);o.sl=1.6;o.sf=o.T.vol?ts(t,'sl')*.5:ts(t,'sl')}
       s.fx.push({k:'bliz',x:t.x,y:t.y,r:R,t:.5});burst(t.x,t.y-20,16,180,.5,2.6,STY[s.th.st].gla,{drag:2.5});tone(1600,.2,'sine',.03,0,2400)}
     else if(t.k==='gla'){s.pr.push({k:'gl',x:ox,y:oy,e,v:390,d:dg,sl:ts(t,'sl'),gel:ts(t,'gel')});tone(1900,.08,'sine',.03,0,2600)}
-    else if(t.k==='can'){const fl=t.sp===1?.38:.62;const q=s.mz&&!e.T.vol?{x:e.x+e.vx*fl,y:e.y+e.vy*fl}:pos(s.C[e.p],e.d+e.T.v*(e.sl>0?1-e.sf:1)*fl);
-      s.pr.push({k:'bo',x0:ox,y0:oy,tx:q.x,ty:q.y,t:0,fl,d:dg,sp:ts(t,'sp'),air:!!air,gros:t.sp===0});tone(t.sp===0?80:110,.12,'square',.06,0,60);fnoise(.12,.08,900,200)}
-    else{const L=[e],D=[];let cur=e,v=dg;for(let j=0;j<ts(t,'ch');j++){blesse(s,cur,v,0);D.push([cur.x,cur.y]);let nx=null,bd=95;for(const o of s.e){if(o.mort||L.includes(o))continue;const d=Math.hypot(o.x-cur.x,o.y-cur.y);if(d<bd){bd=d;nx=o}}if(!nx)break;L.push(nx);cur=nx;v*=.75}
+    else if(t.k==='can'){const fl=t.sp===1?.38:.62;const q=s.mz&&!e.T.vol?{x:e.x+e.vx*fl,y:e.y+e.vy*fl}:pos(s.C[e.p],e.d+e.T.v*(1-frein(e))*fl);
+      s.pr.push({k:'bo',x0:ox,y0:oy,tx:q.x,ty:q.y,t:0,fl,d:dg,leg:t.leg,sp:ts(t,'sp'),air:!!air,gros:t.sp===0});tone(t.sp===0?80:110,.12,'square',.06,0,60);fnoise(.12,.08,900,200)}
+    else{const L=[e],D=[];let cur=e,v=dg;for(let j=0;j<ts(t,'ch')+(t.leg?LEGENDE.ecl.sauts:0);j++){blesse(s,cur,v,0);D.push([cur.x,cur.y]);let nx=null,bd=95;for(const o of s.e){if(o.mort||L.includes(o))continue;const d=Math.hypot(o.x-cur.x,o.y-cur.y);if(d<bd){bd=d;nx=o}}if(!nx)break;L.push(nx);cur=nx;v*=t.leg?LEGENDE.ecl.force:.75}
       s.fx.push({k:'ecl',pts:[[ox,oy-6]].concat(D),t:t.sp===1?.35:.2,gros:t.sp===1});fnoise(.14,.12,3200,1200,'bandpass');tone(t.sp===1?440:880,.06,'sawtooth',.03,0,1600);if(t.sp===1)SHK=Math.max(SHK,3)}}
   function boom(s,x,y,d,sp,air){for(const e of s.e){if(e.mort||e.T.vol&&!air)continue;const r=Math.hypot(e.x-x,e.y-(e.T.vol?y+18:y));if(r<sp+e.T.r*.5)blesse(s,e,d*(r<sp*.5?1:.6),1)}
     s.fx.push({k:'bo',x,y,r:sp,t:.35});burst(x,y,12,200,.4,3,STY[s.th.st].boom,{drag:2.5});SHK=Math.max(SHK,3);fnoise(.25,.12,600,120)}
@@ -11600,6 +11676,24 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     if(s.or<S.c){h.menu.non=.6;h.menu.why='Pas assez d\'or';SFX.bad();return}
     s.or-=S.c;s.n.depense+=S.c;t.inv+=S.c;t.sp=b;t.neuf=.6;s.n.spec++;h.menu=null;s.lb.push({x:p.x,y:p.y-52,t:S.n+' !',c:S.col,a:1.4});
     burst(p.x,p.y-20,26,240,.6,3.4,[S.col,'#fff','#ffe45c'],{add:true,drag:2.2});seq([523,659,784,1047],'triangle',.06,.07)}
+  /* Le stock est celui du plateau. Vendre rend une place, et deux héros
+     validant ensemble ne peuvent pas dépenser deux fois la même réserve. */
+  const miPartie=s=>Math.ceil(s.L.v.length*LEGENDE.seuil);
+  function verrou(s,t){
+    if(t.leg)return 'Déjà légendaire';
+    if(s.wi+1+(s.cd>0?1:0)<=miPartie(s))return 'Dès la vague '+(miPartie(s)+1);
+    if(s.pads.filter(p=>p.t?.leg).length>=LEGENDE.max)return 'Limite de '+LEGENDE.max+' tours';
+    return ''
+  }
+  function promouvoir(s,h){
+    const t=h.menu.p?.t;if(!t||t.sp==null)return;
+    const L=LEGENDE[t.k],raison=verrou(s,t)||(s.or<L.c?'Il manque '+(L.c-s.or)+' or':'');
+    if(raison){h.menu.non=.8;h.menu.why=raison;SFX.bad();return}
+    t.leg=true;t.inv+=L.c;t.neuf=.6;s.or-=L.c;s.n.depense+=L.c;s.n.leg++;h.menu=null;
+    s.lb.push({x:clamp(t.x,90,W-90),y:Math.max(t.y-54,PY+46),t:L.n+' !',c:'#ffe45c',a:1.5});
+    burst(t.x,t.y-30,30,190,.65,3,['#ffaf20','#fff','#ffe45c'],{add:true,drag:2.2});
+    seq([659,784,1047,1319],'triangle',.06,.08)
+  }
   function vend(s,h){const p=h.menu.p,t=p&&p.t;if(!t)return;const g=Math.round(t.inv*VENTE);s.or+=g;s.n.vendu++;h.menu=null;
     s.pads=s.pads.filter(q=>q!==p);if(s.mz&&p.bloc){s.mz.bl[p.i]=0;carte(s)}
     s.lb.push({x:p.x,y:p.y-40,t:'+'+g,c:'#ffe45c',a:1});burst(p.x,p.y,12,140,.4,3,['#e9d6a5','#9aa0b5'],{drag:3});tone(500,.1,'triangle',.05,0,300)}
@@ -11619,7 +11713,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
         if(p&&!s.pads.includes(p)){h.menu=null;continue}
         if(mn.t>.05&&(I.p.b||I.p.x)){h.menu=null;tone(400,.04,'square',.02);continue}
         if(!p||!p.t){for(let k=0;k<4;k++)if(I.p[DIRS[k]]){construit(s,h,TK[k]);break}}
-        else{const t=p.t;if(t.lv<2){if(I.p.up)ameliore(s,h)}else if(t.sp==null){if(I.p.left)specialise(s,h,0);else if(I.p.right)specialise(s,h,1)}
+        else{const t=p.t;if(t.lv<2){if(I.p.up)ameliore(s,h)}else if(t.sp==null){if(I.p.left)specialise(s,h,0);else if(I.p.right)specialise(s,h,1)}else if(I.p.up&&!t.leg)promouvoir(s,h)
           if(h.menu&&I.p.down){if(mn.vd>0)vend(s,h);else{mn.vd=1.4;tone(300,.06,'square',.03)}}}
         continue}
       let dx=ax(I,'right','left'),dy=ax(I,'down','up');const l=Math.hypot(dx,dy);if(l){dx/=l;dy/=l;h.fx=dx;h.fy=dy;h.walk+=dt*10;h.still=0}else h.still=(h.still||0)+dt;
@@ -12042,8 +12136,8 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       ctx.save();ctx.globalAlpha=k;
       rayons(e.x,y,6,r+4,r+4+(1-k)*10,e.an,2.5,IVOIRE);ctx.restore()
     }
-    if(e.sl>0){
-      const fige=e.sf>=1;
+    if(e.sl>0||e.givre>0){
+      const fige=e.sl>0&&e.sf>=1||e.givre>0&&!e.T.boss;
       if(fige){
         ctx.save();ctx.translate(e.x,y+r*.45);ctx.scale(r/17,r/17);
         forme('#4c9fce9e',-18,5,-21,-14,-9,-8,-4,-17,4,-6,16,-14,19,3,7,10,-10,10);
@@ -12295,6 +12389,14 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     const so=STY[CUR?CUR.st:'chateau'].soc;disc(x,y,19,so[0]);disc(x,y,15,so[1]);if(CUR&&CUR.st!=='chateau'){ctx.fillStyle='rgba(255,240,210,.22)';ctx.beginPath();ctx.ellipse(x-4,y-5,8,4,0,0,7);ctx.fill()}
     for(let k=0;k<=lv;k++)disc(x-8+k*8,y+14,3,k<=lv?'#ffd23f':'#555');if(sp!=null){disc(x+16,y+14,4.2,OL);disc(x+16,y+14,3,'#fff')}}   /* lot 49 : une quatrième perle pour la spécialité */
 
+  function couronne(x,y,z){
+    ctx.save();ctx.translate(x,y);ctx.scale(z,z);ctx.lineJoin='round';
+    ctx.beginPath();ctx.moveTo(-9,6);ctx.lineTo(-12,-7);ctx.lineTo(-5,-2);
+    ctx.lineTo(0,-10);ctx.lineTo(5,-2);ctx.lineTo(12,-7);ctx.lineTo(9,6);
+    ctx.closePath();ctx.lineWidth=4;ctx.strokeStyle=OL;ctx.stroke();
+    ctx.fillStyle='#ffcb32';ctx.fill();ctx.fillStyle='#ff9037';ctx.fillRect(-9,3,18,3);
+    disc(0,-1,2.5,'#b52f45');ctx.restore()
+  }
   function tour(t,x,y,sz){const lv=t.lv,k=t.k,z=(sz||1)*(1+lv*.08)*(t.neuf>0?1+t.neuf*.5:1),a=t.a;ctx.save();ctx.translate(x,y);ctx.scale(z,z);
     const st=CUR?CUR.st:'chateau';
     if(t.tir>0&&k==='can'){
@@ -12314,6 +12416,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       const pu=.6+.3*Math.sin(CLK*7);glow(0,-50,18+lv*4,'#b48cff',pu);disc(0,-50,9,OL);disc(0,-50,7+lv*.5,'#d7b8ff');disc(-2,-52,2.5,'#fff');
       if(Math.random()<.08){const an=Math.random()*6.28;ctx.strokeStyle='#e6d5ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-50);ctx.lineTo(Math.cos(an)*14,-50+Math.sin(an)*14);ctx.stroke()}}
     armature(st,k,lv);departTir(t);ctx.restore();
+    if(t.leg)couronne(x-13,y-44,.88);
     if(t.sp!=null&&t.k&&!(t.pan>0))insigne(t,x+15,y-43*(sz||1),sz||1);
     if(t.feu>0){if(t.fk==='tir'){if(Math.random()<.5)part(x+(Math.random()-.5)*20,y-20-Math.random()*20,(Math.random()-.5)*16,-30-Math.random()*20,.7,5,'rgba(120,120,130,.6)',{grow:6});for(let k=0;k<3;k++){const a=CLK*4+k*2.09;star(x+Math.cos(a)*14,y-50+Math.sin(a)*5,4,CLK*3)}}
       else for(let k=0;k<2;k++)part(x+(Math.random()-.5)*26,y-10-Math.random()*30,(Math.random()-.5)*20,-40-Math.random()*40,.5,4,pick(['#ff7a2a','#ffd23f','#ff3b3b']),{add:true,grow:4})}}
@@ -12654,7 +12757,17 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     if(!t){TK.forEach((k,j)=>{const T=TT[k];bub(DIRS[j],s.or>=T.c[0],(x,y)=>tour({k,lv:0,a:-1.2},x,y+12,.5),s.th.tours[k]+' · '+T.c[0])})}
     else{const T=TT[t.k];if(t.lv<2)bub('up',s.or>=T.c[t.lv+1],(x,y)=>{tour({k:t.k,lv:t.lv+1,a:-1.2},x,y+12,.5)},'Améliorer · '+T.c[t.lv+1]);
       else if(t.sp==null){/* lot 49 : les deux spécialités */[0,1].forEach(b=>{const S=SPEC[t.k][b];bub(b?'right':'left',s.or>=S.c,(x,y)=>{tour({k:t.k,lv:2,a:-1.2,sp:b},x,y+16,.42)},S.n+' · '+S.c,s.or>=S.c?S.col:null)})}
-      else bub('up',false,(x,y)=>text('MAX',x,y+1,13,'#ffe45c'),SPEC[t.k][t.sp].n);
+      else{
+        const L=LEGENDE[t.k],raison=verrou(s,t),ok=!raison&&s.or>=L.c;
+        const msg=t.leg?SPEC[t.k][t.sp].n:raison||({arc:'Deux flèches en plus',can:'Enflamme le sol',gla:'Gel de zone tous les 3 tirs',ecl:'Trois éclairs en plus'})[t.k];
+        const bord=ok?c:t.leg?'#ffe45c':'#8992af';
+        ctx.fillStyle=bord;rr(ctx,mx-124,my-111,248,60,15);ctx.fill();
+        ctx.fillStyle=OL;rr(ctx,mx-121,my-108,242,54,12);ctx.fill();
+        couronne(mx-97,my-81,1.35);
+        text(L.n+(t.leg?'':' · '+L.c),mx+17,my-91,15,ok||t.leg?'#ffe45c':'#fff');
+        text(msg,mx+17,my-70,13,'#c7dcff');
+        if(!t.leg){disc(mx,my-44,11,OL);text('↑',mx,my-44,16,bord)}
+      }
       const g=Math.round(t.inv*VENTE);bub('down',true,(x,y)=>text('+'+g,x,y+1,13,'#ffe45c'),mn.vd>0?'Encore ↓ pour vendre':'Vendre',mn.vd>0?'#ff8a7a':null)}
     if(mn.non>0&&mn.why){ctx.font='800 13px '+FNT;const w=ctx.measureText(mn.why).width+16;ctx.fillStyle='rgba(60,10,10,.9)';rr(ctx,mx-w/2,my-11,w,22,11);ctx.fill();ctx.fillStyle='#ffb0a0';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(mn.why,mx,my+.5)}
     ctx.restore()}
@@ -12685,6 +12798,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     if(h.menu){const A=B.act;if(!A||B.dl>0){if(!A)tap('b');return o}
       const p=h.menu.p;if(A.f==='tour'){if(p&&p.t||s.or<TT[A.k].c[0]){tap('b');B.act=null;return o}tap(DIRS[TK.indexOf(A.k)])}
       else if(A.f==='up'){const t=p&&p.t;if(!t||t.lv>=2||s.or<TT[t.k].c[t.lv+1]){tap('b');B.act=null;return o}tap('up')}
+      else if(A.f==='leg'){const t=p&&p.t;if(!t||p!==A.p||t.sp==null||verrou(s,t)||s.or<LEGENDE[t.k].c){tap('b');B.act=null;return o}tap('up')}
       else if(A.f==='spec'){const t=p&&p.t;if(!t||t.lv<2||t.sp!=null||s.or<SPEC[t.k][A.b].c){tap('b');B.act=null;return o}tap(A.b?'right':'left')}
       else tap('b');return o}
     /* le pouvoir, quand il y a du monde autour */
@@ -12726,14 +12840,15 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     return b&&b.v>2?b:null}
   /* l'amélioration la plus utile : la tour la plus basse qui couvre le plus de monde ; au niveau 3, une spécialité */
   function meilleure(s,pris){let b=null;for(const p of s.pads){const t=p.t;if(!t||t.pan>0||pris&&pris(p.x,p.y))continue;let c,f,bb;
-      if(t.lv<2){c=TT[t.k].c[t.lv+1];f='up'}else if(t.sp==null){bb=(p.j%2);c=SPEC[t.k][bb].c;f='spec'}else continue;
-      const sc=-t.lv*40-(f==='spec'?60:0)-c*.05+(t.k==='arc'||t.k==='ecl'?10:0);if(!b||sc>b.sc)b={f,p,x:p.x,y:p.y,c,b:bb,sc}}
+      if(t.lv<2){c=TT[t.k].c[t.lv+1];f='up'}else if(t.sp==null){bb=(p.j%2);c=SPEC[t.k][bb].c;f='spec'}
+      else if(!verrou(s,t)&&s.or>=LEGENDE[t.k].c){c=LEGENDE[t.k].c;f='leg'}else continue;
+      const sc=(f==='leg'?100:0)-t.lv*40-(f==='spec'?60:0)-c*.05+(t.k==='arc'||t.k==='ecl'?10:0);if(!b||sc>b.sc)b={f,p,x:p.x,y:p.y,c,b:bb,sc}}
     return b}
 
   /* ----- le jeu ----- */
   const G={name:'Tours de garde',coop:1,trois:1,to:1,
     keys:{d:'Se déplacer sur la carte',x:'Frapper les monstres. Dans un menu : fermer',b:'Construire là où tu es. Sur une tour : améliorer, choisir une spécialité ou vendre. Dans la chambre : poser un cube, puis le changer en tour',n:'Les deux boutons maintenus ensemble : entre deux vagues, la suivante arrive tout de suite ; pendant une vague, le pouvoir d\'équipe quand il est prêt'},
-    rule:'Tous ensemble, défendez le château, le goûter du jardin, la base spatiale, le trésor de l\'île ou le doudou de la chambre. Les monstres suivent le chemin : chacun qui arrive au bout coûte des vies. Chaque joueur dirige un héros. Construis où tu veux, hors du chemin : place-toi, appuie sur le second bouton, puis choisis une tour avec la croix : en haut les archers, à droite le canon, en bas la glace qui ralentit, à gauche l\'éclair qui saute d\'un monstre à l\'autre. Sur une tour, le même bouton l\'améliore (en haut) ou la vend (deux fois en bas). Au niveau 3, deux spécialités au choix, à gauche ou à droite. L\'or est commun. Gare aux saboteurs : une tour abîmée ne tire plus, un héros qui reste dessus la répare. Si rien ne passe, les monstres s\'énervent et deviennent plus solides. Chaque monstre arrêté charge le pouvoir d\'équipe : quand il est prêt, les deux boutons maintenus pendant une vague le lancent autour de toi. Dans la chambre, pas de chemin : pose des cubes pour faire un labyrinthe, sans jamais fermer le passage, et change-les en tours. Les avions en papier passent au-dessus. Une étoile pour la victoire, deux s\'il reste 10 vies, trois s\'il en reste 18.',
+    rule:'Tous ensemble, défendez le château, le goûter du jardin, la base spatiale, le trésor de l\'île ou le doudou de la chambre. Les monstres suivent le chemin : chacun qui arrive au bout coûte des vies. Chaque joueur dirige un héros. Construis où tu veux, hors du chemin : place-toi, appuie sur le second bouton, puis choisis une tour avec la croix : en haut les archers, à droite le canon, en bas la glace qui ralentit, à gauche l\'éclair qui saute d\'un monstre à l\'autre. Sur une tour, le même bouton l\'améliore (en haut) ou la vend (deux fois en bas). Au niveau 3, deux spécialités au choix, à gauche ou à droite. Dès la mi-partie, monte encore avec la flèche du haut pour une tour légendaire. Deux au maximum. L\'or est commun. Gare aux saboteurs : une tour abîmée ne tire plus, un héros qui reste dessus la répare. Si rien ne passe, les monstres s\'énervent et deviennent plus solides. Chaque monstre arrêté charge le pouvoir d\'équipe : quand il est prêt, les deux boutons maintenus pendant une vague le lancent autour de toi. Dans la chambre, pas de chemin : pose des cubes pour faire un labyrinthe, sans jamais fermer le passage, et change-les en tours. Les avions en papier passent au-dessus. Une étoile pour la victoire, deux s\'il reste 10 vies, trois s\'il en reste 18.',
     reset(m){const s=nouveau(m);m.S=s;PT.length=0;SONGS.td=MUS[s.th.st]||MUS.chateau},
     update(m,dt){const s=m.S;if(!s||s.fin)return;s.t+=dt;
       /* vagues */
@@ -12741,12 +12856,15 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       else{s.wt+=dt;while(s.q.length&&s.q[0].t<=s.wt){const q=s.q.shift();spawn(s,q.k,q.p)}
         if(!s.q.length){s.fs+=dt;const der=s.wi>=s.L.v.length-1,vide=!s.e.some(e=>!e.mort);
           if(der){if(vide){s.fin={win:1,vies:s.vies};m.done=true;m.freeze=2.4;m.msg=s.th.gagne;SFX.final?SFX.final():SFX.win()}}
-          else if(vide||s.fs>PAUSE.attente){s.cd=PAUSE.entre;if(vide)s.ban={t:1.6,txt:'Bravo ! Vague suivante dans '+PAUSE.entre+' s',c:'#9fe6a0'}}}}
+          else if(vide||s.fs>PAUSE.attente){s.cd=PAUSE.entre;if(vide)s.ban=s.wi+1===miPartie(s)?
+            {t:3,txt:'Tour spécialisée + ↑ : tour légendaire !',c:'#ffe45c'}:
+            {t:1.6,txt:'Bravo ! Vague suivante dans '+PAUSE.entre+' s',c:'#9fe6a0'}}}}
       heros(s,dt);
       /* monstres */
       for(const e of s.e){if(e.mort)continue;const T=e.T,c=s.C[e.p];e.fl-=dt;e.sl-=dt;e.an+=dt*(T.vol?3:T.v*.08);
         let v=T.v;if(T.saut){e.hop-=dt;if(e.jt>0){e.jt-=dt;v+=SAUT.v}else if(e.hop<=0){e.jt=SAUT.t;e.hop=SAUT.gap[0]+Math.random()*(SAUT.gap[1]-SAUT.gap[0]);s.n.sauts=(s.n.sauts||0)+1;tone(700,.08,'sine',.02,0,1200)}}
-        const v2=v*(e.sl>0?1-e.sf:1);let arrive;
+        const v2=v*(1-frein(e));
+        if(e.givre>0)e.givre-=dt;let arrive;
         if(s.mz&&!T.vol)arrive=pasLab(s,e,v2,dt);   /* lot 49 : le labyrinthe, de case en case */
         else{const ox=e.x,oy=e.y;e.d+=v2*dt;const q=pos(c,e.d);e.a=q.a;e.x=q.x-Math.sin(q.a)*e.off;e.y=q.y+Math.cos(q.a)*e.off;if(dt>0){e.vx=(e.x-ox)/dt;e.vy=(e.y-oy)/dt}arrive=e.d>=c.len}
         if(T.bo){e.bh+=dt;e.bf=(e.bf||0)-dt;if(e.bh>BOUC.att&&e.bo<e.bom)e.bo=Math.min(e.bom,e.bo+BOUC.v*dt*e.bom/T.bo)}
@@ -12762,9 +12880,16 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
           s.lb.push({x:s.L.cas[0],y:s.L.cas[1]-60,t:'-'+T.vi+' vie'+(T.vi>1?'s':''),c:'#ff6a6a',a:1.2});
           if(s.vies<=0&&!s.fin){s.fin={win:0,vies:0};m.done=true;m.freeze=2.4;m.msg=s.th.perdu;SFX.bad();return}}
         if(!T.vol)for(const h of s.h)if(h.ko<=0&&Math.hypot(h.x-e.x,h.y-e.y)<HERO.r+T.r){h.hp-=HERO.mord*dt;h.touch=0;if(h.hp<=0){h.ko=HERO.ko;h.menu=null;s.n.ko++;s.lb.push({x:h.x,y:h.y-30,t:'Aïe !',c:'#ff8a7a',a:1});tone(220,.3,'sawtooth',.05,0,90)}}}
+      /* Le mortier laisse des braises au sol. Dégâts par seconde. */
+      for(let j=s.braises.length-1;j>=0;j--){
+        const f=s.braises[j],pas=Math.min(f.t,dt);
+        if(pas>0)for(const e of s.e)if(!e.mort&&!e.T.vol&&Math.hypot(e.x-f.x,e.y-f.y)<=f.r)blesse(s,e,f.d*pas,0);
+        f.t-=pas;if(f.t<=0)s.braises.splice(j,1)
+      }
       /* tours et tirs */
       for(const p of s.pads){p.neuf=(p.neuf||0)-dt;const t=p.t;if(!t)continue;t.neuf-=dt;t.tir-=dt;if(t.pan>0){t.pan+=dt;continue}if(t.feu>0){t.feu-=dt;continue}t.cd-=dt;if(t.cd<=0)tire(s,t)}
-      for(const b of s.pr){if(b.k==='bo'){b.t+=dt;if(b.t>=b.fl){b.fin=true;boom(s,b.tx,b.ty,b.d,b.sp,b.air)}continue}
+      for(const b of s.pr){if(b.k==='bo'){b.t+=dt;if(b.t>=b.fl){b.fin=true;boom(s,b.tx,b.ty,b.d,b.sp,b.air);
+          if(b.leg)s.braises.push({x:b.tx,y:b.ty,r:b.sp,t:LEGENDE.can.duree,d:b.d*LEGENDE.can.force/LEGENDE.can.duree})}continue}
         if(b.k==='sb'){b.t+=dt;if(b.t>=b.fl){b.fin=true;const p=b.p;if(p.t&&s.pads.includes(p)&&!(p.t.pan>0)){p.t.pan=.01;s.n.casse++;s.lb.push({x:p.x,y:p.y-56,t:EN[SABK[s.mi]].sab,c:'#ff8a5c',a:1.2});burst(p.x,p.y-20,14,160,.45,3,['#8a8f9a','#fff','#ffd23f'],{drag:2.5});SFX.thud();tone(180,.2,'sawtooth',.05,0,90)}}continue}
         if(b.k==='pv'){b.t+=dt;if(b.t>=b.fl){b.fin=true;frappe(s,b.x,b.y)}continue}
         const e=b.e,tx=e.x,ty=e.y-(e.T.vol?18:0),dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy),st=b.v*dt;b.a=Math.atan2(dy,dx);
@@ -12784,9 +12909,25 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       ctx.fillStyle='#414543';ctx.fillRect(0,PY,W,PH);
       shk();ctx.drawImage(decor(s.P),0,PY,W,PH);vie(s);
       for(const f of s.fx)if(f.k==='cible')empreinte(f,st);
+      for(const f of s.braises){
+        ctx.save();ctx.globalAlpha=Math.min(1,f.t*2);
+        disc(f.x,f.y,f.r,'rgba(239,71,16,.22)');
+        for(let j=0;j<12;j++){
+          const a=j*2.4,r=f.r*Math.sqrt((j+.5)/12),u=(s.t*1.6+j*.37)%1;
+          const x=f.x+r*Math.cos(a),y=f.y+r*Math.sin(a)-u*10;
+          disc(x,y,5-u*3,'#ea5723');disc(x,y+1,3-u*2,'#ffec70')
+        }
+        ctx.restore()
+      }
       /* entrées : une flèche rouge quand des monstres arrivent */
-      const vient=s.cd<0||s.cd<4;if(vient)for(const ch of s.L.ch){const a=ch[0],b=ch[1],an=Math.atan2(b[1]-a[1],b[0]-a[0]),x=clamp(a[0],22,W-22)+Math.cos(an)*30,y=clamp(a[1],PY+22,H-22)+Math.sin(an)*30;
-        ctx.globalAlpha=.6+.4*Math.sin(CLK*8);ctx.save();ctx.translate(x,y);ctx.rotate(an+Math.PI/2);arrow(0,0,13,'up','#ff4f4f');ctx.restore();ctx.globalAlpha=1}
+      const alerte=s.cd>0&&doubleFront(s,s.wi+1);
+      const vient=alerte||s.cd<4;if(vient)for(let i=0;i<s.L.ch.length;i++){
+        if(!s.L.v[s.wi+(s.cd>0?1:0)]?.some(g=>(g[4]||0)===i))continue;
+        const ch=s.L.ch[i],a=ch[0],b=ch[1],an=Math.atan2(b[1]-a[1],b[0]-a[0]),x=clamp(a[0],22,W-22)+Math.cos(an)*30,y=clamp(a[1],PY+22,H-22)+Math.sin(an)*30;
+        ctx.save();ctx.translate(x,y);ctx.rotate(an+Math.PI/2);
+        if(alerte){disc(0,0,19+2*Math.sin(s.t*6),OL);disc(0,0,16,'#c43c27')}
+        else ctx.globalAlpha=.6+.4*Math.sin(CLK*8);
+        arrow(0,0,13,'up',alerte?'#fff6b8':'#ff4f4f');ctx.restore();ctx.globalAlpha=1}
       /* lot 49 : le labyrinthe. Les cases, en léger, et le trajet que prendront les jouets, qui change quand on pose un cube */
       if(s.mz){const M=s.mz;ctx.strokeStyle='rgba(90,60,30,.10)';ctx.lineWidth=1;ctx.beginPath();for(let c=0;c<=GX;c++){ctx.moveTo(c*GC,GY0);ctx.lineTo(c*GC,GY0+GY*GC)}for(let r=0;r<=GY;r++){ctx.moveTo(0,GY0+r*GC);ctx.lineTo(W,GY0+r*GC)}ctx.stroke();
         ctx.save();ctx.globalAlpha=.55;for(const P of M.tr)for(let k=1;k<P.length;k++){const a=P[k-1],q=P[k],an=Math.atan2(q[1]-a[1],q[0]-a[0]),u=((CLK*1.2+k*.5)%1);
@@ -12855,6 +12996,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
         if(h.non>0&&h.why){tx=h.why;col='#ffb0a0'}
         else if(h.ai||h.ap>0||s.cd<=0&&h.sw>0)continue;
         else if(v.p&&v.p.t&&v.p.t.pan>0)tx='Reste dessus : tu la répares';
+        else if(v.p?.t?.sp!=null&&!verrou(s,v.p.t))tx='2 · Légende / vendre';
         else if(s.cd<=0&&v.p&&v.p.t)tx=v.p.t.lv<2?'2 · Améliorer / vendre':v.p.t.sp==null?'2 · Spécialité / vendre':'2 · Vendre';
         else if(v.p&&v.p.t)tx=v.p.t.lv<2?'Bouton 2 : améliorer ou vendre':v.p.t.sp==null?'Bouton 2 : spécialité ou vendre':'Bouton 2 : vendre';
         else if(v.p)tx='Bouton 2 : changer le cube en tour';
@@ -12869,11 +13011,11 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
         cartouche((W-w)/2,PY+8,w,35,11,'#181725e8');
         disc((W-w)/2+12,PY+25,4,s.ban.c);disc((W+w)/2-12,PY+25,4,s.ban.c);
         text(s.ban.txt,W/2,PY+26,22,IVOIRE);ctx.restore()
-      }else if(!s.fin&&s.ban&&s.ban.t>0){ctx.globalAlpha=Math.min(1,s.ban.t*2);ctx.font='900 30px '+FNT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=7;ctx.lineJoin='round';ctx.strokeStyle=OL;ctx.strokeText(s.ban.txt,W/2,PY+60);ctx.fillStyle=s.ban.c;ctx.fillText(s.ban.txt,W/2,PY+60);ctx.globalAlpha=1}
+      }else if(!s.fin&&s.ban&&s.ban.t>0&&!(s.double&&s.cd<=0)){ctx.globalAlpha=Math.min(1,s.ban.t*2);ctx.font='900 30px '+FNT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=7;ctx.lineJoin='round';ctx.strokeStyle=OL;ctx.strokeText(s.ban.txt,W/2,PY+60);ctx.fillStyle=s.ban.c;ctx.fillText(s.ban.txt,W/2,PY+60);ctx.globalAlpha=1}
       /* lot 49 : la colère des monstres, sous le bandeau de la vague */
-      if(!s.fin&&s.col&&s.col.t>0){ctx.globalAlpha=Math.min(1,s.col.t*2);ctx.font='900 19px '+FNT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=5;ctx.lineJoin='round';ctx.strokeStyle=OL;ctx.strokeText(s.col.txt,W/2,PY+94);ctx.fillStyle='#ff8a5c';ctx.fillText(s.col.txt,W/2,PY+94);ctx.globalAlpha=1}
+      if(!s.fin&&s.col&&s.col.t>0&&!s.double){ctx.globalAlpha=Math.min(1,s.col.t*2);ctx.font='900 19px '+FNT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=5;ctx.lineJoin='round';ctx.strokeStyle=OL;ctx.strokeText(s.col.txt,W/2,PY+94);ctx.fillStyle='#ff8a5c';ctx.fillText(s.col.txt,W/2,PY+94);ctx.globalAlpha=1}
       if(s.cd<=0&&!s.fin&&s.pw>=POUV.n&&s.h.some(h=>!h.ai)){const tx=POUN[st]+' · maintenez les deux boutons';ctx.font='800 14px '+FNT;const w=ctx.measureText(tx).width+24;ctx.globalAlpha=.75+.25*Math.sin(CLK*6);ctx.fillStyle='rgba(6,8,20,.8)';rr(ctx,W/2-w/2,H-34,w,24,12);ctx.fill();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#9fe6ff';ctx.fillText(tx,W/2,H-21.5);ctx.globalAlpha=1}
-      if(s.cd>0&&!s.fin){const der=s.wi>=s.L.v.length-1;if(!der){const tx=(s.wi<0?'Construisez ! Première vague dans ':'Vague '+(s.wi+2)+' dans ')+Math.ceil(s.cd)+' s · maintenez les deux boutons : tout de suite, +'+Math.ceil(s.cd)*APPEL+' or';
+      if(s.cd>0&&!s.fin){const der=s.wi>=s.L.v.length-1;if(!der){const tx=(s.wi<0?'Construisez ! Première vague dans ':'Vague '+(s.wi+2)+' dans ')+Math.ceil(s.cd)+' s · '+(alerte?'Répartissez-vous ! · ':'')+'Maintenez les deux boutons : tout de suite, +'+Math.ceil(s.cd)*APPEL+' or';
           ctx.font='800 14px '+FNT;const w=ctx.measureText(tx).width+24;ctx.fillStyle='rgba(6,8,20,.8)';rr(ctx,W/2-w/2,H-34,w,24,12);ctx.fill();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffe45c';ctx.fillText(tx,W/2,H-21.5)}}},
     hud(m){const s=m.S;ctx.fillStyle='#161a36';ctx.fillRect(0,0,W,PY);ctx.fillStyle='#2c3263';ctx.fillRect(0,PY-2,W,2);
       ctx.fillStyle='#252a55';ctx.fillRect(10,10,30,30);ctx.fillStyle='#9aa0d0';ctx.fillRect(19,17,4,16);ctx.fillRect(27,17,4,16);if(!s)return;
@@ -12884,16 +13026,18 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       {const x0=238,w=84,u=s.pw/POUV.n,pr=u>=1;ctx.fillStyle=OL;rr(ctx,x0-2,17,w+4,16,8);ctx.fill();ctx.fillStyle='#252a55';rr(ctx,x0,19,w,12,6);ctx.fill();
         ctx.fillStyle=pr?(Math.sin(CLK*8)>0?'#9fe6ff':'#ffffff'):'#5ab0e8';if(u>0){rr(ctx,x0,19,Math.max(12,w*u),12,6);ctx.fill()}
         ctx.font='800 11px '+FNT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=pr?'#06202b':'#e6f4ff';ctx.fillText(pr?'Pouvoir prêt':'Pouvoir',x0+w/2,25.5);if(pr)glow(x0+w/2,25,40,'#9fe6ff',.25)}
-      text(s.L.t,W/2,25,17,'#c9cdf2');
+      const deux=s.cd>0&&doubleFront(s,s.wi+1);
+      const attaque=s.double&&s.cd<=0&&s.wt<3;
+      text(deux?'Deux fronts dans '+Math.ceil(s.cd)+' s':attaque?'Deux fronts !':s.L.t,W/2,25,17,deux||attaque?'#ffe45c':'#c9cdf2');
       /* lot 49 : la colère des monstres, en flammes (une par 20 % de solidité en plus) */
       {const n=Math.round((s.dir-1)/.2);for(let j=0;j<Math.min(4,n);j++){const x=W-300-j*15,y=25,f=Math.sin(CLK*9+j)*1.5;ctx.fillStyle='#ff5a2a';ctx.beginPath();ctx.moveTo(x,y-9-f);ctx.quadraticCurveTo(x+7,y-1,x+5,y+5);ctx.quadraticCurveTo(x,y+9,x-5,y+5);ctx.quadraticCurveTo(x-7,y-1,x,y-9-f);ctx.fill();ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.ellipse(x,y+3,2.6,4,0,0,7);ctx.fill()}}
-      const nv=s.L.v.length,tx=s.wi<0?'Vague 1 sur '+nv+' dans '+Math.ceil(s.cd)+' s':'Vague '+(s.wi+1)+' sur '+nv;text(tx,W-18,25,17,'#ffe45c','right');
+      const nv=s.L.v.length,tx=deux?'Vague '+(s.wi+2)+' sur '+nv:s.wi<0?'Vague 1 sur '+nv+' dans '+Math.ceil(s.cd)+' s':'Vague '+(s.wi+1)+' sur '+nv;text(tx,W-18,25,17,'#ffe45c','right');
       /* les héros : un point de couleur par joueur */
       s.h.forEach((h,j)=>{disc(W-250-j*18,25,6,h.ko>0?'#555':COL[h.i])})},
     bot,
     /* pour les tests */
     MONDES,TT,EN,TH,SAUT,PONTE,HERO,PAUSE,VIES,ETO,LONG,longues,prepare,pos,TDC,SAV:()=>SAV,garde,vague,tire,blesse,eto,etoL,total,mOuvert,nOuvert,
-    SPEC,SABO,MENEUR,POUV,LIBRE,PVJ,BLOC,GC,GX,GY,GY0,okSite,okCase,caseDe,vise,carte,pouvoir,ts,meilleure};
+    DEFIS,LEGENDE,doubleFront,SPEC,SABO,MENEUR,POUV,LIBRE,PVJ,BLOC,GC,GX,GY,GY0,okSite,okCase,caseDe,vise,carte,pouvoir,ts,meilleure};
   GAMES.td=G;
   const MUS={};MUS.chateau=SONGS.td={bpm:112,roots:[38,43,41,45],bp:[0,null,null,0,null,null,7,null,0,null,0,null,7,null,12,null],
     ch:[[62,66,69],[62,67,71],[60,65,69],[61,64,69]],dr:'k..sk.s.k..sk.ss',
@@ -12933,28 +13077,39 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       ['La base spatiale','L\'île aux pirates'].filter(n=>!MONDES.some(Q=>Q.n===n)).map(n=>'<span style="'+VERR+'">'+n+' : bientôt</span>').join('');
     const nivs=Mo.niv.map((Q,k)=>nOuvert(TDC.m,k)?'<button data-act="dNiv" data-v="'+k+'"'+(k===TDC.k?' class="sel"':'')+'>'+(k+1)+' '+st3(etoX(TDC.m,k),k===TDC.k)+'</button>':'<span style="'+VERR+'">'+(k+1)+' · fermé</span>').join('');
     const nb=1+(TDC.b!==PERS?1:0)+(TDC.c?1:0);
-    panel('<div class="kicker">Jouer ensemble · '+(TDC.lg?'parties longues · ':'')+tot+' étoile'+(tot>1?'s':'')+' sur '+max+'</div><div class="title">'+esc(G.name)+'</div>'+
+    panel('<div class="kicker">Jouer ensemble · '+(TDC.lg?'partie normale':'mode découverte')+' · '+tot+' étoile'+(tot>1?'s':'')+' sur '+max+'</div><div class="title">'+esc(G.name)+'</div>'+
       '<h2>Joueur 1</h2><div class="chips">'+chips('dL',L,TDC.a)+'</div>'+
       '<h2>Joueur 2</h2><div class="chips">'+chips('dR',L.filter(x=>x!==TDC.a).concat('cpu',PERS),TDC.b)+(TDC.b==='cpu'?'<button data-act="dlvl">Niveau de l\'ordi : '+CPUL[cfg.cpu]+'</button>':'')+'</div>'+
       (reste.length?'<h2>Troisième joueur</h2><div class="chips">'+reste.map(id=>'<button data-act="dC" data-v="'+esc(id)+'"'+(id===TDC.c?' class="sel"':'')+'>'+esc(nm(id))+'</button>').join('')+'<button data-act="dC" data-v=""'+(TDC.c?'':' class="sel"')+'>Personne</button></div>':'')+
-      '<p class="note">'+(nb>1?'Un héros par joueur, l\'or en commun. ':'Seul avec ton héros. ')+'Plus vous êtes, plus les monstres sont solides. Et s\'il ne passe rien, ils s\'énervent.'+'</p>'+
+      '<p class="note">'+(nb>1?'Un héros par joueur, l\'or en commun. ':'Seul avec ton héros. ')+
+      (TDC.defi===0?'Comme avant, les monstres s’énervent si rien ne passe.':
+        (TDC.defi===1?'Les monstres se renforcent. ':'La pression monte très vite. ')+
+        (nb>1&&G.prepare(TDC.m,TDC.k).C.length===2?'Attention aux deux fronts !':'Surveillez les dernières vagues.'))+'</p>'+
       '<h2>Monde</h2><div class="chips">'+mondes+'</div>'+
       '<h2>Niveau</h2><div class="chips">'+nivs+'</div>'+
-      '<h2>Partie</h2><div class="chips"><button data-act="dLg" data-v="0"'+(TDC.lg?'':' class="sel"')+'>Normale · '+N.v.length+' vagues</button><button data-act="dLg" data-v="1"'+(TDC.lg?' class="sel"':'')+'>Longue · '+nl+' vagues</button></div>'+
+      '<h2 class="titre71">Partie</h2><div class="choix71"><div><strong>Durée</strong><div class="chips">'+
+      '<button data-act="dLg" data-v="1"'+(TDC.lg?' class="sel"':'')+'>Normale · '+nl+' vagues</button>'+
+      '<button data-act="dLg" data-v="0"'+(TDC.lg?'':' class="sel"')+'>Découverte · '+N.v.length+' vagues</button></div></div>'+
+      '<div><strong>Difficulté</strong><div class="chips">'+DEFIS.map((D,i)=>'<button data-act="dDefi" data-v="'+i+'"'+(i===TDC.defi?' class="sel"':'')+'>'+D.n+'</button>').join('')+'</div></div></div>'+
+
       '<p class="rule" style="margin:16px 0 4px">Niveau '+(TDC.k+1)+' : '+esc(N.t)+'</p>'+
       '<p class="note" style="margin-top:0">Nouveau : '+esc(N.neuf)+' '+(TDC.lg?nl+' vagues, de plus en plus dures, ':N.v.length+' vagues, ')+N.or+' pièces d\'or pour commencer.</p>'+
-      '<p class="note">Une étoile pour la victoire, deux s\'il reste '+ETO[0]+' vies sur '+VIES+', trois s\'il en reste '+ETO[1]+'. Chaque victoire ouvre le niveau suivant.'+(TDC.lg?' La partie longue a ses propres étoiles.':'')+'</p>'+
+      '<p class="note">Une étoile pour la victoire, deux s\'il reste '+ETO[0]+' vies sur '+VIES+', trois s\'il en reste '+ETO[1]+'. Chaque victoire ouvre le niveau suivant.'+' Les étoiles sont séparées par durée et communes aux trois difficultés.'+'</p>'+
       '<div class="actions"><button class="big" data-act="dplay" data-main>En garde !</button><button data-act="menu">Menu principal</button></div>',keep)}
   function lance(){const b=TDC.b===PERS||TDC.b==='cpu'?CPU:TDC.b,c=b===CPU?null:TDC.c||null;F={a:TDC.a,b,c,g:'td',t:{}};startMatch({a:TDC.a,b,c,g:'td'},true)}
   let SUITE=null;
-  $('#panelBody').addEventListener('click',e=>{const bt=e.target.closest('[data-act]');if(!bt)return;const a=bt.dataset.act,v=bt.dataset.v;if(!/^d(L|R|C|lvl|Monde|Niv|Lg|play|again|next|pick)$/.test(a))return;
-    const re=()=>{showTD(true);const k=navEls().findIndex(q=>q.dataset.act===a&&q.dataset.v===v);if(k>=0)navFocus(k)};
+  $('#panelBody').addEventListener('click',e=>{const bt=e.target.closest('[data-act]');if(!bt)return;const a=bt.dataset.act,v=bt.dataset.v;if(!/^d(L|R|C|lvl|Monde|Niv|Lg|Defi|play|again|next|pick)$/.test(a))return;
+    const re=()=>{showTD(true);
+      /* La fiche est déjà ouverte. Une deuxième validation rapide est un nouvel appui. */
+      if(a==='dDefi'||a==='dLg')guard=0;
+      const k=navEls().findIndex(q=>q.dataset.act===a&&q.dataset.v===v);if(k>=0)navFocus(k)};
     if(a==='dL'){if(TDC.b===v)TDC.b=TDC.a;TDC.a=v;re()}
     else if(a==='dR'){TDC.b=v;if(TDC.c===v)TDC.c=null;re()}
     else if(a==='dC'){TDC.c=v||null;re()}
     else if(a==='dlvl'){cfg.cpu=(cfg.cpu+1)%3;save();re()}
     else if(a==='dMonde'){const m=clamp(+v|0,0,MONDES.length-1);if(mOuvert(m)){TDC.m=m;let kk=-1;MONDES[m].niv.forEach((N,k)=>{if(kk<0&&nOuvert(m,k)&&!etoX(m,k))kk=k});TDC.k=Math.max(0,kk);re()}}
     else if(a==='dNiv'){const k=+v|0;if(nOuvert(TDC.m,k)){TDC.k=k;re()}}
+    else if(a==='dDefi'&&DEFIS[+v]){TDC.defi=SAV.defi=+v;garde();re()}
     else if(a==='dLg'){TDC.lg=SAV.lg=v==='1'?1:0;garde();re()}
     else if(a==='dplay'){audioInit();lance()}
     else if(a==='dagain'){audioInit();lance()}
@@ -12968,7 +13123,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     const stars='<span style="letter-spacing:6px;font-size:54px;line-height:1">'+[0,1,2].map(k=>'<span style="color:'+(k<n?'#ffd23f':'#3a4070')+'">★</span>').join('')+'</span>';
     const msg=f.win?(n<3?'Pour '+(n===2?'la troisième étoile':'la deuxième étoile')+', il faut garder '+ETO[n-1]+' vies.':'Trois étoiles : presque rien n\'est passé.'):'Les '+s.th.qui+' sont passés à la vague '+(s.wi+1)+' sur '+s.L.v.length+'. Essayez d\'autres tours, ou de les améliorer plus tôt.';
     const ouvre=f.win&&ok&&!deja?'Niveau suivant ouvert : « '+esc(MONDES[nx.m].niv[nx.k].t)+' ».':'';
-    panel('<div class="kicker">Jouer ensemble · '+esc(G.name)+' · '+esc(s.L.t)+(s.lg?' · partie longue':'')+' · '+esc(who)+'</div><div class="title">'+(f.win?'Victoire !':esc(s.th.perdu))+'</div><p>'+stars+'</p>'+
+    panel('<div class="kicker">Jouer ensemble · '+esc(G.name)+' · '+esc(s.L.t)+(s.lg?' · Normale':' · Découverte')+' · '+DEFIS[s.defi].n+' · '+esc(who)+'</div><div class="title">'+(f.win?'Victoire !':esc(s.th.perdu))+'</div><p>'+stars+'</p>'+
       '<p class="tally">'+f.vies+' vie'+(f.vies>1?'s':'')+' sur '+VIES+' · '+s.n.kills+' '+s.th.qui+' arrêtés · '+s.n.construit+' tour'+(s.n.construit>1?'s':'')+' construite'+(s.n.construit>1?'s':'')+'</p>'+
       '<p class="rule">'+msg+'</p>'+(ouvre?'<p class="note">'+ouvre+'</p>':'')+
       '<div class="actions">'+(f.win&&SUITE?'<button class="big" data-act="dnext" data-main>Niveau suivant</button><button data-act="dagain">Rejouer</button>':'<button class="big" data-act="dagain" data-main>Rejouer</button>')+'<button data-act="dpick">Changer de niveau ou de joueurs</button><button data-act="menu">Menu principal</button></div>')}
