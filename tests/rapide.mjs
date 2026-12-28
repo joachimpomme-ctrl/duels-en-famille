@@ -1679,6 +1679,8 @@ bilan.titre('13. Tours de garde');
 { const P3=[{id:'p0',n:'Ana',on:true,lvl:0},{id:'p1',n:'Bob',on:true,lvl:0},{id:'p2',n:'Cléo',on:true,lvl:0}];
   const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:P3,games:{},mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}})}});
   await pg.evaluate(()=>{rafOff();window.poll0=poll;poll=function(){};window.G=GAMES.td;
+    // Les vérifications historiques mesurent la campagne courte et les PV du lot 49.
+    Object.assign(G.TDC,{lg:0,defi:0});
     window.calme=()=>{for(let i=0;i<3;i++)for(const q of BT){inp[i][q]=false;inp[i].p[q]=false}};
     window.adv=n=>{for(let k=0;k<n;k++){if(M&&M.cc&&!M.cc.done){M.cc.ok=[true,true,true];M.cc.t=2;ccTick()}PDT=1/60;CLK+=PDT;for(let i=0;i<3;i++)for(const q of BT)inp[i].p[q]=false;step(1/60)}};
     window.go=()=>{let n=0;while(M&&(M.freeze>0||(M.cc&&!M.cc.done))&&n++<900)adv(1);return M&&M.S};
@@ -1796,13 +1798,13 @@ bilan.titre('13. Tours de garde');
       for(const V of q.v)for(const g of V)if(!G.EN[g[0]]||!(g[1]>=1)||!(g[2]>=0)||!((g[3]||0)>=0)||!((g[4]||0)>=0&&(g[4]||0)<(N.lab?N.lab.ent.length:N.ch.length)))ok=false}));
     o.vagues=ok;
     showPick('td');cl('dLg','1');const N=G.MONDES[G.TDC.m].niv[G.TDC.k];
-    o.choix=G.TDC.lg===1&&G.SAV().lg===1&&JSON.parse(localStorage.getItem('duels_td')).lg===1&&new RegExp('Longue · '+2*N.v.length+' vagues').test(tx())&&/parties longues/.test(tx())&&document.querySelector('#panelBody [data-act="dLg"][data-v="1"]').classList.contains('sel');
+    o.choix=G.TDC.lg===1&&G.SAV().lg===1&&JSON.parse(localStorage.getItem('duels_td')).lg===1&&new RegExp('Normale · '+2*N.v.length+' vagues').test(tx())&&/partie normale/.test(tx())&&document.querySelector('#panelBody [data-act="dLg"][data-v="1"]').classList.contains('sel');
     toSetup();let s=prep(0,'p1');o.partie=s.lg===true&&s.L.v.length===12&&G.prepare(0,0).L.v.length===6&&s.L.t==='La route du village';
     s.wi=8;s.cd=.01;adv(3);const e=s.e[0];o.solide=s.wi===9&&s.L.vm[9]>1&&!!e&&Math.abs(e.hm-G.EN[e.k].hp*(1+G.PVJ)*s.L.vm[9]*s.dir)<.01;render();toSetup();
     s=prep(0,'p1',null,3);s.vies=20;s.wi=s.L.v.length-1;s.cd=-1;s.q=[];s.e=[];let n=0;adv(2);while(phase==='play'&&n++<400)adv(1);
-    o.etoiles=/Victoire/.test(tx())&&/partie longue/.test(tx())&&/Niveau suivant ouvert/.test(tx())&&G.etoL(3,0)===3&&G.eto(3,0)===0&&JSON.parse(localStorage.getItem('duels_td')).l['3-0']===3&&G.nOuvert(3,1);
+    o.etoiles=/Victoire/.test(tx())&&/Normale/.test(tx())&&/Niveau suivant ouvert/.test(tx())&&G.etoL(3,0)===3&&G.eto(3,0)===0&&JSON.parse(localStorage.getItem('duels_td')).l['3-0']===3&&G.nOuvert(3,1);
     cl('dnext');o.suite=phase==='play'&&M.S.lg&&M.S.L.t===G.MONDES[3].niv[1].t&&M.S.L.v.length===2*G.MONDES[3].niv[1].v.length;toSetup();
-    showPick('td',1);cl('dLg','0');o.normale=G.TDC.lg===0&&G.SAV().lg===0&&!/parties longues/.test(tx());toSetup();
+    showPick('td',1);cl('dLg','0');o.normale=G.TDC.lg===0&&G.SAV().lg===0&&!/partie normale/.test(tx());toSetup();
     s=prep(0,'p1');o.normale=o.normale&&!s.lg&&s.L.v.length===6&&s.L===G.prepare(0,0).L;toSetup();return o});
   bilan.check('Tours de garde : partie longue, deux fois plus de vagues de plus en plus solides, ses propres étoiles',Object.values(lg).every(Boolean),JSON.stringify(lg));
 
@@ -3056,4 +3058,113 @@ if(P(32)){
   bilan.check('Menus : journal vide',!errs.length&&!(await journal(pg)).length,errs[0]);await close()
 }
 
+// ---------- 33. Tours de garde, durée et difficulté, deux fronts, légendes ----------
+if(P(33)){
+  bilan.titre('33. Tours de garde, lot 71');
+  const {pg,errs,close}=await open(b,{appareil:{viewport:{width:1280,height:720}}});
+  const verif=(nom,ok,details)=>bilan.check('Tours de garde : '+nom,ok,JSON.stringify(details));
+  const choix=await pg.evaluate(()=>{
+    rafOff();poll=()=>{};showPick('td');const G=GAMES.td;
+    const r={defaut:G.TDC.lg===1&&G.TDC.defi===1};
+    const options=[...document.querySelectorAll('.choix71 button')];
+    r.fiche=options.length===5&&options.every(x=>x.getBoundingClientRect().bottom<=720&&x.getBoundingClientRect().right<=1280)
+      &&options.filter(x=>x.classList.contains('sel')).map(x=>x.textContent).join('/')==='Normale · 12 vagues/Costaud';
+    function appui(k){
+      inp[0].p[k]=inp[0][k]=true;navStep(1/60);
+      inp[0].p[k]=inp[0][k]=false;navStep(1/60)
+    }
+    guard=0; // Seulement à l’ouverture, puis enchaîner les validations sans attendre.
+    navFocus(navEls().indexOf(options[0]));
+    for(const nom of ['Découverte','Tranquille','Costaud','Infernal']){
+      appui('right');appui('a');
+      const el=navEls()[navI];r[nom]=el.textContent.startsWith(nom)&&el.classList.contains('sel')
+    }
+    document.querySelector('[data-act=dplay]').click();
+    r.partie=M.S.defi===2&&!M.S.lg&&M.S.L.v.length===6;
+    return r
+  });
+  verif('Normale et Costaud présélectionnés, cinq boutons visibles',choix.defaut&&choix.fiche,choix);
+  verif('croix, validation, maintien du cadre et lancement en Découverte',Object.values(choix).every(Boolean),choix);
+  await pg.reload();
+  const sauvegarde=await pg.evaluate(()=>{
+    rafOff();const G=GAMES.td;
+    localStorage.setItem('duels_td',JSON.stringify({lg:0,e:{'0-0':3},l:{'0-1':2}}));
+    return G.TDC.defi===2&&G.TDC.lg===0
+  });
+  verif('les deux choix survivent au rechargement',sauvegarde);
+  await pg.reload();
+  const r=await pg.evaluate(()=>{
+    rafOff();poll=()=>{};const G=GAMES.td,o={};
+    o.ancien=G.TDC.defi===1&&G.TDC.lg===1&&G.eto(0,0)===3&&G.etoL(0,1)===2&&G.nOuvert(0,1)&&G.nOuvert(0,2);
+    function partie(n,defi,m=0,k=0){
+      Object.assign(G.TDC,{m,k,lg:1,defi,b:n===1?'__seul':'p1'});
+      const match={a:'p0',b:n===1?CPU:'p1',c:n===3?'p2':null};
+      G.reset(match);return match
+    }
+    const hp=(n,d)=>{
+      const m=partie(n,d),s=m.S;s.wi=s.L.v.length-2;s.fw=1;
+      G.vague(s);G.update(m,.01);return s.e[0].hm
+    };
+    o.pv=[1,2,3].every(n=>hp(n,0)<hp(n,1)&&hp(n,1)<hp(n,2))&&hp(2,1)>1.5*hp(1,1)&&hp(3,1)>2*hp(1,1);
+    let cartes=0;o.vagues=true;o.synchro=true;o.exclusions=true;
+    G.MONDES.forEach((mo,m)=>mo.niv.forEach((N,k)=>{
+      const reference=JSON.stringify(G.longues(N.v).v),s=partie(3,1,m,k).S;
+      let actif=false;
+      for(const [i,V] of s.L.v.entries()){
+        G.vague(s);
+        const groupe=(k,p)=>k+'-'+(p||0);
+        const initial=V.flatMap(g=>Array(g[1]).fill(groupe(g[0],g[4]))).sort();
+        o.vagues&&=s.wi===i&&initial.join()===s.q.map(q=>groupe(q.k,q.p)).sort().join();
+        if(s.double){
+          actif=true;
+          o.synchro&&=s.C.length===2&&new Set(s.q.filter(q=>q.t===0).map(q=>q.p)).size===2&&!V.some(g=>G.EN[g[0]].boss)
+        }
+        o.exclusions&&=!G.doubleFront({...s,nh:1},i)&&!G.doubleFront({...s,defi:0},i)
+      }
+      if(actif)cartes++;
+      o.vagues&&=reference===JSON.stringify(s.L.v)
+    }));
+    o.cartes=cartes;
+    const m=partie(3,1),s=m.S;
+    function tour(k,j){
+      const x=160+140*j,y=220,t={x,y,k,lv:2,sp:0,inv:410,cd:99,tir:0,pan:0,feu:0,neuf:0};
+      const p={x,y,t,j};s.pads.push(p);return p
+    }
+    function touche(q,pads){
+      pads.forEach((p,i)=>{s.h[i].menu??={p,t:1,vd:0,non:0};inp[i].p[q]=true});
+      G.update(m,1/60);pads.forEach((_,i)=>inp[i].p[q]=false)
+    }
+    const p=tour('arc',0),q=tour('can',1),u=tour('ecl',2);
+    s.or=2000;touche('up',[p]);o.temps=!p.t.leg&&s.or===2000;
+    s.wi=5;s.or=G.LEGENDE.arc.c-1;touche('up',[p]);o.cout=!p.t.leg&&s.or===G.LEGENDE.arc.c-1;
+    s.or=2000;touche('up',[p,q,u]);
+    o.plafond=p.t.leg&&q.t.leg&&!u.t.leg&&s.n.leg===2&&s.or===2000-G.LEGENDE.arc.c-G.LEGENDE.can.c&&p.t.sp===0;
+    const inv=p.t.inv,or=s.or;touche('down',[p]);touche('down',[p]);
+    o.vente=!s.pads.includes(p)&&s.or===or+Math.round(.6*inv);
+    touche('up',[u]);o.vente&&=u.t.leg&&s.n.leg===3;
+    function tir(k,sp){
+      const m=partie(2,1),s=m.S,t={k,lv:2,leg:true,sp,x:100,y:145};
+      s.e=Array.from({length:6},(_,i)=>({k:'gob',T:G.EN.gob,hp:5000,hm:5000,x:75+i*12,y:150,p:0,d:105+i*12,off:0,sl:0,fl:0,an:0}));
+      G.tire(s,t);return {s,t,m}
+    }
+    o.arc=[0,1].every(b=>new Set(tir('arc',b).s.pr.map(p=>p.e)).size===3);
+    o.ecl=tir('ecl',1).s.e.filter(e=>e.hp<5000).length===4;
+    const gl=tir('gla',0);G.tire(gl.s,gl.t);o.gla=!gl.s.e[0].givre;
+    G.tire(gl.s,gl.t);const d=gl.s.e[0].d;G.update(gl.m,.05);
+    o.gla&&=gl.s.e.every(e=>e.givre>0)&&gl.s.e[0].d===d;
+    const can=tir('can',0);for(let i=0;i<13;i++)G.update(can.m,.05);
+    const e=can.s.e[0],v=e.hp;G.update(can.m,.05);o.can=can.s.braises.length===1&&e.hp<v;
+    for(let i=0;i<42;i++)G.update(can.m,.05);o.can&&=!can.s.braises.length;
+    return o
+  });
+  for(const [k,nom] of Object.entries({
+    ancien:'ancienne sauvegarde, deux tableaux d’étoiles et niveaux ouverts',pv:'pression croissante à un, deux et trois',
+    vagues:'tous les groupes et chemins des 25 parties normales conservés',synchro:'départs simultanés hors boss sur les onze cartes doubles',
+    exclusions:'aucune accélération à deux entrées en solo ou en Tranquille',temps:'pas de légende avant la mi-partie',
+    cout:'achat refusé à une pièce près',plafond:'trois achats simultanés, deux places et or partagé',
+    vente:'revente avec remboursement et place libérée',arc:'salve sur trois cibles pour les deux spécialités',
+    ecl:'trois sauts supplémentaires',gla:'gel de zone au troisième tir',can:'braises actives puis dissipées'
+  }))verif(nom,r[k]&&(k!=='synchro'||r.cartes===11),r);
+  verif('aucune erreur navigateur',!errs.length,errs);await close()
+}
 await b.close();bilan.fin();
