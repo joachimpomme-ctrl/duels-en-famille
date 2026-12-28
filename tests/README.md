@@ -221,6 +221,16 @@ Depuis `tests`, lancer `PARTIES=29 npm run rapide` pour les 10 contrôles de l�
 
 Sur le matériel de la famille, essayer une sélection rapide depuis le canapé. Vérifier la lecture des titres, la distinction entre la couleur d’une place et le numéro d’une manette, puis ouvrir le troisième jeu avec le bouton principal. Sur téléphone, tester les deux orientations, y compris avec un tournoi en cours.
 
+### Lot 68, partie 30
+
+Depuis `tests`, lancer `PARTIES=30 npm run rapide` pour les 9 vérifications des fiches.
+
+- À 1280 × 720, parcourir les 18 jeux, vérifier que les affiches suivent le choix, que les captures de jeu et les options tiennent dans l’écran et que les portraits sont présents. Vérifier le passage à trois quand il existe.
+- Déplier les règles longues, vérifier la position du bouton de départ, replier et revenir à la vignette du jeu. Dans Course, choisir un circuit puis remplacer un joueur par l’ordinateur et vérifier le circuit retenu.
+- Vérifier le haut de la fiche, le dépliage des règles et le retour en simulation tactile à 412 × 915 et 915 × 412.
+
+Au vidéoprojecteur, essayer les circuits de Course, un monde de Cuisine et les commandes de Combat. Vérifier que le cadre de la manette se distingue du choix validé, en particulier quand les deux sont sur des variantes différentes. Sur téléphone, tester aussi la rotation pendant le choix.
+
 ## Captures des fiches de jeu
 
 Depuis le lot 67, les illustrations de l’accueil sont distinctes des captures de cette table. La grille utilise aussi ces captures comme solution de repli pour un jeu sans affiche.
