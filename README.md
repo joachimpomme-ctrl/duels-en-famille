@@ -4,6 +4,22 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Tours de garde • Espace, île et chambre (lot 73)
+
+Sur la fiche, choisissez un monde déjà terminé ou dont vous avez rencontré le boss depuis sa mise à jour. « Affronter le boss » lance un défi d’environ trois à cinq minutes. Le record est propre au monde, à la difficulté et au nombre de héros. Le temps de préparation compte, la présentation est exclue. Les étoiles et les niveaux ouverts dépendent uniquement de la campagne.
+
+| Monde | Défense de départ | Geste avant la fin du cercle | À partir de la moitié des PV |
+|---|---|---|---|
+| Espace | 2 100 pièces, 3 vagues | Maintenez le bouton 1 dans le rayon pendant 0,7 s. Un autre héros peut terminer la charge. | Il faut tenir 1 s. Un alien à bouclier rejoint les deux petits aliens si le rayon reste ouvert. |
+| Île | 1 850 pièces, 4 vagues | Rejoignez la tour visée. Quand l’horloge devient un 1 vert et que le signal retentit, frappez pour renvoyer le boulet. | La fenêtre passe de 1,9 à 1,45 s. Une tour touchée s’arrête 6 s au lieu de 4. |
+| Chambre | 2 450 pièces, 3 vagues | Frappez deux fois près d’un nuage. Chaque point jaune représente un coup restant. | Trois coups sont nécessaires. Un nuage restant libère trois moutons au lieu de deux. Le roi accélère plus fort. |
+
+Un renvoi complet coûte 4,5 % de ses PV au capitaine, répartis entre les boulets. Le passage à 50 % protège aussi contre un renvoi décisif. Une tour vendue annule son tir. Un ou plusieurs nuages oubliés provoquent une seule ruée du roi pendant 2,8 s. Les nuages apparaissent sur les chemins des jouets. Si une construction a condamné la case entre-temps, les moutons repartent de l’entrée de leur voie.
+
+Chaque alerte prévoit le temps de déplacement, de retour après une chute et du geste. Au maximum, une cible par héros. La présentation de 2,8 s peut se passer avec 1, 2 ou Start. Relâchez les boutons avant de jouer. Les victoires du cinquième niveau enregistrées avant la mise à jour ouvrent le défi. Les anciennes défaites ne contiennent pas l’information nécessaire.
+
+Dans le bloc TD, les réglages des ripostes sont dans `DUEL`, les budgets, vagues et coefficients de PV des seuls défis dans `CHEFS`. Les dessins et textes d’arrivée utilisent `PORTRAITS`. Les morceaux de `THEMES` utilisent le séquenceur du jeu. La campagne conserve ses vagues et ses coefficients de difficulté.
+
 ## Tours de garde • Le dragon et la reine (lot 72)
 
 La dernière vague du château et du jardin présente le boss pendant 2,8 secondes au maximum. Le décor et les personnages restent arrêtés. Le bouton 1, le bouton 2 ou Start passe la scène. Relâchez les boutons avant de frapper, d’ouvrir un menu ou de lancer le pouvoir.

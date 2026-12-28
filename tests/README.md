@@ -283,6 +283,22 @@ Chaque commande simule cinq essais par boss, difficulté et effectif avec l’or
 
 À tester au vidéoprojecteur avec des manettes réelles. Repérer une cible en bordure, vérifier la lecture du compte à rebours à trois mètres et passer l’arrivée avec les deux boutons tenus. Les simulations ne mesurent ni la lisibilité à distance, ni les réactions de la famille.
 
+### Lot 73, parties 34 et 35
+
+La partie 34 vérifiait que les trois autres boss n’avaient pas encore de présentation ni de raccourci. Ils en ont depuis le lot 73. Le contrôle lance toujours leur dernière vague de campagne et confirme maintenant leur arrivée et l’ouverture de la fiche de défi. Les autres contrôles du dragon et de la reine sont conservés.
+
+La partie 35 ajoute 65 vérifications. Elle couvre les vrais départs de la dernière vague des trois mondes, la portée des gestes à un, deux et trois héros, les deux phases, la musique, la vente d’une tour visée, la construction sur un nuage, les contre-attaques réussies et manquées, la mort et la conservation des records séparés des étoiles. Les contrôles ciblés se lancent depuis ce dossier.
+
+```sh
+PARTIES=34,35 npm run rapide
+MONDES=2,3,4 node mesure-boss.mjs > /tmp/defis73.csv
+SANS_RIPOSTE=1 MONDES=2,3,4 node mesure-boss.mjs > /tmp/sans-riposte73.csv
+```
+
+En contre-épreuve, `SANS_RIPOSTE=1` garde uniquement Costaud et retire le bouton 1 au héros assigné à une cible pendant son alerte. Il se déplace toujours et peut manquer aussi une frappe ordinaire.
+
+Sans `MONDES`, le script du lot 72 mesure désormais les cinq mondes. Le filtre accepte leurs indices de 0 à 4, dans l’ordre de la fiche. Pour reproduire seulement le lot 72, utiliser `MONDES=0,1`. Le nombre de héros et la difficulté sont croisés pour chaque boss. L’ordi moyen connaît les coordonnées exactes des cibles et le moment précis du signal du capitaine. Vérifier en famille la perception du signal, le passage de relais sur un rayon et le nombre de coups restants sur les nuages.
+
 ## Captures des fiches de jeu
 
 Depuis le lot 67, les illustrations de l’accueil sont distinctes des captures de cette table. La grille utilise aussi ces captures comme solution de repli pour un jeu sans affiche.
