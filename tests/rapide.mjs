@@ -2988,4 +2988,72 @@ if(P(31)){
   bilan.check('Après-match : journal vide',!errs.length&&!(await journal(pg)).length,errs[0]);await close()
 }
 
+// ---------- 32. Lot 70, mascottes des profils et menus ----------
+if(P(32)){
+  bilan.titre('32. Mascottes et menus');
+  const players=Array.from({length:12},(_,i)=>({id:'j'+i,n:'Joueur '+(i+1),on:true,lvl:0}));
+  const store={'duels-famille-v2':JSON.stringify({cfg:{players,games:{},mode:'rapide',v:2}})};
+  const {pg,errs,close}=await open(b,{store,appareil:{viewport:{width:1280,height:720}}});
+  const r=await pg.evaluate(async()=>{
+    rafOff();await document.fonts.ready;
+    const o={},q=s=>document.querySelector(s),tous=s=>[...document.querySelectorAll(s)];
+    const dans=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1};
+    const pads=Array.from({length:3},(_,index)=>({index,connected:true,id:'USB Gamepad',mapping:'standard',axes:[0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}));
+    Object.defineProperty(navigator,'getGamepads',{value:()=>pads});
+    for(let i=0;i<5;i++)step(.016);padWatch();
+    const images=s=>tous(s+' img.masc67').map(im=>im.src);
+    const file=()=>Object.fromEntries(tous('#frows .fr').map(e=>[e.querySelector('.ft').dataset.p,e.querySelector('img')?.src]));
+    ACCUEIL.vue('file');const origine=file();
+    await Promise.all(tous('#frows img').map(im=>im.decode()));
+    o.douze=new Set(Object.values(origine)).size===12&&tous('#frows img').length===12&&tous('#frows .fr').every(dans);
+    q('#frows [data-p="j0"][data-k="dn"]').click();
+    const stable=()=>Object.entries(file()).every(([id,img])=>img===origine[id]);
+    o.ordre=stable()&&humans()[0]==='j1';
+    q('#frows [data-p="j0"][data-k="on"]').click();o.ordre=o.ordre&&stable()&&!humans().includes('j0');
+    q('#frows [data-p="j0"][data-k="on"]').click();
+    ACCUEIL.vue('regl');const nom=q('#players input');nom.value='Joueur 12';nom.dispatchEvent(new Event('input'));
+    const renomme=cfg.players[0].n==='Joueur 12';cfg.players=[];load();renderSetup();ACCUEIL.vue('file');
+    o.reprise=renomme&&cfg.players.length===12&&cfg.players[0].id==='j1'&&stable();
+    ACCUEIL.vue('regl');
+    const onglets=tous('#rtabs button');
+    o.onglets=onglets.length===4&&onglets.every((tab,i)=>{
+      tab.click();return tab.classList.contains('sel')&&dans(tab)&&tous('#rpan .rsec.on').length===1&&tous('#rpan .rsec')[i].classList.contains('on')&&q('#rpan').scrollWidth<=q('#rpan').clientWidth+1
+    });
+    onglets[0].click();o.reglages=images('#players')[0]===origine.j1&&images('#players').length===13;
+    q('#rback').click();o.accueil=images('#bfile')[0]===origine.j1;
+    showPick('boum');q('#panelBody [data-q=trois]').click();
+    const ids=[F.a,F.b,F.c];o.fiche=ids.length===3&&ids.every((id,i)=>images('.g-qui')[i]===origine[id]);
+    q('#panelBody [data-act=play]').click();
+    const traces=[],dessine=ctx.drawImage;
+    ctx.drawImage=function(im,...args){if(im.dataset?.masc!=null)traces.push(im.src);return dessine.call(this,im,...args)};
+    try{M.cc.t=1;ccTick()}finally{ctx.drawImage=dessine}
+    o.carte=traces.length===3&&ids.every((id,i)=>traces[i]===origine[id]);
+    togglePause();o.pause=paused&&ids.every((id,i)=>images('#pause')[i]===origine[id])&&dans(q('#unpause'))&&q('#unpause').classList.contains('foc');
+    q('#pause [aria-expanded]').click();o.depannage=!!q('#pause .p-plus.on')&&dans(q('#pause .p-plus.on #plog'));
+    q('#unpause').click();M.cc=null;M.score=[0,M.to,1];endMatch();
+    o.resultat=images('.titre69')[0]===origine[ids[1]]&&images('.passe69')[0]===origine.j3;
+    q('[data-act=suiv]').click();o.rotation=M.a==='j3'&&M.b===ids[1]&&M.c===ids[2];
+    toSetup();ACCUEIL.vue('file');o.rotation=o.rotation&&stable();
+    ACCUEIL.vue('tour');const jeux=tous('#games button'),b=jeux[0],cle=b.dataset.jeu,avant=cfg.games[cle];b.click();
+    o.tour=jeux.length===16&&tous('#games .scene68').length===16&&cfg.games[cle]!==avant&&dans(q('#start'));
+    cfg.games=Object.fromEntries(Object.keys(GAMES).map(k=>[k,k==='boum']));cfg.players.forEach((p,i)=>p.on=i<3);cfg.mode='coupe3';startTournament();
+    const m=T.sched[0];o.intro=[m.a,m.b,m.c].every((id,i)=>images('#panelBody .vs')[i]===origine[id]);
+    for(let i=0;i<3;i++){advance();M.cc=null;M.score=[0,0,0];M.score[i===1?2:0]=M.to;endMatch();if(i<2)advance()}
+    const ordre=ranking().map(x=>x.i);advance();o.podium=phase==='final'&&ordre.every((id,i)=>images('.podium .p'+(i+1))[0]===origine[id]);
+    toSetup();cfg.players[0].masc=-8;cfg.players[2].masc=cfg.players[1].masc;renderSetup();
+    o.repare=new Set(cfg.players.map(p=>p.masc)).size===12&&cfg.players.every(p=>Number.isInteger(p.masc)&&p.masc>=0);
+    return o
+  });
+  const noms={douze:'douze dessins distincts dans la file',ordre:'ordre et présences',reprise:'renommage, homonymes et rechargement',onglets:'quatre onglets de réglages',reglages:'profils et robot',accueil:'file de l’accueil',fiche:'trois joueurs sur la fiche',carte:'trois portraits sur la carte des commandes',pause:'pause et reprise',depannage:'dépannage',resultat:'gagnant et passage de manette',rotation:'rotation de la file',tour:'sélection des jeux du tournoi',intro:'présentation du trio',podium:'podium de la coupe',repare:'données manquantes ou en double'};
+  for(const [k,n] of Object.entries(noms))bilan.check('Menus : '+n,r[k]===true,JSON.stringify(r));
+  for(const [width,height] of [[412,915],[915,412]]){
+    await pg.setViewportSize({width,height});await pg.waitForTimeout(140);
+    const ok=await pg.evaluate(()=>{
+      ACCUEIL.fit();return ['regl','file','tour'].every(v=>{ACCUEIL.vue(v);return $('#setup').scrollWidth<=innerWidth+1})
+    });
+    bilan.check('Menus sans débordement à '+width+' × '+height,ok)
+  }
+  bilan.check('Menus : journal vide',!errs.length&&!(await journal(pg)).length,errs[0]);await close()
+}
+
 await b.close();bilan.fin();

@@ -4,9 +4,17 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Menus et mascottes des joueurs (lot 70)
+
+- Chaque profil reçoit automatiquement une mascotte. Les douze premiers dessins sont distincts et les profils supplémentaires portent un numéro sur leur dessin. L’ordinateur a son propre robot. L’image suit le profil après un changement de nom, de place ou de manette, y compris si deux joueurs ont le même nom. Les couleurs des bordures continuent à indiquer les places de jeu.
+- La file, les quatre onglets de réglages, la sélection des jeux du tournoi, la présentation des rencontres, le podium et la pause reprennent la police et les illustrations intégrées de l’accueil. Les jeux retenus pour le tournoi sont cochés. On peut toujours revoir les commandes et ouvrir le dépannage depuis la pause.
+- La carte des commandes montre la manette, les actions du jeu et les portraits des participants. Une case passe au crème et affiche « Prêt ! » quand son joueur confirme. Le match attend toutes les confirmations requises.
+- Le champ local `cfg.players[].masc` contient le numéro du dessin. `portraits70.attribuer` complète les anciens profils et répare les doublons en conservant les numéros valides. Les dessins SVG sont intégrés au fichier et partagés entre les menus et le canevas. Le palmarès conserve une copie du numéro lors de l’enregistrement des résultats. Aucune nouvelle clé de stockage.
+- Les illustrations des menus se règlent dans `decor70` et `onglet`. La disposition de la carte se trouve dans `row` et la partie dessin de `ccTick`. Les couleurs de jeu, les personnages des mini-jeux et les commandes restent inchangés.
+
 ## Après-match (lot 69)
 
-- Le résultat annonce le gagnant avec la mascotte de sa place. À trois, la couleur de chaque score correspond à sa place. En équipe, le groupe partage le bilan, les étoiles et les objectifs du niveau.
+- Le résultat annonce le gagnant avec sa mascotte. À trois, la couleur de chaque score correspond à sa place. En équipe, le groupe partage le bilan, les étoiles et les objectifs du niveau.
 - En jeu libre, les victoires de la série suivent chaque joueur, même en changeant d’adversaire par la file ou par « Changer les joueurs ». Revenir à l’accueil puis ouvrir un jeu démarre une nouvelle série. Le palmarès reste enregistré.
 - Quand quelqu’un attend, le panneau clair indique le numéro de la manette, son détenteur puis, en grand, le destinataire. Les boutons restent sans effet 1,2 s, le temps de lire le résultat (`guard` dans `resultat69`). Ensuite, le bouton 1 lance le match suivant et le bouton 2 donne la revanche sans modifier la file. Sans file, le bouton 1 donne la revanche. La croix permet toujours de choisir une autre action.
 - En tournoi, « Match suivant » démarre directement le jeu annoncé. « Voir les règles » permet aussi de passer par la présentation. Le choix du personnage et la confirmation des commandes par les nouveaux participants sont conservés.
@@ -16,7 +24,7 @@ Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier
 
 ## Fiches des 18 jeux (lot 68)
 
-- Après le choix d’un jeu, son illustration accompagne le titre. Sur grand écran, la fiche affiche aussi une capture de partie, les joueurs avec leurs mascottes de place et les options du jeu. Sans option à choisir, la fiche rappelle les commandes de la manette à partir des indications du jeu.
+- Après le choix d’un jeu, son illustration accompagne le titre. Sur grand écran, la fiche affiche aussi une capture de partie, les joueurs avec leurs mascottes et les options du jeu. Sans option à choisir, la fiche rappelle les commandes de la manette à partir des indications du jeu.
 - « Changer » ouvre le choix des participants. Le bouton rose ajoute ou retire le troisième joueur quand la configuration le permet. Le jaune indique la sélection et l’action principale, le cadre blanc suit la manette.
 - « Lire toutes les règles » permet d’afficher les consignes longues, puis de les replier. Les règles dépliées prennent les deux colonnes sur grand écran et laissent le bouton de départ à sa place.
 - En équipe, les mondes, niveaux et objectifs sont regroupés à gauche. La capture de partie reste visible près du bouton de départ et laisse la place au choix des joueurs quand on le déplie.
@@ -28,7 +36,7 @@ Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier
 - Les 18 jeux restent visibles sur un écran 16:9. À la manette, la croix déplace le cadre et le bouton principal ouvre la fiche. À la souris, survoler une vignette change l’affiche. Un clic ou un appui tactile ouvre directement la fiche. Le bouton « Choisir » ouvre celle du jeu affiché.
 - Le titre, la consigne courte et le nombre de joueurs suivent le choix. Les deux jeux en équipe portent la mention « Coop 1–3 ». En portrait, la grille passe à deux colonnes et la consigne détaillée reste sur la fiche. Pour couper les animations du menu, activer la réduction des animations dans le système.
 - « Surprenez-nous ! » propose un autre jeu et laisse la confirmation au groupe. Le tirage tient compte des présents, des manettes détectées et d’une place au clavier, dans la limite de trois. Pour une seule place disponible, il propose les jeux en équipe jouables en solo. Les autres jeux restent accessibles directement, y compris contre l’ordinateur.
-- Les trois mascottes repèrent les premières places dans la file. Elles changent de joueur quand la file tourne. Ouvrir la file pour modifier l’ordre ou les présences. La ligne des manettes conserve les affectations, les témoins d’activité et l’accès aux réglages.
+- Les trois premières places de la file affichent les mascottes des joueurs correspondants. Ouvrir la file pour modifier l’ordre ou les présences. La ligne des manettes conserve les affectations, les témoins d’activité et l’accès aux réglages.
 - Dans le bloc `ACCUEIL0`, `AFFICHES` associe chaque jeu à son dessin et à sa consigne. `DESSINS` contient les vignettes illustrées. Les grandes scènes sont des fonds WebP intégrés, les captures de `VIG` restent sur les fiches. Le mouvement de fond se règle dans `souffle67`. La police Fredoka est intégrée sous licence SIL Open Font License 1.1, reproduite dans le fichier.
 
 ## Cuisine en équipe et en duel (lot 66)
