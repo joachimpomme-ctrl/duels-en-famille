@@ -30,7 +30,7 @@ Lis ce fichier, puis dans `README.md` les parties qui touchent à ta tâche, pui
 
 ## Le code
 
-- Tout le jeu est dans `index.html` (environ 2,9 Mo). Certaines lignes contiennent de grosses images en base64 : **n'affiche jamais le fichier entier**. Utilise `grep -n`, puis `sed -n 'début,finp' index.html | cut -c1-400`.
+- Tout le jeu est dans `index.html` (environ 4,65 Mo). Certaines lignes contiennent de grosses images en base64 : **n'affiche jamais le fichier entier**. Utilise `grep -n`, puis `sed -n 'début,finp' index.html | cut -c1-400`.
 - Le fichier est découpé en blocs `<script>` indépendants, chacun dans sa fonction. Un bloc qui casse ne doit pas emporter les autres.
 - JavaScript simple, canvas 2D. Textes affichés et commentaires en français, avec les accents. Pas de tiret cadratin.
 - Les tests du dépôt vérifient aussi que les données déjà enregistrées dans le navigateur (`localStorage`, clés `duels_...` et `duels-famille-v2`) se chargent encore. Ne renomme pas ces clés.
@@ -82,7 +82,7 @@ JEUX=barb npm run long        # test long limité à un jeu
 node vignettes.mjs barb 6     # fabrique la vignette d'accueil d'un jeu
 ```
 
-- Le résultat attendu est « Tout passe ». Référence au lot 65 : 568 vérifications.
+- Le résultat attendu est « Tout passe ». Référence au lot 68 : 587 vérifications.
 - Volley (partie 10) et Barbouille (partie 16) échouent parfois par hasard, entre ordis. Relance la partie seule avant de conclure, et signale-le.
 - Un nouveau jeu apporte sa propre partie dans `tests/rapide.mjs` et s'ajoute aux listes de jeux de `rapide.mjs` et `long.mjs`.
 - `npm run empreintes` sert aux lots de ménage du code, pas aux nouveaux jeux.

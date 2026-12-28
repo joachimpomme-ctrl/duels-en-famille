@@ -139,7 +139,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 /* Chargé en premier, dans son propre bloc : il reste debout même si la suite casse.
    Il tient le numéro de version, le journal des erreurs et l'écran de secours si le jeu ne démarre pas.
    Le reste du code est découpé en blocs : un module qui échoue au chargement n'emporte plus les suivants. */
-const VERSION='28 déc. 2026, lot 68';
+const VERSION='28 déc. 2026, lot 69';
 const ERRS=(function(){
   const KEY='duels_erreurs',MAX=30,o={boot:false,core:false,init:0,on:null,t0:Date.now()};let L=[],wr=0,late=0;
   try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))L=v.filter(e=>e&&typeof e==='object'&&typeof e.m==='string'&&typeof e.t==='number').slice(-MAX)}catch(e){}
@@ -197,15 +197,26 @@ let T=null,M=null,F=null,phase='setup',paused=false,guard=0,padCount=0,padErr=fa
 /* tournoi enregistré : repris seulement s'il est complet et jouable avec les jeux présents */
 function okT(t){try{
   const num=v=>typeof v==='number'&&isFinite(v),ob=v=>!!v&&typeof v==='object'&&!Array.isArray(v),okS=x=>ob(x)&&num(x.j)&&num(x.v)&&num(x.pf)&&num(x.pc);
-  if(!ob(t)||!Array.isArray(t.sched)||!ob(t.names)||!ob(t.stats))return false;
+  if(!ob(t)||!Array.isArray(t.sched)||!ob(t.names)||!ob(t.stats)||t.champion!=null)return false;
   if(!Number.isInteger(t.i)||t.i<0||t.i>=t.sched.length)return false;
   for(const id in t.stats)if(!okS(t.stats[id]))return false;
   for(let k=0;k<t.sched.length;k++){const m=t.sched[k];if(!ob(m)||typeof m.a!=='string'||typeof m.b!=='string'||typeof m.g!=='string')return false;
-    if(k>=t.i&&!GAMES[m.g])return false;if(!t.stats[m.a]||!t.stats[m.b])return false}
+    if(k>=t.i&&!GAMES[m.g])return false;if(!t.stats[m.a]||!t.stats[m.b])return false;
+    if(m.dec){
+      if(!Array.isArray(m.attente)||m.a===m.b||t.roi||m.attente.some(i=>typeof i!=='string'||!t.stats[i]))return false;
+      const ids=[m.a,m.b,...m.attente];if(new Set(ids).size!==ids.length)return false;
+      if(!t.coupe&&m.c!=null||t.coupe&&!(t.coupe.tr&&t.coupe.nq===3&&k===3))return false
+    }}
   if(t.log!=null)t.log=Array.isArray(t.log)?t.log.filter(m=>ob(m)&&typeof m.a==='string'&&typeof m.b==='string'&&!!GAMES[m.g]&&Array.isArray(m.s)&&num(m.s[0])&&num(m.s[1])&&
     (m.c==null||typeof m.c==='string'&&num(m.s[2]))):[];
   if(t.roi!=null){const R=t.roi;if(!ob(R)||!Array.isArray(R.q)||R.q.some(i=>typeof i!=='string'||!t.stats[i])||!ob(R.cs)||!ob(R.bs)||!(R.goal>=1))return false;if(!Array.isArray(R.deck))R.deck=[]}
   if(t.coupe!=null){const C=t.coupe,n=t.sched.length;   /* lot 51 : la coupe */
+    if(C.tr&&C.nq===3&&t.i===3&&n===4&&t.sched[3].dec){
+      const m=t.sched[3],ids=[m.a,m.b];if(m.c!=null)ids.push(m.c);
+      return !C.o&&C.nd===0&&Object.keys(t.stats).length===3&&!m.attente.length&&
+        ids.every(i=>typeof i==='string'&&t.stats[i])&&new Set(ids).size===ids.length&&
+        t.sched.every((q,i)=>q.to>=1&&(i===3||typeof q.c==='string'&&t.stats[q.c]))&&!!GAMES[m.g].trois
+    }
     if(!ob(C)||!Number.isInteger(C.nq)||C.nq<1||!(C.tr?(C.o||t.i>=C.nq)&&t.i>=C.nq?(C.nd===2?n===C.nq+(t.i<C.nq+2?2:3):C.nd===0&&n===C.nq+1):n===C.nq&&(C.nd===0||C.nd===2):t.i<C.nq?n===C.nq:t.i<C.nq+2?n===C.nq+2:n===C.nq+4)||t.sched.some(m=>!(m.to>=1)))return false;
     if(t.sched.some((m,k)=>C.tr?typeof m.c!=='string'||!t.stats[m.c]||k>=t.i&&!GAMES[m.g].trois:m.c!=null))return false;
     if(t.i>=C.nq&&!(Array.isArray(C.o)&&C.o.length>=4&&C.o.every(i=>typeof i==='string'&&t.stats[i])))return false;
@@ -546,7 +557,9 @@ function ready(d){
 }
 function point(i,cont,msg){
   M.score[i]++;const qui=nm(M.c?ids3()[i]:i?M.b:M.a);
-  if(M.score[i]>=M.to){M.done=true;M.freeze=1.8;M.msg=qui+' gagne !';SFX.win();return}
+  if(M.score[i]>=M.to){/* Le résultat annonce le gagnant. Conserver la photo d'arrivée et le bilan de mission. */
+    M.done=true;M.msg=M.g==='race'?'Arrivée !':M.g==='raid'?'Fin de mission':'';
+    M.freeze=M.msg?1.8:.72;SFX.win();return}
   SFX.point(i>1?0:i);
   if(cont)return;
   M.last=i;M.freeze=1.2;M.msg=msg||('Point pour '+qui);M.pending=true;
@@ -558,24 +571,23 @@ function startMatch(d,free){
   M.G.reset(M);phase='play';paused=false;show(null);if(!M.sel)ready(1.3);
 }
 function endMatch(){
-  /* à trois, en jeu libre : le premier arrivé au score gagne, on affiche les trois */
-  if(M.c){const I=ids3(),w3=M.score.indexOf(Math.max.apply(null,M.score)),g=I[w3];if(!F)F={a:M.a,b:M.b,c:M.c,g:M.g,t:{}};if(!F.t)F.t={};F.t[g]=(F.t[g]||0)+1;phase='result';guard=1;
-    panel('<div class="kicker">Jeu libre · '+esc(M.G.name)+' à trois</div><div class="title">'+esc(nm(g))+' gagne</div>'+
-      '<p class="tally">'+I.map((id,k)=>esc(nm(id))+' '+M.score[k]).join(' · ')+'</p><p class="note">Matchs gagnés : '+I.map(id=>esc(nm(id))+' '+(F.t[id]||0)).join(' · ')+'</p>'+
-      '<div class="actions"><button class="big" data-act="rematch" data-main>Revanche</button><button data-act="pick">Changer de joueurs</button><button data-act="menu">Menu principal</button></div>');return}
-  const w=M.score[0]>M.score[1]?0:1,win=w?M.b:M.a;
-  const head='<div class="title">'+esc(nm(win))+' gagne '+Math.max(M.score[0],M.score[1])+' à '+Math.min(M.score[0],M.score[1])+'</div>';
+  const ids=M.c?ids3():[M.a,M.b],w=M.score.indexOf(Math.max(...M.score)),win=ids[w];
+  const head='<div class="title">'+esc(nm(win))+' gagne'+(M.c?'':' '+M.score[w]+' à '+M.score[1-w])+'</div>';
   if(M.free){
-    if(!F)F={a:M.a,b:M.b,g:M.g,t:{}};if(!F.t)F.t={};
-    F.t[win]=(F.t[win]||0)+1;phase='result';guard=1;
-    panel('<div class="kicker">Jeu libre · '+esc(M.G.name)+'</div>'+head+
-      '<p class="tally">'+esc(nm(M.a))+' '+(F.t[M.a]||0)+' · '+esc(nm(M.b))+' '+(F.t[M.b]||0)+'</p>'+
+    if(!F||F.g!==M.g)F={g:M.g,t:{}};
+    Object.assign(F,{a:M.a,b:M.b,c:M.c});
+    if(!F.t)F.t={};
+    for(const id of ids)if(!Object.prototype.hasOwnProperty.call(F.t,id))F.t[id]=0;
+    F.t[win]++;phase='result';guard=1.2;
+    panel('<div class="kicker">Jeu libre · '+esc(M.G.name)+(M.c?' à trois':'')+'</div>'+head+
+      (M.c?'<p class="tally">'+ids.map((id,k)=>esc(nm(id))+' '+M.score[k]).join(' · ')+'</p>':'')+
       '<div class="actions"><button class="big" data-act="rematch" data-main>Revanche</button><button data-act="pick">Changer de joueurs</button><button data-act="menu">Menu principal</button></div>');
-    return;
+    return
   }
   const Z=id=>T.stats[id]||(T.stats[id]={j:0,v:0,pf:0,pc:0}),sa=Z(M.a),sb=Z(M.b);
-  sa.j++;sb.j++;sa.pf+=M.score[0];sa.pc+=M.score[1];sb.pf+=M.score[1];sb.pc+=M.score[0];(w?sb:sa).v++;
-  T.i++;save();phase='result';guard=1.2;
+  sa.j++;sb.j++;sa.pf+=M.score[0];sb.pf+=M.score[1];(w?sb:sa).v++;
+  if(!T.coupe?.tr){sa.pc+=M.score[1];sb.pc+=M.score[0]}
+  T.i++;departage(win);save();phase='result';guard=1.2;
   const last=T.i>=T.sched.length;
   panel('<div class="kicker">Match '+T.i+' / '+T.sched.length+' · '+esc(M.G.name)+'</div>'+head+table()+
     '<div class="actions"><button class="big" data-act="adv" data-main>'+(last?'Classement final':'Match suivant')+'</button><button data-act="menu">Menu principal</button></div>');
@@ -583,7 +595,7 @@ function endMatch(){
 function showIntro(){
   phase='intro';guard=.8;
   const m=T.sched[T.i],G=GAMES[m.g],d=lvlOf(m.a)-lvlOf(m.b),n=Math.abs(d),cpu=m.b===CPU;
-  panel('<div class="kicker">Match '+(T.i+1)+' / '+T.sched.length+'</div><div class="title">'+esc(G.name)+'</div><p class="rule">'+esc(G.rule)+'</p>'+
+  panel('<div class="kicker">'+(m.dec?'Match décisif':'Match '+(T.i+1)+' / '+T.sched.length)+'</div><div class="title">'+esc(G.name)+'</div><p class="rule">'+esc(G.rule)+'</p>'+
     '<div class="vs"><div class="card c0"><b>'+esc(nm(m.a))+'</b><span>'+(cpu?'N\'importe quelle manette':'Manette 1, côté gauche')+'</span>'+(cpu?'<small>Clavier : '+esc(kbResume())+'</small>':'')+'</div>'+
     '<div class="x">contre</div>'+
     '<div class="card c1"><b>'+esc(nm(m.b))+'</b><span>'+(cpu?'Côté droit':'Manette 2, côté droit')+'</span>'+(cpu?'<small>Niveau '+CPUL[cfg.cpu].toLowerCase()+'</small>':'')+'</div></div>'+
@@ -599,7 +611,31 @@ function showFinal(){
     '<div class="actions"><button class="big" data-act="menu" data-main>Menu principal</button></div>');
   T=null;save();
 }
-function ranking(){return Object.keys(T.stats).map(i=>Object.assign({i},T.stats[i])).sort((x,y)=>y.v-x.v||(y.pf-y.pc)-(x.pf-x.pc)||y.pf-x.pf)}
+function compareStats(x,y){return y.v-x.v||(y.pf-y.pc)-(x.pf-x.pc)||y.pf-x.pf}
+function ranking(){return Object.keys(T.stats).map(i=>Object.assign({i},T.stats[i])).sort((x,y)=>
+  (y.i===T.champion)-(x.i===T.champion)||compareStats(x,y))}
+/* Lot 69. Seuls les formats où le classement attribue le titre ont besoin d'un barrage.
+   La file est tirée une fois puis enregistrée avec le calendrier. Chaque duel élimine une personne. */
+function departage(win){
+  const C=T.coupe;
+  if(T.roi||T.i!==T.sched.length||C&&!(C.tr&&C.nq===3))return;
+  const dernier=T.sched[T.i-1];
+  let file;
+  if(dernier.dec){
+    if(!dernier.attente.length){T.champion=win;return}
+    file=dernier.attente.concat(win)
+  }else{
+    const R=ranking();file=R.filter(r=>!compareStats(R[0],r)).map(r=>r.i);
+    if(file.length<2)return;
+    shuffle(file)
+  }
+  const ids=file.splice(0,C?3:2);
+  if(ids[0]===CPU)ids.reverse();
+  const g=dernier.g,m={a:ids[0],b:ids[1],g,dec:true,attente:file};
+  if(ids.length===3)m.c=ids[2];
+  if(C)m.to=GAMES[g].to||5;
+  T.sched.push(m)
+}
 /* lot 51 : au-delà de six joueurs, le classement passe sur deux colonnes pour tenir à l'écran */
 function deuxCol(tete,L){const t=l=>'<table>'+tete+l.join('')+'</table>',h=Math.ceil(L.length/2);
   return L.length>6?'<div class="t2">'+t(L.slice(0,h))+t(L.slice(h))+'</div>':'<div class="t1">'+t(L)+'</div>'}
@@ -607,11 +643,11 @@ function table(){const R=ranking(),g=R.length>6,tr=!!(T&&T.coupe&&T.coupe.tr);  
   return deuxCol('<tr><th></th><th>Joueur</th><th>'+(g?'M.':'Matchs')+'</th><th>'+(g?'V.':'Victoires')+'</th><th>'+(tr?'Points':g?'Écart':'Écart de points')+'</th></tr>',
     R.map((r,k)=>{const e=r.pf-r.pc;return '<tr'+(k===0&&r.j?' class="first"':'')+'><td>'+(k+1)+'</td><td>'+esc(nm(r.i))+'</td><td>'+r.j+'</td><td>'+r.v+'</td><td>'+(e>0&&!tr?'+':'')+e+'</td></tr>'}));
 }
-function advance(){
+function advance(direct=false){
   if(paused)return;
   audioInit();
   if(phase==='intro')startMatch(T.sched[T.i],false);
-  else if(phase==='result'){if(T.i>=T.sched.length)showFinal();else showIntro()}
+  else if(phase==='result'){if(T.i>=T.sched.length)showFinal();else if(direct)startMatch(T.sched[T.i],false);else showIntro()}
 }
 
 /* ---------- jeu libre ---------- */
@@ -681,16 +717,17 @@ $('#panelBody').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   audioInit();SFX.click();
   const a=b.dataset.act,v=b.dataset.v;
-  if(a==='adv')advance();
+  if(a==='adv')advance(phase==='result');
+  else if(a==='detail69'&&phase==='result')showIntro();
   else if(a==='menu')toSetup();
   else if(a==='rematch'||a==='play')startMatch({a:F.a,b:F.b,c:F.c,g:F.g},true);
   else if(a==='pick')showPick(F.g,true);
   else if(a==='lvl'){cfg.cpu=(cfg.cpu+1)%3;save();renderPick(true)}
-  else if(a==='L'){const old=F.a;F.a=v;if(F.b===v)F.b=old;F.t={};renderPick(true)}
+  else if(a==='L'){const old=F.a;F.a=v;if(F.b===v)F.b=old;renderPick(true)}
   else if(a==='R'){const old=F.b;F.b=v;
     if(F.a===v){const alt=old!==CPU?old:pickList().find(x=>x!==v);if(alt)F.a=alt;else F.b=CPU}
-    F.t={};renderPick(true)}
-  else if(a==='T3'){F.c=v||null;F.t={};renderPick(true)}
+    renderPick(true)}
+  else if(a==='T3'){F.c=v||null;renderPick(true)}
   else if(a==='CK'){F.ck=v===''?null:+v;renderPick(true)}
   else if(a==='OPT'){const q=String(v).split(':'),o=((GAMES[F.g]||{}).opts||[]).find(x=>x.id===q[0]);if(o)o.set(+q[1]);renderPick(true)}
 });
@@ -708,7 +745,7 @@ $('#quit').onclick=toSetup;
 $('#fs').onclick=()=>{try{const d=document;if(d.fullscreenElement)d.exitFullscreen();else{const p=d.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}}catch(e){}};
 $('#snd').onclick=()=>setMute(!cfg.mute);
 $('#start').onclick=startTournament;
-$('#resume').onclick=()=>{if(T){audioInit();showIntro()}};
+$('#resume').onclick=()=>{if(T){audioInit();if(T.i>=T.sched.length)showFinal();else showIntro()}};
 cv.addEventListener('click',e=>{
   if(phase!=='play'||paused)return;
   const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
@@ -843,7 +880,7 @@ function render(){
   ctx.fillStyle='#0b0d1d';ctx.fillRect(0,0,W,H);
   if(M&&phase==='play'){
     M.G.draw(M);hud();
-    if(M.freeze>0&&M.msg){
+    if(M.freeze>0&&M.msg&&!(M.done&&(M.equipe||M.G.coop))){
       if(M.G.drawMessage)M.G.drawMessage(M);
       else big(M.msg);
     }
@@ -2269,7 +2306,7 @@ function itemIcon(k,x,y,r){ctx.save();ctx.translate(x,y);
     }else{
       const karts=nul?pilotes.filter(c=>c.fin):[a];
       karts.forEach((c,j)=>{ctx.save();ctx.translate(117+(j-(karts.length-1)/2)*62,165);const k=nul?.54:.9;ctx.scale(k,k);drawKart(KC[c.i],.3,false,0,c.kt.id);ctx.restore()});
-      text(nul?'Même instant':m.done?'gagne le match !':'gagne la course !',117,187,17,'#fff')
+      text(nul?'Même instant':m.done?'Arrivée !':'gagne la course !',117,187,17,'#fff')
     }
     s.res.forEach((c,r)=>{
       const yy=56+r*26,actif=c.i<s.np,ex=nul&&actif&&c.fin;
@@ -4015,7 +4052,7 @@ function fbot(s,i,lv){const me=s.f[i],op=s.f[1-i],d=Math.abs(op.x-me.x),to=op.x>
     ctx.fillStyle=FOUT;ctx.beginPath();ctx.moveTo(-225,-33);ctx.lineTo(211,-43);ctx.lineTo(176,0);ctx.lineTo(219,32);ctx.lineTo(-206,37);ctx.lineTo(-178,4);ctx.fill();
     seg(-192,-34,202,-41,4,col);seg(-202,37,206,32,4,col);
     frappeTexte(titre,0,2,fin?67:44,'#fff',355);
-    if(!fin)frappeTexte(r<0?'On rejoue !':nm(r?M.b:M.a)+(M.done?' gagne le match !':' gagne la manche !'),0,68,28,col,530);
+    if(!fin&&!M.done)frappeTexte(r<0?'On rejoue !':nm(r?M.b:M.a)+' gagne la manche !',0,68,28,col,530);
     ctx.restore()
   }
   G.drawMessage=function(m){if(m.S.resultat==null)big(m.msg)};
@@ -8754,6 +8791,7 @@ const touchMode=()=>TOUCH&&padCount===0;
   const C3=()=>!!(T&&T.coupe&&T.coupe.tr);
   const ko=()=>T.sched.slice(T.coupe.nq),trio=m=>[m.a,m.b,m.c],gagnant=m=>C3()?trio(m)[m.w]:m.w?m.b:m.a,perdant=m=>m.w?m.a:m.b;
   function etape(k){const C=T.coupe,q=k-C.nq;
+    if(T.sched[k]?.dec)return 'match décisif';
     if(C.tr&&C.nq===3)return 'match '+(k+1)+' sur 3';
     return q<0?'qualifications, match '+(k+1)+' sur '+C.nq:C.tr?(C.nd?['première demi-finale','deuxième demi-finale','finale']:['finale'])[q]:['première demi-finale','deuxième demi-finale','petite finale','finale'][q]}
   /* classement : celui des qualifications, puis figé ; à la fin, les quatre premiers viennent des finales */
@@ -8781,7 +8819,7 @@ const touchMode=()=>TOUCH&&padCount===0;
     if(window.inscritMatch)inscritMatch();
     const direct=C.nq===3;   /* trois inscrits : tout le monde joue les trois matchs, le classement suffit */
     I.forEach((id,k)=>{const z=Z[id];z.j++;z.pf+=m.s[k];if(k===m.w)z.v++});T.i++;
-    if(!direct)suite3();
+    if(direct)departage(I[m.w]);else suite3();
     save();phase='result';guard=1.2;
     const fini=T.i>=T.sched.length,q=T.i<=C.nq,s=suite(T.i),nq=C.nd?6:3;
     panel('<div class="kicker">'+(direct||C.nd||T.i<C.nq?'Coupe à trois':'Coupe')+' · '+etape(T.i-1)+' · '+esc(M.G.name)+'</div><div class="title">'+esc(nm(I[m.w]))+' gagne</div><p class="tally">'+I.map((id,k)=>esc(nm(id))+' '+m.s[k]).join(' · ')+'</p>'+
@@ -8826,7 +8864,7 @@ const touchMode=()=>TOUCH&&padCount===0;
       const s=suite(T.i+1);avant(s?'<p class="roiq">Ensuite : '+s+'.</p>':C&&C.nq>3&&T.i===C.nq-1?'<p class="roiq">Dernier match de qualification.</p>':'')}catch(e){ERRS.add('coupe',e)}};
   const em0=endMatch;endMatch=function(){if(!M||M.free||!T||T.roi){em0();return}
     if(M.c&&T.coupe&&T.coupe.tr){fin3();return}
-    const C=T.coupe,m=T.sched[T.i];if(C&&m){m.w=M.score[0]>M.score[1]?0:1;m.s=M.score.slice()}
+    const m=T.sched[T.i],C=m.dec?null:T.coupe;if(C&&m){m.w=M.score[0]>M.score[1]?0:1;m.s=M.score.slice()}
     em0();
     if(C){const K=ko(),k=T.i-C.nq;
       if(k===0){C.o=ranking().map(r=>r.i);T.sched.push(mk(C,C.o[0],C.o[3],'d'),mk(C,C.o[1],C.o[2],'d'))}
@@ -13379,24 +13417,119 @@ function kbResume(){const t=kbTouches(),ou=a=>a.map(kbNom).join(' ou '),jeu=j=>{
   kbRender();
 })();
 </script><!--KB1--><!--ACCUEIL0--><style>
+/* Lot 69. Résultats à la taille du canapé, avec une seule colonne en portrait. */
+#panel.resultat69{padding:0}
+#panel.resultat69.on{display:flex}
+#panel.resultat69 .wrap{margin:auto;flex:none;max-width:none}
+#panel.resultat69 #panelBody{width:1280px;min-height:688px;padding:0 44px 28px;display:flex;flex-direction:column;gap:15px;text-align:left}
+#panel.resultat69 .scene68{height:250px}
+#panel.resultat69 .scene68 i{width:613px;height:278px;top:-37px;mask-image:linear-gradient(90deg,transparent 5%,black 53%)}
+#panel.resultat69 .scene68 i.sumo67{width:830px;height:414px;top:-80px}
+#panel.resultat69 .scene68:is([data-jeu=plane],[data-jeu=race],[data-jeu=cuisine],[data-jeu=ride],[data-jeu=artil],[data-jeu=tron]) i{top:-5px}
+#panel.resultat69 .titre69{display:flex;gap:19px;align-items:center;min-height:190px;padding:15px 0 0}
+#panel.resultat69 .ret23{position:static;width:47px;height:47px;margin:0;flex:none}
+.portrait69{isolation:isolate;position:relative;display:flex;align-items:center;justify-content:center;min-width:135px}
+.portrait69:before{content:'';position:absolute;z-index:-1;background:repeating-conic-gradient(#ffeb96 0 13deg,#ffcf4f 13deg 26deg);border:5px solid #fff3ae;border-radius:50%;width:134px;height:134px;box-shadow:0 6px #b15d28;transform:rotate(-8deg)}
+.portrait69 .masc67{width:139px;height:148px;filter:drop-shadow(0 6px 3px #030e2455)}
+.ensemble69 .portrait69:before{display:none}
+.ensemble69 .masc67{width:96px;height:105px}
+.ensemble69 .masc67+.masc67{margin-left:-26px}
+@media(prefers-reduced-motion:no-preference){.portrait69{animation:salut69 .36s ease-out}}
+@keyframes salut69{0%{transform:scale(.62) rotate(-13deg)}70%{transform:scale(1.09) rotate(4deg)}}
+#panel.resultat69 .verdict69{max-width:570px;text-shadow:0 3px 4px #0a132c;overflow-wrap:anywhere}
+#panel.resultat69 .kicker{font-size:17px}
+#panel.resultat69 .title{font-size:52px;text-wrap:pretty;margin:7px 0;line-height:1.04}
+#panel.resultat69 .tally{font-size:23px;margin:4px 0;font-weight:600}
+#panel.resultat69 .corps69{display:grid;grid-template-columns:1fr 1fr;gap:36px;flex:1;align-items:center}
+#panel.resultat69 .corps69>section{min-width:0;overflow-wrap:anywhere}
+#panel.resultat69 h2{font-size:28px;line-height:1.08;margin:0 0 15px}
+#panel.resultat69 :is(.note,.roiq,.hc){font-size:18px;margin:12px 0 0;line-height:1.18}
+#panel.resultat69 .note{color:#d2def2}
+#panel.resultat69 .rule{font-size:21px}
+#panel.resultat69 .bilan69{padding:24px 28px;border-radius:28px;background:#1a2a4a;box-shadow:inset 0 2px #314568}
+.cumul69{display:grid;gap:4px;font-size:26px}
+.cumul69>div{display:flex;align-items:center;gap:10px;justify-content:space-between;border-bottom:2px solid #344463;min-height:49px}
+.cumul69 b{font-size:1.18em;color:#ffdc66}
+.cumul69.double69{grid-template-columns:1fr 1fr;gap:0 22px;font-size:20px}
+.cumul69.double69>div{min-height:38px}
+.places69{display:grid;gap:10px}
+.place69{display:flex;align-items:center;gap:14px;min-height:82px;padding:6px 15px;background:#172848;border:2px solid var(--teinte);border-radius:23px}
+.place69 .masc67{height:70px;width:66px;flex:none}
+.place69 span{display:block;color:var(--teinte);font-size:20px}
+.place69 b{font-size:30px;line-height:1.09;font-weight:600}
+.passe69{background:#fff8e4;color:#101932;border-color:#fff8e4;box-shadow:0 4px #dca453}
+.passe69 span{color:#334568;font-weight:600}
+.passe69 b:before{content:'→ ';color:#cf4f29}
+#panel.resultat69 .actions{margin:8px 0 0;gap:16px;justify-content:center}
+#panel.resultat69 .actions button{font-size:20px;min-height:58px;padding:10px 19px}
+#panel.resultat69 .actions button.big{font-size:28px;min-height:72px;flex:auto;padding:10px 20px}
+#panel.resultat69 .actions button[data-act=rematch]:not(.big){font-size:23px;min-height:68px}
+#panel.resultat69 button.big:has(.touche69):before{display:none}
+.touche69:not([hidden]){display:inline-block;background:#111b34;color:white;font-size:20px;line-height:32px;width:32px;border-radius:50%;margin-right:10px}
+#panel.resultat69 .actions button:not(.big) .touche69{background:#fff7dd;color:#111b34}
+#panel.resultat69 table{font-size:19px}
+#panel.resultat69 :is(td,th){padding:6px 5px}
+#panel.resultat69 th{font-size:16px}
+#panel.resultat69 .t2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#panel.resultat69 .t2 :is(td,th){font-size:16px;padding:6px 3px}
+#panel.resultat69 .t2 td:first-child{width:auto}
+#panel.resultat69 .etoiles69{text-align:center}
+#panel.resultat69 .etoiles69 .tally{font-size:27px}
+#panel.resultat69.petit69{display:block;padding:0}
+#panel.resultat69.petit69:not(.on){display:none}
+#panel.resultat69.petit69 #panelBody{width:100%;min-height:0;padding:16px;gap:14px}
+#panel.resultat69.petit69 .scene68 i{opacity:.42}
+#panel.resultat69.petit69 .titre69{min-height:102px;gap:10px;padding:0}
+#panel.resultat69.petit69 .ret23{width:36px;height:36px}
+#panel.resultat69.petit69 .portrait69{min-width:50px}
+.petit69 .portrait69:before{width:46px;height:46px;border-width:2px}
+.petit69 .portrait69 .masc67{width:52px;height:60px}
+.petit69 .ensemble69 .masc67{width:39px}
+#panel.resultat69.petit69 .kicker{font-size:12px}
+#panel.resultat69.petit69 .title{font-size:28px}
+#panel.resultat69.petit69 .corps69{display:flex;flex-direction:column;gap:16px;align-items:stretch}
+#panel.resultat69.petit69 .suite69{order:-1}
+#panel.resultat69.petit69 .bilan69{padding:16px}
+#panel.resultat69.petit69 :is(.note,.tally,.roiq,.rule){font-size:16px}
+#panel.resultat69.petit69 h2{font-size:21px;margin:0 0 8px}
+#panel.resultat69.petit69 .actions{gap:12px}
+#panel.resultat69.petit69 .actions button{flex:auto;font-size:17px;min-height:46px;padding:10px}
+#panel.resultat69.petit69 .actions .big{width:100%;font-size:22px}
+#panel.resultat69.petit69 .t2{grid-template-columns:1fr}
+.petit69 .cumul69{font-size:18px}
+.petit69 .cumul69>div{min-height:33px}
+.petit69 .place69{min-height:56px;padding:3px 12px}
+.petit69 .place69 .masc67{width:44px;height:46px}
+.petit69 .place69 b{font-size:22px}
+.petit69 .place69 span{font-size:16px}
+
+#panel.resultat69 .titre69 .tally b{display:inline-block;border-radius:10px;min-width:32px;text-align:center;padding:1px 5px;color:#0b1528;text-shadow:none}
+#panel.resultat69 .titre69 .tally{line-height:1.55}
+#panel.resultat69 .titre69 .tally span{white-space:nowrap}
+#panel.resultat69 .etoiles69,#panel.resultat69 .termine69{text-align:center;background:#19294a;border-radius:30px;padding:26px}
+#panel.resultat69 .seul69{grid-column:1/-1}
+.coupe69 svg{width:140px}
+#panel.resultat69 .bilan69:has(.double69){padding:17px 22px}
+#panel.resultat69 .suite69 .passe69 span{font-size:22px}
+#panel.resultat69.petit69 .suite69 .passe69 span{font-size:16px}
 /* Lot 68. Les fiches reprennent la police, les illustrations et les mascottes de l'accueil. */
-#panel.fiche68{--encre:#101932;--creme:#fff9e9;--or:#ffda46;--corail:#ff736a;--doux:#bfcee7;
+#panel:is(.fiche68,.resultat69){--encre:#101932;--creme:#fff9e9;--or:#ffda46;--corail:#ff736a;--doux:#bfcee7;
   background:var(--encre);color:var(--creme);font:500 19px/1.2 Potes,system-ui,sans-serif}
-#panel.fiche68 #panelBody{isolation:isolate;position:relative}
-#panel.fiche68 button{font-family:inherit;font-weight:600;background:#26395d;color:white;border:2px solid #536a8e;border-radius:20px}
-#panel.fiche68 button:hover{border-color:var(--or)}
-#panel.fiche68 button.sel{background:var(--or);color:var(--encre);border-color:var(--or)}
-#panel.fiche68 button:is(.foc,:focus-visible){outline:5px solid white;outline-offset:3px;box-shadow:0 0 0 4px #071028}
-#panel.fiche68 button.big{color:var(--encre);background:var(--or);border:0;border-bottom:6px solid #ee9330;border-radius:50px}
-#panel.fiche68 button.big:before{content:'';display:inline-block;border:solid transparent;border-width:.3em 0 .3em .46em;border-left-color:currentColor;margin-right:.45em}
-#panel.fiche68 button.big:hover{background:#ffeb83}
-#panel.fiche68 button:active{translate:0 2px}
-#panel.fiche68 button.ret23{border-radius:50%;background:var(--creme);color:var(--encre);border:0;box-shadow:0 5px #060e20}
-#panel.fiche68 .kicker{color:var(--or);letter-spacing:2px;font-weight:600}
-#panel.fiche68 .title{letter-spacing:-.03em;line-height:1.04;font-weight:700;text-wrap:balance}
-#panel.fiche68 .rule{color:#f3f6ff;line-height:1.28}
-#panel.fiche68 .note{color:var(--doux);line-height:1.24}
-#panel.fiche68 h2{color:#ffdc66;font-weight:600;text-transform:none;letter-spacing:0}
+#panel:is(.fiche68,.resultat69) #panelBody{isolation:isolate;position:relative}
+#panel:is(.fiche68,.resultat69) button{font-family:inherit;font-weight:600;background:#26395d;color:white;border:2px solid #536a8e;border-radius:20px}
+#panel:is(.fiche68,.resultat69) button:hover{border-color:var(--or)}
+#panel:is(.fiche68,.resultat69) button.sel{background:var(--or);color:var(--encre);border-color:var(--or)}
+#panel:is(.fiche68,.resultat69) button:is(.foc,:focus-visible){outline:5px solid white;outline-offset:3px;box-shadow:0 0 0 4px #071028}
+#panel:is(.fiche68,.resultat69) button.big{color:var(--encre);background:var(--or);border:0;border-bottom:6px solid #ee9330;border-radius:50px}
+#panel:is(.fiche68,.resultat69) button.big:before{content:'';display:inline-block;border:solid transparent;border-width:.3em 0 .3em .46em;border-left-color:currentColor;margin-right:.45em}
+#panel:is(.fiche68,.resultat69) button.big:hover{background:#ffeb83}
+#panel:is(.fiche68,.resultat69) button:active{translate:0 2px}
+#panel:is(.fiche68,.resultat69) button.ret23{border-radius:50%;background:var(--creme);color:var(--encre);border:0;box-shadow:0 5px #060e20}
+#panel:is(.fiche68,.resultat69) .kicker{color:var(--or);letter-spacing:2px;font-weight:600}
+#panel:is(.fiche68,.resultat69) .title{letter-spacing:-.03em;line-height:1.04;font-weight:700;text-wrap:balance}
+#panel:is(.fiche68,.resultat69) .rule{color:#f3f6ff;line-height:1.28}
+#panel:is(.fiche68,.resultat69) .note{color:var(--doux);line-height:1.24}
+#panel:is(.fiche68,.resultat69) h2{color:#ffdc66;font-weight:600;text-transform:none;letter-spacing:0}
 .scene68{position:absolute;inset:0 0 auto;overflow:hidden;height:310px;z-index:-1;
   background:radial-gradient(ellipse at 38% 0%,#283e68,transparent 70%)}
 .scene68 i{position:absolute;right:0;top:-76px;width:952px;height:423px;background-size:202% 303%;mask-image:linear-gradient(90deg,transparent,#000 38%)}
@@ -14005,11 +14138,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   const zP=()=>Math.max(1,Math.min(innerWidth/760,innerHeight/540));   /* lot 50 : la pause a un bouton de plus */
   function fit(){const w=innerWidth,h=innerHeight;if(!w||!h)return;const pt=w/h<1.15,df=pt||h<560,chg=pret&&df!==S.classList.contains('df');S.classList.toggle('pt',pt);S.classList.toggle('df',df);
     if(chg)setTimeout(reforme,0);
-    const z=pt?w/640:df?w/1200:Math.min(w/1920,h/1080);stg.style.zoom=z;ZZ=z;try{if(PB.classList.contains('p24'))PB.style.zoom=z;else if(PB.classList.contains('c25'))cale()}catch(e){}stg.style.setProperty('--rz',df?Math.max(1,1/z).toFixed(3):'1.5');stg.style.minHeight=df?(h/z)+'px':'';try{const pz=id('pause'),pw=pz&&pz.querySelector('.wrap');if(pw&&pw.parentNode.querySelector('.p-sec')){pz.classList.toggle('z25',!df);pw.style.zoom=!df?zP():''}}catch(e){}}
+    const z=pt?w/640:df?w/1200:Math.min(w/1920,h/1080);stg.style.zoom=z;ZZ=z;try{if(PN.classList.contains('resultat69'))cale69();else if(PB.classList.contains('p24'))PB.style.zoom=z;else if(PB.classList.contains('c25'))cale()}catch(e){}stg.style.setProperty('--rz',df?Math.max(1,1/z).toFixed(3):'1.5');stg.style.minHeight=df?(h/z)+'px':'';try{const pz=id('pause'),pw=pz&&pz.querySelector('.wrap');if(pw&&pw.parentNode.querySelector('.p-sec')){pz.classList.toggle('z25',!df);pw.style.zoom=!df?zP():''}}catch(e){}}
 
   /* lot 50 : un écran ouvert dans une petite fenêtre puis passé en plein écran (ou l'inverse) gardait son ancienne forme, minuscule ou coupée : il est redessiné */
   function reforme(){try{if(paused||phase==='setup'||phase==='play')return;const f=PB.querySelector('button.foc'),k=f&&cle24(f);
-      if(phase==='pick'){const g=PB.querySelector('[data-act="dplay"]')?'td':PB.querySelector('[data-act="tplay"]')?Object.keys(GAMES).find(q=>GAMES[q].team):F&&F.g;if(g)showPick(g,true)}else habille();
+      if(phase==='pick'){const g=PB.querySelector('[data-act="dplay"]')?'td':PB.querySelector('[data-act="tplay"]')?Object.keys(GAMES).find(q=>GAMES[q].team):F&&F.g;if(g)showPick(g,true)}else if(!PN.classList.contains('resultat69'))habille();
       fit();const n=k?navEls().findIndex(e=>cle24(e)===k):-1;if(n>=0)navFocus(n)}catch(e){ERRS.add('changement de taille',e)}}
 
   /* ---------- rangement des rubriques existantes ---------- */
@@ -14095,10 +14228,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   const pw0=padWatch;padWatch=function(){pw0();try{if(pret&&phase==='setup')majPads()}catch(e){}};
   /* lot 54 : une manette branchée ou retirée pendant l'annonce d'un match ou le choix des joueurs : l'écran se met à jour tout seul */
   let vifs=null;const pw54=padWatch;padWatch=function(){pw54();try{const k=padVifs().join();if(vifs===null||phase==='play'||phase==='setup'){vifs=k;return}if(k===vifs)return;vifs=k;
-      if(phase==='intro'&&T&&T.sched[T.i])showIntro();else if(phase==='pick'&&F&&PB.querySelector('[data-act="play"]'))renderPick(true)}catch(e){}};
+      if(phase==='result'&&PN.classList.contains('resultat69')){places69();cale69()}else if(phase==='intro'&&T&&T.sched[T.i])showIntro();else if(phase==='pick'&&F&&PB.querySelector('[data-act="play"]'))renderPick(true)}catch(e){}};
   /* une flèche de retour, toujours au même endroit, sur chaque écran qui ramène à l'accueil */
   const RET='<button type="button" class="ret23" data-act="menu" aria-label="Retour à l\'accueil">'+FL+'</button>';
   const pn0=panel;panel=function(html,keep){let fk=null;try{const f=keep&&PB.querySelector('button.foc');if(f)fk=cle24(f)}catch(e){}
+    PN.classList.remove('resultat69','petit69');
     const r=pn0(typeof html==='string'&&html.indexOf('data-act="menu"')>=0?RET+html:html,keep);
     try{if(habille()){const els=navEls();let k=fk?els.findIndex(e=>cle24(e)===fk):-1;if(k<0)k=els.findIndex(e=>e.hasAttribute('data-main'));
       for(const e of PB.querySelectorAll('button.foc'))e.classList.remove('foc');navFocus(k<0?0:k)}}catch(e){ERRS.add('écran de sélection',e)}
@@ -14114,6 +14248,119 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     try{toast();if(lg&&(padUsed||navOn)){const k=navEls().findIndex(e=>e.dataset.g===lg);if(k>=0)navFocus(k)}}catch(e){}};
 
   /* ---------- la file tourne : après un match en jeu libre, le perdant passe au bout et le suivant entre ---------- */
+  /* Lot 69. Le plan affiché est celui qu'utilisera padAssign, y compris si une
+     manette est branchée pendant la lecture du résultat. */
+  function places69(){
+    const bloc=PB.querySelector('.places69');if(!bloc||!M)return;
+    for(const touche of PB.querySelectorAll('.touche69'))touche.hidden=!padVifs().length;
+    const m=M.free?M:T.sched[T.i];if(!m)return;
+    const ids=SUIV?SUIV.ids:[m.a,m.b,m.c].filter(Boolean),plan=padPlan(...ids);
+    bloc.innerHTML=ids.map((q,i)=>{
+      const avant=plan.was[i],num=plan.map[i]+1,cpu=ids.includes(CPU);
+      const passe=!cpu&&plan.vif[i]&&avant&&avant!==q;
+      const texte=cpu?(q===CPU?'Niveau '+CPUL[cfg.cpu].toLowerCase():touchMode()?'Au toucher':padVifs().length?'À la manette':'Au clavier'):
+        passe?'Manette '+num+' · '+nm(avant):padMot(plan,i,q,ids.length);
+      return '<div class="place69'+(passe?' passe69':'')+'" style="--teinte:'+COL[i]+'">'+tetes67[i]+
+        '<div><span>'+esc(texte)+'</span><b>'+esc(nm(q))+'</b></div></div>'
+    }).join('')
+  }
+  function cumul69(){
+    const ids=Object.keys(F.t).sort((a,b)=>F.t[b]-F.t[a]);
+    const n=ids.reduce((s,q)=>s+F.t[q],0);
+    const liste=mk('section','bilan69','<h2>Victoires de la série</h2>');
+    const lignes=mk('div','cumul69'+(ids.length>6?' double69':''));
+    for(const q of ids){
+      const rang=mk('div','', '<span>'+esc(nm(q))+'</span><b>'+F.t[q]+'</b>');
+      rang.dataset.id=q;lignes.append(rang)
+    }
+    liste.append(lignes,mk('p','note',n+' match'+(n>1?'s':'')+' · Tous adversaires confondus'));
+    return liste
+  }
+  function resultat69(){
+    if(phase!=='result'||!M)return;
+    const ac=PB.querySelector('.actions'),titre=PB.querySelector('.title'),mode=PB.querySelector('.kicker');
+    if(!ac||!titre||!mode)return;
+    const groupe=M.G.team||M.G.coop||M.equipe,ids=[M.a,M.b,M.c].filter(Boolean);
+    const scene=mk('div','scene68','<i></i>');illustrer(scene,M.g);scene.setAttribute('aria-hidden','true');
+    const w=M.score.indexOf(Math.max(...M.score));
+    const portrait=groupe?ids.map((q,i)=>q===CPU?'':tetes67[i]).join(''):tetes67[w];
+    const haut=mk('div','titre69'+(groupe?' ensemble69':''),'<div class="portrait69">'+portrait+'</div>');
+    const info=mk('div','verdict69');info.append(mode,titre);
+    const score=PB.querySelector('.tally');if(!groupe&&score){
+      score.innerHTML=ids.map((q,i)=>'<span>'+esc(nm(q))+' <b style="background:'+COL[i]+'">'+M.score[i]+'</b></span>').join(' · ');
+      info.append(score)
+    }
+    haut.append(info);
+    const retour=PB.querySelector('.ret23');if(retour)haut.prepend(retour);
+    const bas=mk('div','corps69');
+    if(groupe){
+      const etoiles=mk('section','etoiles69'),details=mk('section','details69');
+      for(const e of [...PB.children])if(e!==ac)(e===score||e.textContent.includes('★')&&!e.classList.contains('rule')?etoiles:details).append(e);
+      if(details.childElementCount)bas.append(etoiles,details);
+      else{etoiles.classList.add('seul69');bas.append(etoiles)}
+    }else{
+      const suivant=M.free?M:T.sched[T.i],dec=suivant?.dec;
+      let bilan;
+      if(M.free)bilan=cumul69();
+      else{
+        const manche=T.sched[T.i-1];
+        if(manche.dec)mode.textContent='Match décisif · '+M.G.name;
+        bilan=mk('section','bilan69','<h2>'+(PB.querySelector('.cpt')?'Tableau de la coupe':dec?manche.dec?'Départage en cours':'Égalité en tête':'Classement')+'</h2>');
+        for(const e of [...PB.children]){
+          if(e===ac)continue;
+          if(e.classList.contains('roiq')&&/^À suivre/.test(e.textContent))continue;
+          if(e.textContent)bilan.append(e)
+        }
+        if(dec){
+          const enJeu=[suivant.a,suivant.b,suivant.c,...suivant.attente],R=ranking();
+          bilan.querySelectorAll('tr.first').forEach(e=>e.classList.remove('first'));
+          for(const cell of bilan.querySelectorAll('td:first-child')){
+            if(enJeu.includes(R[+cell.textContent-1]?.i))cell.textContent='='
+          }
+        }
+        const lancer=ac.querySelector('[data-act="adv"]');
+        if(suivant){
+          lancer.textContent='Match suivant';
+          const regles=mk('button','','Voir les règles');regles.dataset.act='detail69';lancer.after(regles)
+        }else lancer.textContent='Podium'
+      }
+      const suite=mk('section','suite69');
+      if(suivant){
+        const label=M.free?(SUIV?'Qui joue ensuite ?':'Pour la revanche'):
+          (dec?'Match décisif':suivant.t==='f'?'Finale':suivant.t==='p'?'Petite finale':suivant.t==='d'?'Demi-finale':'À suivre')+' · '+GAMES[suivant.g].name;
+        suite.append(mk('h2','',esc(label)),mk('div','places69'));
+        if(SUIV){
+          suite.append(PB.querySelector('#filemsg'));
+          const re=ac.querySelector('[data-act="rematch"]');re.textContent='Revanche';
+          if(!touchMode()){
+            ac.querySelector('[data-act="suiv"]').prepend(mk('span','touche69','1'));
+            re.prepend(mk('span','touche69','2'))
+          }
+        }else if(!M.free){
+          const to=suivant.to||GAMES[suivant.g].to||5,d=suivant.c?0:lvlOf(suivant.a)-lvlOf(suivant.b);
+          const note=dec?(suivant.attente.length?'Le gagnant continue.':'Ce match décide du titre.'):
+            d?esc(nm(d>0?suivant.a:suivant.b))+' commence à '+Math.min(Math.abs(d),to-1)+'.':'';
+          suite.append(mk('p','note','Premier à '+to+' points. '+note))
+        }
+      }else{
+        suite.classList.add('termine69');
+        suite.append(mk('div','coupe69','<svg aria-hidden="true" viewBox="0 0 160 148"><path d="M47 24H12Q14 79 66 77M113 24H148Q146 79 94 77M80 80V115" fill="none" stroke="#ffb237" stroke-width="12" stroke-linejoin="round"/><path fill="#ffda46" d="M35 10H125Q125 92 80 96Q35 92 35 10M59 108H101L111 124H49Z"/><path fill="#ef8c30" d="M80 24L88 40L107 42L93 55L97 73L80 64L63 73L67 55L53 42L72 40Z"/><rect x="43" y="121" width="74" height="15" rx="6" fill="#fff6df"/></svg>'),mk('h2','','Tous les matchs sont joués'),mk('p','note','Place au podium et aux récompenses !'))
+      }
+      bas.append(bilan,suite)
+    }
+    PB.replaceChildren(scene,haut,bas,ac);
+    PN.classList.add('resultat69');PN.classList.remove('c25');PB.classList.remove('c25');
+    guard=1.2;navHold.q='';places69();   /* laisser lire le résultat : on martèle souvent encore les boutons */
+    cale69();navInit();PN.scrollTop=0
+  }
+  function cale69(){
+    const petit=innerWidth<740||innerWidth<innerHeight*1.12;
+    PN.classList.toggle('petit69',petit);PB.style.zoom='';
+    if(!petit){
+      const z=Math.min(innerWidth/1280,innerHeight/Math.max(688,PB.offsetHeight));
+      PB.style.zoom=z
+    }
+  }
   let SUIV=null;
   /* ceux qui jouent passent en tête de file, dans l'ordre de leurs places */
   function devant(d){const ids=[d.a,d.b,d.c].filter(q=>q&&q!==CPU),ps=ids.map(q=>cfg.players.find(p=>p.id===q&&p.on)).filter(Boolean);if(!ps.length)return;
@@ -14133,11 +14380,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const ac=PB.querySelector('.actions'),re=ac&&ac.querySelector('[data-act="rematch"]');if(!re)return;
     let k=0;for(let i=1;i<ids.length;i++)if(M.score[i]<=M.score[k])k=i;
     const sort=ids[k],entre=att[0],nx=ids.slice();nx[k]=entre;SUIV={g:M.g,ids:nx,sort};
-    let pad='';try{pad=' ('+padMot(padPlan(...nx),k,entre,nx.length)+')'}catch(e){}
-    const p=mk('p','note');p.id='filemsg';p.style.fontSize='17px';p.style.color='#e6e9ff';p.textContent=nm(sort)+' passe au bout de la file. '+nm(entre)+' entre'+pad+'.';ac.parentNode.insertBefore(p,ac);
+    const p=mk('p','note');p.id='filemsg';p.textContent=nm(sort)+' passe au bout de la file. '+nm(entre)+' entre.';ac.parentNode.insertBefore(p,ac);
     const b=mk('button','big');b.type='button';b.dataset.act='suiv';b.setAttribute('data-main','');b.textContent='Match suivant';ac.insertBefore(b,ac.firstChild);
     re.classList.remove('big');re.removeAttribute('data-main');re.textContent='Revanche, les mêmes';try{navInit()}catch(e){}}
-  const em0=endMatch;endMatch=function(){SUIV=null;em0();try{tourne()}catch(e){ERRS.add('la file',e)}};
+  const em0=endMatch;endMatch=function(){SUIV=null;em0();try{tourne();resultat69()}catch(e){ERRS.add('après-match',e)}};
   PB.addEventListener('click',e=>{const b=e.target.closest('[data-act="suiv"]');if(!b||!SUIV||phase!=='result')return;const s=SUIV;SUIV=null;
     const i=cfg.players.findIndex(p=>p.id===s.sort);if(i>=0)cfg.players.push(cfg.players.splice(i,1)[0]);save();
     if(!F)F={t:{}};F.g=s.g;F.a=s.ids[0];F.b=s.ids[1];F.c=s.ids[2]||null;startMatch({a:F.a,b:F.b,c:F.c,g:F.g},true)});
@@ -14264,6 +14510,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   const tp0=togglePause;togglePause=function(){tp0();try{if(paused)pause25()}catch(e){ERRS.add('pause',e)}};
   /* le bouton 2 de la manette revient en arrière : il ferme la pause, la file, les réglages, le tournoi et l'écran de sélection */
   const ns0=navStep;navStep=function(dt){try{const home=phase==='setup'&&!paused,Pb=q=>home?!!NP.p[q]:!!(inp[0].p[q]||inp[1].p[q]||inp[2].p[q]);
+      if(guard<=0&&phase==='result'&&SUIV&&Pb('b')&&!Pb('x')&&!Pb('r')&&PB.querySelector('[data-act="suiv"].foc')){
+        PB.querySelector('[data-act="rematch"]').click();return}
       if(guard<=0&&(Pb('r')||Pb('b')&&!Pb('x'))){
         if(paused){togglePause();return}
         if(home&&pret&&S.dataset.vue!=='home'){vue('home',{file:'bfile',regl:'bregl',tour:'btour'}[S.dataset.vue]);return}

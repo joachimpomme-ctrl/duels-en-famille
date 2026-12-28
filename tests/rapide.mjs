@@ -1115,7 +1115,12 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
   const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:P4,games:{},mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}})}});
   const c=await pg.evaluate(()=>{rafOff();const o={},q=s=>document.querySelector(s),carte=()=>!!(M&&M.cc&&!M.cc.done),fin=sc=>{passe();M.score=sc;M.freeze=0;M.pending=false;point(sc.indexOf(Math.max.apply(null,sc)));endMatch()};
     startMatch({a:'p0',b:'p1',g:'volley'},true);o.premiere=carte();
-    fin([M.to-1,0]);o.finGrande=q('#panelBody').classList.contains('c25')&&!q('#panelBody').classList.contains('p24')&&q('#panelBody [data-act="menu"]:not(.ret23)').textContent==='Changer de jeu'&&q('#panelBody [data-act="pick"]').textContent==='Changer les joueurs'&&!!q('#panelBody .ret23');
+    fin([M.to-1,0]);
+    // La fin du lot 69 occupe la largeur de l'écran. L'introduction garde la mise à l'échelle c25.
+    const cadre=q('#panelBody').getBoundingClientRect(),action=q('#panelBody [data-main]').getBoundingClientRect();
+    o.finGrande=!!q('#panel.resultat69 .titre69 .masc67')&&!q('#panelBody').classList.contains('p24')&&
+      cadre.width>=innerWidth*.9&&cadre.left>=-1&&cadre.right<=innerWidth+1&&action.height>0&&action.top>=0&&action.bottom<=innerHeight+1&&
+      q('#panelBody [data-act="menu"]:not(.ret23)').textContent==='Changer de jeu'&&q('#panelBody [data-act="pick"]').textContent==='Changer les joueurs'&&!!q('#panelBody .ret23');
     /* Cléo entre : elle n'a pas vu la carte de ce jeu, elle revient */
     q('#panelBody [data-act="suiv"]').click();o.nouvelle=M.b==='p2'&&carte();
     /* Le match a été lancé, mais quitter sans valider ne suffit plus.
@@ -2702,7 +2707,9 @@ if(P(28)){
       const pos=humans().map(id=>['a','b','c'].map(k=>T.sched.filter(m=>m[k]===id).length));
       r['places'+n]=T.sched.length===n&&pos.every(p=>p.join()==='1,1,1');
       let ok=true,repris=true,comptes=true,log=true,gagnant;
-      for(let j=0;j<attendu&&T;j++){
+      // À trois les scores ci-dessous produisent exactement la même fiche pour chaque joueur.
+      const total=attendu+(n===3?1:0);
+      for(let j=0;j<total&&T;j++){
         const m=T.sched[T.i],ids=[m.a,m.b,m.c];ok=ok&&m.g==='boum'&&new Set(ids).size===3&&phase==='intro';
         advance();ok=ok&&M.c===m.c&&M.score.length===3&&M.to===m.to;
         const pl=palm();M.cc=null;M.freeze=0;M.score=[1,0,M.to];endMatch();
@@ -2710,10 +2717,11 @@ if(P(28)){
         const ap=palm();
         comptes=comptes&&ids.every((id,i)=>ap[id]?.mj===(pl[id]?.mj||0)+1&&ap[id].mv===(pl[id]?.mv||0)+(i===2?1:0)&&
           (ap[id].g.boum||0)===(pl[id]?.g.boum||0)+(i===2?1:0)&&ap[id].cs===(i===2?(pl[id]?.cs||0)+1:0));
-        if(j===0||j===n-1&&n>3){
+        if(j===0||j===n-1){
           const copie=JSON.stringify(T);save();T=null;load();
           repris=repris&&copie===JSON.stringify(T)&&JSON.stringify(palm())===JSON.stringify(ap);if(!T)break}
-        if(j===attendu-1)gagnant=n===3?ranking()[0].i:m.c;
+        if(n===3&&j===2)ok=ok&&T.sched.length===4&&!!T.sched[3].dec&&new Set(Object.values(T.stats).map(q=>q.v+','+q.pf)).size===1;
+        if(j===total-1)gagnant=m.c;
         advance()
       }
       r['fin'+n]=ok&&phase==='final'&&!T&&$('#panelBody .title').textContent===nm(gagnant)+' remporte la coupe';
@@ -2889,6 +2897,95 @@ if(P(30)){
     bilan.check('Fiches tactiles : titre, règles et retour à '+width+' × '+height,v&&!tel.errs.length,tel.errs[0])
   }
   await tel.close()
+}
+
+// ---------- 31. Lot 69, résultats et départages ----------
+if(P(31)){
+  bilan.titre('31. Après-match et matchs décisifs');
+  const {pg,errs,close}=await open(b,{appareil:{viewport:{width:1280,height:720}}});
+  const r=await pg.evaluate(async()=>{
+    rafOff();await document.fonts.ready;
+    const o={},q=s=>document.querySelector('#panelBody '+s),clic=a=>q('[data-act="'+a+'"]').click();
+    const joueurs=n=>{
+      T=F=null;cfg.players=Array.from({length:n},(_,i)=>({id:'j'+i,n:'Joueur '+(i+1),on:true,lvl:0}));
+      cfg.cpuOn=false;cfg.ph=[];cfg.games=Object.fromEntries(Object.keys(GAMES).map(k=>[k,k==='boum']));toSetup()
+    };
+    const pads=Array.from({length:3},(_,index)=>({index,connected:true,id:'USB Gamepad',mapping:'standard',axes:[0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}));
+    Object.defineProperty(navigator,'getGamepads',{value:()=>pads});
+    const fin=(w=0)=>{M.cc=null;M.sel=null;M.score=M.score.map((_,i)=>i===w?M.to:0);endMatch()};
+    const cadre=async()=>{await 0;return [...document.querySelectorAll('#panelBody .actions button,#panelBody .place69')].every(e=>{
+      const r=e.getBoundingClientRect();return r.top>=-1&&r.left>=-1&&r.bottom<=innerHeight+1&&r.right<=innerWidth+1&&r.width>0})};
+    joueurs(3);for(let i=0;i<6;i++)step(.016);
+    showPick('boum');clic('play');M.cc=null;M.score=[M.to-1,0];point(0);
+    const unique=!/gagne/.test(M.msg);endMatch();
+    o.duel=unique&&q('.titre69 .masc67')&&q('.title').textContent==='Joueur 1 gagne '+M.to+' à 0'&&guard>=1&&await cadre();
+    o.passe=q('.passe69')?.textContent.includes('Joueur 2')&&q('.passe69').textContent.includes('Joueur 3')&&q('.passe69').textContent.includes('Manette 2');
+    clic('suiv');o.suite=phase==='play'&&M.a==='j0'&&M.b==='j2'&&PMAP[1]===1;
+    fin(1);const total=()=>Array.from(document.querySelectorAll('.cumul69 [data-id]'),e=>e.dataset.id+':'+e.querySelector('b').textContent).sort().join();
+    o.cumul=total()==='j0:1,j1:0,j2:1';
+    clic('rematch');o.revanche=phase==='play'&&M.a==='j0'&&M.b==='j2';
+    fin();clic('pick');document.querySelector('#panelBody [data-act="R"][data-v="j1"]').click();clic('play');fin();
+    o.manuel=total()==='j0:3,j1:0,j2:1';
+    joueurs(4);F={g:'boum',a:'j0',b:'j1',c:'j2',t:{}};startMatch(F,true);fin(2);
+    o.trio=q('.titre69 .masc67')?.src===document.querySelectorAll('.place69 .masc67')[2]?.src&&q('.passe69')?.textContent.includes('Joueur 4')&&await cadre();
+    clic('suiv');o.trio=o.trio&&M.b==='j3'&&M.c==='j2';
+    joueurs(3);F={g:'barb',a:'j0',b:'j1',c:'j2',t:{}};startMatch(F,true);M.equipe=true;M.et=3;endMatch();
+    o.equipe=!q('.cumul69')&&!q('[data-act="suiv"]')&&!!q('.titre69')&&q('.title').textContent.includes('Robots vaincus')&&await cadre();
+    joueurs(3);cfg.mode='rapide';startTournament();advance();fin();
+    clic('adv');o.appui=phase==='play'&&M.a===T.sched[1].a;
+    if(phase==='intro')advance();fin();advance();advance();fin();
+    o.egalite=T.i===3&&!!T.sched[3]?.dec&&q('.suite69')?.textContent.includes('Match décisif');
+    if(o.egalite){
+      const ids=Object.keys(T.stats),m=T.sched[T.i],copie=JSON.stringify(T);T=null;load();
+      o.reprise=JSON.stringify(T)===copie;
+      if(T){
+        showIntro();advance();fin(m.a===ids[0]?1:0);
+        const f=T.sched[T.i];o.barrage=!!f&&f.a!==f.b;
+        if(f){advance();advance();const w=f.b===ids[0]?0:1;fin(w);const nom=nm(w?f.b:f.a);
+          o.barrage=o.barrage&&T.i===5&&T.log.length===5&&nm(ranking()[0].i)===nom;
+          advance();o.barrage=o.barrage&&phase==='final'&&q('.title').textContent.startsWith(nom)}
+      }
+    }
+    joueurs(4);cfg.mode='rapide';startTournament();
+    for(let i=0;i<4;i++){advance();fin(i<2?0:1);if(i<3)advance()}
+    o.duelFinal=T.sched.length===5&&!!T.sched[4]?.dec;
+    if(o.duelFinal){
+      const m=T.sched[4];advance();advance();fin(1);o.duelFinal=T.i===5&&T.sched.length===5&&ranking()[0].i===m.b;
+    }
+    joueurs(3);cfg.mode='coupe3';startTournament();
+    for(let i=0;i<3;i++){advance();fin(i===1?2:0);if(i<2)advance()}
+    o.coupe=T.i===T.sched.length&&ranking()[0].v===2;
+    // Chacun gagne une fois, deux gagnent aussi un point hors de leur victoire.
+    joueurs(3);cfg.mode='coupe3';startTournament();
+    for(let i=0;i<3;i++){advance();M.score=[i===2?0:1,0,M.to];endMatch();if(i<2)advance()}
+    const m=T.sched[3];
+    if(m?.dec&&!m.c){
+      const ids=[m.a,m.b],saveT=JSON.stringify(T);T=null;load();
+      const admis=T&&JSON.stringify(T)===saveT&&ids.every(i=>T.stats[i].pf===T.sched[0].to+1);
+      if(T){
+        showIntro();clic('adv');const duel=!M.c&&M.score.length===2;fin(1);
+        o.coupeDuo=admis&&duel&&T.i===4&&ranking()[0].i===m.b&&T.log.length===4
+      }
+    }
+    joueurs(3);const bouton=(k)=>{const b=pads[0].buttons[k];b.pressed=true;step(.016);b.pressed=false;step(.016)};
+    showPick('boum');clic('play');fin();const avant69=M;bouton(2);bouton(0);const tenu69=phase==='result'&&M===avant69;guard=0;bouton(2);
+    o.touches=tenu69&&phase==='play'&&M.a==='j0'&&M.b==='j1';fin();guard=0;bouton(0);
+    o.touches=o.touches&&phase==='play'&&M.b==='j2';fin();
+    padWatch();pads.length=1;
+    for(const slot of PSL.slice(1))slot.seen-=3000;
+    step(.016);padWatch();
+    const texte=q('.places69').textContent;
+    o.clavier=!/Manette [23]|manette [23]/.test(texte)&&texte.includes('Au clavier');
+    joueurs(2);showPick('cuisine');clic('tplay');M.S.sc=190;endMatch();
+    o.cuisine=!!q('.etoiles69')&&!!q('[data-act="tagain"]')&&!q('.places69')&&await cadre();
+    clic('tagain');o.cuisine=o.cuisine&&phase==='play'&&!!M.G.team;
+    joueurs(2);showPick('td');clic('dplay');M.S.fin={win:1,vies:20};endMatch();
+    o.tours=!!q('.etoiles69')&&!!q('[data-act="dnext"]')&&!q('.cumul69')&&await cadre()
+    return o
+  });
+  for(const [k,n] of Object.entries({duel:'annonce unique et mascotte',passe:'manette, donneur et destinataire',suite:'rotation en un appui',cumul:'cumul avec la file',revanche:'revanche immédiate',manuel:'cumul après un changement manuel',trio:'troisième mascotte et rotation',equipe:'victoire collective',appui:'tournoi en un appui',egalite:'égalité parfaite à trois en rapide',reprise:'reprise du départage',barrage:'départage multiple et podium',duelFinal:'duel décisif entre deux premiers',coupe:'coupe sans égalité en trois matchs',coupeDuo:'deux ex æquo dans une coupe à trois',touches:'boutons 2 puis 1 en un appui',clavier:'passage au clavier après débranchement',cuisine:'étoiles et nouvelle partie en cuisine',tours:'niveau suivant de Tours de garde'}))
+    bilan.check('Après-match : '+n,r[k]===true,JSON.stringify(r));
+  bilan.check('Après-match : journal vide',!errs.length&&!(await journal(pg)).length,errs[0]);await close()
 }
 
 await b.close();bilan.fin();
