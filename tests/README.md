@@ -241,6 +241,15 @@ Depuis `tests`, lancer `PARTIES=28,31 npm run rapide` pour la coupe à trois et 
 - Dans la partie 28, chacun des trois inscrits gagne une fois avec le même total de points. Le test exige maintenant un quatrième match, recharge le tournoi avant ce départage, vérifie le journal et le palmarès des quatre matchs et compare le podium au vainqueur réel.
 - À essayer au vidéoprojecteur avec les manettes physiques. Vérifier la lisibilité du passage à trois, alterner rotation et revanche, puis débrancher et rebrancher une manette sur le résultat. Sur téléphone, pivoter entre le résultat et la revanche.
 
+### Lot 70, partie 32
+
+Depuis `tests`, lancer `PARTIES=32 npm run rapide` pour les 19 contrôles des menus et des mascottes.
+
+- Charger douze anciens profils, décoder les dessins et les comparer après changement d’ordre, absence, renommage, homonymie, sauvegarde et rechargement. Vérifier la réparation d’un numéro invalide et d’un doublon.
+- Vérifier les quatre onglets de réglages, l’accueil, la fiche à trois, les portraits réellement dessinés sur la carte des commandes, la pause, le dépannage, le résultat et la rotation des joueurs.
+- Modifier la sélection du tournoi, comparer les portraits de la présentation aux participants et ceux du podium au classement. Contrôler les largeurs de la file, des réglages et du tournoi en portrait et paysage.
+- Au vidéoprojecteur, essayer la rotation avec trois manettes, puis avec deux manettes et le clavier. Vérifier que chacun reconnaît sa mascotte après une permutation et que la mise en évidence des commandes reste visible depuis le canapé.
+
 ## Captures des fiches de jeu
 
 Depuis le lot 67, les illustrations de l’accueil sont distinctes des captures de cette table. La grille utilise aussi ces captures comme solution de repli pour un jeu sans affiche.
