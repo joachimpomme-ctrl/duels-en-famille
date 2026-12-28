@@ -2918,7 +2918,7 @@ if(P(31)){
     joueurs(3);for(let i=0;i<6;i++)step(.016);
     showPick('boum');clic('play');M.cc=null;M.score=[M.to-1,0];point(0);
     const unique=!/gagne/.test(M.msg);endMatch();
-    o.duel=unique&&q('.titre69 .masc67')&&q('.title').textContent==='Joueur 1 gagne '+M.to+' à 0'&&guard<=0&&await cadre();
+    o.duel=unique&&q('.titre69 .masc67')&&q('.title').textContent==='Joueur 1 gagne '+M.to+' à 0'&&guard>=1&&await cadre();
     o.passe=q('.passe69')?.textContent.includes('Joueur 2')&&q('.passe69').textContent.includes('Joueur 3')&&q('.passe69').textContent.includes('Manette 2');
     clic('suiv');o.suite=phase==='play'&&M.a==='j0'&&M.b==='j2'&&PMAP[1]===1;
     fin(1);const total=()=>Array.from(document.querySelectorAll('.cumul69 [data-id]'),e=>e.dataset.id+':'+e.querySelector('b').textContent).sort().join();
@@ -2968,8 +2968,8 @@ if(P(31)){
       }
     }
     joueurs(3);const bouton=(k)=>{const b=pads[0].buttons[k];b.pressed=true;step(.016);b.pressed=false;step(.016)};
-    showPick('boum');clic('play');fin();bouton(2);
-    o.touches=phase==='play'&&M.a==='j0'&&M.b==='j1';fin();bouton(0);
+    showPick('boum');clic('play');fin();const avant69=M;bouton(2);bouton(0);const tenu69=phase==='result'&&M===avant69;guard=0;bouton(2);
+    o.touches=tenu69&&phase==='play'&&M.a==='j0'&&M.b==='j1';fin();guard=0;bouton(0);
     o.touches=o.touches&&phase==='play'&&M.b==='j2';fin();
     padWatch();pads.length=1;
     for(const slot of PSL.slice(1))slot.seen-=3000;

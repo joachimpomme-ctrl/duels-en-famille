@@ -578,7 +578,7 @@ function endMatch(){
     Object.assign(F,{a:M.a,b:M.b,c:M.c});
     if(!F.t)F.t={};
     for(const id of ids)if(!Object.prototype.hasOwnProperty.call(F.t,id))F.t[id]=0;
-    F.t[win]++;phase='result';guard=0;
+    F.t[win]++;phase='result';guard=1.2;
     panel('<div class="kicker">Jeu libre · '+esc(M.G.name)+(M.c?' à trois':'')+'</div>'+head+
       (M.c?'<p class="tally">'+ids.map((id,k)=>esc(nm(id))+' '+M.score[k]).join(' · ')+'</p>':'')+
       '<div class="actions"><button class="big" data-act="rematch" data-main>Revanche</button><button data-act="pick">Changer de joueurs</button><button data-act="menu">Menu principal</button></div>');
@@ -587,7 +587,7 @@ function endMatch(){
   const Z=id=>T.stats[id]||(T.stats[id]={j:0,v:0,pf:0,pc:0}),sa=Z(M.a),sb=Z(M.b);
   sa.j++;sb.j++;sa.pf+=M.score[0];sb.pf+=M.score[1];(w?sb:sa).v++;
   if(!T.coupe?.tr){sa.pc+=M.score[1];sb.pc+=M.score[0]}
-  T.i++;departage(win);save();phase='result';guard=0;
+  T.i++;departage(win);save();phase='result';guard=1.2;
   const last=T.i>=T.sched.length;
   panel('<div class="kicker">Match '+T.i+' / '+T.sched.length+' · '+esc(M.G.name)+'</div>'+head+table()+
     '<div class="actions"><button class="big" data-act="adv" data-main>'+(last?'Classement final':'Match suivant')+'</button><button data-act="menu">Menu principal</button></div>');
@@ -14350,7 +14350,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     PB.replaceChildren(scene,haut,bas,ac);
     PN.classList.add('resultat69');PN.classList.remove('c25');PB.classList.remove('c25');
-    guard=0;navHold.q='';places69();cale69();navInit();PN.scrollTop=0
+    guard=1.2;navHold.q='';places69();   /* laisser lire le résultat : on martèle souvent encore les boutons */
+    cale69();navInit();PN.scrollTop=0
   }
   function cale69(){
     const petit=innerWidth<740||innerWidth<innerHeight*1.12;
@@ -14509,7 +14510,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   const tp0=togglePause;togglePause=function(){tp0();try{if(paused)pause25()}catch(e){ERRS.add('pause',e)}};
   /* le bouton 2 de la manette revient en arrière : il ferme la pause, la file, les réglages, le tournoi et l'écran de sélection */
   const ns0=navStep;navStep=function(dt){try{const home=phase==='setup'&&!paused,Pb=q=>home?!!NP.p[q]:!!(inp[0].p[q]||inp[1].p[q]||inp[2].p[q]);
-      if(phase==='result'&&SUIV&&Pb('b')&&!Pb('x')&&!Pb('r')&&PB.querySelector('[data-act="suiv"].foc')){
+      if(guard<=0&&phase==='result'&&SUIV&&Pb('b')&&!Pb('x')&&!Pb('r')&&PB.querySelector('[data-act="suiv"].foc')){
         PB.querySelector('[data-act="rematch"]').click();return}
       if(guard<=0&&(Pb('r')||Pb('b')&&!Pb('x'))){
         if(paused){togglePause();return}
