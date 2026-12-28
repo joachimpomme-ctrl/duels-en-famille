@@ -4,6 +4,16 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Après-match (lot 69)
+
+- Le résultat annonce le gagnant avec la mascotte de sa place. À trois, la couleur de chaque score correspond à sa place. En équipe, le groupe partage le bilan, les étoiles et les objectifs du niveau.
+- En jeu libre, les victoires de la série suivent chaque joueur, même en changeant d’adversaire par la file ou par « Changer les joueurs ». Revenir à l’accueil puis ouvrir un jeu démarre une nouvelle série. Le palmarès reste enregistré.
+- Quand quelqu’un attend, le panneau clair indique le numéro de la manette, son détenteur puis, en grand, le destinataire. Une fois sur le résultat, le bouton 1 lance le match suivant et le bouton 2 donne la revanche sans modifier la file. Sans file, le bouton 1 donne la revanche. La croix permet toujours de choisir une autre action.
+- En tournoi, « Match suivant » démarre directement le jeu annoncé. « Voir les règles » permet aussi de passer par la présentation. Le choix du personnage et la confirmation des commandes par les nouveaux participants sont conservés.
+- En rapide et en soirée, le classement compare les victoires, puis l’écart de points, puis les points marqués. Dans la coupe à trois inscrits, il compare les victoires puis les points marqués. Une égalité parfaite pour le titre déclenche un match décisif sur le dernier jeu. Deux premiers jouent un duel. Trois premiers d’une coupe à trois rejouent ensemble. Dans un tournoi de duels, les ex æquo sont tirés au sort une fois, les deux premiers jouent et le gagnant rejoint la fin de la file jusqu’au dernier duel.
+- Le calendrier sauvegarde les participants du départage et la file restante. Chaque match compte dans le journal et le palmarès. La victoire du dernier match décisif attribue le titre. Les coupes avec finale et « Le gagnant reste » gardent leurs propres règles.
+- Dans le code, `departage` complète le calendrier et `compareStats` définit les critères. `resultat69` compose l’écran avec les dessins existants, `places69` suit les branchements via `padPlan` et `cale69` ajuste l’affichage.
+
 ## Fiches des 18 jeux (lot 68)
 
 - Après le choix d’un jeu, son illustration accompagne le titre. Sur grand écran, la fiche affiche aussi une capture de partie, les joueurs avec leurs mascottes de place et les options du jeu. Sans option à choisir, la fiche rappelle les commandes de la manette à partir des indications du jeu.
@@ -31,7 +41,7 @@ Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier
 ## Coupe à trois, palmarès et rotation des chars (lot 65)
 
 - Dans Tournoi, « Coupe à trois » est disponible dès trois joueurs humains. Il faut trois manettes, ou deux manettes et le clavier. Seuls les jeux cochés qui se jouent à trois peuvent être tirés. La coupe en duels reste accessible à partir de cinq joueurs.
-- À trois inscrits, trois matchs courts donnent le classement final aux victoires puis aux points marqués. À quatre, chacun se repose une fois pendant les quatre qualifications. Les trois premiers jouent ensuite une finale entière. Dans les deux cas, chacun occupe les trois places une fois avant le classement. Les formats de cinq à douze restent identiques.
+- À trois inscrits, trois matchs courts donnent le classement aux victoires puis aux points marqués, avec un match décisif si la tête reste à égalité. À quatre, chacun se repose une fois pendant les quatre qualifications. Les trois premiers jouent ensuite une finale entière. Dans les deux cas, chacun occupe les trois places une fois avant le classement. Les formats de cinq à douze restent identiques.
 - Chaque match de la coupe à trois alimente le palmarès et le journal dès la fin du match. Pour les distinctions, on compare chaque score au meilleur des deux autres. Une coupe commencée avant la mise à jour conserve son classement. Seuls les nouveaux matchs enrichissent le journal et les totaux existants.
 - La carte des commandes retient chaque confirmation pour le jeu et le joueur pendant la session. Si un joueur ne l’a jamais confirmée, la carte revient et tout le groupe valide. Une revanche après validation reste directe.
 - À trois dans Artillerie, les équipes passent au centre à tour de rôle, J3, J1, J2. Tous les chars d’une équipe changent de zone ensemble. La rotation continue lors des revanches en jeu libre. Les couleurs, les manettes, le score, les munitions et l’ordre des tours restent attachés aux joueurs.

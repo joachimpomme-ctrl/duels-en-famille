@@ -231,6 +231,15 @@ Depuis `tests`, lancer `PARTIES=30 npm run rapide` pour les 9 vérifications des
 
 Au vidéoprojecteur, essayer les circuits de Course, un monde de Cuisine et les commandes de Combat. Vérifier que le cadre de la manette se distingue du choix validé, en particulier quand les deux sont sur des variantes différentes. Sur téléphone, tester aussi la rotation pendant le choix.
 
+### Lot 69, partie 31
+
+Depuis `tests`, lancer `PARTIES=28,31 npm run rapide` pour la coupe à trois et les résultats.
+
+- Les 20 contrôles de la partie 31 couvrent le résultat en duel et en trio, les mascottes, le passage de manette, les boutons 1 et 2, le débranchement, la file, la revanche et le cumul après remplacement manuel.
+- Les essais collectifs passent par Barbouille, Cuisine et Tours de garde. Les essais en tournoi vérifient le départ direct, le classement sans égalité, les deux types de départage en duel, le rechargement et le podium.
+- Dans la partie 28, chacun des trois inscrits gagne une fois avec le même total de points. Le test exige maintenant un quatrième match, recharge le tournoi avant ce départage, vérifie le journal et le palmarès des quatre matchs et compare le podium au vainqueur réel.
+- À essayer au vidéoprojecteur avec les manettes physiques. Vérifier la lisibilité du passage à trois, alterner rotation et revanche, puis débrancher et rebrancher une manette sur le résultat. Sur téléphone, pivoter entre le résultat et la revanche.
+
 ## Captures des fiches de jeu
 
 Depuis le lot 67, les illustrations de l’accueil sont distinctes des captures de cette table. La grille utilise aussi ces captures comme solution de repli pour un jeu sans affiche.
