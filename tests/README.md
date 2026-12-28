@@ -303,6 +303,19 @@ Sans `MONDES`, le script du lot 72 mesure désormais les cinq mondes. Le filtre 
 
 `PARTIES=10,36 npm run rapide` vérifie les variantes de Volley puis les gestes. La partie 36 distingue la frappe placée, le smash et le simple rebond. Elle vérifie qu’un plongeon sans contact ne donne pas de sauvetage, que plusieurs dessins ne déplacent ni les joueurs ni la balle, que les points au sol ou sur explosion sont attribués au bon côté et que les effets disparaissent au point suivant.
 
+### Lot 74, partie 37
+
+`PARTIES=10,36,37 npm run rapide` couvre les deux jeux. La partie 37 vérifie les délais des deux boutons, les renvois à gauche et à droite, la pleine charge, la dépense et la conservation de l’énergie, le point, un geste armé trop tôt et le dessin sur les quatre courts de Raquettes.
+
+Pour comparer les données de jeu avec le lot 73, depuis `tests` :
+
+```sh
+git show 105fa0d:index.html > /tmp/avant74.html
+node compare-sports.mjs /tmp/avant74.html
+```
+
+Deux pages rejouent les mêmes 84 échanges à 60 pas par seconde, sans dessin ni son, avec les trois niveaux d’ordinateur et des tirages reproductibles. Chaque essai s’arrête au premier point ou après 30 secondes. Le script compare à chaque pas les positions et vitesses de la balle et des joueurs, les compteurs d’actions, le score et les principaux délais. Il couvre les quatre courts de Raquettes et les quatre terrains de Volley dans chaque variante, avec les trois pièges séparément. Ces essais ne mesurent ni la fluidité réelle ni la prise en main.
+
 ## Captures des fiches de jeu
 
 Depuis le lot 67, les illustrations de l’accueil sont distinctes des captures de cette table. La grille utilise aussi ces captures comme solution de repli pour un jeu sans affiche.

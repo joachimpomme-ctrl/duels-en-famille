@@ -3450,4 +3450,49 @@ if(P(36)){
   for(const [k,t] of Object.entries({place:'frappe placée',smash:'smash et durée du choc',essai:'plongeon sans contact',sauve:'sauvetage bas réussi',corps:'simple rebond sur le corps',terrains:'dessin sans effet sur le jeu, quatre variantes et quatre terrains',bombe:'point du ballon bombe',point:'point au sol attribué au bon joueur',suite:'échange suivant sans effet résiduel'}))bilan.check('Volley · '+t,a[k],a);
   bilan.check('Volley · aucune erreur de page',!errs.length,errs);await close()
 }
+// ---------- 37. Raquettes, préparation et contact ----------
+if(P(37)){
+  bilan.titre('37. Raquettes, gestes et puissance');
+  const {pg,errs,close}=await open(b);
+  const a=await pg.evaluate(()=>{
+    rafOff();poll=()=>{};cfg.mute=true;
+    const r={};
+    function scene(k=0,en=.4,i=0){
+      startMatch({a:'p0',b:'p1',g:'pong'},true);M.pn=k-1;M.G.reset(M);M.cc=null;M.freeze=0;M.msg='';
+      for(const I of inp)for(const key of BT)I[key]=I.p[key]=false;
+      const s=M.S;Object.assign(s.p[i],{en,x:i?806:154,y:265});s.itT=99;
+      Object.assign(s.b,{x:i?770:190,y:265,vx:i?520:-520,vy:0,v:520,spin:0});return s
+    }
+    function pas(n=1){
+      for(let j=0;j<n&&!M.pending&&!M.done;j++){
+        PDT=1/60;CLK+=PDT;M.G.update(M,PDT);ptUpdate(PDT);
+        for(const I of inp)I.p.x=I.p.b=false
+      }
+      render()
+    }
+    let s=scene();inp[0].p.x=true;pas();
+    r.pret=s.p[0].bz===.3&&s.p[0].bcd===2.2&&!s.contact;
+    pas(3);r.smash=s.contact?.type==='smash'&&s.n.smash===1&&s.p[0].en===.65&&s.b.hot>0;
+    s=scene(1,.8,1);inp[1].p.b=true;pas();
+    r.pretB=s.p[1].dz===.3&&s.p[1].dcd===2.2&&!s.contact;
+    pas(3);r.amorti=s.contact?.type==='amorti'&&s.contact.i===1&&s.n.drop===1&&!s.b.fire&&s.b.v<s.sp&&s.b.vx<0;
+    r.plein=s.p[1].en===1&&s.p[1].plein>0;
+    M.G.reset(M);r.suite=s.p[1].en===1&&!s.contact&&!s.sortie&&!s.p[1].plein;
+    s=scene(2,1);inp[0].p.b=true;pas(4);
+    r.feu=s.contact?.type==='feu'&&s.b.fire&&s.n.fire===1&&!s.p[0].en&&s.b.spin===0;
+    Object.assign(s.b,{x:960,vx:560,vy:0});pas(3);
+    r.point=!!M.pending&&s.sortie?.i===0&&M.score[0]===1;
+    s=scene(3);s.b.x=368;inp[0].p.x=true;pas(32);
+    r.expire=s.contact?.type==='simple'&&!s.n.smash&&s.p[0].bcd>0;
+    r.courts=true;
+    for(let k=0;k<4;k++){
+      s=scene(k,1);inp[0].p.b=true;pas();
+      const avant=JSON.stringify(s);render();render();
+      r.courts&&=s.ct===k&&avant===JSON.stringify(s)
+    }
+    return r
+  });
+  for(const [k,t] of Object.entries({pret:'smash armé 300 ms, recharge 2,2 s',smash:'smash réussi',pretB:'mêmes délais pour le bouton 2',amorti:'amorti à droite avant la pleine charge',plein:'charge complète signalée',suite:'énergie conservée, effet effacé',feu:'coup de feu à gauche et jauge vidée',point:'point du bon côté',expire:'appui trop tôt, renvoi simple',courts:'quatre courts, dessin sans effet sur le jeu'}))bilan.check('Raquettes · '+t,a[k],a);
+  bilan.check('Raquettes · aucune erreur de page',!errs.length,errs);await close()
+}
 await b.close();bilan.fin();

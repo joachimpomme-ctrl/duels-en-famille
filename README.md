@@ -4,6 +4,14 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Raquettes (lot 74)
+
+Chaque côté du court affiche les deux boutons, leur recharge et l’énergie en cinq segments. Sur la raquette, un arc se referme pendant les 300 ms où la frappe est armée. Une fois la jauge pleine, le bouton 2 passe d’« Amorti » à « Feu ! ». La recharge reste de 2,2 secondes par bouton.
+
+Le joueur prépare le geste et accompagne la balle du côté touché. Le smash, l’amorti et le coup de feu ont des silhouettes, des traces et des sons distincts. Entre les points, le bandeau rappelle le nombre de renvois, le score et le dernier coup spécial du marqueur si celui-ci a bien effectué le dernier renvoi.
+
+Les délais et couleurs des effets sont dans `FRAPPE`. La hauteur de la zone de contact suit les bonus existants. Les commandes, les rebonds, les effets de balle, les quatre terrains et l’ordinateur sont inchangés.
+
 ## Volley (lot 74)
 
 Le geste accompagne le contact. Une frappe au sol repart en cloche, le smash laisse un sillage court, le simple rebond sur le corps reste discret. Un plongeon réussi sur une balle basse et descendante déclenche « Sauvé ! » et une réaction des tribunes. En fin de mèche, le compte à rebours et le tic-tac ont priorité.
