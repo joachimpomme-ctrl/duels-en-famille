@@ -4,6 +4,26 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Tours de garde • Le dragon et la reine (lot 72)
+
+La dernière vague du château et du jardin présente le boss pendant 2,8 secondes au maximum. Le décor et les personnages restent arrêtés. Le bouton 1, le bouton 2 ou Start passe la scène. Relâchez les boutons avant de frapper, d’ouvrir un menu ou de lancer le pouvoir.
+
+- **Dragon.** Une ligne de braises et un cercle indiquent chaque tour menacée. Frappez près de la tour avec le bouton 1 pour interrompre le souffle sur cette cible. Sans intervention, la tour s’éteint pendant trois secondes, puis cinq en seconde phase. Une tour vendue ne transmet pas sa cible à une autre tour.
+- **Reine des fourmis.** Frappez chaque œuf avec le bouton 1 avant l’éclosion. Sinon trois fourmis se joignent à la vague. En seconde phase, une guêpe remplace l’une des fourmis de chaque œuf.
+- Le cercle donne le temps restant et le numéro du bouton passe au vert à portée. Chaque héros peut intervenir sur n’importe quelle cible. Un héros a une cible au maximum en solo. À deux ou trois, les deux phases passent respectivement de une à deux ou de deux à trois cibles s’il y a assez de tours. Le préavis inclut le trajet jusqu’aux cibles. Le jeu ne pare jamais un coup à la place du joueur.
+- Au premier coup qui amènerait le boss à la moitié de ses PV ou moins, la barre s’arrête à 50 %. Le bouclier de transition dure 2,1 secondes. Les dégâts simultanés, les légendes et le pouvoir passent par ce même seuil. Les attaques se rapprochent et le thème du boss accélère.
+- Le meneur, le répit, les trois difficultés et les vagues de campagne sont ceux du lot 71. Le vaisseau mère, le capitaine et le roi des moutons conservent leurs mécaniques.
+
+### Affronter le boss
+
+Choisissez le monde concerné sur la fiche. Le bouton apparaît dès la première rencontre, même en cas de défaite. Une ancienne victoire du niveau 5, en Découverte ou en Normale, suffit aussi. Une défaite antérieure au lot 72 n’a pas laissé de trace exploitable.
+
+Le défi du dragon offre 1 750 pièces et trois vagues de préparation. Celui de la reine donne 2 000 pièces et cinq vagues. La durée visée est de trois à cinq minutes. La difficulté et les héros se règlent sur la fiche. La durée choisie pour la campagne ne s’applique pas au défi. Le boss doit être vaincu et la dernière vague arrêtée. Un boss qui passe fait perdre le défi même s’il reste des vies.
+
+Le meilleur temps de victoire, préparation comprise et arrivée exclue, est conservé par boss, difficulté et nombre de héros. Ni étoiles ni progression de campagne en défi. La clé locale `duels_td` conserve ses données et reçoit `vus` et `records` (centièmes de seconde).
+
+Dans le bloc TD, `DUEL` règle les durées, la portée du contre et les effets. `CHEFS` regroupe l’or, les vagues et les coefficients de PV propres au défi direct. Les deux thèmes originaux sont dans `THEMES` et utilisent le séquenceur déjà présent dans le jeu.
+
 ## Tours de garde (lot 71)
 
 Sur la fiche, choisissez séparément la durée et la difficulté avec la croix et le bouton de validation. Les 25 niveaux gardent leurs vagues. **Normale** reprend l’ancienne partie longue, de 12 à 16 vagues. **Découverte** reprend la courte, de 6 à 8 vagues.

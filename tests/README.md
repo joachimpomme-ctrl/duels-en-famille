@@ -270,6 +270,19 @@ Pour étudier les achats, ajouter `TOURS=3` aux deux commandes Node. Après la t
 
 Sur le matériel de la famille, essayer Les deux portes à trois en Costaud. Vérifier si tout le monde voit les deux entrées à temps, si la première défaite donne envie d’essayer un autre placement et si la légende arrive assez tôt pour servir.
 
+### Lot 72, partie 34
+
+Depuis `tests`, lancer `PARTIES=13,26,30,33,34 npm run rapide`. La partie 34 ajoute 38 vérifications sur les véritables vagues finales. Elle contrôle l’ouverture du raccourci, les commandes pendant et après l’arrivée, le seuil de PV, les thèmes, les deux phases et le nombre de cibles. Elle teste les attaques avec et sans intervention, la vente d’une tour visée, la fuite, la mort, la célébration, le retour en campagne, les anciens niveaux gagnés et la persistance des records.
+
+```sh
+node mesure-boss.mjs > /tmp/defis.csv
+CAMPAGNE=1 node mesure-boss.mjs > /tmp/campagne.csv
+```
+
+Chaque commande simule cinq essais par boss, difficulté et effectif avec l’ordi moyen. `ESSAIS=1` limite la série à 18 parties. Le test utilise un générateur réinitialisé par monde, effectif et essai, sans injecter de construction, d’or ni de dégâts. Il part du début du défi ou du niveau 5 en durée Normale. À 60 pas par seconde, il mesure le temps du combat depuis la fin de l’arrivée jusqu’à la mort, la fuite ou la perte de la base. La durée totale inclut toute la préparation et la présentation, sans la carte des commandes ni le bilan. Elle diffère donc du record. Un champ de combat vide indique que l’ordi n’a pas atteint le boss. Une fuite en campagne coûte les vies prévues et ne détermine pas à elle seule le résultat du niveau.
+
+À tester au vidéoprojecteur avec des manettes réelles. Repérer une cible en bordure, vérifier la lecture du compte à rebours à trois mètres et passer l’arrivée avec les deux boutons tenus. Les simulations ne mesurent ni la lisibilité à distance, ni les réactions de la famille.
+
 ## Captures des fiches de jeu
 
 Depuis le lot 67, les illustrations de l’accueil sont distinctes des captures de cette table. La grille utilise aussi ces captures comme solution de repli pour un jeu sans affiche.
