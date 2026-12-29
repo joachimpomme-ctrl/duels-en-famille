@@ -324,6 +324,19 @@ Deux pages rejouent les mêmes 84 échanges à 60 pas par seconde, sans dessin n
 
 `node duels-etoiles.mjs` balaie les quatre cartes sur une grille de 20 pixels, selon trois axes d’approche. Pour chaque configuration dégagée, le script vérifie que le rebond reste sur le terrain, hors des obstacles et de l’eau, et aboutit au même endroit quand les joueurs échangent leurs places. Il fait ensuite jouer 24 matchs à l’ordinateur à 60 pas par seconde, sans dessin ni son, avec un plafond de cinq minutes par match. La médiane donne un repère de simulation.
 
+### Lot 76, partie 39
+
+`PARTIES=39 VERBEUX=1 npm run rapide` lance les 33 contrôles ciblés de Traînées. Les scénarios couvrent le saut avec virage, turbo ou ralentissement, la réception, les cinq arènes, les causes de sortie, les trois bonus, le bouclier, la fermeture et la suite de la manche à trois.
+
+Pour comparer les matchs avec le lot 75, depuis `tests` :
+
+```sh
+git show f6e1e1d:index.html > /tmp/avant76.html
+node compare-trainees.mjs /tmp/avant76.html
+```
+
+Deux pages rejouent douze matchs à 60 pas par seconde, avec deux puis trois motos et les trois niveaux d’ordinateur. Les tirages sont reproductibles. Chaque pas compare les positions, les directions, les sauts, les boucliers, les éliminations et les scores. Le dessin est échantillonné tous les 120 pas et à chaque choc, dans les deux pages, car il participe à l’effacement des traînées. Ce test ne mesure ni les performances du vidéoprojecteur ni le temps de réaction des joueurs.
+
 ## Captures des fiches de jeu
 
 Depuis le lot 67, les illustrations de l’accueil sont distinctes des captures de cette table. La grille utilise aussi ces captures comme solution de repli pour un jeu sans affiche.
