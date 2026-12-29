@@ -316,6 +316,14 @@ node compare-sports.mjs /tmp/avant74.html
 
 Deux pages rejouent les mêmes 84 échanges à 60 pas par seconde, sans dessin ni son, avec les trois niveaux d’ordinateur et des tirages reproductibles. Chaque essai s’arrête au premier point ou après 30 secondes. Le script compare à chaque pas les positions et vitesses de la balle et des joueurs, les compteurs d’actions, le score et les principaux délais. Il couvre les quatre courts de Raquettes et les quatre terrains de Volley dans chaque variante, avec les trois pièges séparément. Ces essais ne mesurent ni la fluidité réelle ni la prise en main.
 
+### Lot 75, partie 38
+
+`PARTIES=38 VERBEUX=1 npm run rapide` rejoue les arrivées à égalité et les doubles éclats sur les quatre cartes de Chasse aux étoiles, en inversant les places. Les 29 vérifications couvrent aussi l’avantage réel de distance ou de temps, le blocage de la prise pendant le vol, la deuxième égalité, les bords, l’étoile mobile, les protections, le boss, les recharges et le retour au camp.
+
+`JEUX=stars PARTIES=1,3 npm run long` limite les essais prolongés aux entrées aléatoires et à la mémoire de ce duel.
+
+`node duels-etoiles.mjs` balaie les quatre cartes sur une grille de 20 pixels, selon trois axes d’approche. Pour chaque configuration dégagée, le script vérifie que le rebond reste sur le terrain, hors des obstacles et de l’eau, et aboutit au même endroit quand les joueurs échangent leurs places. Il fait ensuite jouer 24 matchs à l’ordinateur à 60 pas par seconde, sans dessin ni son, avec un plafond de cinq minutes par match. La médiane donne un repère de simulation.
+
 ## Captures des fiches de jeu
 
 Depuis le lot 67, les illustrations de l’accueil sont distinctes des captures de cette table. La grille utilise aussi ces captures comme solution de repli pour un jeu sans affiche.

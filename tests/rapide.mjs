@@ -3495,4 +3495,92 @@ if(P(37)){
   for(const [k,t] of Object.entries({pret:'smash armé 300 ms, recharge 2,2 s',smash:'smash réussi',pretB:'mêmes délais pour le bouton 2',amorti:'amorti à droite avant la pleine charge',plein:'charge complète signalée',suite:'énergie conservée, effet effacé',feu:'coup de feu à gauche et jauge vidée',point:'point du bon côté',expire:'appui trop tôt, renvoi simple',courts:'quatre courts, dessin sans effet sur le jeu'}))bilan.check('Raquettes · '+t,a[k],a);
   bilan.check('Raquettes · aucune erreur de page',!errs.length,errs);await close()
 }
+// ---------- 38. Chasse aux étoiles, arrivées et éclats simultanés ----------
+if(P(38)){
+  bilan.titre('38. Chasse aux étoiles, duels de lanternes');
+  const {pg,errs,close}=await open(b);
+  const a=await pg.evaluate(()=>{
+    rafOff();poll=()=>{};cfg.mute=true;
+    const r={prises:[0,0],eclats:[0,0],libres:0,doubles:0,permutations:true,egal:true,cartes:true};
+    function scene(k=0,sens=1,d=20,x=480,y=220){
+      GAMES.stars.nx=k;startMatch({g:'stars',a:'p0',b:'p1'},true);
+      M.cc=null;M.freeze=0;M.msg='';
+      for(const I of inp)for(const q of BT)I[q]=I.p[q]=false;
+      const s=M.S;s.t=5;s.lk=[];s.gh=[];s.tn=[];s.itT=50;
+      Object.assign(s.star,{x,y,cx:x,cy:y,mv:false,land:true,t:3,ft:2,lock:0});
+      s.p.forEach((p,i)=>Object.assign(p,{x:x+(i?d:-d)*sens,y,fcd:0}));return s
+    }
+    function pas(n=1,dt=1/60){
+      for(let j=0;j<n;j++){
+        PDT=dt;CLK+=dt;M.G.update(M,dt);ptUpdate(dt);
+        for(const I of inp)for(const k of BT)I.p[k]=false
+      }
+    }
+    function libre(s){
+      const {x,y}=s.star;
+      return x>=40&&x<=W-40&&y>=PY+40&&y<=H-40&&
+        s.map.sol.every(q=>Math.hypot(x-q.x,y-q.y)>=q.r+20)&&
+        s.map.wat.every(q=>((x-q.x)/(q.rx+20))**2+((y-q.y)/(q.ry+20))**2>=1)
+    }
+    function deux(){inp[0].p.b=inp[1].p.b=true;pas()}
+    for(let k=0;k<4;k++){
+      let cible;
+      for(const sens of [1,-1]){
+        let s=scene(k,sens);const st=s.star;pas();render();
+        if(st.car>=0)r.prises[st.car]++;
+        if(st.car<0&&st.lock>0&&s.n.pick===0&&libre(s)&&Math.hypot(st.x-480,st.y-220)>40)r.libres++;
+        const pos=[st.x,st.y].join();if(cible)r.permutations&&=pos===cible;cible=pos;
+        Object.assign(s.p[1],{x:st.x,y:st.y});pas(4);
+        r.egal&&=st.car===-1;pas(30);r.egal&&=st.car===1&&s.n.pick===1;
+        s=scene(k,sens,37);deux();render();
+        for(let i=0;i<2;i++)if(s.p[i].fcd>0)r.eclats[i]++;
+        if(s.n.fl===2&&s.n.stun===2&&s.p.every(p=>p.st===.7&&p.fcd===6)&&s.fx.length===1)r.doubles++;
+        r.cartes&&=s.k===k
+      }
+    }
+    for(const i of [0,1]){
+      let s=scene();s.p[i].x+=i?-.01:.01;pas();r['avance'+i]=s.star.car===i;
+      s=scene();inp[i].p.b=true;pas();inp[1-i].p.b=true;pas();
+      r['premier'+i]=s.n.fl===1&&s.p[i].st<=0&&s.p[1-i].st>0;
+      s=scene();s.p[i].sh=2;s.star.car=i;deux();
+      r['bou'+i]=s.n.fl===2&&!s.p[i].sh&&s.p[i].inv===1&&s.p[1-i].st>0&&s.star.car===i;
+      s=scene();s.star.car=i;deux();r['chute'+i]=s.n.drop===1&&s.star.car===-1&&s.n.stun===2;
+      s=scene();s.p[i].fcd=.04;deux();r['recharge'+i]=s.n.fl===1&&s.p[i].st>0;
+      s=scene();s.star.car=i;Object.assign(s.p[i],{x:i?902:58,y:185});pas();render();
+      r['point'+i]=M.score[i]===1&&s.star.car===-1&&s.sc===1
+    }
+    let s=scene(0,1,45);deux();r.portee=s.n.fl===2&&!s.n.stun&&s.fx.length===2;
+    s=scene(0,1,46);inp[0].right=inp[0].p.x=true;deux();r.mouvement=!s.n.stun;
+    s=scene(1,1,0);pas();const st=s.star;
+    for(const p of s.p)Object.assign(p,{x:st.x,y:st.y});
+    pas(40);r.boucle=s.n.pick===1&&st.car>=0;
+    s=scene(3,1,0,40,90);pas(1,0);r.bord=libre(s)&&s.star.car===-1&&s.star.lock>0;
+    s=scene();Object.assign(s.bs,{x:480,y:365,st:'tele',t:.5});deux();
+    r.boss=s.n.bz===1&&s.bs.st==='daze';
+    s=scene();s.p[0].inv=1;deux();r.inv=s.n.fl===2&&!s.p[0].st&&s.p[1].st>0;
+    s=scene();Object.assign(s.star,{mv:true,cx:424,cy:220,ph:0});pas(1,0);
+    r.mobile=!s.star.mv&&s.star.car<0&&s.star.lock>0;
+    s=scene();s.p[1].st=.1;inp[1].p.b=true;pas();
+    r.absent=s.n.fl===0&&s.star.car===0;
+    for(const i of [0,1]){
+      s=scene(2,1,0);pas();const t=s.star;
+      for(const p of s.p)Object.assign(p,{x:t.x,y:t.y});
+      const hasard=Math.random;
+      try{Math.random=()=>i?.75:.25;pas(30)}finally{Math.random=hasard}
+      r['issue'+i]=t.car===i&&s.n.pick===1
+    }
+    M.G.reset(M);r.reset=M.S.star.car===-1&&!M.S.star.lock&&!M.S.fx.length&&!M.S.but;
+    return r
+  });
+  const test=(nom,v)=>bilan.check('Étoiles · '+nom,v,JSON.stringify(a));
+  test('huit prises à égalité, huit rebonds libres',a.libres===8);
+  test('même cible en inversant les places',a.permutations);
+  test('prise fermée en vol, ouverte à l’arrivée',a.egal);
+  test('huit doubles éclats à portée, huit ondes communes',a.doubles===8);
+  test('les quatre cartes',a.cartes);
+  for(const [k,t] of Object.entries({avance:'avantage de 0,01 pixel conservé',premier:'un pas d’avance à la lanterne',bou:'bouclier consommé une fois',chute:'une seule étoile lâchée',recharge:'lanterne indisponible',point:'retour au bon camp'}))
+    for(const i of [0,1])test(t+' · Joueur '+(i+1),a[k+i]);
+  for(const [k,t] of Object.entries({boss:'boss étourdi une seule fois',inv:'invulnérabilité conservée',mobile:'rebond sur étoile mobile',absent:'joueur étourdi exclu de la prise et de l’éclat',issue0:'deuxième égalité, première issue',issue1:'deuxième égalité, autre issue',portee:'deux éclats indépendants à 90 pixels',mouvement:'portée mesurée avant les deux déplacements',boucle:'superposition prolongée sans boucle',bord:'rebond au bord avec pas nul',reset:'manche suivante sans effet résiduel'}))test(t,a[k]);
+  bilan.check('Étoiles · aucune erreur de page',!errs.length,errs);await close()
+}
 await b.close();bilan.fin();
