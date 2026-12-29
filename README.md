@@ -4,6 +4,16 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Chasse aux étoiles (lot 75)
+
+À deux, ramenez cinq étoiles au camp. La croix déplace le chasseur, le bouton 1 déclenche le sprint et le bouton 2 l’éclat de lanterne. Le fanion étoilé suit le porteur au-dessus du feuillage. Deux chevrons indiquent son camp. Les jauges montrent la recharge de chaque bouton.
+
+Les deux joueurs déclenchent leur lanterne sur le même état du terrain, avant les déplacements. Si les deux éclats partent ensemble à moins de 90 pixels, une onde aux deux couleurs signale le choc. Chaque lanterne conserve sa portée et consomme sa recharge. Les boucliers et l’invulnérabilité protègent leur propriétaire. Un éclat parti plus tôt peut toujours empêcher la riposte.
+
+À moins de 30 pixels, le plus proche prend l’étoile. Une égalité parfaite provoque un rebond de 350 ms vers un emplacement libre, de préférence à la même distance des deux joueurs. Le cercle au sol indique où courir. Si l’égalité parfaite persiste à la nouvelle prise, un tirage à parts égales évite une boucle. La même solution sert de secours si aucune destination n’est libre.
+
+Les réglages de portée, de durée et de distance sont regroupés dans `DUEL` en tête du bloc Chasse aux étoiles.
+
 ## Raquettes (lot 74)
 
 Chaque côté du court affiche les deux boutons, leur recharge et l’énergie en cinq segments. Sur la raquette, un arc se referme pendant les 300 ms où la frappe est armée. Une fois la jauge pleine, le bouton 2 passe d’« Amorti » à « Feu ! ». La recharge reste de 2,2 secondes par bouton.
