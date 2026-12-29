@@ -3583,4 +3583,90 @@ if(P(38)){
   for(const [k,t] of Object.entries({boss:'boss étourdi une seule fois',inv:'invulnérabilité conservée',mobile:'rebond sur étoile mobile',absent:'joueur étourdi exclu de la prise et de l’éclat',issue0:'deuxième égalité, première issue',issue1:'deuxième égalité, autre issue',portee:'deux éclats indépendants à 90 pixels',mouvement:'portée mesurée avant les deux déplacements',boucle:'superposition prolongée sans boucle',bord:'rebond au bord avec pas nul',reset:'manche suivante sans effet résiduel'}))test(t,a[k]);
   bilan.check('Étoiles · aucune erreur de page',!errs.length,errs);await close()
 }
+// ---------- 39. Traînées, cibles de saut et case fatale ----------
+if(P(39)){
+  bilan.titre('39. Traînées, saut et collision');
+  const {pg,errs,close}=await open(b);
+  const a=await pg.evaluate(()=>{
+    rafOff();poll=()=>{};cfg.mute=true;
+    cfg.players=[0,1,2].map(i=>({id:'p'+i,n:'Joueur '+(i+1),on:true,lvl:0}));
+    const r={};
+    function scene(n=2,k=0){
+      startMatch({g:'tron',a:'p0',b:'p1',c:n===3?'p2':null},true);
+      M.cc=null;M.freeze=0;M.msg='';M.ly=k-1;M.G.reset(M);
+      for(const I of inp)for(const q of BT)I[q]=I.p[q]=false;
+      const s=M.S;s.t=4;s.itT=30;s.bcd.fill(0);
+      s.p.forEach(p=>{p.jcd=0;p.shd=0});
+      return s
+    }
+    function pas(dt=0){
+      PDT=dt;CLK+=dt;ptUpdate(dt);M.G.update(M,dt);
+      for(const I of inp)for(const q of BT)I.p[q]=false
+    }
+    function cran(){M.S.acc=.075;pas()}
+    function saut(){inp[0].p.b=true;pas()}
+    function dessin(){render();ccTick()}
+    let s=scene(),p=s.p[0];const z=17*68+12;
+    s.g[z+1]=3;s.g[z+2]=2;saut();dessin();
+    r.annonce=p.cible.x===15&&p.cible.y===17&&!p.cible.type&&p.j===3&&p.jcd===6;
+    cran();cran();dessin();r.survol=p.j===1&&s.g[z+1]===3&&s.g[z+2]===2&&!s.dead&&p.cible.x===15;
+    cran();dessin();r.pose=p.j===0&&p.x===15&&!p.cible&&s.poses[0].x===15&&s.g[z+3]===1;
+    saut();r.delai=!p.cible&&s.n.jump===1;
+    s=scene();p=s.p[0];saut();cran();inp[0].p.up=true;pas();
+    r.virage=p.cible.x===13&&p.cible.y===15;
+    cran();cran();r.arrivee=p.x===13&&p.y===15&&s.poses[0].y===15;
+    s=scene();inp[0].p.x=true;saut();cran();
+    r.turbo=s.p[0].j===1&&s.p[0].cible.x===15&&s.n.turbo===1;
+    cran();r.double=s.p[0].x===16&&s.poses[0].x===15&&!s.p[0].cible;
+    s=scene();s.p[0].slow=1;saut();cran();r.lent=s.p[0].j===3&&s.p[0].cible.x===15;
+    s=scene();s.g[z+3]=2;saut();r.danger=s.p[0].cible.type==='trace';
+    cran();cran();cran();dessin();
+    r.chute=s.chocs[0].x===15&&s.chocs[0].v===2&&s.chocs[0].type==='trace'&&!s.poses[0]&&M.score[1]===1;
+    s=scene();saut();s.g[z+3]=4;cran();
+    r.change=s.p[0].cible.type==='arene';
+    for(const [v,type] of [[1,'propre'],[2,'trace'],[3,'bloc'],[4,'arene'],[6,'trace']]){
+      s=scene(v===6?3:2);s.g[z+1]=v;cran();dessin();
+      const f=s.chocs[0];r['case'+v]=f.x===13&&f.y===17&&f.v===v&&f.type===type
+    }
+    s=scene();s.g[z+1]=5;cran();r.alerte=!s.dead&&s.p[0].x===13;
+    s=scene();s.p[0].x=67;s.p[0].shd=1;saut();r.hors=s.p[0].cible.type==='bord';
+    cran();r.bord=s.chocs[0].type==='bord'&&s.chocs[0].x===68&&s.p[0].shd===1;
+    s=scene();s.p[0].x=30;s.p[1].x=32;cran();dessin();
+    r.duel=s.chocs.every(q=>q.type==='duel'&&q.x===31)&&M.pending&&M.score.join()==='0,0';
+    s=scene();s.p[0].x=30;s.p[1].x=31;s.g[z+18]=1;s.g[z+19]=2;cran();
+    r.echange=s.chocs[0].type==='duel'&&s.chocs[1].type==='duel';
+    s=scene();s.p[0].x=30;s.p[1].x=32;s.p[1].shd=1;cran();dessin();
+    r.bouclier=!s.chocs[1]&&!s.p[1].shd&&s.chocs[0].type==='duel'&&M.score[1]===1;
+    s=scene(3);s.t=15.99;s.p[2].y=0;pas(.02);dessin();
+    r.fermeture=s.n.ring===1&&s.chocs[2].type==='arene'&&s.chocs[2].y===0&&!M.pending;
+    cran();r.suite=s.p[0].x===13&&s.p[1].x===54&&s.p[2].y===0&&M.score.join()==='0,0,0';
+    s.g[z+2]=3;cran();dessin();r.point=M.score.join()==='0,1,0'&&M.pending&&s.chocs[0].type==='bloc';
+    M.G.reset(M);r.reset=!s.chocs.length&&!s.poses.length&&!s.dead&&s.p.every(q=>!q.cible);
+    r.plans=true;
+    for(const n of [2,3])for(let k=0;k<5;k++){
+      s=scene(n,k);saut();
+      const etat=()=>JSON.stringify([s.g,s.p,s.bcd,s.bz,M.score,s.tick,s.n]);
+      const avant=etat();dessin();dessin();r.plans&&=s.ly===k&&s.p.length===n&&avant===etat()
+    }
+    s=scene(3);inp[2].p.b=true;pas();r.rose=s.p[2].cible.x===34&&s.p[2].cible.y===6;
+    for(const k of ['era','slo','bom']){
+      s=scene(3);s.it={x:13,y:17,k,t:1};dessin();cran();dessin();
+      r[k]=s.n.it===1&&!s.it&&(k==='era'?s.tl[0].length===1:k==='bom'?!!s.bm:s.p[1].slow>0&&s.p[2].slow>0)
+    }
+    return r
+  });
+  const noms={
+    annonce:'saut de trois cases dès l’appui',survol:'bloc et traînée franchis',pose:'case de réception',delai:'recharge',
+    virage:'cible mise à jour dans le virage',arrivee:'réception après virage',turbo:'saut avec turbo',double:'réception au premier des deux pas',lent:'moto ralentie',
+    danger:'cible occupée',chute:'saut raté sur traînée adverse',change:'destination modifiée en vol',
+    case1:'sa propre traînée',case2:'traînée adverse',case3:'bloc',case4:'mur rouge',case6:'traînée du troisième',
+    alerte:'zone annoncée encore libre',hors:'saut vers le bord',bord:'sortie malgré le bouclier',
+    duel:'même case et égalité',echange:'échange de cases',bouclier:'face-à-face avec un bouclier',
+    fermeture:'fermeture sur le troisième',suite:'survivants en mouvement',point:'dernier pilote et score',
+    reset:'manche suivante sans effet résiduel',plans:'dix départs, cinq arènes à deux et à trois',rose:'saut du troisième',
+    era:'effacement',slo:'ralentissement',bom:'bombe'
+  };
+  for(const [k,t] of Object.entries(noms))bilan.check('Traînées · '+t,a[k],JSON.stringify(a));
+  bilan.check('Traînées · aucune erreur de page',!errs.length,errs);await close()
+}
 await b.close();bilan.fin();

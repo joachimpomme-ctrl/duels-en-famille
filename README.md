@@ -4,6 +4,16 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Traînées (lot 76)
+
+La moto avance toute seule. La croix la fait tourner, le bouton 1 déclenche le turbo et le bouton 2 permet de sauter trois cases. Pendant le saut, une empreinte montre la case de réception dans la direction choisie. Elle suit les virages en vol. Une croix rouge indique un obstacle déjà présent ou une sortie de piste. Une autre moto peut encore couper la route.
+
+Les trois motos, leurs traînées et les repères du bandeau ont les mêmes couleurs. Le pilote rose est au centre du bandeau à trois. Les jauges indiquent la recharge de chaque bouton. Les pastilles vertes effacent la traînée, les bleues ralentissent les adversaires et les orange déclenchent une bombe.
+
+Une bande orange discontinue prévient de la fermeture. Elle reste franchissable jusqu’à ce que les cases libres se ferment en rouge. Lors d’un choc, une croix repère la case fatale, ou la dernière case au bord pour une sortie. La cause apparaît à côté du nom du pilote. À trois, la première élimination laisse les deux autres pilotes continuer sans secousse de caméra. Le dernier en piste marque. Une élimination générale rejoue la manche.
+
+Les durées des repères sont dans `SIGNAL`, en tête du bloc Traînées. Les cinq arènes, les collisions, les commandes, les aides et les délais de recharge sont conservés.
+
 ## Chasse aux étoiles (lot 75)
 
 À deux, ramenez cinq étoiles au camp. La croix déplace le chasseur, le bouton 1 déclenche le sprint et le bouton 2 l’éclat de lanterne. Le fanion étoilé suit le porteur au-dessus du feuillage. Deux chevrons indiquent son camp. Les jauges montrent la recharge de chaque bouton.
