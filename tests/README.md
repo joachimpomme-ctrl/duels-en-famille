@@ -350,6 +350,12 @@ node compare-golf.mjs /tmp/avant77.html
 
 Le script rejoue les mêmes séries à 60 pas par seconde sur les deux versions, son coupé. Il vérifie à chaque pas les positions, vitesses, angles, charges, états des balles, coups et scores, puis les statistiques de fin de manche. Il s’arrête à la première différence. Ces 44 parties reproductibles couvrent les commandes simulées. La précision ressentie à la manette et la lisibilité à distance restent à évaluer en famille.
 
+### Lot 78, prototype d’escalade
+
+Depuis `tests`, lancer `node grimpe.mjs` pour ouvrir la fiche de l’essai et simuler le mur à deux et trois. Le script compare le bouton 1 répété dix fois par seconde, les raccourcis avec anticipation, puis les mêmes raccourcis avec 80 ms de réaction par geste. Chaque essai est reproduit à 30, 60 et 120 images par seconde. Les scénarios individuels gardent les autres grimpeurs au départ. Les courses simultanées donnent les rangs réels des autres joueurs au moment de la victoire.
+
+Les contrôles couvrent aussi la visée des prises mobiles, les contacts, l’appui anticipé, la bascule, les ressorts, la caméra, le bain et l’égalité. `PARTIES=1 npm run rapide` vérifie séparément le catalogue habituel. Seul un essai à la manette permet de savoir si les enfants attrapent la prise qu’ils voulaient.
+
 ## Captures des fiches de jeu
 
 Depuis le lot 67, les illustrations de l’accueil sont distinctes des captures de cette table. La grille utilise aussi ces captures comme solution de repli pour un jeu sans affiche.

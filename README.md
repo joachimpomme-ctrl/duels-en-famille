@@ -4,6 +4,14 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Grimpe Patate ! (lot 78, prototype)
+
+Sur l’aperçu de la branche, ajouter `?grimpe=1` à l’adresse de la page pour ouvrir la fiche. Prévoir deux ou trois joueurs humains. Choisir le troisième sur la fiche, puis le contact avec ou sans bousculade. Chaque joueur valide les commandes avec le bouton 1.
+
+Viser avec la croix. Le bouton 1 saisit la prise entourée. Quand le chiffre 2 apparaît sur une prise orange, le bouton 2 permet de sauter trois rangs. Avec contact, seul ce saut peut déloger un occupant. Il recule d’un rang et reste protégé trois secondes. La bascule soulève la prise jumelle. Les flèches vertes signalent un ressort qui fait franchir deux rangs avec le bouton 1. Le dernier peut en bénéficier dès trois rangs de retard. La purée immobilise le grimpeur pendant 1,5 seconde sur sa prise. Si l’écart devient trop grand, les vues se séparent temporairement sur le même mur.
+
+L’essai ne figure ni dans les tournois ni dans le palmarès. La page normale conserve ses 18 jeux, dont Épreuves éclair. Les réglages du mur, de la visée, des gestes et des caméras sont regroupés dans `R` au début du bloc `GRIMPE0` dans `index.html`.
+
 ## Mini-golf (lot 77)
 
 Tout le monde joue en même temps. Dès que la balle s’arrête, gauche et droite permettent de viser, haut et bas d’affiner l’angle. Maintenez le bouton 1 pour doser la frappe ou le bouton 2 pour un petit coup, puis relâchez. À charge égale, le petit coup applique 40 % de la puissance normale.
