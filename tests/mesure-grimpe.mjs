@@ -1,4 +1,4 @@
-// Les mêmes stratégies sur le prototype courant et, en option, sur son prédécesseur.
+// Les mêmes graines sur deux versions, avec visée latérale sur le mur à traversées.
 // Aucune simulation ne remplace un essai à la manette.
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
@@ -25,7 +25,25 @@ try{
               const I=inp[p.i];
               for(const k of BT)I[k]=I.p[k]=false;
               I.up=true;
-              if(f>=prochain[p.i]){
+              // Sur le nouveau mur, choisir une direction praticable
+              // avant l'appui et la conserver en attendant le rail.
+              if(s.mains!==undefined){
+                const q=p.vol?.q||p.q;
+                if(q.n===s.lignes.length-1)continue;
+                if(p.depart!==q){
+                  const l=s.lignes[q.n+1],rails=s.lignes[q.n+3]?.filter(c=>c.type!=='fixe');
+                  p.saut=!l.length||rails?.length&&s.lignes[q.n+2].length&&hasard()<.88;
+                  const ligne=!l.length?s.lignes[q.n+2]:p.saut?rails:l;
+                  const d=Math.min(...ligne.map(c=>Math.abs(c.x-q.x)));
+                  const choix=ligne.filter(c=>Math.abs(c.x-q.x)===d);
+                  p.depart=q;p.dx=choix[Math.floor(hasard()*choix.length)].x-q.x
+                }
+                if(p.dx)I[p.dx<0?'left':'right']=true;
+                if(f>=prochain[p.i]&&(p.saut?p.long:p.court)){
+                  I.p[p.saut?'b':'x']=true;
+                  prochain[p.i]=f+38+Math.floor(hasard()*10)
+                }
+              }else if(f>=prochain[p.i]){
                 I.p[p.long&&hasard()<.88?'b':'x']=true;
                 if(hasard()<.45)I[hasard()<.5?'left':'right']=true;
                 prochain[p.i]+=38+Math.floor(hasard()*10)

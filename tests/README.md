@@ -350,13 +350,13 @@ node compare-golf.mjs /tmp/avant77.html
 
 Le script rejoue les mêmes séries à 60 pas par seconde sur les deux versions, son coupé. Il vérifie à chaque pas les positions, vitesses, angles, charges, états des balles, coups et scores, puis les statistiques de fin de manche. Il s’arrête à la première différence. Ces 44 parties reproductibles couvrent les commandes simulées. La précision ressentie à la manette et la lisibilité à distance restent à évaluer en famille.
 
-### Lot 78, deuxième prototype d’escalade
+### Lot 78, troisième prototype d’escalade
 
-Depuis `tests`, lancer `node grimpe.mjs` pour ouvrir la fiche de l’essai et simuler le mur à deux et trois. Le script compare le bouton 1 répété dix fois par seconde, les raccourcis visés en diagonale avec anticipation, puis la même stratégie avec 80 ms de réaction par geste. Chaque essai est reproduit à 30, 60 et 120 images par seconde. Les scénarios individuels gardent les autres grimpeurs au départ. Les courses simultanées donnent les rangs réels des autres joueurs au moment de la victoire.
+Depuis `tests`, lancer les scripts suivants dans Chromium.
 
-Lancer `node grimpe-solo.mjs` pour vérifier la fiche avec un seul profil, le passage du trio au duel contre l’ordi et la validation de la carte. Les 54 ascensions utilisent les commandes de l’ordi du jeu, avec six graines pour chaque difficulté à 30, 60 et 120 images par seconde. Le joueur humain reste au départ. Le test compare les temps moyens et le nombre de grands sauts entre les niveaux.
-
-Le parcours étant devenu irrégulier, le robot qui cherche les raccourcis prépare sa direction vers la prochaine prise orange. Les limites de temps restent identiques. Une série supplémentaire répète 2, 1, 1 à 700 ms d’intervalle sans toucher à la croix. Le balayage examine chaque prise à douze instants du mouvement, vérifie le passage par le haut et compare les cibles au moment de la visée puis 150 ms après relâchement.
+- `node grimpe.mjs` contrôle la fiche et le mur Arcade à deux et trois. Le test du premier prototype exigeait que Haut + 1 suffise. Le nouveau parcours demande des traversées. Le test vérifie donc que le martelage et la séquence 2, 1, 1 restent au premier virage. Deux trajets guidés franchissent les trois vides avec ou sans les quatre raccourcis. Un troisième attend 350 ms avant chaque action. Les essais tournent à 30, 60 et 120 images par seconde. Le balayage contrôle chaque prise à 48 instants du mouvement, les sorties possibles sur un cycle et la stabilité de la visée après relâchement.
+- `node grimpe-mains.mjs` vérifie les changements de main, le rattrapage et le franchissement du premier vide avec deux puis trois manettes simulées.
+- `node grimpe-solo.mjs` contrôle la sélection du mode solo et les 108 ascensions de l’ordi. Six graines par difficulté, par cadence et par mode, avec le joueur humain au départ.
 
 Pour comparer les contacts et la durée en écran divisé avec le premier prototype, lancer ces commandes depuis `tests`.
 
@@ -365,7 +365,7 @@ git show 7d34da5:index.html > /tmp/avant-grimpe.html
 node mesure-grimpe.mjs /tmp/avant-grimpe.html
 ```
 
-Chaque version joue 36 manches à deux puis 36 à trois, avec les mêmes graines et stratégies. Les décisions dépendent des prises accessibles. La colonne `contacts` compte les manches avec au moins une bousculade et `chocs` compte les instants où une protection démarre.
+Chaque version joue 36 manches à deux puis 36 à trois, avec les mêmes graines. Le robot vise désormais les traversées sur le nouveau mur. Les temps ne sont donc pas directement comparables. La colonne `contacts` compte les manches avec au moins une bousculade et `chocs` compte les instants où une protection démarre.
 
 Les contrôles couvrent aussi la visée des prises mobiles, les contacts, l’appui anticipé, la bascule, les ressorts, la caméra, le bain et l’égalité. `PARTIES=1 npm run rapide` vérifie séparément le catalogue habituel. Seul un essai à la manette permet de savoir si les enfants attrapent la prise qu’ils voulaient.
 
