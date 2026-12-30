@@ -4,6 +4,16 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Mini-golf (lot 77)
+
+Tout le monde joue en même temps. Dès que la balle s’arrête, gauche et droite permettent de viser, haut et bas d’affiner l’angle. Maintenez le bouton 1 pour doser la frappe ou le bouton 2 pour un petit coup, puis relâchez. À charge égale, le petit coup applique 40 % de la puissance normale.
+
+La jauge affiche le pourcentage de charge du bouton utilisé. Son trait blanc indique la dernière frappe avec ce bouton sur ce trou. Par exemple, si un petit coup à 60 % s’arrête juste avant le trou, le trait reste à 60 % sur la jauge des petits coups. Chaque joueur a ses propres repères. Une charge interrompue par une collision ne les déplace pas.
+
+Les motifs des balles se retrouvent à côté des noms. Les chevrons sur les bosses et dans les cuvettes indiquent la descente. Le drapeau se lève à l’approche d’une balle. Un frôlement fait réagir le public, mais seul le premier à rentrer sa balle marque. Une arrivée à égalité fait rejouer la manche. Au bout d’une minute, le jeu départage les balles au plus près.
+
+Les 22 trous gardent leur géométrie, leurs bonus et leur physique. Dans le bloc Mini-golf de `index.html`, `JARDINS` définit les quatre palettes, `SAISON` associe chaque trou à une palette et `GESTE` rassemble le dosage existant et les durées des effets. Le décor et les sons de roulement utilisent leurs propres tirages.
+
 ## Traînées (lot 76)
 
 La moto avance toute seule. La croix la fait tourner, le bouton 1 déclenche le turbo et le bouton 2 permet de sauter trois cases. Pendant le saut, une empreinte montre la case de réception dans la direction choisie. Elle suit les virages en vol. Une croix rouge indique un obstacle déjà présent ou une sortie de piste. Une autre moto peut encore couper la route.

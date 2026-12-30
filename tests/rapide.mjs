@@ -3669,4 +3669,81 @@ if(P(39)){
   for(const [k,t] of Object.entries(noms))bilan.check('Traînées · '+t,a[k],JSON.stringify(a));
   bilan.check('Traînées · aucune erreur de page',!errs.length,errs);await close()
 }
+if(P(40)){
+  bilan.titre('40. Mini-golf, dosage et contacts');
+  const {pg,errs,close}=await open(b);
+  const a=await pg.evaluate(()=>{
+    rafOff();poll=()=>{};cfg.mute=true;
+    cfg.players=[0,1,2].map(i=>({id:'p'+i,n:'Joueur '+(i+1),on:true,lvl:0}));
+    const r={};
+    function scene(k=0,n=2){
+      startMatch({g:'golf',a:'p0',b:'p1',c:n===3?'p2':null},true);
+      M.cc=null;M.freeze=0;M.msg='';M.hq=[k];M.G.reset(M);
+      for(const I of inp)for(const q of BT)I[q]=I.p[q]=false;
+      return M.S
+    }
+    function pas(n){
+      for(let j=0;j<n;j++){
+        PDT=1/60;CLK+=PDT;ptUpdate(PDT);M.G.update(M,PDT);
+        for(const I of inp)for(const q of BT)I.p[q]=false
+      }
+    }
+    function pose(i,x,y,a=0){
+      return Object.assign(M.S.b[i],{x,y,a,vx:0,vy:0,st:0,lr:[x,y]})
+    }
+    function appui(i,k){inp[i][k]=inp[i].p[k]=true}
+    function dessin(){render();ccTick()}
+    function effet(k){return M.S.eclats.find(f=>f.type===k)}
+    const proche=(a,b)=>Math.abs(a-b)<1e-8;
+    let s=scene(2,3);
+    appui(0,'x');appui(1,'b');appui(2,'x');pas(21);dessin();
+    r.charge=s.n.strokes===0&&s.b.every(b=>proche(b.ch,1/3)&&b.memo.every(u=>u===null));
+    inp[0].x=inp[1].b=false;pas(1);
+    r.dosage=s.n.strokes===2&&proche(s.b[0].memo[0],1/3)&&proche(s.b[1].memo[1],.4/3)&&!s.b[2].n;
+    inp[2].x=false;pas(1);
+    r.trio=proche(s.b[2].memo[0],22/63)&&s.b[2].memo[1]===null&&s.b[2].rotation>0;
+    const b0=pose(0,200,395);appui(0,'b');pas(42);inp[0].b=false;pas(1);dessin();
+    r.memo=proche(b0.memo[0],1/3)&&proche(b0.memo[1],.4*2/3);
+    M.hq=[1];M.G.reset(M);
+    r.reset=!s.eclats.length&&s.b.every(b=>b.memo.every(v=>v===null)&&!b.bandes&&!b.passage&&!b.touche);
+    s=scene();pose(0,440,299);M.G.shoot(s,0,.7);pas(4);dessin();
+    r.bande=!!effet('bois')&&s.b[0].vx<0&&s.b[0].bandes===1;
+    s=scene(0,3);pose(0,350,390);pose(2,376,390);appui(2,'b');M.G.shoot(s,0,.7);pas(3);dessin();
+    const choc=effet('duel');
+    r.duel=s.n.hit===1&&choc?.i===0&&choc.autre===2&&s.b[2].vx>0&&s.b[0].touche&&s.b[2].touche;
+    r.interruption=!s.b[2].cg&&!s.b[2].n&&s.b[2].memo[1]===null;
+    s=scene(4);pose(0,347,181);M.G.shoot(s,0,.65);pas(12);dessin();
+    r.eau=!!effet('eau')&&s.b[0].st===2&&s.n.water===1;
+    pas(60);r.retour=s.b[0].st===0&&s.b[0].x===347&&s.b[0].memo[0]===.65;
+    s=scene();pose(0,735,162);pas(1);M.G.shoot(s,0,.3);pas(1);dessin();
+    r.sable=!!effet('sable')&&s.b[0].sand&&s.b[0].vx<204;
+    s=scene(16,3);pose(0,330,380);M.G.shoot(s,0,.69);pas(19);dessin();
+    r.vol=s.b[0].air>0&&s.n.jump===1&&s.n.water===0;
+    s=scene();pose(0,780,307);M.G.shoot(s,0,.66);pas(12);dessin();
+    r.rate=s.b[0].passage&&!!effet('frôle')&&s.but===null&&s.win===-1;
+    s=scene();pose(0,768,295);M.G.shoot(s,0,.132);pas(30);dessin();
+    r.but=s.win===0&&s.but>0&&s.b[0].st===3&&!s.b[0].passage&&!s.fin;
+    pas(70);dessin();r.point=s.fin&&M.score[0]===1&&M.score[1]===0;
+    s=scene();pose(0,810,295);pose(1,856,295,Math.PI);
+    M.G.shoot(s,0,.1);M.G.shoot(s,1,.1);pas(12);dessin();
+    r.nul=s.win===-2&&s.b.every(b=>b.st===3);
+    pas(70);dessin();r.nul=r.nul&&s.fin&&M.score.every(v=>v===0);
+    r.plans=true;
+    for(const n of [2,3])for(let k=0;k<22;k++){
+      s=scene(k,n);pas(1);dessin();
+      r.plans=r.plans&&s.k===k&&s.b.length===n&&!s.n.strokes&&s.win===-1
+    }
+    r.plans=r.plans&&!ERRS.list().length;return r
+  });
+  const noms={
+    charge:'trois charges sans tir prématuré',dosage:'petit coup à 40 % et frappe normale',trio:'troisième charge indépendante',
+    memo:'deux repères distincts par balle',reset:'nouveau trou sans repère ni effet résiduel',bande:'rebond sur une bande',
+    duel:'collision des balles 1 et 3',interruption:'charge interrompue sans faux repère',eau:'entrée dans l’eau',
+    retour:'retour au dernier arrêt avec repère',sable:'frappe freinée dans le sable',vol:'tremplin à trois',
+    rate:'trou frôlé sans point',but:'balle rentrée avant le point',point:'un seul point après la célébration',
+    nul:'arrivées simultanées sans point',plans:'22 trous à deux et à trois'
+  };
+  for(const [k,t] of Object.entries(noms))bilan.check('Mini-golf · '+t,a[k],JSON.stringify(a));
+  bilan.check('Mini-golf · aucune erreur de page',!errs.length,errs);await close()
+}
 await b.close();bilan.fin();
