@@ -17321,8 +17321,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     for(const p of proches){
       ctx.globalAlpha=suivi&&suivi!==p?.64:1;
       const b=place(s,p),c=p.court&&position(s,p.court.q,s.t);
-      const groupe=proches.filter(o=>!o.vol&&o.q===p.q).sort((a,b)=>a.i-b.i);
-      const offset=p.vol?0:(groupe.indexOf(p)-(groupe.length-1)/2)*45;
+      // Écarter les bustes aussi pendant le vol. Les mains et la visée
+      // restent ancrées aux coordonnées de la prise, même sur une bascule.
+      let offset=0;
+      for(const o of proches)if(o!==p){
+        const autre=place(s,o),dx=b.x-autre.x;
+        const recouvrement=clamp(2-Math.abs(b.h-autre.h)*1.5,0,1);
+        const cote=Math.sign(dx)||Math.sign(p.q.x-o.q.x)||Math.sign(p.i-o.i);
+        offset+=cote*recouvrement*Math.max(0,46-Math.abs(dx))*.5
+      }
       grimpeur(s,p,X(b.x),Y(b.h),c?{x:(c.x-b.x)*z,y:Y(c.h)-Y(b.h)}:null,offset,z)
     }
     ctx.globalAlpha=1;
