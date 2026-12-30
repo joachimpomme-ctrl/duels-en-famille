@@ -337,6 +337,19 @@ node compare-trainees.mjs /tmp/avant76.html
 
 Deux pages rejouent douze matchs à 60 pas par seconde, avec deux puis trois motos et les trois niveaux d’ordinateur. Les tirages sont reproductibles. Chaque pas compare les positions, les directions, les sauts, les boucliers, les éliminations et les scores. Le dessin est échantillonné tous les 120 pas et à chaque choc, dans les deux pages, car il participe à l’effacement des traînées. Ce test ne mesure ni les performances du vidéoprojecteur ni le temps de réaction des joueurs.
 
+### Lot 77, partie 40
+
+`PARTIES=40 npm run rapide` vérifie les deux boutons, la charge de trois joueurs en parallèle, les repères indépendants et leur remise à zéro, les rebonds et l’interruption d’une charge. La partie couvre aussi le sable, l’eau et le retour, le tremplin, le trou frôlé, le point, l’égalité et le rendu des 22 trous à deux et à trois.
+
+Pour comparer avec le lot 76, depuis `tests` dans une copie contenant le commit de référence, lancez les commandes suivantes.
+
+```sh
+git show dd67f1d:index.html > /tmp/avant77.html
+node compare-golf.mjs /tmp/avant77.html
+```
+
+Le script rejoue les mêmes séries à 60 pas par seconde sur les deux versions, son coupé. Il vérifie à chaque pas les positions, vitesses, angles, charges, états des balles, coups et scores, puis les statistiques de fin de manche. Il s’arrête à la première différence. Ces 44 parties reproductibles couvrent les commandes simulées. La précision ressentie à la manette et la lisibilité à distance restent à évaluer en famille.
+
 ## Captures des fiches de jeu
 
 Depuis le lot 67, les illustrations de l’accueil sont distinctes des captures de cette table. La grille utilise aussi ces captures comme solution de repli pour un jeu sans affiche.
