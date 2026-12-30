@@ -16,6 +16,7 @@ try{
         for(let graine=1;graine<=36;graine++){
           let e=graine;
           const hasard=()=>((e=(Math.imul(e,1664525)+1013904223)>>>0)/4294967296);
+          GAMES.grimpe.opts?.find(o=>o.id==='mur')?.set(1+(graine-1)%3);
           startMatch({g:'grimpe',a:'p0',b:'p1',c:n===3?'p2':null},true);
           M.cc=null;M.freeze=0;M.msg='';
           const s=M.S,prochain=s.p.map(()=>Math.floor(hasard()*20));
@@ -27,7 +28,7 @@ try{
               I.up=true;
               // Sur le nouveau mur, choisir une direction praticable
               // avant l'appui et la conserver en attendant le rail.
-              if(s.mains!==undefined){
+              if(s.plan?.voies||s.mains!==undefined){
                 const q=p.vol?.q||p.q;
                 if(q.n===s.lignes.length-1)continue;
                 if(p.depart!==q){

@@ -1,11 +1,11 @@
-// Prototype seulement. Aucun robot de ces essais ne fait partie du jeu.
+// Aucun robot de ces essais ne fait partie du jeu.
 import {launch,open,ADRESSE} from './lib.mjs';
 import assert from 'node:assert/strict';
 const b=await launch();
 try{
   const {pg,errs}=await open(b,{url:ADRESSE+'?grimpe=1',init:()=>{requestAnimationFrame=()=>1}});
   assert.equal(await pg.evaluate(()=>phase),'pick');
-  assert.equal(await pg.locator('[data-act="R"][data-v="cpu"]').count(),0);
+  assert.equal(await pg.locator('[data-act="R"][data-v="cpu"]').count(),1);
   await pg.locator('[data-q="trois"]').click();
   await pg.locator('[data-v="contact:0"]').click();
   await pg.locator('[data-act="play"]').click();
@@ -118,35 +118,40 @@ try{
     place(q,7,2);pas(.2);ok(!s.split,'retour au mur partagé');
     [p,q]=debut();place(p,34,1);place(q,34,3);inp[0].right=inp[1].left=true;clic(0);clic(1);pas(.63);
     ok(s.fin&&M.score.every(v=>v===0)&&M.pending,'égalité');
-    ok(!!GAMES.reflex&&!Object.keys(GAMES).includes('grimpe')&&!cfg.games.grimpe,'catalogue intact');
+    ok(!GAMES.reflex&&Object.keys(GAMES).includes('grimpe')&&cfg.games.grimpe,'nouveau catalogue');
     ok(!ERRS.list().length,'journal propre');
     // Balayer toutes les prises, y compris les rails et les départs
     // excentrés. Vérifier les deux sens et la verticale sur tout le cycle.
-    [p]=debut();
-    let points=0,cibles=0,pertes=0,impasses=0;
-    for(const ligne of s.lignes.slice(0,-1))for(const q of ligne)for(let t=0;t<48;t++){
-      let passage=false;
-      for(const dir of ['up','left','right']){
-        s.t=t*3.1/48;s.puree=-3;
-        Object.assign(p,{q,vol:null,attente:null,long:null,court:null,cap:null});
-        inp[0][dir]=inp[0].up=true;pas(0);
-        const court=p.court?.q,long=p.long?.q;
-        if(court||long)passage=true;
-        pas(.15);
-        for(const [a,b] of [[court,p.court?.q],[long,p.long?.q]])if(a){
-          cibles++;if(a!==b)pertes++
+    const mur=GAMES.grimpe.opts.find(o=>o.id==='mur');
+    for(let site=1;site<=3;site++){
+      mur.set(site);[p]=debut();
+      let points=0,cibles=0,pertes=0,impasses=0;
+      for(const ligne of s.lignes.slice(0,-1))for(const q of ligne)for(let t=0;t<48;t++){
+        let passage=false;
+        for(const dir of ['up','left','right']){
+          s.t=t*s.plan.periode/48;s.puree=-3;
+          Object.assign(p,{q,vol:null,attente:null,long:null,court:null,cap:null});
+          inp[0][dir]=inp[0].up=true;pas(0);
+          const court=p.court?.q,long=p.long?.q;
+          if(court||long)passage=true;
+          pas(.15);
+          for(const [a,b] of [[court,p.court?.q],[long,p.long?.q]])if(a){
+            cibles++;if(a!==b)pertes++
+          }
+        }
+        points++;
+        if(!passage&&s.lignes[q.n+1].length)impasses++;
+        if(!s.lignes[q.n+1].length){
+          if(!t)q.accessible=false;
+          if(passage)q.accessible=true;
+          if(t===47&&!q.accessible)impasses++
         }
       }
-      points++;
-      if(!passage&&s.lignes[q.n+1].length)impasses++;
-      if(!s.lignes[q.n+1].length){
-        if(!t)q.accessible=false;
-        if(passage)q.accessible=true;
-        if(t===47&&!q.accessible)impasses++
-      }
+      ok(points>=3000&&!impasses,'chaque prise offre une sortie, chaque rail passe à portée');
+      ok(cibles>=9000&&!pertes,'cibles stables après relâchement '+JSON.stringify({cibles,pertes}));
+      courses.push({mode:s.plan.nom,points,cibles,pertes,impasses});
     }
-    ok(points>=3000&&!impasses,'chaque prise offre une sortie, chaque rail passe à portée');
-    ok(cibles>=9000&&!pertes,'cibles stables après relâchement '+JSON.stringify({cibles,pertes}));
+    mur.set(0);
     [p]=debut();inp[0].up=inp[0].left=true;pas(.04);
     const gauche=p.long.q;
     inp[0].up=inp[0].right=true;pas(0);
@@ -170,7 +175,6 @@ try{
     [p,q]=debut();place(p,12,1);place(q,6,2);pas(1);
     ok(!s.split&&s.zoom<1,'dézoom avant séparation');
     ok(!ERRS.list().length,'journal propre après le balayage');
-    courses.push({mode:'visée',points,cibles,pertes,impasses});
     return {nb,courses}
   });
   assert.deepEqual(errs,[]);console.table(bilan.courses);console.log(bilan.nb+' vérifications en jeu et 4 contrôles de la fiche et de la page réussis')

@@ -350,24 +350,18 @@ node compare-golf.mjs /tmp/avant77.html
 
 Le script rejoue les mêmes séries à 60 pas par seconde sur les deux versions, son coupé. Il vérifie à chaque pas les positions, vitesses, angles, charges, états des balles, coups et scores, puis les statistiques de fin de manche. Il s’arrête à la première différence. Ces 44 parties reproductibles couvrent les commandes simulées. La précision ressentie à la manette et la lisibilité à distance restent à évaluer en famille.
 
-### Lot 78, troisième prototype d’escalade
+### Lot 78, partie 41
 
-Depuis `tests`, lancer les scripts suivants dans Chromium.
+Depuis `tests`, lancer les commandes suivantes.
 
-- `node grimpe.mjs` contrôle la fiche et le mur Arcade à deux et trois. Le test du premier prototype exigeait que Haut + 1 suffise. Le nouveau parcours demande des traversées. Le test vérifie donc que le martelage et la séquence 2, 1, 1 restent au premier virage. Deux trajets guidés franchissent les trois vides avec ou sans les quatre raccourcis. Un troisième attend 350 ms avant chaque action. Les essais tournent à 30, 60 et 120 images par seconde. Le balayage contrôle chaque prise à 48 instants du mouvement, les sorties possibles sur un cycle et la stabilité de la visée après relâchement.
-- `node grimpe-mains.mjs` vérifie les changements de main, le rattrapage et le franchissement du premier vide avec deux puis trois manettes simulées.
-- `node grimpe-solo.mjs` contrôle la sélection du mode solo et les 108 ascensions de l’ordi. Six graines par difficulté, par cadence et par mode, avec le joueur humain au départ.
+- `PARTIES=41 npm run rapide` vérifie le catalogue, les choix de tournoi, la reprise d’une ancienne soirée et les compteurs séparés au palmarès. La partie 41 vérifie aussi la rotation des murs, le trio et le premier virage.
+- `node grimpe.mjs` contrôle les trajets avec et sans raccourcis dans la salle à 30, 60 et 120 images par seconde, les contacts, l’appui anticipé, la caméra, le bain et les égalités. Le balayage des trois murs vérifie les sorties possibles sur un cycle des rails et la stabilité des cibles pendant 150 ms après relâchement.
+- `node grimpe-manettes.mjs` contrôle la visée et les deux boutons avec deux puis trois manettes simulées, avec un saut au-dessus du premier vide de chaque mur.
+- `node grimpe-solo.mjs` contrôle le changement d’adversaire et 162 courses de l’ordi. Six graines par difficulté, par cadence et par mur, avec l’autre joueur au départ.
+- `node mesure-grimpe.mjs` joue 36 manches à deux puis 36 à trois, réparties sur les trois murs. Le script compte les bousculades, les égalités et le temps en écran divisé. On peut lui passer en argument le chemin d’un ancien prototype pour comparaison. Les stratégies ont changé depuis le premier mur.
+- `JEUX=grimpe npm run long` vérifie les entrées aléatoires, les changements de jeu et la mémoire. L’ordi de Grimpe Patate ! occupe la deuxième place en duel. Le test exige cinq fins de match pendant la seconde série.
 
-Pour comparer les contacts et la durée en écran divisé avec le premier prototype, lancer ces commandes depuis `tests`.
-
-```sh
-git show 7d34da5:index.html > /tmp/avant-grimpe.html
-node mesure-grimpe.mjs /tmp/avant-grimpe.html
-```
-
-Chaque version joue 36 manches à deux puis 36 à trois, avec les mêmes graines. Le robot vise désormais les traversées sur le nouveau mur. Les temps ne sont donc pas directement comparables. La colonne `contacts` compte les manches avec au moins une bousculade et `chocs` compte les instants où une protection démarre.
-
-Les contrôles couvrent aussi la visée des prises mobiles, les contacts, l’appui anticipé, la bascule, les ressorts, la caméra, le bain et l’égalité. `PARTIES=1 npm run rapide` vérifie séparément le catalogue habituel. Seul un essai à la manette permet de savoir si les enfants attrapent la prise qu’ils voulaient.
+Ces simulations ne mesurent ni le plaisir de jouer ni le confort à la manette.
 
 ## Captures des fiches de jeu
 

@@ -4,18 +4,15 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
-## Grimpe Patate ! (lot 78, prototype 3)
+## Grimpe Patate ! (lot 78)
 
-Ajouter `?grimpe=1` à l’adresse de l’aperçu pour jouer à deux ou trois, ou `?grimpe=1&solo=1` pour affronter l’ordi. L’ordi joue seulement en duel. Il démarre au niveau moyen. La ligne « Façon de grimper » change les commandes pour tout le monde. Ajouter `&mains=1` pour présélectionner « Deux mains ».
+En bas à droite de l’accueil, Grimpe Patate ! remplace Épreuves éclair. La version Arcade se joue à deux ou trois, ou seul contre l’ordi. Sur la fiche, « Changer » permet de choisir l’ordi comme deuxième joueur et de régler son niveau. Les liens directs `?grimpe=1` et `?grimpe=1&solo=1` restent disponibles.
 
-Choisir « Jouer », puis valider la carte avec le bouton 1 sur chaque manette. Au clavier, les touches par défaut sont les flèches, Espace pour 1 et G pour 2.
-
-- **Arcade**. Viser la prise avec la croix, puis appuyer sur 1. Pour passer un vide, viser le rail orange sur le côté et appuyer sur 2 quand le chiffre apparaît.
-- **Deux mains**. Tenir 1, viser, enfoncer 2, puis relâcher 1. Inverser les mains à la prise suivante. Pour prendre de l’élan, tenir la direction du rail pendant 0,3 seconde. Le chiffre sur la prise indique quelle main utiliser. Lâcher les deux boutons plus de 0,22 seconde fait décrocher le grimpeur. Il se rattrape sur le mur.
-
-Les deux modes utilisent le même mur de 35 rangs, trois vides à franchir et quatre raccourcis. Les traversées demandent de viser à gauche ou à droite. La croix garde la cible 150 ms au relâchement. Avec contact, un bond peut déloger un voisin. Il est ensuite protégé trois secondes. La bascule soulève la prise jumelle. Le ressort vert aide le dernier dès trois rangs de retard. La purée immobilise le grimpeur 1,5 seconde sur sa prise. La caméra dézoome avant de séparer temporairement les vues.
-
-L’essai ne figure ni dans les tournois ni dans le palmarès. La page normale conserve ses 18 jeux, dont Épreuves éclair. Les réglages du mur, de la visée, des gestes et des caméras sont regroupés dans `R` au début du bloc `GRIMPE0` dans `index.html`.
+- Vise avec la croix, puis appuie sur 1 pour prendre la prise entourée. Devant un vide, vise le rail orange sur le côté. Appuie sur 2 lorsque le chiffre apparaît. Au clavier, les touches par défaut sont les flèches, Espace et G.
+- Avec contact, un bond sur une prise occupée déloge un voisin. Il se rattrape juste dessous et reste protégé trois secondes. La bascule soulève la prise jumelle. Le ressort vert aide le dernier dès trois rangs de retard. La purée immobilise le grimpeur 1,5 seconde sur sa prise.
+- La salle, le canyon et le glacier ont chacun 35 rangs. Par défaut, le mur change après chaque point. Une égalité rejoue le même mur. En jeu libre, on peut fixer le mur ou désactiver le contact. En tournoi, les murs alternent et le contact est actif.
+- Les plans, les fenêtres de saut, les trois profils d’ordi et la caméra sont dans `R` au début du bloc `GRIMPE0`. La visée reste mémorisée 150 ms au relâchement. En duel, le coup de pouce élargit la fenêtre de saisie du rail de 6 pixels par cran.
+- Les anciennes sauvegardes conservent les scores, les matchs terminés et les victoires d’Épreuves éclair sous leur ancien nom. Le réglage de sélection du tournoi est repris pour Grimpe Patate ! et seuls les matchs encore à jouer changent de jeu. Si Épreuves éclair était décoché, cocher Grimpe Patate ! dans Tournoi pour l’inclure.
 
 ## Mini-golf (lot 77)
 
