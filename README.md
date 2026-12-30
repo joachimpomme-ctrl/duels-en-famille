@@ -4,11 +4,13 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
-## Grimpe Patate ! (lot 78, prototype)
+## Grimpe Patate ! (lot 78, prototype 2)
 
 Sur l’aperçu de la branche, ajouter `?grimpe=1` à l’adresse de la page pour ouvrir la fiche. Prévoir deux ou trois joueurs humains. Choisir le troisième sur la fiche, puis le contact avec ou sans bousculade. Chaque joueur valide les commandes avec le bouton 1.
 
-Viser avec la croix. Le bouton 1 saisit la prise entourée. Quand le chiffre 2 apparaît sur une prise orange, le bouton 2 permet de sauter trois rangs. Avec contact, seul ce saut peut déloger un occupant. Il recule d’un rang et reste protégé trois secondes. La bascule soulève la prise jumelle. Les flèches vertes signalent un ressort qui fait franchir deux rangs avec le bouton 1. Le dernier peut en bénéficier dès trois rangs de retard. La purée immobilise le grimpeur pendant 1,5 seconde sur sa prise. Si l’écart devient trop grand, les vues se séparent temporairement sur le même mur.
+Viser avec la croix. La prise reste sélectionnée 150 ms après le relâchement. Une nouvelle direction prend immédiatement le dessus. Le bouton 1 saisit la prise entourée. Quand le chiffre 2 apparaît sur une prise orange, le bouton 2 permet de sauter trois rangs. Avec contact, seul ce saut peut déloger un occupant. Il recule d’un rang et reste protégé trois secondes. La bascule soulève la prise jumelle. Les flèches vertes signalent un ressort qui fait franchir deux rangs avec le bouton 1. Le dernier peut en bénéficier dès trois rangs de retard. La purée immobilise le grimpeur pendant 1,5 seconde sur sa prise. La caméra dézoome avant de séparer temporairement les vues sur le même mur.
+
+Le mur de 65 rangs comporte 13 raccourcis espacés de façon irrégulière. Les diagonales permettent de préparer le suivant. Cinq passages réunissent les voies sur un grand bac mobile. Le grand saut se recharge en 1,4 seconde, juste avant le prochain départ le plus proche. La purée attend deux secondes de plus si un joueur est encore au départ.
 
 L’essai ne figure ni dans les tournois ni dans le palmarès. La page normale conserve ses 18 jeux, dont Épreuves éclair. Les réglages du mur, de la visée, des gestes et des caméras sont regroupés dans `R` au début du bloc `GRIMPE0` dans `index.html`.
 

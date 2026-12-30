@@ -25,11 +25,26 @@ try{
     }
     function clic(i,b=false){const I=inp[i];I.up=true;I.p[b?'b':'x']=true}
     function place(p,n,j){p.q=s.lignes[n][j];p.vol=p.court=p.long=p.attente=null}
+    // Le robot lit le mur. Il prépare la prochaine diagonale, puis se fie
+    // au repère 2 comme un joueur. Les entrées suivent les mêmes règles.
+    function orienter(p){
+      const base=p.vol?.q||p.q,I=inp[p.i];
+      I.up=true;
+      for(let n=base.n+3;n<s.lignes.length;n++){
+        const mobiles=s.lignes[n].filter(q=>q.type!=='fixe');
+        if(!mobiles.length)continue;
+        const v=mobiles.reduce((a,b)=>Math.abs(a.x-base.x)<Math.abs(b.x-base.x)?a:b);
+        const dx=v.x-base.x;
+        if(Math.abs(dx)>(n===base.n+3?75:96))I[dx<0?'left':'right']=true;
+        break
+      }
+    }
     function course(n,mode,hz,i){
       const ps=debut(n),p=ps[i];let gestes=0,sauts=0,tour=0,pret=0;
       while(!s.fin&&s.t<55){
         const libre=!p.vol,depart=p.vol?.fin??s.t;
         if(!libre)pret=depart;
+        if(mode!=='haut')orienter(p);
         const raccourci=mode!=='haut'&&p.long;
         if(mode==='réaction'?libre&&s.t+1e-8>=pret+.08:tour%Math.round(hz/10)===0)clic(i,!!raccourci);
         inp[i].up=true;
@@ -53,6 +68,7 @@ try{
     for(const n of [2,3]){
       const ps=debut(n),rapide=ps[n-1];let ressauts=0;
       for(let f=0;f<3000&&!s.fin;f++){
+        orienter(rapide);
         if(f%6===0)for(const p of ps)clic(p.i,p===rapide&&!!p.long);
         const avant=ps[0].vol;
         pas();
@@ -94,7 +110,7 @@ try{
     [p,q]=debut();place(p,30,1);place(q,33,7);inp[0].right=true;inp[0].up=true;pas(0);
     inp[0].right=true;clic(0,true);pas(1.3);
     ok(p.q.type==='bascule'&&s.lev>.95&&q.court?.ressort,'bascule et impulsion de la jumelle');
-    [p,q]=debut();place(q,20,3);place(p,5,1);
+    [p,q]=debut();place(q,20,2);place(p,5,1);
     const avant=p.q;pas(1.6);
     ok(s.split&&p.bain>s.t,'retard et bain');
     for(let i=0;i<80;i++){clic(0,true);pas();if(p.q!==avant||p.vol)throw Error('gain dans la purée')}
@@ -105,6 +121,46 @@ try{
     ok(s.fin&&M.score.every(v=>v===0)&&M.pending,'égalité');
     ok(!!GAMES.reflex&&!Object.keys(GAMES).includes('grimpe')&&!cfg.games.grimpe,'catalogue intact');
     ok(!ERRS.list().length,'journal propre');
+    // Balayer toutes les prises, y compris les rails et les départs
+    // excentrés. Pour chaque orientation, douze instants du mouvement.
+    [p]=debut();
+    let points=0,cibles=0,pertes=0,impasses=0;
+    for(const ligne of s.lignes.slice(0,-1))for(const q of ligne)for(let t=0;t<12;t++){
+      for(const dir of ['up','left','right']){
+        s.t=t*.28;s.puree=-3;
+        Object.assign(p,{q,vol:null,attente:null,long:null,court:null,cap:null});
+        inp[0][dir]=inp[0].up=true;pas(0);
+        const court=p.court?.q,long=p.long?.q;
+        if(dir==='up'){points++;if(!court)impasses++}
+        pas(.15);
+        for(const [a,b] of [[court,p.court?.q],[long,p.long?.q]])if(a){
+          cibles++;if(a!==b)pertes++
+        }
+      }
+    }
+    ok(points>=3000&&!impasses,'aucune impasse en maintenant Haut');
+    ok(cibles>=9000&&!pertes,'cibles stables après relâchement');
+    [p]=debut();inp[0].up=inp[0].left=true;pas(.04);
+    const gauche=p.long.q;
+    inp[0].up=inp[0].right=true;pas(0);
+    ok(p.long.q!==gauche,'une direction explicite prime sur la mémoire');
+    const droite=p.long.q;pas(.12);inp[0].p.b=true;pas(.81);
+    ok(p.q===droite,'saut après relâchement de la diagonale');
+    [p]=debut();pas(2);ok(!p.bain,'temps pour viser la première prise');
+    // La suite 2,1,1 gagnait presque sans regarder le premier mur.
+    for(const n of [2,3])for(let i=0;i<n;i++){
+      p=debut(n)[i];
+      for(let f=0;f<4500&&!s.fin;f++){
+        if(f%42===0)inp[i].p['bxx'[f/42%3]]=true;
+        pas()
+      }
+      ok(s.fin&&p.q.n===65&&s.t>40,'suite aveugle moins rapide que le trajet sûr');
+      courses.push({n,mode:'sans croix '+(i+1),temps:+s.t.toFixed(2)})
+    }
+    [p,q]=debut();place(p,12,1);place(q,6,2);pas(1);
+    ok(!s.split&&s.zoom<1,'dézoom avant séparation');
+    ok(!ERRS.list().length,'journal propre après le balayage');
+    courses.push({mode:'visée',points,cibles,pertes,impasses});
     return {nb,courses}
   });
   assert.deepEqual(errs,[]);console.table(bilan.courses);console.log(bilan.nb+' vérifications en jeu et 4 contrôles de la fiche et de la page réussis')

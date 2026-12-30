@@ -350,9 +350,20 @@ node compare-golf.mjs /tmp/avant77.html
 
 Le script rejoue les mêmes séries à 60 pas par seconde sur les deux versions, son coupé. Il vérifie à chaque pas les positions, vitesses, angles, charges, états des balles, coups et scores, puis les statistiques de fin de manche. Il s’arrête à la première différence. Ces 44 parties reproductibles couvrent les commandes simulées. La précision ressentie à la manette et la lisibilité à distance restent à évaluer en famille.
 
-### Lot 78, prototype d’escalade
+### Lot 78, deuxième prototype d’escalade
 
-Depuis `tests`, lancer `node grimpe.mjs` pour ouvrir la fiche de l’essai et simuler le mur à deux et trois. Le script compare le bouton 1 répété dix fois par seconde, les raccourcis avec anticipation, puis les mêmes raccourcis avec 80 ms de réaction par geste. Chaque essai est reproduit à 30, 60 et 120 images par seconde. Les scénarios individuels gardent les autres grimpeurs au départ. Les courses simultanées donnent les rangs réels des autres joueurs au moment de la victoire.
+Depuis `tests`, lancer `node grimpe.mjs` pour ouvrir la fiche de l’essai et simuler le mur à deux et trois. Le script compare le bouton 1 répété dix fois par seconde, les raccourcis visés en diagonale avec anticipation, puis la même stratégie avec 80 ms de réaction par geste. Chaque essai est reproduit à 30, 60 et 120 images par seconde. Les scénarios individuels gardent les autres grimpeurs au départ. Les courses simultanées donnent les rangs réels des autres joueurs au moment de la victoire.
+
+Le parcours étant devenu irrégulier, le robot qui cherche les raccourcis prépare sa direction vers la prochaine prise orange. Les limites de temps restent identiques. Une série supplémentaire répète 2, 1, 1 à 700 ms d’intervalle sans toucher à la croix. Le balayage examine chaque prise à douze instants du mouvement, vérifie le passage par le haut et compare les cibles au moment de la visée puis 150 ms après relâchement.
+
+Pour comparer les contacts et la durée en écran divisé avec le premier prototype, lancer ces commandes depuis `tests`.
+
+```sh
+git show 7d34da5:index.html > /tmp/avant-grimpe.html
+node mesure-grimpe.mjs /tmp/avant-grimpe.html
+```
+
+Chaque version joue 36 manches à deux puis 36 à trois, avec les mêmes graines et stratégies. Les décisions dépendent des prises accessibles. La colonne `contacts` compte les manches avec au moins une bousculade et `chocs` compte les instants où une protection démarre.
 
 Les contrôles couvrent aussi la visée des prises mobiles, les contacts, l’appui anticipé, la bascule, les ressorts, la caméra, le bain et l’égalité. `PARTIES=1 npm run rapide` vérifie séparément le catalogue habituel. Seul un essai à la manette permet de savoir si les enfants attrapent la prise qu’ils voulaient.
 

@@ -139,7 +139,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 /* Chargé en premier, dans son propre bloc : il reste debout même si la suite casse.
    Il tient le numéro de version, le journal des erreurs et l'écran de secours si le jeu ne démarre pas.
    Le reste du code est découpé en blocs : un module qui échoue au chargement n'emporte plus les suivants. */
-const VERSION='30 déc. 2026, lot 78 · prototype';
+const VERSION='30 déc. 2026, lot 78 · prototype 2';
 const ERRS=(function(){
   const KEY='duels_erreurs',MAX=30,o={boot:false,core:false,init:0,on:null,t0:Date.now()};let L=[],wr=0,late=0;
   try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))L=v.filter(e=>e&&typeof e==='object'&&typeof e.m==='string'&&typeof e.t==='number').slice(-MAX)}catch(e){}
@@ -16938,31 +16938,54 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   if(new URLSearchParams(location.search).get('grimpe')!=='1')return;
   // Unités du mur en pixels logiques, temps en secondes, hauteurs en rangs.
   const R={
-    blocs:13, rangs:5, pas:48, colonnes:5, largeur:156, zigzag:16, relief:14, // chaque bloc a un raccourci de trois rangs
+    blocs:13, rangs:5, pas:48, colonnes:5, largeur:156, relief:12, // panneau et quadrillage du mur
+    // Rang de départ des bonds et décalage horizontal des passages communs.
+    // Les deux embranchements larges du départ et de la bascule restent symétriques.
+    departs:[0,6,10,16,21,25,30,36,40,47,51,56,61],
+    relais:[9,19,28,43,54], // un seul bac commun entre deux rangées d'approche
+    passages:[[9,-88],[13,40],[19,140],[24,-18],[28,-118],[39,86],[43,170],[50,-36],[54,-154],[59,-65],[64,100]],
     glisse:28, periode:3.1, bascule:15, levier:.41, // course des prises et durée du basculement
-    main:.62, bond:.80, recharge:2.0, tampon:.18, // un seul appui, dans la dernière partie du geste
-    portee:170, envol:220, cone:69, lateral:43, angleSaut:39, marge:9, grace:.12, // portée, angles en degrés et stabilité de la visée
-    contact:true, bouclier:3, recul:.35, // un rang perdu, puis protection contre tous les adversaires
-    retard:3, ressort:.60, // tremplin sur les prises fixes du troisième rang de chaque bloc
-    puree:1.08, depart:-1.6, bain:1.5, repit:3, // montée en rangs/s, départ sous le mur, retour sur la même prise
-    camera:4.7, panoramique:6.5, separe:4.28, reunit:2.55, haut:230, bas:408, // suivi en rangs/s et seuils distincts pour éviter le va-et-vient
+    main:.62, bond:.80, recharge:1.40, tampon:.18, // le plus court enchaînement prend 1,42 s
+    portee:170, envol:220, cone:72, lateral:43, angleSaut:39, marge:9, grace:.12,
+    attraction:19, // priorité à la prise partagée entre les deux prises fixes
+    memoire:.15, // conserver la prise, même mobile, quand la croix revient au neutre
+    contact:true, bouclier:3, recul:.35,
+    retard:3, ressort:.60, // tremplin pour les derniers à partir de trois rangs de retard
+    puree:1.08, depart:-1.6, delai:2, bain:1.5, repit:3,
+    camera:4.7, panoramique:6.5, separe:7.05, reunit:5.25, haut:230, bas:408,
+    zoomMin:.76, vitesseZoom:.45, // conserver un écran commun tant que la visée reste visible
+    poussee:.16, saisie:.72, pendule:.48, sortie:.64, poudre:.32, // fractions du geste puis durées en secondes
     points:3, son:.056
   };
   const sommet=R.rangs*R.blocs,pi=Math.PI,approche=(a,b,d)=>a+clamp(b-a,-d,d);
   let contact=R.contact;
   function mur(){
     const lignes=[];
+    // La voie serpente entre les passages. On resserre le mur avant une
+    // traversée pour pouvoir rejoindre la prise mobile de part et d'autre.
+    const axes=[[0,0],[4,0],...R.passages,[31,0],[34,0],[sommet,0]].sort((a,b)=>a[0]-b[0]);
     for(let n=0;n<=sommet;n++){
-      const l=lignes[n]=[],bloc=Math.floor(n/R.rangs),z=n%R.rangs;
-      const decal=(z===0||z===3?0:z===1?1:-1)*(bloc%2?1:-1)*R.zigzag;
+      const l=lignes[n]=[],k=axes.findIndex(a=>a[0]>=n);
+      const [a,x]=axes[Math.max(0,k-1)],[b,y]=axes[k];
+      const centre=W/2+x+(y-x)*(n-a)/Math.max(1,b-a);
+      const distance=Math.min(...R.passages.map(([h])=>Math.abs(h-n)));
+      const goulet=R.relais.includes(n),entree=R.relais.some(r=>Math.abs(n-r)===1);
+      const rampe=R.relais.some(r=>r-n===2);
+      const large=n<=4||n>=30&&n<=34;
+      const espace=large?R.largeur:Math.min(126,84+distance*12,(Math.min(centre,W-centre)-110)/2);
       for(let j=0;j<R.colonnes;j++){
-        const x=W/2+(j-(R.colonnes-1)/2)*R.largeur;
-        l.push({n,x:x+decal+(z===0||z===3?0:Math.sin(n*2.7+j)*R.relief),j,type:'fixe'})
+        const rail=!distance&&j===2;
+        // Un bac commun aux cinq goulets. Ailleurs, deux prises fixes permettent de le contourner.
+        if(goulet&&j!==2||entree&&(j===0||j===4))continue;
+        if(!distance&&n!==64&&(j===1||j===3))continue;
+        const relief=n===0||n===3||n===30||n===33||!distance?0:Math.sin(n*2.7+j)*R.relief;
+        const x=centre+(j-2)*(entree?64:rampe||!distance?75:espace)+(entree||rampe?0:relief);
+        l.push({n,x,j,type:rail?'rail':'fixe',phase:n*1.17})
       }
-      if(z===3)for(let j=0;j<R.colonnes-1;j++){
-        const x=(l[j].x+l[j+1].x)/2-decal;
-        const double=bloc===Math.floor(R.blocs/2)&&(j===1||j===2);
-        l.push({n,x,j,type:double?'bascule':'rail',sens:j===1?-1:1,phase:(bloc*3+j)*2.1})
+      if(n===3||n===33)for(let j=0;j<R.colonnes-1;j++){
+        const x=(l[j].x+l[j+1].x)/2;
+        const double=n===33&&(j===1||j===2);
+        l.push({n,x,j,type:double?'bascule':'rail',sens:j===1?-1:1,phase:(n+j)*2.1})
       }
     }
     return lignes
@@ -16974,13 +16997,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   }
   function place(s,p){
     if(!p.vol)return position(s,p.q,s.t);
-    const v=p.vol,u=clamp(1-(v.fin-s.t)/v.d,0,1),k=u*(2-u);
-    const a=position(s,v.q,s.t);
-    return {x:v.x+(a.x-v.x)*k,h:v.h+(a.h-v.h)*u+(v.genre==='bond'?.32:.12)*Math.sin(u*pi)}
+    const v=p.vol,k=clamp(1-(v.fin-s.t)/v.d,0,1);
+    const a=position(s,v.q,s.t),b=position(s,p.q,s.t);
+    const chute=v.genre==='recul',u=chute?k:clamp((k-R.poussee)/(1-R.poussee),0,1);
+    const f=chute?u*u:u*(1.55-.55*u);
+    const hauteur=chute?f:u+(v.genre==='bond'?.29:.105)*Math.sin(u*pi);
+    return {x:b.x+(a.x-b.x)*f,h:b.h+(a.h-b.h)*hauteur}
   }
-  function direction(I){
+  function direction(s,p,I,base){
     const x=+I.right-+I.left,y=+I.up-+I.down;
-    return {x,y:!x&&!y?1:y}
+    if(x||y){
+      p.cap={x,y,base,fin:s.t+R.memoire};
+      return p.cap
+    }
+    if(p.cap?.base===base&&s.t<=p.cap.fin+1e-8)return {...p.cap,neutre:true};
+    return {x:0,y:1}
   }
   // Une prise mobile est visée à sa position de réception. La main reste
   // attachée à son identité même si deux prises se croisent dans le cône.
@@ -16988,7 +17019,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const t=p.vol?p.vol.fin:s.t,base=p.vol?p.vol.q:p.q;
     const ancien=bond?p.long:p.court,d=bond?R.bond:R.main;
     const origine=position(s,base,t),cle=dir.x+dir.y*3;
-    if(dir.y<0||base.n===sommet||bond&&(p.recharge>t+1e-7||base.n%R.rangs!==0))return null;
+    if(dir.y<0||base.n===sommet||bond&&(p.recharge>t+1e-7||!R.departs.includes(base.n)))return null;
+    if(ancien?.base===base&&ancien.cle===cle&&(dir.neutre||s.t-ancien.debut<=R.memoire+1e-8))return ancien;
     const ligne=s.lignes[base.n+(bond?3:1)];
     const cone=bond?R.angleSaut:dir.y?R.cone:R.lateral;
     let choix=null,score=Infinity;
@@ -16999,22 +17031,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const l=Math.hypot(x,y),garde=ancien&&ancien.q===q&&ancien.cle===cle&&ancien.base===base;
       const ok=l<=(bond?R.envol:R.portee)&&angle<=cone;
       if(!ok&&!(garde&&s.t-ancien.vu<R.grace&&angle<cone+R.marge&&l<(bond?R.envol:R.portee)+R.marge))continue;
-      const cout=angle+.12*l-(garde?R.marge:0);
-      if(cout<score){score=cout;choix={q,cle,base,vu:ok?s.t:ancien.vu}}
+      const cout=angle+.12*l-(garde?R.marge:0)-(q.type==='rail'&&ligne.length===3?R.attraction:0);
+      if(cout<score){score=cout;choix={q,cle,base,debut:garde?ancien.debut:s.t,vu:ok?s.t:ancien.vu}}
     }
     return choix
   }
   function ressort(s,p,q){
     if(q.type==='bascule')return q.sens*s.lev>.65;
-    return q.type==='fixe'&&q.n%R.rangs===3&&
+    return q.type==='fixe'&&q.n>0&&q.n+2<=sommet&&q.n%3===0&&
       s.p.every(o=>o===p||o.q.n>=p.q.n)&&s.p.some(o=>o.q.n-q.n>=R.retard)
   }
   function viser(s,p,I){
     if(p.bain>s.t||p.vol&&p.vol.fin-s.t>R.tampon){p.long=p.court=null;return}
-    const dir=direction(I);
+    const dir=direction(s,p,I,p.vol?p.vol.q:p.q);
     p.court=cible(s,p,dir,false);p.long=cible(s,p,dir,true);
     const q=p.vol?p.vol.q:p.q;
-    if(p.court&&ressort(s,p,q))p.court={q:s.lignes[q.n+2][p.court.q.j],base:q,ressort:true};
+    if(p.court&&ressort(s,p,q)){
+      const haut=proche(s,q.n+2,p.court.q.x);
+      p.court={q:haut,base:q,cle:p.court.cle,ressort:true}
+    }
     if(p.attente){
       const c={q:p.attente.q,base:q,ressort:p.attente.genre==='ressort'};
       p.court=p.attente.genre==='bond'?null:c;p.long=p.court?null:c
@@ -17028,22 +17063,27 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if(genre==='recul'){p.protege=s.t+R.bouclier;p.abri=Math.max(p.abri,p.protege);tone(280,.23,'triangle',R.son,0,86)}
   }
   function proche(s,n,x){
-    return s.lignes[n].slice(0,R.colonnes).reduce((a,b)=>Math.abs(a.x-x)<=Math.abs(b.x-x)?a:b)
+    const fixes=s.lignes[n].filter(q=>q.type==='fixe');
+    if(!fixes.length)return s.lignes[n][0];
+    return fixes.reduce((a,b)=>Math.abs(a.x-x)<=Math.abs(b.x-x)?a:b)
   }
   function arrivees(s){
     // Photographier les occupants avant toute réception. Deux arrivées
     // simultanées sur une prise vide ne se poussent pas mutuellement.
     if(!s.p.some(p=>p.vol&&p.vol.fin<=s.t+1e-7))return;
-    const pose=s.p.filter(p=>!p.vol&&p.bain<=s.t);
+    // Les doigts restent sur la prise pendant l'impulsion, avant l'envol.
+    const pose=s.p.filter(p=>p.bain<=s.t&&(!p.vol||p.vol.fin-s.t>p.vol.d*(1-R.poussee)));
     const fin=s.p.filter(p=>p.vol&&p.vol.fin<=s.t+1e-7);
     let bascule=0;
     for(const p of fin){
       const {q,genre}=p.vol;
+      const force=genre==='bond'?Math.sign(q.x-p.vol.x||1)*20:genre==='recul'?-12:5;
+      p.pose={t:s.t,horloge:CLK,force};
       p.vol=null;p.q=q;p.court=p.long=null;
       if(q.type==='bascule')bascule-=q.sens;
       if(genre!=='recul')tone(420+p.i*92,.065,'triangle',R.son,0,190);
       if(genre!=='bond'||!s.contact)continue;
-      const o=pose.find(o=>o.q===q&&!o.vol&&o.protege<=s.t);
+      const o=pose.find(o=>o.q===q&&o.protege<=s.t);
       if(o)lancer(s,o,proche(s,q.n-1,position(s,q,s.t).x),'recul')
     }
     if(bascule)s.but=Math.sign(bascule);
@@ -17067,7 +17107,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const a=s.p.map(p=>place(s,p)),h=a.map(v=>v.h),min=Math.min(...h),max=Math.max(...h);
     // La purée suit sa propre horloge. Elle attend le dernier et ne
     // l'envoie jamais sur une prise supérieure, même hors du cadre commun.
-    s.puree=Math.min(Math.max(s.puree+R.puree*dt,min+R.depart),min);
+    const vitesse=s.t<R.delai&&min<=0?0:R.puree;
+    s.puree=Math.min(Math.max(s.puree+vitesse*dt,min+R.depart),min);
     for(const p of s.p){
       if(!p.vol&&p.abri<=s.t&&s.puree>=h[p.i]-.001){
         p.bain=s.t+R.bain;p.abri=p.bain+R.repit;p.attente=p.long=p.court=null;
@@ -17076,7 +17117,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     const ecart=max-min;
     s.split=ecart>(s.split?R.reunit:R.separe);
-    const cible=Math.max(max-(R.bas-R.haut)/R.pas,Math.min(min,max-2.7),0);
+    const zoom=clamp(1-Math.max(0,ecart-2.7)*.077,R.zoomMin,1);
+    s.zoom=approche(s.zoom,zoom,R.vitesseZoom*dt);
+    const marge=(R.bas-R.haut)/R.pas+(1/s.zoom-1)*(H-PY)/R.pas;
+    const cible=Math.max(max-marge,Math.min(min,max-2.7),0);
     s.cam=approche(s.cam,cible,dt*R.camera);
     for(const p of s.p){
       p.cam=approche(p.cam,Math.max(0,h[p.i]-3.2),dt*R.camera);
@@ -17117,7 +17161,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const larg=240,dh=R.rangs*R.pas;
     for(let n=bas-bas%R.rangs;n<=haut;n+=R.rangs){
       const y=Y(n)+22,k=n/R.rangs,top=y-dh;
-      if(top>H||y<PY)continue;
+      if(top>H||y< -H/2)continue;
       for(let j=0;j<4;j++){
         const l=X(j*larg),r=X((j+1)*larg),d=j+k;
         if(l>x0+w||r<x0)continue;
@@ -17206,31 +17250,50 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const d=p.q.n%2?-1:1,portee=main&&main.x<-2?-1:main&&main.x>2?1:d;
     ctx.save();ctx.translate(x,y);ctx.scale(z,1);
     if(bain){ctx.translate(0,22*Math.sin(pi*(p.bain-s.t)/R.bain));ctx.rotate(.2*Math.cos(s.t*10))}
+    const reception=p.pose,age=reception?(s.fin?CLK-reception.horloge:s.t-reception.t):99;
+    const sortie=s.fin&&p.q.n===sommet?clamp(age/R.sortie,0,1):0;
+    const hisse=sortie*sortie*(3-2*sortie),bond=v?.genre==='bond'||v?.genre==='ressort';
+    const balance=!v&&reception&&age<R.pendule?Math.sin(2*pi*age/R.pendule)*(1-age/R.pendule):0;
+    const oscillation=balance*(reception?.force||0);
+    const flex=v?Math.sin(pi*clamp(k/.33,0,1)):0;
     const dx=v?(v.q.x-v.x)*.055:0,osc=Math.sin(s.t*4+p.i);
-    const bx=offset+3*d-2*dx*u+osc*1.5,by=35-4*u+1.3*osc;
-    const hx=bx+5*d-9*d*u,hy=by+22;
+    const bx=offset+3*d-1.6*dx*u+osc*1.5+oscillation*.45;
+    const by=34+flex*9-(bond?9:5)*u+Math.abs(oscillation)*.32+osc-87*hisse;
+    const hx=bx+5*d-9*d*u+oscillation,hy=by+22;
     const traitDouble=(x,y,a,b,w,c)=>{trait(x,y,a,b,w+3,encre);trait(x,y,a,b,w,c)};
-    // Appuis décalés, chaussons et genoux fléchis.
+    // Le premier appui reste chargé pendant la flexion, puis la jambe
+    // se tend. Le genou opposé vient chercher l'appui suivant.
     for(const f of [-1,1]){
-      const replie=f===d,kx=hx+f*(replie?23:14)-f*8*u,ky=hy+(replie?0:13)-7*u;
-      const fx=hx+f*(replie?15:9)+u*dx,fy=hy+(replie?18:30)-u*(replie?11:7);
-      if(!v&&!bain)trait(fx-6,fy+4,fx+5,fy+3,5,'#494148');
-      traitDouble(hx+f*4,hy,kx,ky,8.5,'#344562');traitDouble(kx,ky,fx,fy,6.5,'#465b74');
-      trait(kx,ky,fx,fy-4,2,'#697c90');trait(fx,fy-3,fx+6*f,fy+1,8,encre);trait(fx,fy-4,fx+5*f,fy-1,4,col)
+      const replie=f===d,tract=v&&!replie?Math.sin(pi*clamp(k/.65,0,1)):0;
+      const sol=v?(place(s,p).h-v.h)*R.pas:0;
+      const fx=hx+f*(replie?15:9)+u*dx-oscillation*.5;
+      const fy=hy+(replie?18:30)-u*(replie?13:6)+tract*7-flex*9;
+      const pied=v&&k<R.poussee&&!replie?Math.min(fy,86+sol):fy;
+      const kx=hx+f*(replie?22:14)+f*(5*flex-9*tract),ky=hy+(replie?0:13)-7*u-4*flex;
+      if(!v&&!bain&&!sortie)trait(fx-6,pied+4,fx+5,pied+3,5,'#494148');
+      traitDouble(hx+f*4,hy,kx,ky,8.5,'#344562');traitDouble(kx,ky,fx,pied,6.5,'#465b74');
+      trait(kx,ky,fx,pied-4,2,'#697c90');trait(fx,pied-3,fx+6*f,pied+1,8,encre);trait(fx,pied-4,fx+5*f,pied-1,4,col)
     }
     for(const f of [-1,1]){
       const epaule=bx+f*9,part=f===d,actif=f===portee;
       let mx=f*10,my=0;
-      if(v){
+      if(sortie){
+        mx=bx+f*(15+6*hisse);my=by+(f===d?-32:11)*hisse-34*(1-hisse)
+      }else if(v){
         const cible=position(s,v.q,s.t),ici=place(s,p);
-        const vers=part?k>.22:k>.05;
-        const tx=(vers?cible.x:v.x)-ici.x,ty=(ici.h-(vers?cible.h:v.h))*R.pas;
-        const l=Math.hypot(tx-epaule,ty-by)||1,ratio=Math.min(1,43/l);
-        mx=epaule+(tx-epaule)*ratio+f*7;my=by+(ty-by)*ratio
+        const depart=position(s,p.q,s.t);
+        const debut=part?R.poussee:0,fin=part?.96:R.saisie;
+        const t=clamp((k-debut)/(fin-debut),0,1),e=t*t*(3-2*t);
+        const tx=depart.x+(cible.x-depart.x)*e-ici.x+f*8;
+        const ty=(ici.h-depart.h-(cible.h-depart.h)*e)*R.pas-13*Math.sin(t*pi);
+        const dist=Math.hypot(tx-epaule,ty-by)||1,ratio=Math.min(1,45/dist);
+        mx=epaule+(tx-epaule)*ratio;my=by+(ty-by)*ratio
       }else if(main&&actif){
         mx=bx+clamp(main.x-bx,-31,31)*.8+f*7;my=-7+Math.abs(mx-bx)*.35
       }
-      const ex=(epaule+mx)/2+f*(8-4*u),ey=(by+my)/2+6;
+      const allonge=Math.hypot(mx-epaule,my-by)||1;
+      const pli=f*Math.sqrt(Math.max(0,21*21-allonge*allonge/4));
+      const ex=(epaule+mx)/2+pli*(by-my)/allonge,ey=(by+my)/2+pli*(mx-epaule)/allonge;
       traitDouble(ex,ey,mx,my,6,peau);traitDouble(epaule,by,ex,ey,7,peau);
       traitDouble(epaule,by,(epaule+ex)/2,(by+ey)/2,9,col);
       rond(mx,my,5,encre);rond(mx,my,3.8,peau);trait(mx-2,my-2,mx+2,my-2,2.3,'#fff2dc')
@@ -17251,13 +17314,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       ctx.beginPath();ctx.arc(0,-13,17,0,pi*2);ctx.strokeStyle='#edffff';ctx.lineWidth=3;ctx.stroke()
     }
     if(bain){rond(-7,-21,5,creme);rond(-1,-23,4,creme)}
-    ctx.restore();ctx.restore()
+    ctx.restore();
+    // Poussière déterministe au point d’accroche, sans tirage partagé.
+    if(age<R.poudre&&age>=0){
+      const t=age/R.poudre;
+      ctx.globalAlpha*=1-t;
+      for(let j=0;j<10;j++){
+        const a=j*2.4,r=(10+4*(j%4))*t;
+        rond(Math.cos(a)*r*1.6,Math.sin(a)*r*.76+16*t*t,1+(j%3)*.65,'#fffefa')
+      }
+    }
+    ctx.restore()
   }
   function vue(s,suivi,x0,w){
-    ctx.save();ctx.beginPath();ctx.rect(x0,PY,w,PH);ctx.clip();
+    ctx.save();ctx.beginPath();ctx.rect(x0,suivi?PY:-H,w,2*H);ctx.clip();
     const z=suivi&&w<400?.81:1,cam=suivi?suivi.cam:s.cam;
     const X=x=>suivi?x0+w/2+(x-suivi.cx)*z:x,Y=h=>R.bas-(h-cam)*R.pas;
-    const bas=Math.max(0,Math.floor(cam-4)),haut=Math.min(sommet,Math.ceil(cam+9));
+    const bas=Math.max(0,Math.floor(cam-4)),haut=Math.min(sommet,Math.ceil(cam+12));
     const a=suivi?[suivi]:s.p;
     paroi(X,Y,bas,haut,x0,w);
     if(Y(0)+22<H){
@@ -17271,9 +17344,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     if(haut===sommet){
       const y=Y(sommet);
-      ctx.fillStyle='#78d9dc';ctx.fillRect(x0,PY,w,Math.max(0,y-PY-9));
+      ctx.fillStyle='#78d9dc';ctx.fillRect(x0,-H,w,Math.max(0,y+H-9));
       trait(x0,y-10,x0+w,y-10,9,'#b2d86c');
-      if(y>PY+44)text('SOMMET',x0+w/2,y-35,20,encre)
+      if(y>0&&!s.fin)text('SOMMET',x0+w/2,y-35,20,encre);
+      if(s.fin)for(const p of a)if(p.q.n===sommet){
+        const x=X(p.q.x)+49;
+        trait(x,y-10,x,y-80,4,encre);
+        face(COL[p.i],x,y-80,x+46,y-68,x,y-56);
+        text(p.i+1,x+13,y-68,13,encre)
+      }
     }
     for(let n=bas;n<=haut;n++){
       const l=s.lignes[n],y=Y(n);
@@ -17293,6 +17372,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if(q.type==='rail'){
           const u=X(q.x-R.glisse),v=X(q.x+R.glisse);
           trait(u,y,v,y,9,encre);trait(u,y,v,y,4,'#c4adb1')
+        }
+        if(q.type==='rail'&&l.length===1){
+          trait(x-28,Y(b.h)+4,x+28,Y(b.h)+4,19,encre);
+          trait(x-26,Y(b.h)+2,x+26,Y(b.h)+2,16,'#f79228')
         }
         prise(q,x,Y(b.h),a.some(p=>p.q===q&&ressort(s,p,q)))
       }
@@ -17357,7 +17440,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   }
   const jeu={
     name:'Grimpe Patate !',to:R.points,trois:1,essai:true,
-    rule:'Premier au sommet ! Vise avec la croix. Appuie sur 1 pour grimper, sur 2 pour sauter vers une prise orange quand le 2 apparaît.',
+    rule:'Premier au sommet ! Vise avec la croix. 1 pour grimper. Quand un 2 apparaît sur une prise orange, appuie sur 2 pour bondir. Vise en diagonale pour trouver les raccourcis.',
     n3:'Chacun sa couleur. Une prise peut accueillir les trois grimpeurs.',
     keys:{d:'Viser une prise',x:'Grimper',b:'Bondir vers le 2'},
     opts:[{id:'contact',titre:'Contact sur grand saut',choix:['Sans contact','Avec contact'],
@@ -17368,7 +17451,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const q=lignes[0][j];
         return {i,q,vol:null,attente:null,court:null,long:null,protege:0,bain:0,abri:0,recharge:0,cx:q.x,cam:0}
       });
-      m.S={p,lignes,t:0,lev:0,but:0,puree:R.depart,cam:0,split:false,contact,fin:false};
+      m.S={p,lignes,t:0,lev:0,but:0,puree:R.depart,cam:0,zoom:1,split:false,contact,fin:false};
       for(const grimpeur of p)viser(m.S,grimpeur,{up:true,down:false,left:false,right:false})
     },
     update(m,dt){avancer(m.S,dt,inp)},
@@ -17376,8 +17459,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const s=m.S;
       ctx.save();ctx.lineCap='round';ctx.fillStyle='#354754';ctx.fillRect(0,PY,W,PH);
       if(s.split)for(const p of s.p)vue(s,p,p.i*W/s.p.length,W/s.p.length);
-      else vue(s,null,0,W);
+      else{
+        ctx.beginPath();ctx.rect(0,PY,W,PH);ctx.clip();
+        ctx.translate(W/2*(1-s.zoom),H*(1-s.zoom));ctx.scale(s.zoom,s.zoom);
+        vue(s,null,0,W)
+      }
       ctx.restore()
+    },
+    drawMessage(m){
+      if(!m.pending){big(m.msg);return}
+      // La sortie du mur reste visible pendant le point.
+      ctx.save();
+      const y=H-38;
+      boite(W/2-188,y-23,376,46,16,encre);
+      ctx.font='900 22px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillStyle=m.last>=0&&m.S.p.filter(p=>p.q.n===sommet).length===1?COL[m.last]:creme;
+      ctx.fillText(m.msg,W/2,y,350);ctx.restore()
     },
     hud:bandeau
   };
