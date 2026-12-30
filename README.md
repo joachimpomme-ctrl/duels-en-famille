@@ -4,6 +4,16 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Grimpe Patate ! (lot 78)
+
+En bas à droite de l’accueil, Grimpe Patate ! remplace Épreuves éclair. La version Arcade se joue à deux ou trois, ou seul contre l’ordi. Sur la fiche, « Changer » permet de choisir l’ordi comme deuxième joueur et de régler son niveau. Les liens directs `?grimpe=1` et `?grimpe=1&solo=1` restent disponibles.
+
+- Vise avec la croix, puis appuie sur 1 pour prendre la prise entourée. Devant un vide, vise le rail orange sur le côté. Appuie sur 2 lorsque le chiffre apparaît. Au clavier, les touches par défaut sont les flèches, Espace et G.
+- Avec contact, un bond sur une prise occupée déloge un voisin. Il se rattrape juste dessous et reste protégé trois secondes. La bascule soulève la prise jumelle. Le ressort vert aide le dernier dès trois rangs de retard. La purée immobilise le grimpeur 1,5 seconde sur sa prise.
+- La salle, le canyon et le glacier ont chacun 35 rangs. Par défaut, le mur change après chaque point. Une égalité rejoue le même mur. En jeu libre, on peut fixer le mur ou désactiver le contact. En tournoi, les murs alternent et le contact est actif.
+- Les plans, les fenêtres de saut, les trois profils d’ordi et la caméra sont dans `R` au début du bloc `GRIMPE0`. La visée reste mémorisée 150 ms au relâchement. En duel, le coup de pouce élargit la fenêtre de saisie du rail de 6 pixels par cran.
+- Les anciennes sauvegardes conservent les scores, les matchs terminés et les victoires d’Épreuves éclair sous leur ancien nom. Le réglage de sélection du tournoi est repris pour Grimpe Patate ! et seuls les matchs encore à jouer changent de jeu. Si Épreuves éclair était décoché, cocher Grimpe Patate ! dans Tournoi pour l’inclure.
+
 ## Mini-golf (lot 77)
 
 Tout le monde joue en même temps. Dès que la balle s’arrête, gauche et droite permettent de viser, haut et bas d’affiner l’angle. Maintenez le bouton 1 pour doser la frappe ou le bouton 2 pour un petit coup, puis relâchez. À charge égale, le petit coup applique 40 % de la puissance normale.

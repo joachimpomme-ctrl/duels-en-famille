@@ -2,7 +2,7 @@
 // Ils vérifient que tout démarre, que le filet de sécurité joue son rôle et que des données abîmées ne cassent rien.
 import {launch,open,variante,bilan,vivant} from './lib.mjs';
 const b=await launch();
-const JEUX='pong,race,plane,fight,tron,stars,reflex,sumo,boum,golf,volley,artil,raid'.split(',');   // les duels d'origine
+const JEUX='pong,race,plane,fight,tron,stars,grimpe,sumo,boum,golf,volley,artil,raid'.split(',');   // les duels d'origine
 const ENSEMBLE=['cuisine'],TOUS=JEUX.concat(ENSEMBLE,['cuisined','ride','td','barb']);                      // la cuisine en équipe, son duel, Roues libres (lot 27), Tours de garde (lot 34)
 const P2=[{id:'p0',n:'Papa',on:true,lvl:0},{id:'p1',n:'Baptiste',on:true,lvl:0}];
 const seuls=(...g)=>Object.fromEntries(TOUS.filter(k=>k!=='cuisine').map(k=>[k,g.includes(k)]));   // tous les jeux du tournoi, la cuisine en équipe n'en fait pas partie
@@ -473,7 +473,7 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
   bilan.check('aucune erreur de page, journal vide',errs.length===0&&(await journal(pg)).length===0,errs[0]||JSON.stringify((await journal(pg))[0]));await close()}
 { // j. le duel : deux cuisines côte à côte, la même suite de commandes, le premier à cinq plats
   // des réglages enregistrés avant l'arrivée du duel : il doit y être coché d'office, comme chaque nouveau jeu
-  const avant=JSON.stringify({cfg:{players:P2,games:Object.fromEntries(JEUX.map(k=>[k,k!=='reflex'])),mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}});
+  const avant=JSON.stringify({cfg:{players:P2,games:Object.fromEntries(JEUX.map(k=>k==='grimpe'?['reflex',false]:[k,true])),mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}});
   const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':avant}});
   const acc=await pg.evaluate(()=>{const dans=id=>[...document.querySelectorAll(id+' button')].some(b=>/Cuisine : le duel/.test(b.textContent));return{libre:dans('#free'),tournoi:dans('#games'),coche:cfg.games.cuisined===true}});
   bilan.check('duel : présent en jeu libre et au tournoi, coché d\'office dans des réglages d\'avant',acc.libre&&acc.tournoi&&acc.coche,JSON.stringify(acc));
@@ -2197,7 +2197,7 @@ const vrai=await pg.evaluate(()=>{const o={},T3=Object.keys(GAMES).filter(k=>GAM
     if(phase==='play'){M.freeze=0;M.pending=false;M.score=[0,0,M.to-1];point(2);for(let k=0;k<200&&phase==='play';k++)step(1/60)}
     if(phase!=='result'||T.i!==1||nb()!==e0)o[g]=[phase,T&&T.i,JSON.stringify(ERRS.list().slice(-1))];toSetup()}
   poll=po;o.n=T3.length;return o});
-bilan.check('lot 53 : chaque jeu à trois tourne pour de vrai dans une coupe et rend la main',Object.keys(vrai).length===1&&vrai.n===10,JSON.stringify(vrai));
+bilan.check('lot 53 : chaque jeu à trois tourne pour de vrai dans une coupe et rend la main',Object.keys(vrai).length===1&&vrai.n===11,JSON.stringify(vrai));
 const au=await pg.evaluate(async()=>{const o={};
   for(const n of[8,10,12])for(const mode of['rapide','soiree','roi']){tous(n);cfg.mode=mode;startTournament();const r=[!!T,!T.coupe,Object.keys(T.stats).length===n];if(mode==='soiree')r.push(T.sched.length===n*(n-1)/2);
     let g=0;while(phase!=='final'&&g++<120){r.push(await voit());advance();fin51();r.push(await voit());if(mode==='roi'&&T.i>=T.sched.length)r.push(Object.values(T.stats).some(s=>s.v===5));advance()}r.push(phase==='final',await voit());toSetup();if(!r.every(Boolean))o[mode+n]=r.map((v,k)=>v?'':k).filter(v=>v!=='').join()}
@@ -3745,5 +3745,53 @@ if(P(40)){
   };
   for(const [k,t] of Object.entries(noms))bilan.check('Mini-golf · '+t,a[k],JSON.stringify(a));
   bilan.check('Mini-golf · aucune erreur de page',!errs.length,errs);await close()
+}
+// ---------- 41. Grimpe Patate ! et reprise des soirées d'avant le lot 78 ----------
+if(P(41)){
+  bilan.titre('41. Grimpe Patate !');
+  const players=Array.from({length:3},(_,i)=>({id:'p'+i,n:'Joueur '+(i+1),on:true,lvl:0}));
+  const duel={a:'p0',b:'p1',g:'reflex',to:5};
+  const avant={i:1,sched:[{...duel,w:0},duel],log:[{...duel,s:[5,1]}],names:{p0:'Joueur 1',p1:'Joueur 2'},
+    stats:{p0:{j:1,v:1,pf:5,pc:1},p1:{j:1,v:0,pf:1,pc:5}}};
+  const rk='duels-famille-palmares-v1',cle='duels-famille-v2';
+  const pl={p0:{n:'Joueur 1',t:0,tp:0,mj:4,mv:3,bs:2,cs:1,g:{reflex:3}}};
+  const store={[cle]:JSON.stringify({cfg:{players,v:2,games:{reflex:true}},T:avant}),[rk]:JSON.stringify({pl})};
+  const {pg,errs,close}=await open(b,{store,init:()=>{requestAnimationFrame=()=>1}});
+  const r=await pg.evaluate(([rk,cle])=>{
+    const o={},g=GAMES.grimpe,qs=x=>document.querySelector(x);
+    o.ordre=Object.keys(GAMES).length===18&&!GAMES.reflex&&!!g&&!!qs('#grille [data-g=grimpe]')&&!!qs('#games [data-jeu=grimpe]');
+    o.reprise=T?.i===1&&T.stats.p0.pf===5&&T.sched[0].g==='reflex'&&T.log[0].g==='reflex'&&T.sched[1].g==='grimpe'&&T.sched[1].to===3;
+    o.selection=cfg.games.grimpe===true&&!('reflex' in cfg.games)&&cfg.players.length===3;
+    o.archive=qs('#palm')?.textContent.includes('Épreuves éclair');
+    save();load();o.stable=T?.log[0].g==='reflex'&&T?.sched[1].g==='grimpe'&&cfg.games.grimpe;
+    showIntro();advance();o.rejoue=M.g==='grimpe'&&M.G===g&&M.S.p.length===2;
+    T=null;toSetup();showPick('grimpe');F.c='p2';
+    startMatch({g:'grimpe',a:'p0',b:'p1',c:'p2'},true);
+    M.cc=null;M.freeze=0;
+    o.trio=M.S.p.length===3&&M.c==='p2'&&!M.S.ordi;
+    const sites=[];
+    for(const score of [[0,0,0],[1,0,0],[1,0,0],[1,1,0],[1,1,1]]){
+      M.score=score;g.reset(M);sites.push(M.S.site);render();
+      for(const I of inp){I.up=true;I.left=I.right=false}
+      for(let f=0;f<240;f++){
+        for(const I of inp)I.p.x=f%6===0;
+        g.update(M,1/60)
+      }
+      o['vise'+M.S.site]=M.S.p.every(p=>p.q.n<=1)
+    }
+    o.rotation=sites.join()==='0,1,1,2,0';
+    M.score=[3,1,1];endMatch();
+    const d=JSON.parse(localStorage.getItem(rk)).pl;
+    o.palm=d.p0.mv===4&&d.p0.g.reflex===3&&d.p0.g.grimpe===1&&d.p1.mj===1&&d.p2.mj===1;
+    localStorage.setItem(cle,JSON.stringify({cfg:{players:cfg.players,games:{reflex:false},v:2}}));
+    load();o.decocher=cfg.games.grimpe===false&&!('reflex' in cfg.games);
+    return o
+  },[rk,cle]);
+  const noms={ordre:'accueil et tournoi',reprise:'remplacer seulement les matchs à venir',selection:'sélection conservée',
+    archive:'ancien jeu au palmarès',stable:'deuxième lecture de la sauvegarde',rejoue:'lancement du duel repris',
+    trio:'trois humains',rotation:'trois murs et égalité',palm:'victoires séparées et trois joueurs inscrits',
+    decocher:'ancien choix décoché',vise0:'virage dans la salle',vise1:'virage dans le canyon',vise2:'virage sur le glacier'};
+  for(const [k,t] of Object.entries(noms))bilan.check('Grimpe · '+t,!!r[k],JSON.stringify(r));
+  bilan.check('Grimpe · journal vide',!errs.length&&!(await journal(pg)).length,errs);await close()
 }
 await b.close();bilan.fin();

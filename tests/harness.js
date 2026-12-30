@@ -25,7 +25,7 @@
       else if(vs&&i===1){n=(!paused&&M.freeze<=0)?(M.G.bot(M,1)||{}):{};n.a=n.a||n.x||n.b}
       else{const h=held[i];for(const q of['up','down','left','right','x','b'])if(r()<(h[q]?.08:.04))h[q]=!h[q];n=Object.assign({},h);n.a=n.x||n.b}
       for(const q of BT){const v=!!n[q]&&q!=='start';s.p[q]=v&&!s[q];s[q]=v}}};
-    const start=()=>{F={a:cfg.players[0].id,b:mode==='cpu'?CPU:cfg.players[1].id,g,t:{}};cfg.cpuOn=true;cfg.cpu=seed%3;startMatch({a:F.a,b:F.b,g},true);res.matchs++},dts=[1/60,1/60,1/60,1/30,1/144,.033,0];
+    const start=()=>{F={a:cfg.players[0].id,b:mode==='cpu'||g==='grimpe'&&mode==='bots'?CPU:cfg.players[1].id,g,t:{}};cfg.cpuOn=true;cfg.cpu=seed%3;startMatch({a:F.a,b:F.b,g},true);res.matchs++},dts=[1/60,1/60,1/60,1/30,1/144,.033,0];
     try{start();for(let n=0;n<steps;n++){res.pas=n+1;if(phase!=='play')start();if(!M)break;
         if(M.cc&&!M.cc.done)M.cc.ok=[true,true];if(M.sel&&mode==='bots')M.sel.ok=[true,true];
         const dt=dts[(r()*dts.length)|0];PDT=dt;CLK+=dt;ptUpdate(dt);step(dt);
@@ -36,7 +36,8 @@
   // parties ordi contre ordi en accéléré
   window.botsRun=(g,matches,dr,maxSteps)=>{const realPoll=poll,e0=ERRS.list().reduce((a,e)=>a+(e.n||1),0);let steps=0,done=0,err=null;
     poll=function(){for(let i=0;i<2;i++){const s=inp[i];let n=(M&&phase==='play'&&!paused&&M.freeze<=0)?(M.G.bot(M,i)||{}):{};n.a=n.a||n.x||n.b;for(const q of BT){const v=!!n[q]&&q!=='start';s.p[q]=v&&!s[q];s[q]=v}}};
-    const start=()=>{F={a:cfg.players[0].id,b:cfg.players[1].id,g,t:{}};startMatch({a:F.a,b:F.b,g},true)};
+    // En escalade, le pilote du jeu ne prend que la deuxième manette, en duel contre l’ordi.
+    const start=()=>{F={a:cfg.players[0].id,b:g==='grimpe'?CPU:cfg.players[1].id,g,t:{}};startMatch({a:F.a,b:F.b,g},true)};
     try{start();while(done<matches&&steps<maxSteps){steps++;if(phase!=='play'){done++;if(done>=matches)break;start()}if(!M)break;
       if(M.cc&&!M.cc.done)M.cc.ok=[true,true];if(M.sel)M.sel.ok=[true,true];
       PDT=1/60;CLK+=PDT;ptUpdate(PDT);step(1/60);if(dr&&steps%dr===0){render();if(window.ccTick)ccTick()}}}catch(e){err=String(e&&e.stack||e).split('\n').slice(0,3).join(' | ')}

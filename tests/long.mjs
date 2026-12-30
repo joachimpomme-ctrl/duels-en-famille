@@ -3,7 +3,7 @@
 import {launch,open,bilan} from './lib.mjs';
 const PAS=+(process.env.PAS||9000),GRAINES=+(process.env.GRAINES||2);
 const b=await launch(['--js-flags=--expose-gc','--enable-precise-memory-info']);
-const TOUS='pong,race,plane,fight,tron,stars,reflex,sumo,boum,golf,volley,artil,raid,cuisine,cuisined,ride,td,barb'.split(',');
+const TOUS='pong,race,plane,fight,tron,stars,grimpe,sumo,boum,golf,volley,artil,raid,cuisine,cuisined,ride,td,barb'.split(',');
 // JEUX=golf,race limite les tests à quelques jeux. PARTIES=1,3 choisit les parties du test.
 const JEUX=process.env.JEUX?TOUS.filter(g=>process.env.JEUX.split(',').includes(g)):TOUS,PARTIES=(process.env.PARTIES||'1,2,3').split(',');
 
@@ -33,7 +33,7 @@ if(PARTIES.includes('3')){bilan.titre('3. Mémoire au fil des parties');
     const r=await pg.evaluate(([g,n])=>botsRun(g,n,60,120000),[g,n]);const z=await photo();
     // le mini-golf crée un décor par trou, 22 au plus : sa hausse est bornée, on la tolère
     const dSurf=z.c.vivantes-a.c.vivantes,dJs=z.h-a.h;
-    bilan.check(g+' : pas de fuite ('+a.c.mo+' Mo puis '+z.c.mo+' Mo de surfaces)',!r.err&&r.journal===0&&(g==='golf'?dSurf<=22:dSurf<=2)&&dJs<8,JSON.stringify({dSurf,dJs,r}).slice(0,300))}
+    bilan.check(g+' : pas de fuite ('+a.c.mo+' Mo puis '+z.c.mo+' Mo de surfaces)',!r.err&&r.journal===0&&(g!=='grimpe'||r.done===n)&&(g==='golf'?dSurf<=22:dSurf<=2)&&dJs<8,JSON.stringify({dSurf,dJs,r}).slice(0,300))}
   const fin=await photo();console.log('   surfaces en fin de test : '+fin.c.vivantes+', '+fin.c.mo+' Mo ; mémoire JS : '+fin.h+' Mo');
   bilan.check('aucune erreur de page',errs.length===0,errs[0]);await close()}}
 
