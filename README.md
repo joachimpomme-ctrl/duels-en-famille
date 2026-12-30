@@ -6,7 +6,12 @@ Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier
 
 ## Grimpe Patate ! (lot 78, prototype 2)
 
-Sur l’aperçu de la branche, ajouter `?grimpe=1` à l’adresse de la page pour ouvrir la fiche. Prévoir deux ou trois joueurs humains. Choisir le troisième sur la fiche, puis le contact avec ou sans bousculade. Chaque joueur valide les commandes avec le bouton 1.
+Sur l’aperçu de la branche, ajouter à l’adresse de la page l’un des suffixes suivants.
+
+- `?grimpe=1&solo=1` ouvre la fiche avec l’ordi moyen. La ligne « Adversaire » permet de choisir facile, moyen ou fort. Une manette suffit. Au clavier, les touches par défaut sont les flèches, Espace pour grimper et G pour sauter.
+- `?grimpe=1` ouvre la fiche à deux ou trois humains si au moins deux profils sont actifs sur ordinateur. Choisir le troisième sur la fiche. L’ordi joue uniquement en duel.
+
+Choisir le contact avec ou sans bousculade, puis « Jouer ». Chaque joueur humain valide les commandes avec le bouton 1.
 
 Viser avec la croix. La prise reste sélectionnée 150 ms après le relâchement. Une nouvelle direction prend immédiatement le dessus. Le bouton 1 saisit la prise entourée. Quand le chiffre 2 apparaît sur une prise orange, le bouton 2 permet de sauter trois rangs. Avec contact, seul ce saut peut déloger un occupant. Il recule d’un rang et reste protégé trois secondes. La bascule soulève la prise jumelle. Les flèches vertes signalent un ressort qui fait franchir deux rangs avec le bouton 1. Le dernier peut en bénéficier dès trois rangs de retard. La purée immobilise le grimpeur pendant 1,5 seconde sur sa prise. La caméra dézoome avant de séparer temporairement les vues sur le même mur.
 

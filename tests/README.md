@@ -354,6 +354,8 @@ Le script rejoue les mêmes séries à 60 pas par seconde sur les deux versions,
 
 Depuis `tests`, lancer `node grimpe.mjs` pour ouvrir la fiche de l’essai et simuler le mur à deux et trois. Le script compare le bouton 1 répété dix fois par seconde, les raccourcis visés en diagonale avec anticipation, puis la même stratégie avec 80 ms de réaction par geste. Chaque essai est reproduit à 30, 60 et 120 images par seconde. Les scénarios individuels gardent les autres grimpeurs au départ. Les courses simultanées donnent les rangs réels des autres joueurs au moment de la victoire.
 
+Lancer `node grimpe-solo.mjs` pour vérifier la fiche avec un seul profil, le passage du trio au duel contre l’ordi et la validation de la carte. Les 54 ascensions utilisent les commandes de l’ordi du jeu, avec six graines pour chaque difficulté à 30, 60 et 120 images par seconde. Le joueur humain reste au départ. Le test compare les temps moyens et le nombre de grands sauts entre les niveaux.
+
 Le parcours étant devenu irrégulier, le robot qui cherche les raccourcis prépare sa direction vers la prochaine prise orange. Les limites de temps restent identiques. Une série supplémentaire répète 2, 1, 1 à 700 ms d’intervalle sans toucher à la croix. Le balayage examine chaque prise à douze instants du mouvement, vérifie le passage par le haut et compare les cibles au moment de la visée puis 150 ms après relâchement.
 
 Pour comparer les contacts et la durée en écran divisé avec le premier prototype, lancer ces commandes depuis `tests`.

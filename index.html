@@ -139,7 +139,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 /* Chargé en premier, dans son propre bloc : il reste debout même si la suite casse.
    Il tient le numéro de version, le journal des erreurs et l'écran de secours si le jeu ne démarre pas.
    Le reste du code est découpé en blocs : un module qui échoue au chargement n'emporte plus les suivants. */
-const VERSION='30 déc. 2026, lot 78 · prototype 2';
+const VERSION='30 déc. 2026, lot 78 · prototype 2 + solo';
 const ERRS=(function(){
   const KEY='duels_erreurs',MAX=30,o={boot:false,core:false,init:0,on:null,t0:Date.now()};let L=[],wr=0,late=0;
   try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))L=v.filter(e=>e&&typeof e==='object'&&typeof e.m==='string'&&typeof e.t==='number').slice(-MAX)}catch(e){}
@@ -665,8 +665,8 @@ function renderPick(keep){
   const chips=(side,list,cur)=>list.map(id=>'<button data-act="'+side+'" data-v="'+esc(id)+'"'+(id===cur?' class="sel"':'')+'>'+esc(nm(id))+'</button>').join('');
   panel('<div class="kicker">Jeu libre</div><div class="title">'+esc(G.name)+'</div><p class="rule">'+esc(G.rule)+'</p><p class="note">Premier à '+(G.to||5)+' points.</p>'+
     '<h2>Joueur de gauche</h2><div class="chips">'+chips('L',L,F.a)+'</div>'+
-    '<h2>Joueur de droite</h2><div class="chips">'+chips('R',G.essai?L:L.concat(CPU),F.b)+
-    (F.b===CPU?'<button data-act="lvl">Niveau de l\'ordi : '+CPUL[cfg.cpu]+'</button>':'')+'</div>'+
+    '<h2>Joueur de droite</h2><div class="chips">'+chips('R',G.essai&&F.b!==CPU?L:L.concat(CPU),F.b)+
+    (F.b===CPU&&!G.essai?'<button data-act="lvl">Niveau de l\'ordi : '+CPUL[cfg.cpu]+'</button>':'')+'</div>'+
     (reste.length?'<h2>Troisième joueur</h2><div class="chips">'+chips('T3',reste,F.c)+'<button data-act="T3" data-v=""'+(F.c?'':' class="sel"')+'>Personne</button></div>'+
       (F.c?'<p class="note">'+esc(G.n3||'À trois, c\'est chacun pour soi : le dernier debout marque le point.')+'</p>':''):'')+
     (G.circuits?'<h2>'+esc(G.ckTitre||'Circuit')+'</h2><div class="chips"><button data-act="CK" data-v=""'+(F.ck==null?' class="sel"':'')+'>Au hasard</button>'+G.circuits.map((n,k)=>'<button data-act="CK" data-v="'+k+'"'+(F.ck===k?' class="sel"':'')+'>'+esc(n)+'</button>').join('')+'</div>'+
@@ -16955,10 +16955,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     camera:4.7, panoramique:6.5, separe:7.05, reunit:5.25, haut:230, bas:408,
     zoomMin:.76, vitesseZoom:.45, // conserver un écran commun tant que la visée reste visible
     poussee:.16, saisie:.72, pendule:.48, sortie:.64, poudre:.32, // fractions du geste puis durées en secondes
+    // Délais en secondes, négatifs pour un appui anticipé. Vue en rangs.
+    // Les probabilités de tenter un saut et de mal lire le mur sont par geste.
+    ordi:[
+      {min:.23,max:.45,vue:3,saut:.28,erreur:.18},
+      {min:.06,max:.19,vue:4,saut:.68,erreur:.09},
+      {min:-.14,max:.035,vue:5,saut:.94,erreur:.04}
+    ],
+    hesitation:.22, niveau:1,
     points:3, son:.056
   };
   const sommet=R.rangs*R.blocs,pi=Math.PI,approche=(a,b,d)=>a+clamp(b-a,-d,d);
-  let contact=R.contact;
+  let contact=R.contact,niveau=R.niveau;
   function mur(){
     const lignes=[];
     // La voie serpente entre les passages. On resserre le mur avant une
@@ -17428,7 +17436,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const x=w*p.i,col=COL[p.i];
       rond(x+23,24,15,col);text(p.i+1,x+23,24,19,encre);
       ctx.font='800 16px system-ui';ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle=col;
-      ctx.fillText(nm([m.a,m.b,m.c][p.i]),x+47,15,w-159);
+      const nom=s.ordi&&p.i===1?'Ordi · '+CPUL[s.ordi.niveau]:nm([m.a,m.b,m.c][p.i]);
+      ctx.fillText(nom,x+47,15,w-159);
       for(let j=0;j<m.to;j++)rond(x+53+17*j,35,5,j<m.score[p.i]?col:'#62566e');
       const info=p.bain>s.t?'Plouf !':p.protege>s.t?'Protégé':p.q.n+' / '+sommet;
       text(info,x+w-14,16,16,creme,'right');
@@ -17438,13 +17447,66 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     ctx.restore()
   }
+  // Comme pour une manette, émettre une direction puis un appui bref.
+  // Une seule décision par geste, sans déplacer directement le grimpeur.
+  function adversaire(m,i){
+    const s=m.S,ia=s.ordi,p=s.p[i];
+    if(!ia||i!==1||m.b!==CPU||m.c||s.fin||m.freeze>0)return {};
+    if(p.attente||p.bain>s.t||p.vol&&(p.vol.genre==='recul'||p.vol.fin-s.t>R.tampon)){
+      ia.plan=null;return {}
+    }
+    const base=p.vol?.q||p.q,regle=R.ordi[ia.niveau];
+    if(ia.plan?.base!==base){
+      const debut=p.vol?.fin??s.t,hasard=ia.hasard;
+      const attente=regle.min+(regle.max-regle.min)*hasard();
+      const plan=ia.plan={base,quand:debut+attente,dx:0,saut:hasard()<regle.saut};
+      // Préparer une diagonale vers un rail visible, ou hésiter et
+      // se rabattre sur la voie facile. Les erreurs coûtent du temps.
+      for(let n=base.n+3;n<=Math.min(sommet,base.n+regle.vue);n++){
+        const rails=s.lignes[n].filter(q=>q.type!=='fixe');
+        if(!rails.length)continue;
+        const x=position(s,base,s.t).x;
+        const ecarts=rails.map(q=>position(s,q,s.t).x-x);
+        const dx=ecarts.reduce((a,b)=>Math.abs(a)<Math.abs(b)?a:b);
+        if(Math.abs(dx)>(n===base.n+3?72:96))plan.dx=Math.sign(dx);
+        break
+      }
+      if(hasard()<regle.erreur){
+        plan.dx=hasard()<.5?-1:1;plan.saut=false;plan.quand+=R.hesitation
+      }
+      return {up:true,left:plan.dx<0,right:plan.dx>0}
+    }
+    const plan=ia.plan,ordre={up:true,left:plan.dx<0,right:plan.dx>0};
+    if(s.t<plan.quand)return ordre;
+    if(plan.saut&&p.long)ordre.b=true;
+    else if(p.court)ordre.x=true;
+    else{plan.dx=0;return {up:true}}
+    ia.plan=null;
+    return ordre
+  }
+  // Ce choix reste propre au prototype. Le niveau global des autres jeux est conservé.
+  const opposition={
+    id:'adversaire',titre:'Adversaire',
+    get seul(){return touchMode()||pickList().length<2},
+    get choix(){
+      const niveaux=CPUL.map(t=>'Ordi '+t.toLowerCase());
+      return this.seul?niveaux:['À plusieurs',...niveaux]
+    },
+    get(){return F.b===CPU?niveau+(this.seul?0:1):0},
+    set(k){
+      const rang=k-(this.seul?0:1);
+      if(rang>=0){niveau=rang;F.b=CPU;F.c=null}
+      else if(F.b===CPU)F.b=pickList().find(id=>id!==F.a)||CPU
+    }
+  };
   const jeu={
+    bot:adversaire,
     name:'Grimpe Patate !',to:R.points,trois:1,essai:true,
     rule:'Premier au sommet ! Vise avec la croix. 1 pour grimper. Quand un 2 apparaît sur une prise orange, appuie sur 2 pour bondir. Vise en diagonale pour trouver les raccourcis.',
     n3:'Chacun sa couleur. Une prise peut accueillir les trois grimpeurs.',
     keys:{d:'Viser une prise',x:'Grimper',b:'Bondir vers le 2'},
     opts:[{id:'contact',titre:'Contact sur grand saut',choix:['Sans contact','Avec contact'],
-      get:()=>+contact,set:k=>{contact=!!k},note:()=>'Avec contact, atterrir sur un voisin le fait descendre d’une prise. Il est ensuite protégé 3 secondes.'}],
+      get:()=>+contact,set:k=>{contact=!!k},note:()=>'Avec contact, atterrir sur un voisin le fait descendre d’une prise. Il est ensuite protégé 3 secondes.'},opposition],
     reset(m){
       const lignes=mur();
       const p=(m.c?[1,3,2]:[1,3]).map((j,i)=>{
@@ -17452,6 +17514,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         return {i,q,vol:null,attente:null,court:null,long:null,protege:0,bain:0,abri:0,recharge:0,cx:q.x,cam:0}
       });
       m.S={p,lignes,t:0,lev:0,but:0,puree:R.depart,cam:0,zoom:1,split:false,contact,fin:false};
+      if(m.b===CPU&&!m.c)m.S.ordi={niveau,hasard:rng(Math.floor(Math.random()*4294967296)),plan:null};
       for(const grimpeur of p)viser(m.S,grimpeur,{up:true,down:false,left:false,right:false})
     },
     update(m,dt){avancer(m.S,dt,inp)},
@@ -17480,11 +17543,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   };
   // Hors catalogue, hors tournois et sans inscription au palmarès.
   Object.defineProperty(GAMES,'grimpe',{value:jeu});
-  if(!touchMode()&&pickList().length>=2)showPick('grimpe',false);
-  else{
-    phase='pick';
-    panel('<div class="title">Grimpe Patate !</div><p>Active au moins deux joueurs et branche les manettes. Rouvre ensuite le lien du prototype.</p><div class="actions"><button data-act="menu" data-main>Menu principal</button></div>')
-  }
+  const solo=new URLSearchParams(location.search).get('solo')==='1'||opposition.seul;
+  if(solo)F={b:CPU,t:{}};
+  showPick('grimpe',solo);
 })();
 </script><!--GRIMPE1-->
 </body>
