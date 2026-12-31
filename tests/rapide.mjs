@@ -3861,4 +3861,29 @@ if(P(42)){
     bilan.check('Accueil · thème de secours sans décodeur',ok&&!errs.length&&!(await journal(pg)).length,errs);await close()
   }
 }
+if(P(43)){
+  bilan.titre('43. Musiques des jeux');
+  const {createHash}=await import('node:crypto'),{readFileSync,readdirSync}=await import('node:fs');
+  const morceaux=new URL('../musiques/',import.meta.url),fichiers=readdirSync(morceaux);
+  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+  const noms=[...html.matchAll(/'([a-z]+-[a-f0-9]{12}\.ogg)'/g)].map(m=>m[1]);
+  bilan.check('27 fichiers référencés, aucun oubli',noms.length===27&&noms.sort().join()===fichiers.sort().join());
+  for(const f of fichiers){
+    const data=readFileSync(new URL(f,morceaux)),empreinte=createHash('sha256').update(data).digest('hex').slice(0,12);
+    bilan.check('Opus · '+f.split('-')[0],f.endsWith('-'+empreinte+'.ogg')&&data.subarray(0,4).toString()==='OggS'&&data.includes('OpusHead'))
+  }
+  const {pg,errs,close}=await open(b,{init:()=>{window.requestAnimationFrame=()=>0}});
+  const r=await pg.evaluate(()=>{
+    let appels=0;window.fetch=()=>{appels++;throw new Error('appel en fichier local')};
+    const buttons=[...document.querySelectorAll('#juke button')],cles=buttons.map(b=>b.dataset.piste);
+    audioInit();buttons.find(e=>e.dataset.piste==='pong').click();musicTick();
+    const secours=!!SONGS.misc._p&&document.querySelector('#titreJuke').textContent.includes('synthétisée');
+    buttons.find(e=>e.dataset.piste==='pong').click();
+    return {cles,secours,appels,retour:buttons[0].matches('.sel[aria-pressed=true]')&&buttons.filter(e=>e.matches('.sel')).length===1}
+  });
+  bilan.check('lecteur des 18 jeux',new Set(r.cles).size===28&&TOUS.every(k=>r.cles.includes(k==='td'?'chateau':k)));
+  bilan.check('fichier local autonome et thème de secours',!r.appels&&r.secours);
+  bilan.check('retour à Funk Velours',r.retour);
+  bilan.check('musique · journal vide',!errs.length&&!(await journal(pg)).length,errs);await close()
+}
 await b.close();bilan.fin();

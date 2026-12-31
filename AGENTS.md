@@ -8,7 +8,7 @@ Lis ce fichier, puis dans `README.md` les parties qui touchent à ta tâche, pui
 
 1. **Ne pousse rien sur `main`.** `main` part en production. Tu travailles sur la branche indiquée dans la demande et tu proposes une pull request. Tu ne fusionnes pas : c'est le propriétaire du dépôt qui décide.
 2. **Le dépôt est public.** N'ajoute aucun prénom d'enfant, aucune photo, aucune donnée personnelle, aucune clé. Dans les tests et les exemples : « Joueur 1 », « Joueur 2 », « Joueur 3 ».
-3. **Aucune dépendance dans le jeu**, aucun appel réseau, aucune police ou image externe. Le jeu doit marcher sans réseau.
+3. **Aucune dépendance dans le jeu**, aucun appel réseau externe, aucune police ou image externe. Seules les pistes locales de `musiques/` sont chargées à la demande par le jeu, avec un secours synthétisé. Le jeu doit marcher sans réseau.
 4. **Ne touche pas aux autres jeux.** Si tu dois modifier le cœur commun, change le minimum et signale-le dans la pull request.
 5. **Ne supprime pas et n'assouplis pas un test pour le faire passer.** Si un test doit changer parce que le comportement voulu change, explique pourquoi.
 6. **Ne déclare vérifié que ce que tu as exécuté.** Le plaisir de jeu, la vraie manette et la lisibilité au vidéoprojecteur restent des hypothèses tant que la famille n'a pas joué.
@@ -30,7 +30,7 @@ Lis ce fichier, puis dans `README.md` les parties qui touchent à ta tâche, pui
 
 ## Le code
 
-- Tout le jeu est dans `index.html` (environ 7,43 Mo). Certaines lignes contiennent des images ou des enregistrements volumineux en base64 : **n'affiche jamais le fichier entier**. Utilise `grep -n`, puis `sed -n 'début,finp' index.html | cut -c1-400`.
+- Le code du jeu est dans `index.html` (environ 7,48 Mo). Les musiques de partie sont dans `musiques/` (13,68 Mo au total). Certaines lignes contiennent des images ou des enregistrements volumineux en base64 : **n'affiche jamais le fichier entier**. Utilise `grep -n`, puis `sed -n 'début,finp' index.html | cut -c1-400`.
 - Le fichier est découpé en blocs `<script>` indépendants, chacun dans sa fonction. Un bloc qui casse ne doit pas emporter les autres.
 - JavaScript simple, canvas 2D. Textes affichés et commentaires en français, avec les accents. Pas de tiret cadratin.
 - Les tests du dépôt vérifient aussi que les données déjà enregistrées dans le navigateur (`localStorage`, clés `duels_...` et `duels-famille-v2`) se chargent encore. Ne renomme pas ces clés.
@@ -48,7 +48,7 @@ Lis ce fichier, puis dans `README.md` les parties qui touchent à ta tâche, pui
 | `cfg.cpu` | Niveau de l'ordi : 0 facile, 1 moyen, 2 fort. |
 | `AID(i)` | Aide accordée à un joueur dans les réglages, à prendre en compte dans les duels. |
 | `layer`, `rr`, `disc`, `text`, `shade`, `ptDraw`, `shk` | Outils de dessin. Un décor fixe se dessine une seule fois dans `layer`. |
-| `tone`, `fnoise`, `SFX`, `SONGS` | Sons et musiques synthétisés. À l'accueil, `FUNK` pilote deux pistes Opus intégrées en fin de fichier. |
+| `tone`, `fnoise`, `SFX`, `SONGS` | `FUNK` pilote l'accueil. `DISQUES` et `MIX` pilotent les musiques des parties. Garder le secours synthétisé et vérifier le cache avec `npm run installable`. |
 | `VERSION` | Numéro affiché en bas de l'accueil, avec la date réelle du jour. |
 | `DEFG`, `cfg.games` | Jeux cochés par défaut pour les tournois. |
 | `ORDRE`, `ETIQ`, `VIG` (bloc `<!--ACCUEIL0-->`) | Accueil : ordre des vignettes, étiquettes, images. Il existe un autre `VIG` dans le premier bloc : ce n'est pas le même. |
@@ -82,7 +82,7 @@ JEUX=barb npm run long        # test long limité à un jeu
 node vignettes.mjs barb 6     # fabrique la vignette d'accueil d'un jeu
 ```
 
-- Le résultat attendu est « Tout passe ». Référence au lot 79 : 874 vérifications.
+- Le résultat attendu est « Tout passe ». Référence au lot 80 : 906 vérifications.
 - Volley (partie 10) et Barbouille (partie 16) échouent parfois par hasard, entre ordis. Relance la partie seule avant de conclure, et signale-le.
 - Un nouveau jeu apporte sa propre partie dans `tests/rapide.mjs` et s'ajoute aux listes de jeux de `rapide.mjs` et `long.mjs`.
 - `npm run empreintes` sert aux lots de ménage du code, pas aux nouveaux jeux.
