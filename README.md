@@ -4,6 +4,20 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Le jeu reste jouable en ouvrant `index.html` seul. Pour profiter des musiques enregistrées des parties, utiliser la version web ou installée.
 
+## Bruitages (lot 81)
+
+Dans **Réglages → Manettes et son**, **Bruitages** règle les gestes, les menus, les moteurs et le public. La musique peut rester coupée. Les 25 extraits sont intégrés dans la page et marchent aussi en ouvrant le fichier seul.
+
+- Les raquettes, le volley et le putter ont des attaques distinctes. Dans Combat, les frappes lourdes sont plus graves. Dans Sumo, la parade renvoie deux coups de bois. Les clameurs, les applaudissements et les réactions aux occasions ratées sont espacés.
+- Le régime de chaque kart et de chaque hélice suit le pilote. Les démarrages sont décalés entre pilotes. La pause arrête les moteurs.
+- Les explosions, le canon, les glissades, la peinture, le couteau, la sonnette de cuisine et les prises d'escalade ont leurs propres sons. La navigation et la validation ont deux clics différents.
+
+### Réglages du son
+
+Dans le bloc SON 2, `REGLAGES` fixe le niveau et le délai minimal entre deux lectures d'un effet. `nuances` varie légèrement la hauteur des répétitions, sans tirage aléatoire du jeu. Le nombre de sons brefs simultanés est plafonné à douze. `moteurs` règle le niveau, la vitesse de base et la réponse au régime. Les alertes et les autres sons synthétisés restent en place.
+
+`bruits81` est une banque mono Ogg Opus intégrée en fin de page (128 ko avant encodage en base64). `EXTRAITS` indique le début et la longueur de chaque son en échantillons à 24 kHz. Le jeu décode la banque une fois et réutilise les tampons. Il conserve les sons de secours pendant le chargement et si le décodeur manque. En cas de remontage, mettre à jour les positions et vérifier le raccord de chaque moteur.
+
 ## Musiques des 18 jeux (lot 80)
 
 **Réglages → Manettes et son → Écouter les musiques** donne accès aux 27 morceaux des parties et à Funk Velours. Le bouton jaune indique le choix du menu. Appuyer à nouveau pour revenir à Funk Velours. Les parties utilisent toujours leur propre musique.

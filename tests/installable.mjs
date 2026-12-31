@@ -122,6 +122,11 @@ try{
     }finally{AudioBufferSourceNode.prototype.start=depart}
   });
   v(musique,'la signature et Funk Velours démarrent sans réseau');
+  const bruits=await pg.evaluate(async()=>{
+    const r=await audioRender(null,.45,false,()=>{SFX.pock(650);SFX.punch(1)});
+    return r.peak>.01&&r.peak<.85&&SFX.bruit('applaudis')
+  });
+  v(bruits,'impacts et public disponibles après rechargement sans réseau');
   v(await pg.evaluate(()=>Object.keys(GAMES).length===18),'les 18 jeux sont là',await pg.evaluate(()=>Object.keys(GAMES).length));
   v(await pg.evaluate(()=>{try{F={a:'p0',b:'p1',g:'pong',t:{}};startMatch({a:'p0',b:'p1',g:'pong'},true);return phase==='play'}catch(e){return String(e)}})===true,'une partie se lance sans réseau');
   const horsLigne=await pg.evaluate(async()=>{

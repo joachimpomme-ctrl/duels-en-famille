@@ -24,7 +24,7 @@ Le programme se termine sur « Tout passe » ou sur la liste des échecs.
 
 ## L'application installable : `installable.mjs` (lot 46)
 
-`npm run installable` (environ 1 minute). Le jeu est servi par un petit serveur web local, car un service worker ne marche pas en fichier local. 29 vérifications :
+`npm run installable` (environ 1 minute). Le jeu est servi par un petit serveur web local, car un service worker ne marche pas en fichier local. 30 vérifications :
 - le manifeste (nom, plein écran, paysage) et les trois icônes, lus sans erreur par Chrome ;
 - Chrome juge le jeu installable (vérifié avec un profil normal, car Chrome n'installe rien en navigation privée) ;
 - le service worker prend la main et garde une copie du jeu ;
@@ -376,6 +376,12 @@ Ces simulations ne mesurent ni le plaisir de jouer ni le confort à la manette.
 `npm run installable` vérifie aussi la lecture sur un serveur local. Il contrôle le chargement à la demande, le changement de piste, la pause, la balle de match, le signal de résultat et la mise à jour isolée du cache. Après rechargement sans réseau, il vérifie qu'un titre entendu est disponible et qu'un titre manquant ne renvoie pas de HTML. Enfin, des états de match simulés sollicitent les 27 pistes stéréo, la seconde phase de chacun des cinq boss et le secours en cas de réponse HTML.
 
 Sur le matériel de jeu, vérifier les niveaux après plusieurs matchs, surtout pendant les annonces, et écouter deux tours de boucle sur les parties longues.
+
+### Lot 81, partie 44
+
+`PARTIES=44 VERBEUX=1 npm run rapide` lance 20 contrôles. Ils rendent les 23 effets brefs dans Web Audio, observent les attaques et les variations de hauteur, puis vérifient les deux boucles de moteur. Les scénarios couvrent trois pilotes, le retour à deux, la pause, la destruction d'un avion, les volumes, la sourdine et l'absence de décodeur. `npm run installable` vérifie les impacts et le public après rechargement hors ligne.
+
+Sur le matériel de jeu, écouter une course à trois, comparer manchettes et smashs au volley et enchaîner des frappes dans Combat. Vérifier que les moteurs laissent entendre la musique et que les signaux de jeu restent nets à bas volume.
 
 ## Captures des fiches de jeu
 
