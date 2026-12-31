@@ -2,7 +2,18 @@
 
 Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés de stockage du navigateur gardent l'ancien nom.
 
-Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Le jeu reste jouable en ouvrant `index.html` seul. Pour profiter des musiques enregistrées des parties, utiliser la version web ou installée.
+Mini-jeux à deux ou trois en jeu libre ou en tournoi. Jusqu’à quatre dans Course en jeu libre. Le jeu reste jouable en ouvrant `index.html` seul. Pour profiter des musiques enregistrées des parties, utiliser la version web ou installée.
+
+## Course à quatre (lot 83)
+
+1. Dans **La file**, coche quatre joueurs. Appuie sur un bouton de chaque manette pour que Chrome la reconnaisse.
+2. En jeu libre, ouvre **Course**, ajoute le troisième joueur puis le quatrième. **Changer** permet de choisir les participants. Trois manettes et un clavier suffisent aussi.
+3. Choisis un circuit, puis **Jouer**. Chacun choisit son kart. Si la carte des commandes apparaît, chacun confirme avec le bouton 1.
+4. En haut, J1 en bleu et J2 en jaune. En bas, J3 en rose et J4 en vert. Les coins restent fixes et les places sur la grille tournent entre les manches. Les deux autres karts sont pilotés par l’ordinateur. Le premier des quatre joueurs à franchir la ligne marque un point, même si un kart de l’ordinateur est devant.
+
+Pour le turbo, maintiens le bouton 2 dans le sens du virage. Relâche aux étincelles bleues pour une courte poussée, ou attends les dorées pour une poussée plus longue. La charge reprend une demi-seconde après un turbo. En ligne droite, le dérapage ne charge rien. Sur un tremplin, appuie en l’air pour faire une figure et gagner le turbo à la réception.
+
+Les réglages sont dans `PIL` au début du bloc Course. `courbe`, `reprise` et `charge` règlent la recharge. `petit` et `grand` donnent les durées des poussées bleue et dorée. `piste`, `figure`, `objet`, `depart` et `sortie` règlent les autres sources. Le tournoi garde son format à deux ou trois.
 
 ## Course (lot 82)
 
