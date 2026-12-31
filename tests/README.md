@@ -383,6 +383,22 @@ Sur le matériel de jeu, vérifier les niveaux après plusieurs matchs, surtout 
 
 Sur le matériel de jeu, écouter une course à trois, comparer manchettes et smashs au volley et enchaîner des frappes dans Combat. Vérifier que les moteurs laissent entendre la musique et que les signaux de jeu restent nets à bas volume.
 
+### Lot 82, partie 45
+
+`PARTIES=7,45 npm run rapide` couvre les cinq circuits. La partie 45 ajoute 18 vérifications sur les objets éjectés, les canons, les contacts, le répit après un tir, les bords, le plafond de vitesse, les dérapages et les loopings. Les scénarios à deux et trois pilotes vérifient le turbo obtenu au sommet et son absence après un appui trop tôt.
+
+Depuis `tests`, pour rejouer la mesure avant et après le lot 82, utiliser un fichier temporaire.
+
+```sh
+avant="$(mktemp -d)/avant.html"
+git show 436f886:index.html > "$avant"
+node mesure-course.mjs "$avant" ../index.html
+```
+
+Sans argument, `node mesure-course.mjs` mesure la version courante. Sur chaque circuit, le pilote simulé fait neuf premiers tours à 60 pas par seconde, dont trois par kart. Il suit les courbes et dérape, sans tirer ni tenter de figure. Les cinq rivaux jouent normalement. La durée inclut la grille de départ. Le temps sous 50 % de la vitesse de référence et le nombre de têtes-à-queue commencent au passage de la ligne. Les mêmes graines sont utilisées, mais les trajectoires des adversaires et les rencontres peuvent changer.
+
+À essayer sur le canapé, surtout à trois. Repérer le kart dans le peloton, contre-braquer en dérapage, éviter un tir et tenter une figure en haut des deux loopings.
+
 ## Captures des fiches de jeu
 
 Depuis le lot 67, les illustrations de l’accueil sont distinctes des captures de cette table. La grille utilise aussi ces captures comme solution de repli pour un jeu sans affiche.
