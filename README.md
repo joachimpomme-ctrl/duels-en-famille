@@ -4,6 +4,14 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
 
+## Funk Velours (lot 79)
+
+Au premier geste avec la musique activée, deux notes de basse et un accord de piano ouvrent le menu. La signature dure trois secondes. Le thème original reprend la première maquette A1, puis varie la ligne de basse, la guitare et le piano. Après 2 min 31,2 s, le rythme repart sans la signature.
+
+Un match, une autre piste du lecteur ou la sourdine interrompent le thème. Il reprend là où il en était au retour. Pour l'écouter, ouvrir **Réglages → Manettes et son**. Vérifier **Son** et **Musique**, puis choisir **Funk Velours**. La touche **M** coupe ou réactive l'ensemble des sons. Les choix enregistrés sont conservés.
+
+Les deux enregistrements stéréo sont intégrés à la fin de `index.html` en Ogg Opus. Le jeu reste autonome. Le navigateur décode chaque son une seule fois à la demande. Si Opus est indisponible, le thème synthétisé reste jouable. Dans le bloc SON 2, `FUNK.niveau` règle la musique d'accueil et `FUNK.entree`, `FUNK.sortie` les fondus en secondes. Les thèmes des parties et les bruitages restent inchangés.
+
 ## Grimpe Patate ! (lot 78)
 
 En bas à droite de l’accueil, Grimpe Patate ! remplace Épreuves éclair. La version Arcade se joue à deux ou trois, ou seul contre l’ordi. Sur la fiche, « Changer » permet de choisir l’ordi comme deuxième joueur et de régler son niveau. Les liens directs `?grimpe=1` et `?grimpe=1&solo=1` restent disponibles.

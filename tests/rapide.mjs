@@ -3794,4 +3794,71 @@ if(P(41)){
   for(const [k,t] of Object.entries(noms))bilan.check('Grimpe · '+t,!!r[k],JSON.stringify(r));
   bilan.check('Grimpe · journal vide',!errs.length&&!(await journal(pg)).length,errs);await close()
 }
+if(P(42)){
+  bilan.titre('42. Funk Velours');
+  const {pg,errs,close}=await open(b,{init:()=>{window.requestAnimationFrame=()=>0}});
+  const r=await pg.evaluate(async()=>{
+    const o={},attends=ms=>new Promise(fin=>setTimeout(fin,ms));
+    const pistes=[],logos=[],depart=AudioBufferSourceNode.prototype.start,fin=AudioBufferSourceNode.prototype.stop;
+    let lectures=0;
+    audioInit();
+    const decode=AC.decodeAudioData;
+    BaseAudioContext.prototype.decodeAudioData=function(...a){lectures++;return decode.apply(this,a)};
+    AudioBufferSourceNode.prototype.start=function(t,offset,...args){
+      if(this.context===AC&&this.buffer.duration>2.9){
+        this.trace={t,offset,son:this.buffer,boucle:this.loop};
+        (this.loop?pistes:logos).push(this.trace)
+      }
+      return depart.call(this,t,offset,...args)
+    };
+    AudioBufferSourceNode.prototype.stop=function(t){if(this.trace)this.trace.fin=t;return fin.call(this,t)};
+    const bouton=document.getElementById('vmus'),juke=document.querySelectorAll('#juke button');
+    cfg.vm=0;musicTick();o.coupe=lectures===0&&!logos.length;
+    bouton.click();musicTick();
+    const limite=performance.now()+15000;
+    while(performance.now()<limite&&(!pistes.length||AC.currentTime<pistes[0].t+.15)){await attends(40);musicTick()}
+    if(!pistes.length)return o;
+    const a=pistes[0],son=a.son;
+    o.intro=logos.length===1&&!logos[0].boucle&&Math.abs(logos[0].son.duration-3)<.001&&a.t>=logos[0].t+2.999;
+    o.boucle=a.offset===0&&Math.abs(son.duration-151.2)<.001&&son.numberOfChannels===2;
+    const off=new OfflineAudioContext(2,9600,48000),src=off.createBufferSource();
+    src.buffer=son;src.loop=a.boucle;src.connect(off.destination);src.start(0,son.duration-.1);
+    const trajet=await off.startRendering();
+    o.raccord=[0,1].every(c=>{
+      const x=trajet.getChannelData(c),debut=son.getChannelData(c);
+      return Math.abs(x[4800]-x[4799])<.01&&x.slice(4800).some(v=>Math.abs(v)>.01)&&
+        x.slice(4800).every((v,i)=>Math.abs(v-debut[i])<.0001)
+    });
+    bouton.click();await attends(180);musicTick();
+    o.volume=Math.abs(MBUS.gain.value-.4)<.005&&pistes.length===1&&!a.fin;
+    partie('pong',true);musicTick();o.jeu=a.fin>AC.currentTime&&a.fin-AC.currentTime<.3;
+    paused=true;await attends(350);musicTick();o.pause=pistes.length===1;
+    toSetup();musicTick();
+    o.retour=pistes.length===2&&Math.abs(pistes[1].offset-(a.fin-a.t))<.001;
+    setMute(true);musicTick();await attends(120);musicTick();
+    o.sourdine=pistes[1]?.fin<=AC.currentTime&&pistes.length===2;
+    setMute(false);musicTick();juke[1].click();musicTick();juke[0].click();musicTick();
+    await attends(400);musicTick();musicTick();
+    o.ecoute=juke[0].textContent==='Funk Velours'&&pistes.length===4&&pistes[3].t>=pistes[2].fin;
+    o.unique=lectures===2&&logos.length===1&&pistes.every(p=>p.son===son);
+    return o
+  });
+  const noms={coupe:'aucun décodage si musique coupée',intro:'signature de trois secondes',boucle:'thème stéréo en boucle',
+    raccord:'le son rejoint son début sans clic ni signature',volume:'volume normal sans redémarrage',jeu:'fondu au début du match',
+    pause:'pas de thème en pause',retour:'reprise au bon endroit',sourdine:'sourdine générale',ecoute:'écoute rapide sans superposition',
+    unique:'un décodage par fichier, une seule signature'};
+  for(const [k,t] of Object.entries(noms))bilan.check('Accueil · '+t,!!r[k],JSON.stringify(r));
+  bilan.check('Accueil · journal vide',!errs.length&&!(await journal(pg)).length,errs);await close()
+  {
+    const {pg,errs,close}=await open(b,{init:()=>{
+      window.requestAnimationFrame=()=>0;
+      BaseAudioContext.prototype.decodeAudioData=async()=>{throw new Error('Codec indisponible')}
+    }});
+    const ok=await pg.evaluate(async()=>{
+      audioInit();musicTick();await new Promise(fin=>setTimeout(fin,30));musicTick();
+      return SONGS.menu._p===1&&!!MBUS
+    });
+    bilan.check('Accueil · thème de secours sans décodeur',ok&&!errs.length&&!(await journal(pg)).length,errs);await close()
+  }
+}
 await b.close();bilan.fin();

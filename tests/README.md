@@ -24,11 +24,11 @@ Le programme se termine sur « Tout passe » ou sur la liste des échecs.
 
 ## L'application installable : `installable.mjs` (lot 46)
 
-`npm run installable` (environ 1 minute). Le jeu est servi par un petit serveur web local, car un service worker ne marche pas en fichier local. 18 vérifications :
+`npm run installable` (environ 1 minute). Le jeu est servi par un petit serveur web local, car un service worker ne marche pas en fichier local. 19 vérifications :
 - le manifeste (nom, plein écran, paysage) et les trois icônes, lus sans erreur par Chrome ;
 - Chrome juge le jeu installable (vérifié avec un profil normal, car Chrome n'installe rien en navigation privée) ;
 - le service worker prend la main et garde une copie du jeu ;
-- sans réseau, le jeu démarre et une partie se lance ;
+- sans réseau, le jeu démarre, la signature et Funk Velours sont lus, puis une partie se lance ;
 - une nouvelle version arrive dès le lancement suivant, et c'est elle qui démarre ensuite sans réseau.
 
 Ce test tourne sur Chrome pour ordinateur. L'installation réelle sur le Pixel, l'icône, le plein écran et les manettes Bluetooth dans l'application installée restent à essayer sur le téléphone.
@@ -362,6 +362,12 @@ Depuis `tests`, lancer les commandes suivantes.
 - `JEUX=grimpe npm run long` vérifie les entrées aléatoires, les changements de jeu et la mémoire. L’ordi de Grimpe Patate ! occupe la deuxième place en duel. Le test exige cinq fins de match pendant la seconde série.
 
 Ces simulations ne mesurent ni le plaisir de jouer ni le confort à la manette.
+
+### Lot 79, partie 42
+
+`PARTIES=42 VERBEUX=1 npm run rapide` lance 13 vérifications audio. Le test lit les données intégrées et observe les départs et arrêts des sources Web Audio. Il rend le raccord de boucle sur les deux canaux. Il contrôle aussi le volume, la sourdine, la pause, la reprise après un match, les changements rapides de piste et le secours sans décodeur. `npm run installable` vérifie le chargement de la signature et du morceau quand le réseau est coupé.
+
+À l'écoute, laisser le menu ouvert plus de trois minutes. Vérifier que les clics restent audibles, que la signature ne revient pas et que le niveau laisse de la place aux conversations. Lancer un match, puis revenir à l'accueil.
 
 ## Captures des fiches de jeu
 
