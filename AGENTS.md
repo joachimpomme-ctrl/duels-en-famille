@@ -30,7 +30,7 @@ Lis ce fichier, puis dans `README.md` les parties qui touchent à ta tâche, pui
 
 ## Le code
 
-- Le code du jeu est dans `index.html` (environ 7,48 Mo). Les musiques de partie sont dans `musiques/` (13,68 Mo au total). Certaines lignes contiennent des images ou des enregistrements volumineux en base64 : **n'affiche jamais le fichier entier**. Utilise `grep -n`, puis `sed -n 'début,finp' index.html | cut -c1-400`.
+- Le code du jeu est dans `index.html` (environ 7,66 Mo). Les musiques de partie sont dans `musiques/` (13,68 Mo au total). Certaines lignes contiennent des images ou des enregistrements volumineux en base64 : **n'affiche jamais le fichier entier**. Utilise `grep -n`, puis `sed -n 'début,finp' index.html | cut -c1-400`.
 - Le fichier est découpé en blocs `<script>` indépendants, chacun dans sa fonction. Un bloc qui casse ne doit pas emporter les autres.
 - JavaScript simple, canvas 2D. Textes affichés et commentaires en français, avec les accents. Pas de tiret cadratin.
 - Les tests du dépôt vérifient aussi que les données déjà enregistrées dans le navigateur (`localStorage`, clés `duels_...` et `duels-famille-v2`) se chargent encore. Ne renomme pas ces clés.
@@ -48,7 +48,7 @@ Lis ce fichier, puis dans `README.md` les parties qui touchent à ta tâche, pui
 | `cfg.cpu` | Niveau de l'ordi : 0 facile, 1 moyen, 2 fort. |
 | `AID(i)` | Aide accordée à un joueur dans les réglages, à prendre en compte dans les duels. |
 | `layer`, `rr`, `disc`, `text`, `shade`, `ptDraw`, `shk` | Outils de dessin. Un décor fixe se dessine une seule fois dans `layer`. |
-| `tone`, `fnoise`, `SFX`, `SONGS` | `FUNK` pilote l'accueil. `DISQUES` et `MIX` pilotent les musiques des parties. Garder le secours synthétisé et vérifier le cache avec `npm run installable`. |
+| `tone`, `fnoise`, `SFX`, `SONGS` | `FUNK` pilote l'accueil. `DISQUES` et `MIX` pilotent les musiques des parties. Les bruitages sont dans `bruits81` et leurs niveaux dans `REGLAGES` du bloc SON 2. Garder le secours synthétisé et vérifier le cache avec `npm run installable`. |
 | `VERSION` | Numéro affiché en bas de l'accueil, avec la date réelle du jour. |
 | `DEFG`, `cfg.games` | Jeux cochés par défaut pour les tournois. |
 | `ORDRE`, `ETIQ`, `VIG` (bloc `<!--ACCUEIL0-->`) | Accueil : ordre des vignettes, étiquettes, images. Il existe un autre `VIG` dans le premier bloc : ce n'est pas le même. |
@@ -82,7 +82,7 @@ JEUX=barb npm run long        # test long limité à un jeu
 node vignettes.mjs barb 6     # fabrique la vignette d'accueil d'un jeu
 ```
 
-- Le résultat attendu est « Tout passe ». Référence au lot 80 : 906 vérifications.
+- Le résultat attendu est « Tout passe ». Référence au lot 81 : 926 vérifications.
 - Volley (partie 10) et Barbouille (partie 16) échouent parfois par hasard, entre ordis. Relance la partie seule avant de conclure, et signale-le.
 - Un nouveau jeu apporte sa propre partie dans `tests/rapide.mjs` et s'ajoute aux listes de jeux de `rapide.mjs` et `long.mjs`.
 - `npm run empreintes` sert aux lots de ménage du code, pas aux nouveaux jeux.

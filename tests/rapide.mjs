@@ -3886,4 +3886,86 @@ if(P(43)){
   bilan.check('retour à Funk Velours',r.retour);
   bilan.check('musique · journal vide',!errs.length&&!(await journal(pg)).length,errs);await close()
 }
+if(P(44)){
+  bilan.titre('44. Bruitages, public et moteurs');
+  const {pg,errs,close}=await open(b,{init:()=>{window.requestAnimationFrame=()=>0}});
+  const r=await pg.evaluate(async()=>{
+    const attends=ms=>new Promise(fin=>setTimeout(fin,ms)),o={};
+    const traces=[],start=AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start=function(...args){
+      if(this.buffer?.sampleRate===24000)traces.push(this);
+      return start.apply(this,args)
+    };
+    audioInit();cfg.vm=0;musicTick();
+    const fin=performance.now()+8000;
+    while(!SFX.bruit('nav')&&performance.now()<fin)await attends(30);
+    o.charge=traces.length===1;
+    const nav=traces.at(-1);
+    for(let i=0;i<20;i++)SFX.move();
+    o.rafale=traces.length===1;
+    await attends(110);SFX.move();
+    o.nuances=nav&&traces.at(-1).buffer===nav.buffer&&traces.at(-1).playbackRate.value!==nav.playbackRate.value;
+    SFX.silence();
+    const ancien=Math.random;let tirages=0;Math.random=()=>{tirages++;return .5};
+    const appels=traces.length;
+    M={g:'pong'};SFX.pock(650);M.g='volley';SFX.pock(650);
+    const [raquette,ballon]=traces.slice(appels);
+    o.rebond=raquette&&ballon&&raquette.buffer!==ballon.buffer;
+    SFX.slap(.6);
+    o.double=traces.length===appels+2;
+    SFX.punch(.6);const doux=traces.at(-1);
+    Math.random=ancien;o.hasard=tirages===0;
+    await attends(70);SFX.punch(2);
+    o.force=doux&&traces.at(-1).playbackRate.value<doux.playbackRate.value;
+    const n=traces.length;SFX.cheer();SFX.cheer();SFX.cheer();
+    o.public=traces.length===n+1;
+    SFX.silence();traces.length=0;
+    M={g:'race',S:{c:[0,1,2].map(()=>({hum:true,sp:3000,fx:{jet:0},kt:{id:0}})),nh:3},freeze:0};
+    phase='play';musicTick();
+    o.trois=ENG.filter(Boolean).length===3&&traces.length===3&&traces.every(e=>e.loop&&e.buffer===traces[0].buffer);
+    const faible=traces[0]?.playbackRate.value;M.S.c[0].sp=15000;
+    for(let i=0;i<30;i++)musicTick();
+    await attends(270);
+    o.regime=traces.length===3&&traces[0].playbackRate.value>faible;
+    M.S.nh=2;musicTick();
+    o.deux=!!ENG[0]&&!!ENG[1]&&!ENG[2];
+    paused=true;musicTick();o.pause=ENG.every(e=>!e);
+    paused=false;M.g='raid';M.G=GAMES.raid;
+    M.S={p:[0,1,2].map(ty=>({ty,hp:3,av:1}))};musicTick();
+    o.avions=traces.length===6&&traces[3].buffer!==traces[0].buffer&&traces[3].playbackRate.value!==traces[4].playbackRate.value;
+    M.S.p[1].hp=0;musicTick();o.detruit=!!ENG[0]&&!ENG[1]&&!!ENG[2];
+    setMute(true);const avant=traces.length;SFX.click();musicTick();
+    o.muet=traces.length===avant&&ENG.every(e=>!e);
+    cfg.mute=false;cfg.vs=0;SFX.boost();musicTick();o.vs=traces.length===avant&&ENG.every(e=>!e);
+    cfg.vs=2;musicTick();o.retour=traces.length===avant+2;
+    engineOff();M=null;phase='setup';SFX.silence();
+    const noms='nav ok pong volley garde frappe sumo sol boost boum canon casse public applaudis ooh terre prise putt etoile cuisine cloche roue peinture'.split(' ');
+    const niveaux=[];
+    for(const nom of noms){
+      const res=await audioRender(null,.45,false,()=>SFX.bruit(nom));
+      niveaux.push(res.peak)
+    }
+    o.niveaux=niveaux.every(n=>n>.01&&n<.8);
+    return o
+  });
+  const noms={charge:'banque intégrée décodée',rafale:'répétition espacée',nuances:'variations avec le même son',
+    rebond:'raquette et ballon distincts',double:'un seul contact au volley',hasard:'aucun tirage du jeu',force:'impact lourd plus grave',
+    public:'clameur espacée',trois:'trois moteurs en boucle',regime:'accélération sans nouvelle source',deux:'retour au duel',
+    pause:'arrêt en pause',avions:'hélices distinctes des karts',detruit:'silence pour un avion détruit',muet:'sourdine',
+    vs:'bruitages coupés',retour:'reprise avec musique coupée',niveaux:'23 sons brefs audibles sans saturation'};
+  for(const [k,t] of Object.entries(noms))bilan.check('Son · '+t,!!r[k],JSON.stringify(r));
+  bilan.check('Son · journal vide',!errs.length&&!(await journal(pg)).length,errs);await close();
+  {
+    const {pg,errs,close}=await open(b,{init:()=>{
+      window.requestAnimationFrame=()=>0;
+      BaseAudioContext.prototype.decodeAudioData=async()=>{throw new Error('Opus indisponible')}
+    }});
+    const ok=await pg.evaluate(async()=>{
+      audioInit();cfg.vm=0;M={g:'race'};engine(0,100,.01);
+      const son=await audioRender(null,.25,false,()=>SFX.punch(1));
+      const repli=!!ENG[0]?.o&&son.peak>0;engineOff();return repli
+    });
+    bilan.check('Son · moteur et frappe synthétisés en secours',ok&&!errs.length&&!(await journal(pg)).length,errs);await close()
+  }
+}
 await b.close();bilan.fin();
