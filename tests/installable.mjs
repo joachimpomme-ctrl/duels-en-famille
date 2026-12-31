@@ -52,6 +52,22 @@ try{
   await ctx.setOffline(true);
   await pg.reload();const b2=await boot(pg);
   v(b2,'le jeu démarre sans réseau');
+  const musique=await pg.evaluate(async()=>{
+    const depart=AudioBufferSourceNode.prototype.start;
+    const sons=[];
+    AudioBufferSourceNode.prototype.start=function(...args){
+      sons.push([this.buffer.duration,this.loop]);return depart.apply(this,args)
+    };
+    try{
+      audioInit();musicTick();
+      const limite=performance.now()+20000;
+      while(performance.now()<limite&&!sons.some(([d,b])=>b&&d>150)){
+        await new Promise(fin=>setTimeout(fin,50));musicTick()
+      }
+      return sons.some(([d,b])=>!b&&d===3)&&sons.some(([d,b])=>b&&d>150)
+    }finally{AudioBufferSourceNode.prototype.start=depart}
+  });
+  v(musique,'la signature et Funk Velours démarrent sans réseau');
   v(await pg.evaluate(()=>Object.keys(GAMES).length),'les 17 jeux sont là',await pg.evaluate(()=>Object.keys(GAMES).length));
   v(await pg.evaluate(()=>{try{F={a:'p0',b:'p1',g:'pong',t:{}};startMatch({a:'p0',b:'p1',g:'pong'},true);return phase==='play'}catch(e){return String(e)}})===true,'une partie se lance sans réseau');
   await ctx.setOffline(false);

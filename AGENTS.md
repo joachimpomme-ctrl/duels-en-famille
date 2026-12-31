@@ -30,7 +30,7 @@ Lis ce fichier, puis dans `README.md` les parties qui touchent à ta tâche, pui
 
 ## Le code
 
-- Tout le jeu est dans `index.html` (environ 4,65 Mo). Certaines lignes contiennent de grosses images en base64 : **n'affiche jamais le fichier entier**. Utilise `grep -n`, puis `sed -n 'début,finp' index.html | cut -c1-400`.
+- Tout le jeu est dans `index.html` (environ 7,43 Mo). Certaines lignes contiennent des images ou des enregistrements volumineux en base64 : **n'affiche jamais le fichier entier**. Utilise `grep -n`, puis `sed -n 'début,finp' index.html | cut -c1-400`.
 - Le fichier est découpé en blocs `<script>` indépendants, chacun dans sa fonction. Un bloc qui casse ne doit pas emporter les autres.
 - JavaScript simple, canvas 2D. Textes affichés et commentaires en français, avec les accents. Pas de tiret cadratin.
 - Les tests du dépôt vérifient aussi que les données déjà enregistrées dans le navigateur (`localStorage`, clés `duels_...` et `duels-famille-v2`) se chargent encore. Ne renomme pas ces clés.
@@ -48,7 +48,7 @@ Lis ce fichier, puis dans `README.md` les parties qui touchent à ta tâche, pui
 | `cfg.cpu` | Niveau de l'ordi : 0 facile, 1 moyen, 2 fort. |
 | `AID(i)` | Aide accordée à un joueur dans les réglages, à prendre en compte dans les duels. |
 | `layer`, `rr`, `disc`, `text`, `shade`, `ptDraw`, `shk` | Outils de dessin. Un décor fixe se dessine une seule fois dans `layer`. |
-| `tone`, `fnoise`, `SFX`, `SONGS` | Sons et musiques, tous fabriqués par le code. |
+| `tone`, `fnoise`, `SFX`, `SONGS` | Sons et musiques synthétisés. À l'accueil, `FUNK` pilote deux pistes Opus intégrées en fin de fichier. |
 | `VERSION` | Numéro affiché en bas de l'accueil, avec la date réelle du jour. |
 | `DEFG`, `cfg.games` | Jeux cochés par défaut pour les tournois. |
 | `ORDRE`, `ETIQ`, `VIG` (bloc `<!--ACCUEIL0-->`) | Accueil : ordre des vignettes, étiquettes, images. Il existe un autre `VIG` dans le premier bloc : ce n'est pas le même. |
@@ -82,7 +82,7 @@ JEUX=barb npm run long        # test long limité à un jeu
 node vignettes.mjs barb 6     # fabrique la vignette d'accueil d'un jeu
 ```
 
-- Le résultat attendu est « Tout passe ». Référence au lot 71 : 643 vérifications.
+- Le résultat attendu est « Tout passe ». Référence au lot 79 : 874 vérifications.
 - Volley (partie 10) et Barbouille (partie 16) échouent parfois par hasard, entre ordis. Relance la partie seule avant de conclure, et signale-le.
 - Un nouveau jeu apporte sa propre partie dans `tests/rapide.mjs` et s'ajoute aux listes de jeux de `rapide.mjs` et `long.mjs`.
 - `npm run empreintes` sert aux lots de ménage du code, pas aux nouveaux jeux.
