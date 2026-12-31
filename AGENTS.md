@@ -1,6 +1,6 @@
 # Mash Potes : consignes pour les agents de code
 
-Jeu web familial de 18 mini-jeux, à deux ou trois manettes, sur un seul écran. En ligne : https://duels-en-famille.vercel.app/
+Jeu web familial de 18 mini-jeux, à deux ou trois et jusqu’à quatre dans Course en jeu libre, sur un seul écran. En ligne : https://duels-en-famille.vercel.app/
 
 Lis ce fichier, puis dans `README.md` les parties qui touchent à ta tâche, puis `tests/README.md`.
 
@@ -17,7 +17,7 @@ Lis ce fichier, puis dans `README.md` les parties qui touchent à ta tâche, pui
 
 - Un adulte et trois enfants, en soirée, sur un canapé. Parties courtes.
 - Mac branché à un vidéoprojecteur, navigateur Chrome. Aussi un Pixel 9a avec Chrome.
-- Deux manettes SNES USB et une manette Bluetooth façon Switch.
+- Quatre manettes, dont deux SNES USB et une Bluetooth façon Switch.
 - Une manette donne une croix, un bouton 1 et un bouton 2. N'utilise rien d'autre en jeu : ni stick analogique, ni gâchettes, ni souris.
 - Tout se fait à la manette, menus compris. Jamais plus d'une personne au clavier.
 
@@ -41,10 +41,10 @@ Lis ce fichier, puis dans `README.md` les parties qui touchent à ta tâche, pui
 |---|---|
 | `W`, `H`, `PY`, `PH` | Écran logique de 960 × 540. Les 50 premiers pixels sont pour le bandeau des scores, le jeu se dessine sous `PY`. |
 | `GAMES.<clé>` | Déclaration d'un jeu : `name`, `rule`, `keys`, `to`, `trois`, `n3`, `reset(m)`, `update(m,dt)`, `draw(m)`, `bot(m,i)`. |
-| `M` | Le match en cours : `M.a`, `M.b`, `M.c` (troisième joueur ou `null`), `M.score`, `M.S` (état du jeu). |
+| `M` | Le match en cours : `M.a`, `M.b`, `M.c` (troisième joueur ou `null`), `M.d` (quatrième joueur ou `null`), `M.score`, `M.S` (état du jeu). |
 | `inp[i]` | Entrées du joueur `i` : `up`, `down`, `left`, `right`, `x` (bouton 1), `b` (bouton 2). `inp[i].p` : la même chose, vraie seulement à l'instant de l'appui. |
 | `point(i,false,msg)`, `drawRound()` | Donner la manche au joueur `i`, ou la rejouer. `to` est le nombre de manches à gagner. |
-| `nm(id)`, `COL` | Nom d'un joueur, couleurs des trois joueurs. |
+| `nm(id)`, `COL` | Nom d'un joueur, couleurs des trois joueurs. `COULEURS` ajoute le vert du quatrième. |
 | `cfg.cpu` | Niveau de l'ordi : 0 facile, 1 moyen, 2 fort. |
 | `AID(i)` | Aide accordée à un joueur dans les réglages, à prendre en compte dans les duels. |
 | `layer`, `rr`, `disc`, `text`, `shade`, `ptDraw`, `shk` | Outils de dessin. Un décor fixe se dessine une seule fois dans `layer`. |
@@ -60,7 +60,7 @@ Le meilleur modèle à lire pour un nouveau jeu est Barbouille, entre `<!--BARB0
 - `update` reçoit un `dt` variable, parfois nul. Rien ne doit dépendre du nombre d'images par seconde, et un grand pas de temps ne doit pas faire traverser un mur.
 - `reset` est rappelé à chaque manche : remets tout l'état à zéro.
 - Des fonctions centrales (`startMatch`, `endMatch`, `showIntro`) sont enveloppées plusieurs fois. Ne les enveloppe pas une fois de plus si tu peux l'éviter.
-- Un jeu qui déclare `trois` peut être tiré dans la coupe à trois.
+- Un jeu qui déclare `trois` peut être tiré dans la coupe à trois. `quatre` et `n4` sont réservés au jeu libre et utilisés uniquement par Course.
 - Les réglages de gameplay vont en constantes commentées, en tête du bloc du jeu.
 
 ## Tests
@@ -82,11 +82,11 @@ JEUX=barb npm run long        # test long limité à un jeu
 node vignettes.mjs barb 6     # fabrique la vignette d'accueil d'un jeu
 ```
 
-- Le résultat attendu est « Tout passe ». Référence au lot 82 : 944 vérifications.
+- Le résultat attendu est « Tout passe ». Référence au lot 83 : 972 vérifications.
 - Volley (partie 10) et Barbouille (partie 16) échouent parfois par hasard, entre ordis. Relance la partie seule avant de conclure, et signale-le.
 - Un nouveau jeu apporte sa propre partie dans `tests/rapide.mjs` et s'ajoute aux listes de jeux de `rapide.mjs` et `long.mjs`.
 - `npm run empreintes` sert aux lots de ménage du code, pas aux nouveaux jeux.
-- Regarde ton travail : prends des captures en cours de partie, à deux et à trois, et corrige ce qui est laid ou illisible.
+- Regarde ton travail : prends des captures en cours de partie, à deux et à trois, aussi à quatre pour Course, et corrige ce qui est laid ou illisible.
 
 ## Livraison
 

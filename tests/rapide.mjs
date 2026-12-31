@@ -679,7 +679,7 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
   const P3=[{id:'p0',n:'Ana',on:true,lvl:0},{id:'p1',n:'Bob',on:true,lvl:0},{id:'p2',n:'Cléo',on:true,lvl:0}];
   const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':JSON.stringify({cfg:{players:P3,games:{},mode:'rapide',cpuOn:false,cpu:1,mute:false,v:2}})}});
   const e=await pg.evaluate(()=>{const o={};rafOff();
-    o.entrees=inp.length===3&&COL.length===3;
+    o.entrees=inp.length===4&&COL.length===3&&COULEURS.length===4&&new Set(COULEURS).size===4;
     /* lot 38 : un seul jeu de touches ; donné ici au troisième joueur */
     for(const k in keys)keys[k]=false;cfg.kb={t:{},lab:{},pour:2};KMK=null;keys.ArrowRight=true;keys.Space=true;poll();o.clavier=inp[2].right&&inp[2].x&&!inp[2].left&&!inp[0].right&&!inp[1].right;
     keys.ArrowRight=false;keys.Space=false;keys.KeyG=true;poll();o.clavier=o.clavier&&inp[2].b&&!inp[2].right;keys.KeyG=false;delete cfg.kb;KMK=null;poll();
@@ -690,7 +690,7 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     PSL[2]={idx:9,seen:performance.now(),last:null,lost:0,warn:false};o.avec3=padPlan('p2','p0').map.join()==='2,0,1'&&padPlan('p1','p2','p0').map.join()==='1,2,0';
     padAssign('p1','p0','p2');o.garde=PMAP.join()==='1,0,2'&&cfg.ph.join()==='p0,p1,p2';padAssign('p2','p1');o.duel=PMAP.join()==='2,1,0'&&cfg.ph.join()==='p0,p1,p2';
     padAssign('p0',CPU);o.ordi=PMAP.join()==='0,1,2';PSL[2]=null;cfg.ph=null;return o});
-  bilan.check('trois manettes : trois entrées, le clavier du troisième, chacun garde sa manette',Object.values(e).every(Boolean),JSON.stringify(e));
+  bilan.check('trois manettes : quatre entrées disponibles, le clavier du troisième, chacun garde sa manette',Object.values(e).every(Boolean),JSON.stringify(e));
   /* l'écran des cuisiniers : le troisième n'est proposé qu'avec deux joueurs déjà en cuisine */
   await pg.click('#teamgo');await pg.waitForTimeout(250);
   const u0=await pg.evaluate(()=>({tC:document.querySelectorAll('#panelBody [data-act="tC"]').length,txt:document.querySelector('#panelBody').textContent}));
@@ -2974,10 +2974,10 @@ if(P(31)){
     o.touches=tenu69&&phase==='play'&&M.a==='j0'&&M.b==='j1';fin();guard=0;bouton(0);
     o.touches=o.touches&&phase==='play'&&M.b==='j2';fin();
     padWatch();pads.length=1;
-    for(const slot of PSL.slice(1))slot.seen-=3000;
+    for(const slot of PSL.slice(1,3))slot.seen-=3000;
     step(.016);padWatch();
     const texte=q('.places69').textContent;
-    o.clavier=!/Manette [23]|manette [23]/.test(texte)&&texte.includes('Au clavier');
+    o.clavier=!/Manette [234]|manette [234]/.test(texte)&&texte.includes('Au clavier');
     joueurs(2);showPick('cuisine');clic('tplay');M.S.sc=190;endMatch();
     o.cuisine=!!q('.etoiles69')&&!!q('[data-act="tagain"]')&&!q('.places69')&&await cadre();
     clic('tagain');o.cuisine=o.cuisine&&phase==='play'&&!!M.G.team;
@@ -3984,6 +3984,8 @@ if(P(45)){
     function pas(n=1,dt=1/60){for(let j=0;j<n;j++)G.update(M,dt)}
     let s=pose(),[a,b]=s.c;
     const plot=()=>({...s.T.obs.find(v=>!v.mv&&!(v.br>=0)),br:-1,x:a.x,z:a.z,t:0});
+    // Le plot doit laisser la charge progresser dans une vraie courbe, hors turbo.
+    a.z=s.T.find(g=>g.curve>3&&!g.pad&&!g.ramp).i*200;a.bt=-1;
     s.obs=[plot()];a.coin=4;a.sh=2;a.it='rocket';a.dr=.56;a.dd=1;inp[0].b=true;
     pas();G.draw(M);
     o.plot=a.spin<=0&&a.sp>=12000&&a.coin===4&&a.sh>1&&a.it==='rocket'&&a.dr>.56&&s.vols.length===1;
@@ -4034,5 +4036,86 @@ if(P(45)){
   const noms={plot:'plot éjecté sans perdre élan, objet, pièces, bouclier ou dérapage',vol:'fin du vol avant le retour du plot',lourd:'ballon sans tête-à-queue',canon:'canon, figure et turbo',choc:'kart arrêté, transfert et poids',ecart:'séparation et réaction des châssis',unique:'pas de percussion en boucle',air:'saut au-dessus du rival',reset:'nouvelle course sans effet résiduel',tirs:'tir efficace, reprise protégée puis nouvelle touche',herbe:'bord tolérant puis ralentissement',max:'vitesse plafonnée même en turbo prolongé',bleu:'turbo bleu',or:'turbo doré',plan:'boucles sur deux paliers sans déplacer les accès',duo:'Fête à deux, bouton au sommet ou trop tôt, bouclier actif',trio:'Canyon à trois, grand pas de temps et trois vues'};
   for(const [k,nom] of Object.entries(noms))bilan.check('Course · '+nom,r[k],JSON.stringify(r));
   bilan.check('Course · aucun incident',!errs.length&&!(await journal(pg)).length,errs);await close()
+}
+if(P(46)){
+  bilan.titre('46. Course à quatre et turbo');
+  const {pg,errs,close}=await open(b,{store:{duels_gl:'0'},init:()=>{requestAnimationFrame=()=>0}});
+  const r=await pg.evaluate(async()=>{
+    const o={},G=GAMES.race,q=s=>document.querySelector(s),clic=s=>{guard=0;q(s).click()};
+    const pad=index=>({index,connected:true,id:'USB Gamepad',mapping:'standard',axes:[0,0],buttons:Array.from({length:17},()=>({pressed:false}))});
+    const pads=[0,2,5,7].map(pad);
+    Object.defineProperty(navigator,'getGamepads',{value:()=>pads});
+    cfg.players=Array.from({length:4},(_,i)=>({id:'p'+i,n:'Joueur '+(i+1),on:true,lvl:0}));
+    cfg.cpuOn=false;cfg.ph=[];cfg.vm=0;cfg.mute=false;Math.random=rng(83);PDT=1/60;
+    toSetup();poll();padUI();cfg.kb={t:{},lab:{},pour:3};save();delete cfg.kb;load();
+    o.memoire=kbPour()===3;delete cfg.kb;KMK=null;showPick('race');
+    clic('[data-q=trois]');clic('[data-q=quatre]');
+    o.fiche=F.d==='p3'&&q('[data-q=quatre]').getAttribute('aria-pressed')==='true'&&
+      q('#pc3').style.display!=='none'&&!!q('#prg3').onclick;
+    clic('[data-act=play]');
+    const match={a:'p0',b:'p1',c:'p2',d:'p3',g:'race'};
+    const avance=n=>{for(let j=0;j<n;j++)step(1/60)};
+    const appui=(i,k)=>{const b=pads[i].buttons[k];b.pressed=true;avance(1);b.pressed=false;avance(1)};
+    o.places=M.d===match.d&&M.score.join()==='0,0,0,0'&&cfg.ph.join()==='p0,p1,p2,p3'&&PMAP.join()==='0,1,2,3';
+    avance(32);const choix=M.sel.c.slice();appui(3,15);
+    o.choix=M.sel.c.slice(0,3).join()===choix.slice(0,3).join()&&M.sel.c[3]!==choix[3];
+    for(let i=0;i<3;i++)appui(i,0);avance(45);render();
+    o.attend=M.sel?.ok.join()==='true,true,true,false';
+    appui(3,0);avance(45);
+    const s=M.S;
+    o.grille=!M.sel&&pById('p3').kt===M.pv[3]&&s.nh===4&&s.np===4&&s.c.length===6&&
+      s.c.every((c,i)=>c.hum===(i<4)&&c.ai===(i>=4))&&new Set(G.kc).size===6&&G.kc[3]===GREEN;
+    const c=M.cc;c.t=1;
+    const confirme=i=>{const b=pads[i].buttons[0];b.pressed=true;poll();ccTick();b.pressed=false;poll();for(let j=0;j<36;j++)ccTick()};
+    for(let i=0;i<3;i++)confirme(i);
+    o.carte=!c.done&&c.ok.join()==='true,true,true,false';confirme(3);o.carte=o.carte&&c.done;
+    avance(115);render();audioInit();musicTick();o.moteurs=ENG.filter(Boolean).length===4;
+    appui(3,9);musicTick();o.pause=paused&&ENG.every(e=>!e)&&document.querySelectorAll('#pause .gens70 .masc67').length===4;
+    togglePause();pads.pop();PSL[3].seen-=2000;poll();padWatch();
+    o.coupure=paused&&kbPlace()===3&&q('#padmsg').textContent.includes('Joueur 4');
+    pads.push(pad(9));poll();togglePause();pads[3].axes[0]=1;poll();
+    o.retour=PSL[3].idx===9&&inp[3].right&&!inp.slice(0,3).some(I=>I.right)&&!attentePads();
+    pads[3].axes[0]=0;poll();
+    const ligne=(v,i)=>Object.assign(v.c[i],{lap:1,z:v.T.L-20,sp:12000,x:0,br:-1,spin:0,fall:0});
+    ligne(s,4);avance(1);o.ordi=s.c[4].fin&&!M.score.some(Boolean)&&!M.done;
+    ligne(s,3);M.score[3]=M.to-1;avance(1);render();
+    o.point=M.done&&M.score.join()==='0,0,0,'+M.to&&s.res.length===6;
+    avance(180);await 0;
+    const pal=JSON.parse(localStorage.getItem('duels-famille-palmares-v1')).pl;
+    o.bilan=phase==='result'&&q('.title').textContent.includes('Joueur 4 gagne')&&F.t.p3===1&&
+      document.querySelectorAll('.places69 .place69').length===4&&cfg.players.every(({id},i)=>pal[id]?.mj===1&&pal[id].mv===+(i===3)&&(pal[id].g.race||0)===+(i===3));
+    clic('[data-act=rematch]');o.revanche=M.d==='p3'&&M.sel.c.length===4&&!M.cc&&M.score.every(v=>!v);
+    pads.pop();PSL[3].seen-=3000;poll();keys.ArrowRight=true;poll();
+    o.clavier=!attentePads()&&kbPlace()===3&&inp[3].right&&!inp.slice(0,3).some(I=>I.right);
+    keys.ArrowRight=false;pads.pop();PSL[2].seen-=3000;poll();
+    o.manque=attentePads().includes('Branche 1 manette');
+    pads.push(pad(8),pad(11));poll();
+    cfg.players.push({id:'p4',n:'Joueur 5',on:true,lvl:0});
+    M.sel=null;M.score=[M.to,1,1,0];endMatch();clic('[data-act=suiv]');
+    o.file=M.d==='p4'&&M.sel.c.length===4&&cfg.ph[3]==='p4'&&M.cc?.ok.length===4;
+    startMatch({...match,b:'p3',c:'p1',d:'p2'},true);
+    o.echange=PMAP.join()==='0,3,1,2'&&new Set(PMAP).size===4;
+    startMatch(match,false);o.tournoi=!M.d&&M.score.length===3&&M.sel.c.length===3;
+    startMatch({...match,g:'boum'},true);o.limite=!M.d&&M.score.length===3;
+    startMatch({a:'p0',b:'p1',g:'race'},true);
+    o.duel=!M.d&&!M.c&&M.sel.c.length===2&&G.kc[3]==='#b48cff';
+    M.sel=null;M.pv=[1,1];M.cc=null;M.freeze=0;M.rd=0;M.tk0=0;G.reset(M);musicTick();
+    o.moteurs=o.moteurs&&!!ENG[0]&&!!ENG[1]&&!ENG[2]&&!ENG[3];engineOff();cfg.mute=true;
+    const v=M.S,a=v.c[0],I=inp[0],pas=()=>G.update(M,1/60);
+    v.t=10;v.obs=[];v.coin=[];v.bx=[];v.gey=[];
+    const ligneDroite=v.T.find(g=>!g.curve&&!g.ramp&&!g.pad&&g.nar>=1);
+    const courbe=v.T.find(g=>g.curve>3&&!g.ramp&&!g.pad&&g.nar>=1);
+    const glisse=(g,n)=>{I.b=true;for(let i=0;i<n;i++){Object.assign(a,{x:0,z:g.i*200,sp:12000,dd:1});pas()}};
+    Object.assign(a,{bt:-1,lap:0});glisse(ligneDroite,90);o.droit=a.dr===0;
+    a.bt=.5;glisse(courbe,45);o.chaine=a.dr===0;glisse(courbe,65);I.b=false;pas();
+    o.bleu=a.bt>.5&&a.bt<.6&&a.bleu>0;glisse(courbe,25);o.chaine=o.chaine&&a.dr===0;
+    a.bt=-1;glisse(courbe,100);I.b=false;pas();o.or=a.bt>1&&!a.bleu;
+    const atterrit=trkd=>{Object.assign(a,{x:0,z:ligneDroite.i*200,bt:-1,hy:1,vy:-1800,ramped:true,trkd});pas();return a.bt};
+    o.figure=atterrit(false)<=0&&atterrit(true)>1;
+    return o
+  });
+  const noms={memoire:'clavier de J4 après rechargement',fiche:'quatrième place et réglage',places:'quatre titulaires',choix:'sélection indépendante',attend:'attente du dernier kart',grille:'quatre humains et deux rivaux',carte:'quatre validations',moteurs:'quatre moteurs puis deux',pause:'pause depuis la quatrième manette',coupure:'coupure de la quatrième manette',retour:'reconnexion avec un nouvel indice',ordi:'un rival ne marque pas',point:'le quatrième marque',bilan:'résultat, série et palmarès',revanche:'revanche à quatre',clavier:'trois manettes et clavier',manque:'une manette manque',file:'rotation avec un cinquième inscrit',echange:'les titulaires gardent leur manette',tournoi:'tournoi à trois',limite:'autre jeu à trois',duel:'retour à deux',droit:'aucune charge en ligne droite',chaine:'aucune recharge immédiate',bleu:'turbo bleu bref',or:'turbo doré prolongé',figure:'figure récompensée, saut simple sans turbo'};
+  for(const [k,nom] of Object.entries(noms))bilan.check('Course · '+nom,r[k],JSON.stringify(r));
+  bilan.check('Course à quatre · aucun incident',!errs.length&&!(await journal(pg)).length,errs);await close()
 }
 await b.close();bilan.fin();

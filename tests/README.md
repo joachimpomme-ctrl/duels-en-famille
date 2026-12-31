@@ -399,6 +399,22 @@ Sans argument, `node mesure-course.mjs` mesure la version courante. Sur chaque c
 
 À essayer sur le canapé, surtout à trois. Repérer le kart dans le peloton, contre-braquer en dérapage, éviter un tir et tenter une figure en haut des deux loopings.
 
+### Lot 83, partie 46
+
+`PARTIES=46 npm run rapide` lance 28 vérifications. Quatre manettes simulées avec des indices discontinus, quatre choix de kart, quatre validations, deux adversaires, pause, moteurs, reconnexion, clavier, score, palmarès, revanche, entrée d’une cinquième personne et retour aux autres formats. Les tests de conduite distinguent ligne droite, courbe, recharge, turbo bleu ou doré et réception avec ou sans figure.
+
+Depuis `tests`, pour mesurer la part du premier tour passée en turbo avant et après le lot 83, lancer
+
+```sh
+avant="$(mktemp -d)/avant.html"
+git show 8958a99:index.html > "$avant"
+node mesure-turbo.mjs "$avant" ../index.html
+```
+
+Le script simule 45 premiers tours par profil et par version, soit neuf par circuit, avec les trois karts et les mêmes graines. Le profil simple tourne seulement. Le deuxième dérape en courbe. Le troisième tente aussi le départ canon, les figures et les objets. Le dernier reprend un dérapage dès qu’il a relâché au bleu. Le pourcentage compte les pas de simulation où le turbo est actif pendant le tour, hors grille de départ. Le temps affiché comprend le départ. Ces robots ne reproduisent pas une famille.
+
+Sur le Mac, vérifier la reconnaissance des quatre manettes, les virages à quatre, les indications dans les loopings et la lisibilité de chaque coin d’écran en projection.
+
 ## Captures des fiches de jeu
 
 Depuis le lot 67, les illustrations de l’accueil sont distinctes des captures de cette table. La grille utilise aussi ces captures comme solution de repli pour un jeu sans affiche.
