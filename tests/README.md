@@ -415,6 +415,26 @@ Le script simule 45 premiers tours par profil et par version, soit neuf par circ
 
 Sur le Mac, vérifier la reconnaissance des quatre manettes, les virages à quatre, les indications dans les loopings et la lisibilité de chaque coin d’écran en projection.
 
+### Lot 84, partie 47
+
+Depuis `tests`, lancer `PARTIES=47 npm run rapide`. Deux pilotes simulés conduisent la Comète sur deux tours à 60 pas par seconde. Chaque couple pilote et difficulté joue six courses par circuit, soit 30 départs avec les graines 1000 à 1029. Le peloton et ses objets restent en jeu.
+
+- Le premier pilote corrige son cap et dérape dans les virages, sans départ canon, figure ni usage d’objet. Il doit gagner 20, 13 et 9 courses à trois victoires près, avec un total strictement décroissant.
+- Le second laisse toutes les commandes au repos. L’accélération est automatique. Il doit perdre les 30 courses de chaque difficulté, sans égalité.
+- Pour chaque difficulté face au premier pilote, le coefficient de vitesse de l’adversaire doit rester fixe pendant chaque course. On attend au moins 30 dérapages chargés suivis d’une poussée sur les 30 courses.
+- Pour chacun des huit embranchements, on chronomètre séparément les deux voies sans trafic, de 100 tronçons avant la séparation à 64 après la jonction. Le pilote vise les flèches. Il démarre avec 0, 5 ou 10 pièces, sans puis avec tentative de figure. L’écart absolu entre les deux moyennes doit rester sous 0,40 s.
+
+Pour comparer le lot 83 au code courant puis essayer d’autres départs sans appliquer les seuils de la première série, toujours depuis `tests` dans une copie Git du dépôt :
+
+```sh
+avant="$(mktemp -d)/index.html"
+git show 0968484:index.html > "$avant"
+node mesure-ordi.mjs "$avant" ../index.html
+GRAINE=2000 node mesure-ordi.mjs
+```
+
+Dans la sortie, `parCircuit` suit l’ordre des circuits dans le jeu. `turbo` donne le pourcentage du temps de l’adversaire sous turbo, départ compris. Les résultats mesurent ces pilotes sur ces départs. Ils ne prédisent pas le taux de victoire d’une famille.
+
 ## Captures des fiches de jeu
 
 Depuis le lot 67, les illustrations de l’accueil sont distinctes des captures de cette table. La grille utilise aussi ces captures comme solution de repli pour un jeu sans affiche.

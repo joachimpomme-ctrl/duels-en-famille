@@ -4,6 +4,12 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois en jeu libre ou en tournoi. Jusqu’à quatre dans Course en jeu libre. Le jeu reste jouable en ouvrant `index.html` seul. Pour profiter des musiques enregistrées des parties, utiliser la version web ou installée.
 
+## Course contre l’ordi (lot 84)
+
+L’ordi prépare ses virages, vise les flèches et dérape pour charger son turbo. Il peut aussi rater sa trajectoire. En difficile, il anticipe davantage et tente plus de figures. Son allure de base est fixée au départ. Elle ne varie pas avec l’avance du joueur.
+
+Les huit embranchements gardent leurs deux itinéraires. La différence de distance a été réduite. Sur le bras long, bien viser les flèches peut compenser le détour. Les commandes et les réglages des trois karts restent ceux du lot 83.
+
 ## Course à quatre (lot 83)
 
 1. Dans **La file**, coche quatre joueurs. Appuie sur un bouton de chaque manette pour que Chrome la reconnaisse.
