@@ -3968,4 +3968,71 @@ if(P(44)){
     bilan.check('Son · moteur et frappe synthétisés en secours',ok&&!errs.length&&!(await journal(pg)).length,errs);await close()
   }
 }
+if(P(45)){
+  bilan.titre('45. Course, contacts et loopings');
+  const {pg,errs,close}=await open(b,{store:{duels_gl:'0'},init:()=>{requestAnimationFrame=()=>0}});
+  const r=await pg.evaluate(()=>{
+    const G=GAMES.race,o={};
+    cfg.mute=true;Math.random=rng(82);
+    function pose(k=0,n=2){
+      M={a:'p0',b:'p1',c:n===3?'p2':null,S:{},score:Array(n).fill(0),to:2,freeze:0,last:-1,pv:[1,2,0],tk0:k,rd:0,g:'race',G};
+      G.reset(M);const s=M.S;s.t=10;
+      for(const I of inp){for(const k of BT)I[k]=false;I.p={}}
+      for(const c of s.c)Object.assign(c,{x:0,z:10000+c.i*31000,sp:12000,lap:0});
+      s.bx=[];s.obs=[];s.gey=[];s.coin=[];return s
+    }
+    function pas(n=1,dt=1/60){for(let j=0;j<n;j++)G.update(M,dt)}
+    let s=pose(),[a,b]=s.c;
+    const plot=()=>({...s.T.obs.find(v=>!v.mv&&!(v.br>=0)),br:-1,x:a.x,z:a.z,t:0});
+    s.obs=[plot()];a.coin=4;a.sh=2;a.it='rocket';a.dr=.56;a.dd=1;inp[0].b=true;
+    pas();G.draw(M);
+    o.plot=a.spin<=0&&a.sp>=12000&&a.coin===4&&a.sh>1&&a.it==='rocket'&&a.dr>.56&&s.vols.length===1;
+    inp[0].b=false;pas();o.bleu=a.bt>.5;
+    pas(35);o.vol=!s.vols.length&&s.obs[0].t>0;
+    s=pose();[a,b]=s.c;s.obs=[{...plot(),vz:-1800,ph:-4,rot:0}];pas();
+    o.lourd=a.sp>10800&&a.sp<12000&&a.spin<=0;
+    s=pose(4);[a]=s.c;s.gey=[{x:0,z:a.z,ph:3.1,st:2}];pas(8);
+    inp[0].p.b=true;pas();inp[0].p={};pas(34);
+    o.canon=a.bt>.9&&a.hy===0&&a.spin<=0;
+    s=pose();[a,b]=s.c;Object.assign(b,{z:a.z+290,sp:0});
+    pas();o.choc=a.sp>=10950&&b.sp>300&&a.fx.sens*b.fx.sens<0&&Math.abs(a.poussee)>Math.abs(b.poussee);
+    pas(4);G.draw(M);o.ecart=Math.abs(a.x-b.x)>.16&&a.fx.impact>0;
+    s=pose();[a,b]=s.c;b.z=a.z+50;pas();const choc=a.fx.impact;
+    for(let i=0;i<20;i++){a.x=b.x=0;pas()}
+    o.unique=a.fx.impact<choc*.2&&a.sp>=12000;
+    G.reset(M);o.reset=M.S.c.every(c=>!c.fx.impact&&!c.figure&&!c.poussee&&!c.repit)&&!M.S.vols.length&&!M.S.duos.some(Boolean);
+    s=pose();[a,b]=s.c;b.z=a.z;b.hy=510;pas();o.air=!a.fx.impact&&!b.fx.impact;
+    s=pose();[a,b]=s.c;
+    const tir=()=>{s.rks.push({br:-1,z:a.z-100,x:a.x,o:b,l:2,v:12000});pas()};
+    tir();const touche=a.spin>0&&a.sp<10000;pas(41);tir();const reprend=a.spin<=0;
+    pas(50);tir();o.tirs=touche&&reprend&&a.spin>0;
+    s=pose();[a]=s.c;a.x=1.1;pas(6);const marge=a.sp>=12000;pas(45);o.herbe=marge&&a.sp>6900&&a.sp<8000;
+    s=pose();[a]=s.c;a.bt=4;a.coin=10;pas(80);o.max=a.sp>15400&&a.sp<=12000*1.32*1.12+.01;
+    s=pose();[a]=s.c;a.dr=1.15;a.dd=1;pas();o.or=a.bt>1;
+    o.plan=[0,1,2,3,4].every(k=>{
+      const T=G.trk(k),b=T.boucle;
+      return !!b===(k===2||k===4)&&T.every((g,i)=>g.i===i&&g.p1.w.z===i*200&&(!i||g.p1.w.y===T[i-1].p2.w.y))&&
+        T.br.every(v=>v.i0*200===v.z0&&v.i1*200===v.z1&&(!b||v.z1<b.z||v.z0>b.z+b.l))&&
+        (!b||T.slice(b.z/200,(b.z+b.l)/200).every(g=>!g.ramp&&!g.curve&&!g.wat&&!g.fa&&!g.tun))
+    });
+    function boucle(k,n,dt){
+      const s=pose(k,n),[a,b,c]=s.c,L=s.T.boucle;
+      for(const [i,p] of [a,b,c].entries())Object.assign(p,{z:L.z-L.l*.08,x:(i-1)*.65});
+      let fait=false,depart=false;
+      for(let j=0;j<350&&a.z<L.z+L.l*1.08;j++){
+        const u=(a.z-L.z)/L.l;
+        inp[0].p.b=!fait&&u>.46;inp[1].p.b=u>.1&&u<.22;
+        if(inp[0].p.b)fait=true;
+        if(u>.24&&!depart){a.it='shield';inp[0].p.x=true;depart=true}else inp[0].p.x=false;
+        pas(1,dt);if(j%7===0)G.draw(M)
+      }
+      return a.z>L.z+L.l&&a.bt>.6&&!a.figure&&b.bt<=0&&a.sh>0&&b.spin<=0&&a.lap===0
+    }
+    o.duo=boucle(4,2,1/60);o.trio=boucle(2,3,.033);
+    return o
+  });
+  const noms={plot:'plot éjecté sans perdre élan, objet, pièces, bouclier ou dérapage',vol:'fin du vol avant le retour du plot',lourd:'ballon sans tête-à-queue',canon:'canon, figure et turbo',choc:'kart arrêté, transfert et poids',ecart:'séparation et réaction des châssis',unique:'pas de percussion en boucle',air:'saut au-dessus du rival',reset:'nouvelle course sans effet résiduel',tirs:'tir efficace, reprise protégée puis nouvelle touche',herbe:'bord tolérant puis ralentissement',max:'vitesse plafonnée même en turbo prolongé',bleu:'turbo bleu',or:'turbo doré',plan:'boucles sur deux paliers sans déplacer les accès',duo:'Fête à deux, bouton au sommet ou trop tôt, bouclier actif',trio:'Canyon à trois, grand pas de temps et trois vues'};
+  for(const [k,nom] of Object.entries(noms))bilan.check('Course · '+nom,r[k],JSON.stringify(r));
+  bilan.check('Course · aucun incident',!errs.length&&!(await journal(pg)).length,errs);await close()
+}
 await b.close();bilan.fin();

@@ -4,6 +4,14 @@ Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés 
 
 Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Le jeu reste jouable en ouvrant `index.html` seul. Pour profiter des musiques enregistrées des parties, utiliser la version web ou installée.
 
+## Course (lot 82)
+
+- **En virage**, garde le bouton 2 enfoncé, dose avec la croix et relâche aux étincelles bleues ou dorées. La direction répond plus vite et le contre-braquage permet d'ouvrir la trajectoire. Les turbos et l’aspiration arrivent plus tôt.
+- **Sur la piste**, les plots partent en l’air. Les objets mobiles coûtent un peu de vitesse. Aucun de ces contacts ne prend de pièce ou de bouclier. À la Fête foraine, les canons à confettis font décoller le kart. Une figure rapporte un turbo à la réception.
+- **Au contact**, le kart le plus léger rebondit davantage. La carrosserie, les roues et le pilote réagissent au choc. Après un tête-à-queue, de petits éclats blancs signalent une brève protection contre les nouvelles touches.
+- **Dans les loopings** de Fête foraine et Canyon de nuit, la caméra de chaque pilote passe de profil. Suis le triangle de ta couleur. Appuie sur le bouton 2 dans la zone dorée au sommet pour obtenir un turbo à la sortie. Sans figure, la course continue. Tu peux toujours freiner, changer de ligne et utiliser un objet.
+- Les réglages de conduite sont regroupés dans `PIL` en tête du bloc Course. Dans `DEFS`, `boucle` indique le point d’insertion et la longueur de l’anneau en tronçons sur un palier. Chaque tour conserve les embranchements et les obstacles de parcours du lot précédent.
+
 ## Bruitages (lot 81)
 
 Dans **Réglages → Manettes et son**, **Bruitages** règle les gestes, les menus, les moteurs et le public. La musique peut rester coupée. Les 25 extraits sont intégrés dans la page et marchent aussi en ouvrant le fichier seul.
