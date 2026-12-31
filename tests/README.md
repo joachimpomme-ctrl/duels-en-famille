@@ -24,7 +24,7 @@ Le programme se termine sur « Tout passe » ou sur la liste des échecs.
 
 ## L'application installable : `installable.mjs` (lot 46)
 
-`npm run installable` (environ 1 minute). Le jeu est servi par un petit serveur web local, car un service worker ne marche pas en fichier local. 19 vérifications :
+`npm run installable` (environ 1 minute). Le jeu est servi par un petit serveur web local, car un service worker ne marche pas en fichier local. 29 vérifications :
 - le manifeste (nom, plein écran, paysage) et les trois icônes, lus sans erreur par Chrome ;
 - Chrome juge le jeu installable (vérifié avec un profil normal, car Chrome n'installe rien en navigation privée) ;
 - le service worker prend la main et garde une copie du jeu ;
@@ -368,6 +368,14 @@ Ces simulations ne mesurent ni le plaisir de jouer ni le confort à la manette.
 `PARTIES=42 VERBEUX=1 npm run rapide` lance 13 vérifications audio. Le test lit les données intégrées et observe les départs et arrêts des sources Web Audio. Il rend le raccord de boucle sur les deux canaux. Il contrôle aussi le volume, la sourdine, la pause, la reprise après un match, les changements rapides de piste et le secours sans décodeur. `npm run installable` vérifie le chargement de la signature et du morceau quand le réseau est coupé.
 
 À l'écoute, laisser le menu ouvert plus de trois minutes. Vérifier que les clics restent audibles, que la signature ne revient pas et que le niveau laisse de la place aux conversations. Lancer un match, puis revenir à l'accueil.
+
+### Lot 80, partie 43
+
+`PARTIES=42,43 npm run rapide` effectue 45 vérifications. La partie 43 contrôle la correspondance entre le catalogue et les fichiers Opus, leurs empreintes, le lecteur, le retour au thème d'accueil et le secours sans requête en fichier local.
+
+`npm run installable` vérifie aussi la lecture sur un serveur local. Il contrôle le chargement à la demande, le changement de piste, la pause, la balle de match, le signal de résultat et la mise à jour isolée du cache. Après rechargement sans réseau, il vérifie qu'un titre entendu est disponible et qu'un titre manquant ne renvoie pas de HTML. Enfin, des états de match simulés sollicitent les 27 pistes stéréo, la seconde phase de chacun des cinq boss et le secours en cas de réponse HTML.
+
+Sur le matériel de jeu, vérifier les niveaux après plusieurs matchs, surtout pendant les annonces, et écouter deux tours de boucle sur les parties longues.
 
 ## Captures des fiches de jeu
 

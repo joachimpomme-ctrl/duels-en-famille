@@ -2,7 +2,25 @@
 
 Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés de stockage du navigateur gardent l'ancien nom.
 
-Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Un seul fichier, `index.html`, sans dépendance.
+Mini-jeux à deux ou trois manettes, en jeu libre ou en tournoi. Le jeu reste jouable en ouvrant `index.html` seul. Pour profiter des musiques enregistrées des parties, utiliser la version web ou installée.
+
+## Musiques des 18 jeux (lot 80)
+
+**Réglages → Manettes et son → Écouter les musiques** donne accès aux 27 morceaux des parties et à Funk Velours. Le bouton jaune indique le choix du menu. Appuyer à nouveau pour revenir à Funk Velours. Les parties utilisent toujours leur propre musique.
+
+Avions et Cuisine ont chacun deux thèmes, selon le mode. Tours de garde en a dix, un pour chaque monde et un pour chaque boss. La musique accélère progressivement à la balle de match, au dernier tour de Course, en fin de service, pendant la pluie de peinture et en seconde phase des boss. La vitesse de lecture modifie aussi légèrement la hauteur des notes. La pause suspend la piste. La fin de match baisse la musique pour laisser entendre le résultat.
+
+### Stockage et écoute hors ligne
+
+Les 27 boucles stéréo durent au total 26 min 24 s et pèsent 13,68 Mo en Ogg Opus. Aucune n'est préchargée à l'installation. Le jeu ne conserve qu'une piste de partie décodée à la fois, en plus de l'accueil et des deux courtes signatures de résultat. Les réglages de son et de musique sont conservés.
+
+Le service worker garde chaque piste entendue dans le cache du navigateur. Pour préparer une partie sans connexion, écouter une fois les morceaux voulus depuis la version installée. Une piste absente, un cache effacé ou un navigateur incompatible déclenche le thème de secours synthétisé. En ouvrant directement le fichier HTML, les parties utilisent aussi ce secours.
+
+### Changer un morceau
+
+1. Préparer une boucle en Ogg Opus stéréo à 48 kHz. Les pistes de ce lot visent environ 68 kbit/s et −22 LUFS. Écouter le raccord et comparer le niveau aux bruitages.
+2. Garder le préfixe du fichier et utiliser les douze premiers caractères de son SHA-256, par exemple avec `shasum -a 256 piste.ogg`. Remplacer le fichier dans `musiques/` et son nom dans `DISQUES` dans le bloc SON 2. Le cache remplacera cette piste à sa prochaine écoute. Inutile de changer la version du cache.
+3. Depuis `tests`, lancer `PARTIES=42,43 npm run rapide` et `npm run installable`. Pour ajuster les niveaux, les fondus ou le délai de secours, voir `MIX`. Les accélérations se règlent dans `urgence`.
 
 ## Funk Velours (lot 79)
 
@@ -462,7 +480,7 @@ Demande du 21 décembre : mieux contrôler le jeu avec les manettes Battletron, 
 
 Le jeu est une application installable. Sur le Pixel, dans Chrome : ouvrir https://duels-en-famille.vercel.app/, menu ⋮, « Installer l'application » (ou « Ajouter à l'écran d'accueil », puis « Installer »).
 - Fichiers : `manifest.webmanifest` (nom, plein écran, paysage, couleurs), `icones/` (192, 512, version découpable par Android, 180 pour Apple, 64 pour l'onglet), `sw.js` (service worker).
-- Le service worker va toujours chercher la version en ligne d'abord. La copie gardée sur l'appareil ne sert que sans réseau. Une mise en ligne arrive donc au lancement suivant.
+- Pour la page du jeu, le service worker va d'abord chercher la version en ligne. Les morceaux utilisent leur copie locale dès qu'elle existe. Une mise en ligne arrive donc au lancement suivant.
 - Changer `CACHE` dans `sw.js` n'est pas nécessaire à chaque lot : la copie est remplacée à chaque lancement en ligne.
 - L'application est liée à l'adresse actuelle. Le jour où un nom de domaine est branché, il faudra la réinstaller (et migrer les données, comme pour le navigateur).
 - En fichier local (tests), le service worker ne s'enregistre pas.
