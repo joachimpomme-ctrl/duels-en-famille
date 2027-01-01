@@ -4102,7 +4102,7 @@ if(P(46)){
     startMatch({...match,b:'p3',c:'p1',d:'p2'},true);
     o.echange=PMAP.join()==='0,3,1,2'&&new Set(PMAP).size===4;
     startMatch(match,false);o.tournoi=!M.d&&M.score.length===3&&M.sel.c.length===3;
-    startMatch({...match,g:'sumo'},true);o.limite=!M.d&&M.score.length===3;
+    startMatch({...match,g:'tron'},true);o.limite=!M.d&&M.score.length===3;
     startMatch({a:'p0',b:'p1',g:'race'},true);
     o.duel=!M.d&&!M.c&&M.sel.c.length===2&&G.kc[3]==='#b48cff';
     M.sel=null;M.pv=[1,1];M.cc=null;M.freeze=0;M.rd=0;M.tk0=0;G.reset(M);musicTick();
