@@ -1028,7 +1028,7 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     o.grille=t.length===Object.keys(GAMES).length&&t.every(e=>e.dataset.g&&GAMES[e.dataset.g]&&e.querySelector('img')&&e.querySelector('.tn').textContent===GAMES[e.dataset.g].name);
     o.premier=t[0].id==='teamgo'&&t[1].dataset.g==='cuisined';
     const etiquette=g=>q('#grille [data-g='+g+'] .tg').textContent;
-    o.etiquettes=['boum','artil','race'].every(g=>etiquette(g)==='2 à 4 joueurs')&&
+    o.etiquettes=['boum','artil','race','ride'].every(g=>etiquette(g)==='2 à 4 joueurs')&&
       etiquette('sumo')==='2 ou 3 joueurs'&&etiquette('volley')==='2 joueurs'&&
       q('#teamgo .tg').textContent==='En équipe, 1 à 4';
     o.unEcran=S.scrollHeight<=innerHeight+1&&S.scrollWidth<=innerWidth+1&&t.every(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth});
@@ -1393,7 +1393,7 @@ bilan.titre('9. Roues libres');
 { // l'accueil : la vignette du jeu, dix-huit vignettes sur un écran (Tours de garde, lot 34)
   const {pg,errs,close}=await open(b,{store:{'duels-famille-v2':reglages()}});
   const a=await pg.evaluate(()=>{const o={},g=document.querySelector('#grille'),t=[...g.querySelectorAll('button.play')],r=document.querySelector('#grille [data-g=ride]');
-    o.dixhuit=t.length===18;o.vignette=!!r&&!!r.querySelector('img')&&/Roues libres/.test(r.textContent)&&/2 ou 3/.test(r.textContent);
+    o.dixhuit=t.length===18;o.vignette=!!r&&!!r.querySelector('img')&&/Roues libres/.test(r.textContent)&&/2 à 4 joueurs/.test(r.textContent);
     o.unEcran=document.documentElement.scrollHeight<=innerHeight&&g.getBoundingClientRect().bottom<innerHeight-40&&t.every(e=>{const b=e.getBoundingClientRect();return b.width>120&&b.right<=innerWidth});
     o.noms=t.every(e=>{const n=e.querySelector('.tn');return n.scrollWidth<=n.clientWidth});
     r.click();o.choix=phase==='pick'&&F.g==='ride'&&/Roues libres/.test(document.querySelector('#panelBody .title').textContent)&&!!document.querySelector('#panelBody .g-img');
@@ -4216,5 +4216,13 @@ if(P(49)){
   });
   for(const [nom,ok] of Object.entries(r))bilan.check(nom,ok,JSON.stringify(r));
   bilan.check('Loopings · sans incident',!errs.length&&!(await journal(pg)).length,errs);await close()
+}
+if(P(50)){
+  bilan.titre('50. Roues libres à quatre');
+  const {rouesQuatre}=await import('./roues-quatre.mjs');
+  const {pg,errs,close}=await open(b,{init:()=>{requestAnimationFrame=()=>0}});
+  const r=await pg.evaluate(rouesQuatre);
+  for(const [nom,ok] of Object.entries(r))bilan.check('Roues libres · '+nom,ok,JSON.stringify(r));
+  bilan.check('Roues libres à quatre · sans incident',!errs.length&&!(await journal(pg)).length,errs);await close()
 }
 await b.close();bilan.fin();

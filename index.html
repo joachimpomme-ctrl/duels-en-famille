@@ -139,7 +139,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 /* Chargé en premier, dans son propre bloc : il reste debout même si la suite casse.
    Il tient le numéro de version, le journal des erreurs et l'écran de secours si le jeu ne démarre pas.
    Le reste du code est découpé en blocs : un module qui échoue au chargement n'emporte plus les suivants. */
-const VERSION='1er janv. 2027, lot 86 · Grimpe Patate !';
+const VERSION='1er janv. 2027, lot 87 · Roues libres à quatre';
 const ERRS=(function(){
   const KEY='duels_erreurs',MAX=30,o={boot:false,core:false,init:0,on:null,t0:Date.now()};let L=[],wr=0,late=0;
   try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))L=v.filter(e=>e&&typeof e==='object'&&typeof e.m==='string'&&typeof e.t==='number').slice(-MAX)}catch(e){}
@@ -12170,7 +12170,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
 "use strict";
 
 /* ================= ROUES LIBRES : la course à figures, vue de profil (lot 27, idée de Paul) ================= */
-/* Chacun choisit sa trottinette, son skate ou son vélo et dévale la même piste, dans son bandeau d'écran.
+/* Chacun choisit sa trottinette, son skate ou son vélo et dévale la même piste, dans son bandeau ou son quart d’écran.
    On avance tout seul. Un bouton pour sauter, gauche et droite en l'air pour les saltos, l'autre bouton pour la figure de l'engin.
    La manche se gagne au total : les points gagnés en route, plus un bonus selon l'ordre d'arrivée.
    Lot 28 : réceptions rattrapées par un rebond, pièces et caisses surprise, trampolines, roue arrière, sans les mains, série.
@@ -12200,6 +12200,9 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     CANON={vx:470,vy:640,t:.7,a:-.75},              /* canon : vitesse de sortie, temps passé dedans, angle du fût */
     TYRO={h:56,saut:200},                           /* tyrolienne : hauteur des roues sous le câble, petit saut au lâcher */
     BONUS2=[1000,400],BONUS3=[1000,600,300],        /* bonus d'arrivée, à deux et à trois */
+    BONUS4=[1000,700,450,250],                     /* conserver l’intérêt des figures, même pour le quatrième */
+    VUE4={ancre:.215,zoom:.84,rapide:.68,debut:310,fin:510,marge:121}, /* part de piste derrière, zoom selon la vitesse en px/s, marge sous les annonces en vol */
+    RANG=['1er','2e','3e','4e'],
     TURBO={k:1.35,s:.006,max:3.5,tapis:1.3},        /* vitesse en turbo, secondes gagnées par point, réserve maximale, élan donné par un tapis de turbo */
     CHUTE=.85,ATTENTE=12,DUREE=130,                   /* temps perdu par chute, délai laissé après le premier arrivé, durée maximale d'une manche */
     /* lot 30 : L looping, K canon, Z tyrolienne, O deux obstacles à sauter. Lot 29 : v multiplie la vitesse de tout le monde, g la pesanteur */
@@ -12281,8 +12284,8 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     let k=PAQUET.pop();if(k===avant&&PAQUET.length){const k2=PAQUET.pop();PAQUET.push(k);k=k2}return k}
   const defE=id=>{const p=pById(id);return p&&Number.isInteger(p.eg)&&p.eg>=0?p.eg%3:0};
   const cbNew=()=>({av:0,ar:0,gr:0,g2:0,rl:0,wh:0,lp:0,zl:0,rat:false}),airNew=(p,reb)=>({t:0,rot:0,a0:p.a,gr:0,g2:0,fig:0,hold:false,nt:0,reb:!!reb,boum:false});
-  const rider=(i,k,T,aid)=>{const x=T.start-i*18,y=gnd(T,x);
-    return{i,k,E:ENGINS[k],aid,x,y,vx:0,vy:0,a:0,w:0,sp:0,mode:0,air:null,cb:null,rl:null,ct:0,spl:null,jb:0,turbo:0,score:0,done:false,rank:-1,tf:0,cy:y-ZH*.78,zm:1,pop:[],roll:0,wob:0,gs:0,sq:0,bot:null,
+  const rider=(i,k,T,aid,quatre)=>{const x=T.start-(quatre?0:i*18),y=gnd(T,x);
+    return{i,k,E:ENGINS[k],aid,x,y,vx:0,vy:0,a:0,w:0,sp:0,mode:0,air:null,cb:null,rl:null,ct:0,spl:null,jb:0,turbo:0,score:0,done:false,rank:-1,tf:0,cy:y-ZH*.78/(quatre?VUE4.zoom:1),zm:quatre?VUE4.zoom:1,pop:[],roll:0,wob:0,gs:0,sq:0,bot:null,
       ci:0,bi:0,got:new Uint8Array(T.coins.length),gotB:new Uint8Array(T.boxes.length),np:0,ser:0,wh:0,whT:0,fx:{aimant:0,x2:0,bulle:0,zap:0},
       trace:[],obj:null,gl:0,ri:0,rh:-1,lp:null,cn:null,zl:null}};
   const pop=(p,txt,c,big)=>{p.pop.push({txt,c:c||'#fff',t:big?2.1:1.4,max:big?2.1:1.4,big:!!big});if(p.pop.length>3)p.pop.shift()};
@@ -12330,7 +12333,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     pop(p,r.txt+(rat?', rattrapé':parfait?', parfait !':''),'#fff');pop(p,'+'+pts+(dbl?' (doublés)':''),'#ffe45c',1);
     if(pts>=150&&!rat)SFX.boost();SFX.bonus();
     if(parfait)tone(680,.2,'sine',.075,.03,1760);else if(rat)tone(355,.22,'triangle',.08,.04,150);
-    for(let k=0;k<10;k++)part(p.x,p.y-20,(Math.random()-.5)*160,-60-Math.random()*140,.5+Math.random()*.4,2.5,pick(['#ffe45c','#fff',COL[p.i]]),{g:260,layer:L7,sq:true})}
+    for(let k=0;k<10;k++)part(p.x,p.y-20,(Math.random()-.5)*160,-60-Math.random()*140,.5+Math.random()*.4,2.5,pick(['#ffe45c','#fff',COULEURS[p.i]]),{g:260,layer:L7,sq:true})}
   function chute(s,p,txt){p.mode=3;p.ct=CHUTE*(1-.2*p.aid);p.spl=null;p.cb=null;p.air=null;p.rl=null;p.sp=0;p.cw=(p.w<0?-1:1)*9;p.turbo=Math.max(0,p.turbo-1);p.ser=0;p.wh=0;p.whT=0;
     pop(p,txt||'Aïe !',PINK,1);SFX.bad();SFX.thud();pous(p.x,p.y,12,'#fff');s.n.chute++}
   /* réception de travers : l'engin tape sur une roue, rebondit et se remet droit. L'enchaînement est gardé, à moitié prix */
@@ -12352,7 +12355,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     return false}
   function enBoucle(s,p,h){const q=p.lp.q,v=clamp(p.sp,BOUCLE.vmin,BOUCLE.vmax);p.lp.f+=v/q.R*h;const f=Math.min(TAU,p.lp.f);
     p.x=q.cx+q.R*Math.sin(f)+(f/TAU-.5)*40;p.y=q.y-q.R+q.R*Math.cos(f);p.a=wrapA(-f);p.roll+=v*h;p.sp=v;
-    if(Math.random()<50*h)part(p.x,p.y,(Math.random()-.5)*60,(Math.random()-.5)*60,.3,2.5,pick(['#ffe45c','#fff',COL[p.i]]),{layer:L7,add:true});
+    if(Math.random()<50*h)part(p.x,p.y,(Math.random()-.5)*60,(Math.random()-.5)*60,.3,2.5,pick(['#ffe45c','#fff',COULEURS[p.i]]),{layer:L7,add:true});
     if(p.lp.f>=TAU){p.lp=null;p.mode=0;p.a=0;p.y=gnd(s.T,p.x);p.cb=cbNew();p.cb.lp=1;s.n.loop++;encaisse(s,p,false)}}
   function dansCanon(s,p,h){const c=p.cn;c.t+=h;if(c.t<CANON.t)return;const q=c.q;p.cn=null;
     p.x=q.x0+61;p.y=q.y-50;p.sp=CANON.vx;p.a=CANON.a;decolle(p,0,0);p.vx=CANON.vx;p.vy=-CANON.vy;p.air.a0=CANON.a;p.air.canon=q;
@@ -12470,7 +12473,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     while(p.bi<B.length&&B[p.bi].x<cx-60)p.bi++;
     for(let k=p.bi;k<B.length&&B[k].x<cx+60;k++){if(p.gotB[k])continue;const dx=B[k].x-cx,dy=B[k].y-cy;
       if(dx*dx+dy*dy<38*38){p.gotB[k]=1;caisse(s,p);for(let j=0;j<12;j++)part(B[k].x,B[k].y,(Math.random()-.5)*220,(Math.random()-.5)*220,.45,3,pick(['#ff7ab8','#39d3ff','#ffe45c','#5be39a']),{layer:L7,sq:true})}}}
-  function avance(s,p,I,dt){const T=s.T,F=p.fx;
+  function avance(s,p,I,dt){const T=s.T,F=p.fx,avant=p.x;
     p.jb=Math.max(0,p.jb-dt);if(I.p&&I.p.x&&!p.done)p.jb=.14;p.wob=Math.max(0,p.wob-dt);p.sq=Math.max(0,p.sq-dt);p.gl=Math.max(0,p.gl-dt);
     if(I.p&&I.p.b&&p.obj&&!p.done&&(p.mode===0||p.mode===2))lance(s,p);
     F.aimant=Math.max(0,F.aimant-dt);F.x2=Math.max(0,F.x2-dt);F.zap=Math.max(0,F.zap-dt);
@@ -12481,15 +12484,31 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       for(let k=0;k<n;k++){if(p.mode===0)auSol(s,p,I,h);else if(p.mode===1)enVol(s,p,I,h);else if(p.mode===2)surRail(s,p,I,h);else if(p.mode===4)enBoucle(s,p,h);else if(p.mode===5)dansCanon(s,p,h);else if(p.mode===6)enTyro(s,p,h);else break}
       if(p.turbo>0&&!p.done)p.turbo=Math.max(0,p.turbo-dt);
       if(!p.done&&p.mode!==3&&p.mode!==5)ramasse(s,p);if(!p.done)heurts(s,p)}
-    if(!p.done&&p.x>=T.fin){p.done=true;p.tf=s.t;p.rank=s.nf++;p.wh=0;p.whT=0;pop(p,['1er','2e','3e'][p.rank]+' à l\'arrivée !',COL[p.i],1);son.fin()}
+    if(!p.done&&p.x>=T.fin){p.done=true;p.wh=0;p.whT=0;
+      if(s.p.length===4){
+        /* Trier ensemble les arrivées du pas, indépendamment de l’ordre des manettes. */
+        p.tf=s.t-dt*clamp((p.x-T.fin)/Math.max(.0001,p.x-avant),0,1);
+        s.arrivees.push(p)
+      }else{p.tf=s.t;arrivee(s,p,s.nf)}
+    }
     /* la caméra suit le sol devant le coureur. S'il vole haut, elle recule pour garder le sol à l'image */
-    const g1=gnd(T,p.x+90),gf=Math.max(g1,(g1+gnd(T,p.x+320))/2),zc=clamp(ZH*.56/(Math.max(0,gf-p.y)+1),.6,1);p.zm+=(zc-p.zm)*Math.min(1,4*dt);
+    const g1=gnd(T,p.x+90),gf=Math.max(g1,(g1+gnd(T,p.x+320))/2),zc=clamp(ZH*.56/(Math.max(0,gf-p.y)+1),.6,1);
+    /* À quatre, reculer progressivement à grande vitesse, sans changer la trajectoire. */
+    const vitesse=p.mode===1?p.vx:p.sp,progression=clamp((vitesse-VUE4.debut)/(VUE4.fin-VUE4.debut),0,1);
+    const zoom=s.p.length===4?Math.min(zc,VUE4.zoom+(VUE4.rapide-VUE4.zoom)*progression):zc;
+    p.zm+=(zoom-p.zm)*Math.min(1,4*dt);
     const vh=ZH/p.zm,cible=Math.min(gf-vh*.78,p.y-vh*.3);p.cy+=(cible-p.cy)*Math.min(1,6*dt);
-    p.cy=clamp(p.cy,p.y-vh+24/p.zm,p.y-62-34/p.zm);if(p.mode===6)p.cy=Math.min(p.cy,p.y-TYRO.h-70/p.zm)}   /* sur la tyrolienne, le câble reste sous l'affichage du haut */   /* le coureur ne sort jamais de son bandeau, ni par le haut ni par le bas */
+    const haut=s.p.length===4?VUE4.marge/p.zm:62+34/p.zm;
+    p.cy=clamp(p.cy,p.y-vh+24/p.zm,p.y-haut);if(p.mode===6)p.cy=Math.min(p.cy,p.y-TYRO.h-70/p.zm)}   /* sur la tyrolienne, le câble reste sous l'affichage du haut */   /* le coureur ne sort jamais de son bandeau, ni par le haut ni par le bas */
+  function arrivee(s,p,place){
+    p.rank=place;s.nf++;pop(p,RANG[place]+' à l’arrivée !',COULEURS[p.i],1);son.fin()
+  }
   /* fin de manche : points gagnés en route, plus le bonus d'arrivée */
-  function cloture(m,s){const n=s.p.length,B=n>2?BONUS3:BONUS2,ord=s.p.slice().sort((a,b)=>(a.done?a.rank:99)-(b.done?b.rank:99)||b.x-a.x);
-    const rows=s.p.map(p=>{const rg=ord.indexOf(p),bonus=p.done?B[p.rank]||0:0;return{i:p.i,fig:p.score,rg,done:p.done,bonus,tot:p.score+bonus}});
-    const w=rows.slice().sort((a,b)=>b.tot-a.tot||a.rg-b.rg)[0].i;s.res={rows,w};s.fin=true;s.over=0;SFX.bonus()}
+  function cloture(m,s){const n=s.p.length,B=n===4?BONUS4:n===3?BONUS3:BONUS2,ord=s.p.slice().sort((a,b)=>(a.done?a.rank:99)-(b.done?b.rank:99)||b.x-a.x);
+    const rows=s.p.map(p=>{const rg=p.done?p.rank:ord.indexOf(p),bonus=p.done?B[p.rank]||0:0;return{i:p.i,fig:p.score,rg,done:p.done,bonus,tot:p.score+bonus}});
+    const [a,b]=rows.slice().sort((a,b)=>b.tot-a.tot||a.rg-b.rg);
+    const egalite=n===4&&a.tot===b.tot&&(a.done?a.rg===b.rg:s.p[a.i].x===s.p[b.i].x);
+    s.res={rows,w:egalite?-1:a.i};s.fin=true;s.over=0;SFX.bonus()}
 
   /* ----- l'ordi ----- */
   function atterr(T,p){let x=p.x,y=p.y,vy=p.vy,t=0;const h=.03;while(t<4){vy+=T.g*h;x+=p.vx*h;y+=vy*h;t+=h;if(y>=gnd(T,x))break}return{t,a:incl(T,x)}}
@@ -12623,7 +12642,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     l.push({x:p.x,y:p.y,t,a})
   }
   function elanVisuel(p,t){
-    const l=p.trace,col=COL[p.i];
+    const l=p.trace,col=COULEURS[p.i];
     ctx.save();
     if(p.mode===5){
       const u=p.cn.t/CANON.t;
@@ -12706,8 +12725,55 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     }
     ctx.globalAlpha=1
   }
+  /* En haut, les points de la manche par ordre décroissant. Les vues restent fixes. */
+  function classement4(m,s){
+    if(s.fin||m.cc&&!m.cc.done)return;
+    const ordre=s.p.slice().sort((a,b)=>b.score-a.score||a.i-b.i);
+    ctx.save();ctx.fillStyle='#161a36';ctx.fillRect(46,0,W-46,PY-2);
+    let place=0;
+    ordre.forEach((p,j)=>{
+      if(j&&p.score!==ordre[j-1].score)place=j;
+      const x=52+j*226,c=COULEURS[p.i];
+      plaque(x,8,35,32,8,place?'#334565':'#ffda57');
+      text(RANG[place],x+17.5,24,16,place?BLANC:ENCRE);
+      ecrit(nm(s.ids[p.i]),x+42,24,17,c,80,'left');
+      ecrit(fmt(p.score)+' pts',x+193,24,16,BLANC,66,'right');
+      for(let k=0;k<m.to;k++)disc(x+202+13*k,24,5,k<m.score[p.i]?c:'#485373')
+    });
+    ctx.restore()
+  }
+  /* Le pilote se trouve sous son nom. Les messages se rangent à droite, loin de sa réception. */
+  function compteur4(s,p,w,h){
+    const c=COULEURS[p.i],rang=s.p.filter(q=>q!==p&&(q.done&&!p.done||
+      q.done===p.done&&(p.done?q.rank<p.rank:q.x>p.x))).length;
+    plaque(8,7,196,33,8,ENCRE);plaque(11,10,35,27,6,c);
+    text('J'+(p.i+1),28,24,16,ENCRE);ecrit(nm(s.ids[p.i]),52,24,16,c,88,'left');
+    damier(146,17,4,4);
+    text(RANG[rang],182,24,16,rang?BLANC:'#ffda57');
+    plaque(9,43,194,7,3,ENCRE);
+    if(p.turbo>0)plaque(11,45,190*p.turbo/TURBO.max,3,1,'#ffb537');
+    const danger=relache(s.T,p),vol=scoreVol(p),dernier=p.pop[p.pop.length-1];
+    const gain=dernier?.txt.startsWith('+')&&p.pop.length>1?p.pop[p.pop.length-2].txt+'  '+dernier.txt:'';
+    const msg=danger?'Relâche !':p.mode===5?'Décollage imminent !':vol||gain||dernier?.txt;
+    if(msg){
+      const fond=danger?'#ffcd49':'#0b1429ed';
+      plaque(w-264,7,256,31,8,fond);
+      ecrit(msg,w-136,23,danger?20:17,danger?ENCRE:vol?'#ffed91':dernier?.c||BLANC,242)
+    }
+    const infos=[];
+    if(!p.done&&s.t1>=0&&!s.fin)infos.push('Fin dans '+Math.max(0,Math.ceil(ATTENTE-(s.t-s.t1)))+' s');
+    if(p.obj)infos.push(NOMS[p.obj]+([0,2].includes(p.mode)?' · 2':''));
+    if(p.fx.zap>0)infos.push('Ralenti !');
+    if(p.fx.bulle>0)infos.push('Airbag');
+    if(p.fx.x2>0)infos.push('×2');
+    if(p.fx.aimant>0)infos.push('Aimant');
+    if(p.ser)infos.push('Série '+p.ser);
+    if(p.wh>ROUE.min&&p.mode===0)infos.push(p.E.wn);
+    if(infos.length)etiquette(infos.join('   '),w-137,54,14,'#ffe395',257);
+    if(p.done)etiquette('Arrivée · '+RANG[p.rank]+'  +'+BONUS4[p.rank],w/2,h/2,22,c,314)
+  }
   function compteur(s,p,bh){
-    const i=p.i,k=bh>200?1:.9,col=COL[i],nom=nm(s.ids[i]),tr=p.turbo>0;
+    const i=p.i,k=bh>200?1:.9,col=COULEURS[i],nom=nm(s.ids[i]),tr=p.turbo>0;
     ctx.save();ctx.translate(9,7);ctx.scale(k,k);
     plaque(0,0,206,47,9,'#0b1429f0');plaque(0,0,104,27,8,col);
     ecrit(nom,52,14,16,ENCRE,94);ecrit(fmt(p.score)+' pts',195,14,17,BLANC,84,'right');
@@ -12721,7 +12787,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     const rg=s.p.filter(q=>q!==p&&(q.done&&!p.done||q.done===p.done&&(p.done?q.rank<p.rank:q.x>p.x))).length;
     ctx.save();ctx.translate(W-9,7);ctx.scale(k,k);
     plaque(-150,0,150,29,8,'#0b1429ed');plaque(-150,0,46,29,8,rg?'#e1e9fa':'#ffda57');
-    text(['1er','2e','3e'][rg],-127,15,18,ENCRE);
+    text(RANG[rg],-127,15,18,ENCRE);
     ecrit(p.E.n,-52,15,14,BLANC,95);
     let y=43,x=0;
     function bonus(txt,c){
@@ -12747,7 +12813,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     if(p.mode===0&&p.wh>0){ctx.translate(-13,-4);ctx.rotate(-p.wh*.72);ctx.translate(13,4)}
     if(p.sq>0){const q=p.sq/.16;ctx.scale(1+.12*q,1-.16*q)}
     if(p.gl>0&&p.mode===0){ctx.translate(0,-10);ctx.rotate(Math.sin(t*26)*.32*p.gl/.9);ctx.translate(0,10)}
-    engin(p.k,COL[p.i],p.roll,f,p.sq>0||p.wob>0,mains,p.mode===3);
+    engin(p.k,COULEURS[p.i],p.roll,f,p.sq>0||p.wob>0,mains,p.mode===3);
     if(p.fx.bulle>0){ctx.strokeStyle=GREEN;ctx.lineWidth=2;ctx.globalAlpha=alpha*(.55+.25*Math.sin(t*6));ctx.beginPath();ctx.arc(1,-22,35,0,TAU);ctx.stroke();ctx.fillStyle='rgba(91,227,154,.12)';ctx.fill()}
     ctx.restore();
     if(p.fx.zap>0&&alpha===1){ctx.strokeStyle='#ffe45c';ctx.lineWidth=2.5;ctx.lineJoin='miter';for(let k=0;k<2;k++){const x=p.x-10+k*20+Math.sin(t*30+k)*3,y=p.y-74;ctx.beginPath();ctx.moveTo(x+4,y);ctx.lineTo(x-3,y+9);ctx.lineTo(x+3,y+9);ctx.lineTo(x-4,y+19);ctx.stroke()}}
@@ -12990,15 +13056,16 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       ctx.fillStyle='#2a2f55';ctx.beginPath();ctx.moveTo(-14,-5);ctx.lineTo(-20,-11);ctx.lineTo(-8,-5);ctx.fill();ctx.beginPath();ctx.moveTo(-14,5);ctx.lineTo(-20,11);ctx.lineTo(-8,5);ctx.fill();
       ctx.fillStyle='#e8434f';rr(ctx,-16,-5,26,10,4);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(9,-5);ctx.quadraticCurveTo(21,0,9,5);ctx.fill();ctx.fillStyle='#ffd23f';ctx.fillRect(-4,-5,3,10);ctx.restore()}}
   /* ----- un bandeau par joueur ----- */
-  function bande(m,s,i,by,bh){const p=s.p[i],T=s.T,z=bh/ZH*p.zm,vw=W/z,vh=bh/z,cx=p.x-vw*.27,cy=p.cy,ids=[m.a,m.b,m.c];
-    ctx.save();ctx.beginPath();ctx.rect(0,by,W,bh);ctx.clip();ctx.translate(0,by);ctx.scale(z,z);
+  function bande(m,s,i,by,bh,bx=0,bw=W){
+    const p=s.p[i],T=s.T,z=bh/ZH*p.zm,vw=bw/z,vh=bh/z,cx=p.x-vw*(m.d?VUE4.ancre:.27),cy=p.cy,ids=s.ids;
+    ctx.save();ctx.beginPath();ctx.rect(bx,by,bw,bh);ctx.clip();ctx.translate(bx,by);ctx.scale(z,z);
     ctx.save();ctx.translate(0,vh-ZH);ctx.fillStyle=TH[T.th].ciel[0];ctx.fillRect(0,ZH-vh-1,vw,vh-ZH+2);fond(T.th,cx,vw,s.t);ctx.restore();
     ctx.save();ctx.translate(-cx,-cy);terrain(T,cx,cy,vw,vh,s.t,p,s);objets(s,T,cx,vw,s.t);
     if(p.done&&s.t-p.tf<1.6){
       for(let j=0;j<40;j++){
         const u=(s.t-p.tf)*.76-hz(j,3)*.25;if(u<0||u>1)continue;
         const x=T.fin+u*(hz(j,5)*340-60),y=gnd(T,T.fin)-76-u*(300+hz(j,9)*190)+485*u*u;
-        ln(x,y,x+5*Math.sin(j+u*19),y+5*Math.cos(j+u*19),3,COL[j%3])
+        ln(x,y,x+5*Math.sin(j+u*19),y+5*Math.cos(j+u*19),3,COULEURS[j%(m.d?4:3)])
       }
     }
     for(const q of s.p)ombre(T,q);
@@ -13012,20 +13079,21 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     }
     const noms=[];
     for(const q of s.p)if(q!==p&&q.x>cx-60&&q.x<cx+vw+60){
-      const loin=Math.abs(q.x-p.x)*z>78;
+      const ecart=Math.abs(q.x-p.x)*z,loin=ecart>78;
+      if(m.d&&ecart<22&&Math.abs(q.y-p.y)*z<24)continue;
       coureur(q,loin?.65:.27,s.t);
-      if(loin&&!(q.mode===3&&q.spl)&&q.mode!==5&&!noms.some(a=>Math.abs(a-q.x)*z<98)){
+      if(loin&&(!m.d||(q.x-cx)*z>51&&(q.x-cx)*z<bw-51&&(q.y-cy)*z<bh+40)&&!(q.mode===3&&q.spl)&&q.mode!==5&&!noms.some(a=>Math.abs(a-q.x)*z<98)){
         noms.push(q.x);
-        ctx.save();ctx.translate(q.x,Math.max(cy+68/z,q.y-76));ctx.scale(1/z,1/z);
-        etiquette(nm(ids[q.i]),0,0,12,COL[q.i],94);ctx.restore()
+        ctx.save();ctx.translate(q.x,Math.max(cy+(m.d?79:68)/z,q.y-76));ctx.scale(1/z,1/z);
+        etiquette(nm(ids[q.i]),0,0,12,COULEURS[q.i],94);ctx.restore()
       }
     }
     elanVisuel(p,s.t);ptDraw(L7);
-    coureur(p,1,s.t,p.mode===6?SC:Math.min(1.7,SC+(bh<200?.18:0)+(1-p.zm)*.95));
+    coureur(p,1,s.t,p.mode===6?SC:Math.min(1.7,SC+(m.d?.15:bh<200?.18:0)+(1-p.zm)*.95));
     if(p.mode===3&&p.spl){const q=p.spl,u=1-p.ct;ctx.strokeStyle='rgba(255,255,255,'+clamp(1-u,0,1).toFixed(2)+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,q.y+EAU+2,10+u*30,3+u*5,0,0,TAU);ctx.stroke()}
     ctx.restore();ctx.restore();
-    ctx.save();ctx.beginPath();ctx.rect(0,by,W,bh);ctx.clip();ctx.translate(0,by);
-    compteur(s,p,bh);annonces(s,p,bh);
+    ctx.save();ctx.beginPath();ctx.rect(bx,by,bw,bh);ctx.clip();ctx.translate(bx,by);
+    if(m.d)compteur4(s,p,bw,bh);else{compteur(s,p,bh);annonces(s,p,bh)}
     const men=!p.done&&s.mis.filter(q=>q.c===i&&q.x<p.x).sort((a,b)=>b.x-a.x)[0];
     if(men&&p.x-men.x<1400){
       etiquette('Missile derrière toi !',104,bh-21,15,'#ffb4bc',190);
@@ -13036,23 +13104,23 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
   }
   function bilan(m,s){
     const R=s.res,n=R.rows.length,u=s.over,rows=R.rows.slice().sort((a,b)=>b.tot-a.tot||a.rg-b.rg),
-      w=700,h=180+n*54,x=(W-w)/2,y=PY+(PH-h)/2,col=COL[R.w],montre=u>1.5;
+      w=700,h=180+n*54,x=(W-w)/2,y=PY+(PH-h)/2,col=R.w<0?BLANC:COULEURS[R.w],montre=u>1.5;
     ctx.save();ctx.fillStyle='#061127a6';ctx.fillRect(0,PY,W,PH);ctx.translate(x,y);
     plaque(-4,-4,w+8,h+8,18,montre?col:'#62728f');plaque(0,0,w,h,14,'#111f35');
     damier(19,23,10,9);damier(w-109,23,10,9);text(s.T.name,w/2,32,28,BLANC);
     for(const [a,b] of [['En piste',373],['Arrivée',533],['Total',665]])text(a,b,78,16,'#bed1eb','right');
     rows.forEach((r,j)=>{
-      const ry=115+j*54,gagne=montre&&r.i===R.w,c=COL[r.i];
+      const ry=115+j*54,gagne=montre&&r.i===R.w,c=COULEURS[r.i];
       plaque(14,ry-24,w-28,48,8,gagne?'#ffe195':'#233450');
       plaque(23,ry-18,38,36,6,ENCRE);
       casque(41,ry,s.p[r.i].k,c);
       const encre=gagne?ENCRE:BLANC;
       ecrit(nm(s.ids[r.i]),74,ry,21,encre,184,'left');
       text(fmt(r.fig*clamp(u/.6,0,1)),373,ry,21,encre,'right');
-      if(u>.7)text(r.done?['1er','2e','3e'][r.rg]+'  +'+fmt(r.bonus):'Pas arrivé',533,ry,18,gagne?ENCRE:r.done?'#87ecc5':'#bdc9df','right');
+      if(u>.7)text(r.done?RANG[r.rg]+'  +'+fmt(r.bonus):'Pas arrivé',533,ry,18,gagne?ENCRE:r.done?'#87ecc5':'#bdc9df','right');
       if(montre)text(fmt(r.tot),665,ry,24,encre,'right')
     });
-    if(montre)ecrit('Manche pour '+nm(s.ids[R.w]),w/2,h-49,23,col,w-50);
+    if(montre)ecrit(R.w<0?'Égalité, on rejoue':'Manche pour '+nm(s.ids[R.w]),w/2,h-49,23,col,w-50);
     if(u>1.8)text('Un bouton pour continuer',w/2,h-20,15,'#c7d7f0');
     ctx.restore()
   }
@@ -13064,7 +13132,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       if(selPret(S,I,i))continue;
       if(I.p.left){S.c[i]=(S.c[i]+2)%3;SFX.move()}if(I.p.right){S.c[i]=(S.c[i]+1)%3;SFX.move()}
       selValide(S,I,i)}
-    if(S.ok.every(Boolean)){S.done+=dt;if(S.done>.6){m.pv=S.c.slice();[m.a,m.b].concat(S.c.length>2?[m.c]:[]).forEach((id,i)=>{const p=pById(id);if(p)p.eg=S.c[i]});save();m.sel=null;GAMES.ride.reset(m);ready(1.2)}}}
+    if(S.ok.every(Boolean)){S.done+=dt;if(S.done>.6){m.pv=S.c.slice();joueursMatch(m).forEach((id,i)=>{const p=pById(id);if(p)p.eg=S.c[i]});save();m.sel=null;GAMES.ride.reset(m);ready(1.2)}}}
   function damier(x,y,n,pas){
     for(let i=0;i<n;i++)for(let j=0;j<2;j++)if((i+j)%2===0){
       ctx.fillStyle=BLANC;ctx.fillRect(x+i*pas,y+j*pas,pas,pas)
@@ -13078,7 +13146,7 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     damier(253,PY+20,8,9);damier(635,PY+20,8,9);
     for(let k=0;k<3;k++){
       const E=ENGINS[k],x=x0+k*(cw+gap),cx=x+cw/2,who=S.c.map((q,i)=>i).filter(i=>S.c[i]===k),
-        col=COL[who.length?who[0]:k],u=(CLK*.48+k*.28)%1,v=Math.max(0,2*u-1),hh=Math.sin(v*Math.PI)*21;
+        col=COULEURS[who.length?who[0]:k],u=(CLK*.48+k*.28)%1,v=Math.max(0,2*u-1),hh=Math.sin(v*Math.PI)*21;
       plaque(x-4,y-4,cw+8,h+8,15,who.length?col:'#3a475a');
       plaque(x,y,cw,h,12,'#18273e');
       ctx.save();rr(ctx,x+6,y+6,cw-12,156,9);ctx.clip();
@@ -13088,9 +13156,9 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       ctx.save();ctx.translate(cx,y+132-hh);ctx.scale(1.81,1.81);
       engin(k,col,CLK*190,v>.08&&v<.92?(v-.08)/.84:-1,!v&&u>.41);ctx.restore();ctx.restore();
       for(const i of who){
-        const xj=x+12+i*87;
-        plaque(xj,y+137,82,24,6,ENCRE);plaque(xj+2,y+139,78,20,4,COL[i]);
-        text('J'+(i+1)+(S.ok[i]?' PRÊT':''),xj+41,y+149,13,ENCRE)
+        const w=m.d?63:82,xj=x+12+i*(w+(m.d?2:5));
+        plaque(xj,y+137,w,24,6,ENCRE);plaque(xj+2,y+139,w-4,20,4,COULEURS[i]);
+        ecrit('J'+(i+1)+(S.ok[i]?' PRÊT':''),xj+w/2,y+149,13,ENCRE,w-5)
       }
       text(E.n,cx,y+185,24,BLANC);text(E.tag+' · '+E.fig,cx,y+207,15,'#ffda78');
       ctx.font='600 13'+FT;ctx.fillStyle='#dbe4fa';
@@ -13103,8 +13171,8 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
       })
     }
     for(let i=0;i<S.c.length;i++){
-      const x=S.c.length===3?x0+cw/2+i*(cw+gap):W*(i?.7:.3);
-      ecrit(nm([m.a,m.b,m.c][i])+' · '+ENGINS[S.c[i]].n,x,y+h+28,17,COL[i],cw)
+      const x=m.d?W*(i+.5)/4:S.c.length===3?x0+cw/2+i*(cw+gap):W*(i?.7:.3);
+      ecrit(nm(joueursMatch(m)[i])+' · '+ENGINS[S.c[i]].n,x,y+h+28,17,COULEURS[i],m.d?W/4-16:cw)
     }
     selAide(m,S,'C’est parti !')
   }
@@ -13114,33 +13182,47 @@ function verLine(){const el=document.getElementById('ver');if(!el)return;const n
     lead:[79,0,83,0,86,0,83,0,79,0,0,74,79,0,0,0, 76,0,79,0,83,0,79,0,76,0,0,71,76,0,0,0,
       76,0,79,0,84,0,79,0,88,0,86,0,84,0,79,0, 78,0,81,0,86,0,81,0,90,0,88,0,86,0,81,78]};
 
-  GAMES.ride={name:'Roues libres',to:2,trois:1,n3:'À trois, chacun a son bandeau d\'écran. Le meilleur total de la manche marque le point.',
+  GAMES.ride={name:'Roues libres',to:2,trois:1,quatre:1,
+    n4:'Chacun son quart d’écran. Le classement du haut suit les points. À la fin, on ajoute le bonus d’arrivée.',
+    n3:'À trois, chacun a son bandeau d\'écran. Le meilleur total de la manche marque le point.',
     keys:{d:'En l\'air : gauche salto arrière, droite salto avant, haut sans les mains. Au sol : gauche pour la roue arrière',x:'Sauter',b:'En l\'air, maintenu : la figure de ton engin. Au sol : lance ton objet'},
     rule:'Choisis ta trottinette, ton skate ou ton vélo, puis dévale la piste : on avance tout seul. Un bouton pour sauter. En l\'air, gauche fait un salto arrière, droite un salto avant. L\'autre bouton lance la figure de ton engin, et haut lâche les mains : relâche avant de toucher le sol. Posé sur tes roues, tu encaisses les points et du turbo. Posé de travers, l\'engin rebondit et se rattrape, pour la moitié des points. Il n\'y a chute que si tu retombes à l\'envers. Au sol, gauche lève la roue avant : la roue arrière rapporte tant que tu ne bascules pas. Ramasse les pièces, glisse sur les rails, rebondis sur les trampolines, saute par-dessus les bassins. Les caisses à point d\'interrogation donnent une fusée, un aimant à pièces, des points doublés, un airbag ou un éclair qui ralentit les autres. Elles donnent aussi des objets à garder, qu\'on lance au bouton 2 sur le sol : un missile qui file vers celui de devant, une flaque d\'huile ou une fausse caisse à laisser derrière soi. La fausse caisse a son point d\'interrogation à l\'envers. Saute par-dessus les pièges et les obstacles. L\'airbag protège de tout. Sur la piste : looping, canon qui t\'envoie très haut, tyrolienne au-dessus d\'un grand bassin. Chaque saut posé d\'affilée fait monter la série, et les points avec. À l\'arrivée, un bonus s\'ajoute selon l\'ordre. La manche va au meilleur total. Six mondes : le skatepark, la piste des pins, le front de mer, les pistes enneigées où tout va plus vite, le canyon, et la base lunaire où l\'on saute très loin.',
     circuits:PISTES.map(q=>q.n),ckTitre:'Monde',ckHasard:'Au hasard : un monde différent à chaque manche.',ckFixe:'Toutes les manches du match se jouent dans ce monde.',pioche,
-    relache,scoreVol,engins:ENGINS,pistes:PISTES,piste,sol:gnd,pts:PTS,bonus:[BONUS2,BONUS3],compte,tps:{chute:CHUTE,attente:ATTENTE,duree:DUREE},reb:REB,redresse:REDRESSE,roue:ROUE,effets:EFFETS,trampo:TRAMPO,caisse,lance,obj:OBJ,boucle:BOUCLE,canon:CANON,tyro:TYRO,   /* pour les vérifications */
-    reset(m){const s=m.S;if(!m.pv&&!m.sel){m.sel={c:[defE(m.a),defE(m.b)].concat(m.c?[defE(m.c)]:[]),ok:m.c?[false,false,false]:[false,false],t:0,done:0};return}if(m.sel)return;
+    relache,scoreVol,engins:ENGINS,pistes:PISTES,piste,sol:gnd,pts:PTS,bonus:[BONUS2,BONUS3,BONUS4],compte,tps:{chute:CHUTE,attente:ATTENTE,duree:DUREE},reb:REB,redresse:REDRESSE,roue:ROUE,effets:EFFETS,trampo:TRAMPO,caisse,lance,obj:OBJ,boucle:BOUCLE,canon:CANON,tyro:TYRO,   /* pour les vérifications */
+    reset(m){const s=m.S;if(!m.pv&&!m.sel){const c=joueursMatch(m).map(defE);m.sel={c,ok:c.map(()=>false),t:0,done:0};return}if(m.sel)return;
       for(const k in s)delete s[k];PT.length=0;
       /* m.pf : monde fixé pour tout le match, quand il a été choisi sur l'écran du jeu */
       if(m.pn==null&&m.pf==null&&m.free&&F&&F.g==='ride'&&Number.isInteger(F.ck)&&F.ck>=0&&F.ck<PISTES.length)m.pf=F.ck;
       m.pn=m.pf!=null?m.pf:pioche(m.pn);const T=piste(m.pn),n=m.pv.length;
-      Object.assign(s,{T,t:0,nf:0,t1:-1,fin:false,over:0,sent:false,res:null,tr:[],tete:0,ids:[m.a,m.b,m.c],obs:[],mis:[],oid:0,
+      Object.assign(s,{T,t:0,nf:0,arrivees:[],t1:-1,fin:false,over:0,sent:false,res:null,tr:[],tete:0,ids:joueursMatch(m),obs:[],mis:[],oid:0,
         n:{saut:0,flip:0,grab:0,rail:0,bank:0,parf:0,chute:0,plouf:0,tenu:0,reb:0,piece:0,caisse:0,tramp:0,roue:0,cabre:0,airbag:0,obj:0,touche:0,glisse:0,rocher:0,pare:0,loop:0,canon:0,zip:0},
-        p:m.pv.map((k,i)=>rider(i,k,T,n===2?AID(i):0))})},
+        p:m.pv.map((k,i)=>rider(i,k,T,n===2?AID(i):0,n===4))})},
     update(m,dt){if(m.sel){selU(m,dt);return}const s=m.S,vide={};s.t+=dt;s.tete=Math.max.apply(null,s.p.map(p=>p.x));
       for(const p of s.p){avance(s,p,s.fin?vide:inp[p.i],dt);sillage(p,s.t)}
+      if(s.arrivees.length){
+        let precedent;
+        for(const p of s.arrivees.sort((a,b)=>a.tf-b.tf)){
+          arrivee(s,p,precedent&&precedent.tf===p.tf?precedent.rank:s.nf);precedent=p
+        }
+        s.arrivees.length=0
+      }
       if(!s.fin)majMissiles(s,dt);
-      if(s.fin){s.over+=dt;if(!s.sent&&(s.over>7||(s.over>1.8&&s.p.some(p=>inp[p.i].p.a)))){s.sent=true;point(s.res.w,false,'Manche pour '+nm([m.a,m.b,m.c][s.res.w]))}return}
+      if(s.fin){s.over+=dt;if(!s.sent&&(s.over>7||(s.over>1.8&&s.p.some(p=>inp[p.i].p.a)))){s.sent=true;if(s.res.w<0)drawRound();else point(s.res.w,false,'Manche pour '+nm(s.ids[s.res.w]))}return}
       if(s.nf>0&&s.t1<0)s.t1=s.t;
       const tous=s.p.every(p=>p.done&&(s.t-p.tf>2.2||(p.mode===0&&p.sp<50)));
       if(tous||(s.t1>=0&&s.t-s.t1>ATTENTE)||s.t>DUREE)cloture(m,s)},
     draw(m){if(m.sel){selD(m);return}const s=m.S,n=s.p.length,bh=PH/n;
-      for(let i=0;i<n;i++)bande(m,s,i,PY+i*bh,bh);
-      ctx.fillStyle='#07081a';for(let i=1;i<n;i++)ctx.fillRect(0,PY+i*bh-1.5,W,3);
+      if(n===4){
+        for(let i=0;i<4;i++)bande(m,s,i,PY+(i>>1)*PH/2,PH/2,(i%2)*W/2,W/2);
+        ctx.fillStyle=ENCRE;ctx.fillRect(W/2-2,PY,4,PH);ctx.fillRect(0,PY+PH/2-2,W,4)
+      }else{
+        for(let i=0;i<n;i++)bande(m,s,i,PY+i*bh,bh);
+        ctx.fillStyle='#07081a';for(let i=1;i<n;i++)ctx.fillRect(0,PY+i*bh-1.5,W,3)
+      }
       if(s.fin&&!s.sent)bilan(m,s)},
     /* la piste en petit, sous le bandeau des scores : où en est chacun */
-    hudx(m){const s=m.S;if(m.sel||!s.p)return;const x0=W/2-120,x1=W/2+120,y=m.c?44:42;ctx.fillStyle='#2c3263';ctx.fillRect(x0,y-1.5,x1-x0,3);ctx.fillStyle='#fff';ctx.fillRect(x1-1,y-5,2,10);
-      s.p.slice().sort((a,b)=>a.x-b.x).forEach(p=>disc(x0+(x1-x0)*clamp((p.x-s.T.start)/(s.T.fin-s.T.start),0,1),y,4,COL[p.i]))},
+    hudx(m){const s=m.S;if(m.sel||!s.p)return;if(m.d){classement4(m,s);return}const x0=W/2-120,x1=W/2+120,y=m.c?44:42;ctx.fillStyle='#2c3263';ctx.fillRect(x0,y-1.5,x1-x0,3);ctx.fillStyle='#fff';ctx.fillRect(x1-1,y-5,2,10);
+      s.p.slice().sort((a,b)=>a.x-b.x).forEach(p=>disc(x0+(x1-x0)*clamp((p.x-s.T.start)/(s.T.fin-s.T.start),0,1),y,4,COULEURS[p.i]))},
     bot(m,i){return m.sel?{}:ordi(m,i)}
   };
   DEFG.ride=true;cfg.games.ride=true;
