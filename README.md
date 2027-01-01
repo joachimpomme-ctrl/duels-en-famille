@@ -2,7 +2,16 @@
 
 Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés de stockage du navigateur gardent l'ancien nom.
 
-Mini-jeux à deux ou trois en jeu libre ou en tournoi. Jusqu’à quatre dans Course, Boum, Artillerie, Tours de garde et Cuisine en jeu libre. Le jeu reste jouable en ouvrant `index.html` seul. Pour profiter des musiques enregistrées des parties, utiliser la version web ou installée.
+Mini-jeux à deux ou trois en jeu libre ou en tournoi. Jusqu’à quatre dans Course, Roues libres, Boum, Artillerie, Tours de garde et Cuisine en jeu libre. Le jeu reste jouable en ouvrant `index.html` seul. Pour profiter des musiques enregistrées des parties, utiliser la version web ou installée.
+
+## Roues libres à quatre (lot 87)
+
+Dans **La file**, coche quatre joueurs. Réveille chaque manette, ouvre **Roues libres**, ajoute J3 puis J4 et choisis le monde. Tout le monde peut prendre le même engin. Chacun choisit avec gauche ou droite, valide avec le bouton 1 et peut encore changer avec le bouton 2. La carte des commandes attend les quatre joueurs.
+
+- J1 et J2 occupent le haut de l’écran, J3 et J4 le bas. Les quatre partent à la même hauteur sur la piste. Chaque caméra recule avec la vitesse et les grands sauts.
+- Le damier dans chaque vue indique la place sur la piste. Le classement du haut suit les points gagnés en route. Les pastilles indiquent les manches gagnées.
+- Les quatre bonus d’arrivée sont de 1 000, 700, 450 et 250 points. Le meilleur total gagne. En cas d’égalité de points, le mieux placé sur la piste l’emporte. Deux arrivées simultanées donnent le même bonus. Si le total et la place sont identiques en tête, la manche est rejouée.
+- Les réglages propres au jeu à quatre se trouvent en tête du bloc `ROUES0`. `VUE4` règle la caméra et `BONUS4` fixe les bonus. À deux et trois, les bandeaux horizontaux et les barèmes restent inchangés.
 
 ## Quatre à la maison (lot 85)
 

@@ -470,3 +470,9 @@ Sur le canapé, tester le passage de la file à la fiche, le clavier de secours,
 `PARTIES=45,49 npm run rapide` contrôle les deux loopings. La partie 49 suit la position projetée de la route sous J4 et devant lui, de l’approche à la sortie. Le fond de son quart d’écran doit passer à l’envers au sommet sans retourner les trois autres vues.
 
 Vérifier sur Fête foraine et Canyon de nuit, en affichage classique et carte graphique. Garder les yeux sur le kart, changer de ligne, dépasser un adversaire puis appuyer sur le bouton 2 dans la zone dorée. La caméra suit les roues sans coupure, la consigne reste à l’endroit et le turbo arrive en sortie.
+
+### Lot 87, partie 50
+
+`PARTIES=9,23,50 npm run rapide` couvre Roues libres à deux, trois et quatre. La partie 50 passe par la fiche avec quatre manettes simulées. Elle contrôle le choix partagé, la correction du choix, la carte des commandes, le saut de J4 et les six mondes. Elle suit le cadrage à chaque pas et dessine régulièrement la course. Elle vérifie aussi les arrivées serrées, le cas d’égalité parfaite, le missile de J4, les points de figures, les bonus, la victoire au total, le palmarès et la revanche.
+
+Sur le vidéoprojecteur, vérifier la hauteur des pilotes, l’anticipation des obstacles sous turbo et la distinction entre la place sur la piste et le classement aux points.
