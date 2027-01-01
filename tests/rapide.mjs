@@ -1027,7 +1027,10 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     const t=[...document.querySelectorAll('#grille button.play')];
     o.grille=t.length===Object.keys(GAMES).length&&t.every(e=>e.dataset.g&&GAMES[e.dataset.g]&&e.querySelector('img')&&e.querySelector('.tn').textContent===GAMES[e.dataset.g].name);
     o.premier=t[0].id==='teamgo'&&t[1].dataset.g==='cuisined';
-    o.etiquettes=q('#grille [data-g=boum] .tg').textContent==='2 ou 3 joueurs'&&q('#grille [data-g=volley] .tg').textContent==='2 joueurs'&&/équipe/.test(q('#teamgo .tg').textContent);
+    const etiquette=g=>q('#grille [data-g='+g+'] .tg').textContent;
+    o.etiquettes=['boum','artil','race'].every(g=>etiquette(g)==='2 à 4 joueurs')&&
+      etiquette('sumo')==='2 ou 3 joueurs'&&etiquette('volley')==='2 joueurs'&&
+      q('#teamgo .tg').textContent==='En équipe, 1 à 4';
     o.unEcran=S.scrollHeight<=innerHeight+1&&S.scrollWidth<=innerWidth+1&&t.every(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth});
     o.range=!vis(q('#players'))&&!vis(q('#start'))&&!vis(q('#games'))&&vis(q('#fs'))&&vis(q('#ver'));
     o.bande=['Ana','Bob','Cléo'].every(n=>q('#bfile').textContent.includes(n))&&!/Dan/.test(q('#bfile').textContent);
@@ -1716,7 +1719,7 @@ bilan.titre('13. Tours de garde');
     o.habits=G.MONDES.every(Mo=>!!G.TH[Mo.th]&&['arc','can','gla','ecl'].every(t=>G.TH[Mo.th].tours[t]));
     o.saboteurs=G.MONDES.every((Mo,m)=>Mo.niv.every((L,k)=>L.v.some(V=>V.some(g=>G.EN[g[0]].sab))===(k>0)));
     o.tournoi=![...document.querySelectorAll('#games button')].some(e=>/Tours de garde/.test(e.textContent));
-    const t=document.querySelector('#grille [data-g=td]');o.tuile=!!t&&!!t.querySelector('img')&&/1 à 3/.test(t.textContent);return o});
+    const t=document.querySelector('#grille [data-g=td]');o.tuile=!!t&&!!t.querySelector('img')&&t.querySelector('.tg').textContent==='En équipe, 1 à 4';return o});
   bilan.check('Tours de garde : cinq mondes de cinq niveaux bien dessinés (dont la chambre en labyrinthe), chaque boss à la toute fin, des saboteurs dès le deuxième niveau, une vignette à l\'accueil, hors du tournoi',Object.values(st).every(v=>v===true||v===''),JSON.stringify(st));
 
   // b. l'écran de choix : joueurs, monde, niveau ; seul le premier niveau est ouvert au début
