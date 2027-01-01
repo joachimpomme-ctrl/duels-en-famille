@@ -4118,4 +4118,27 @@ if(P(46)){
   for(const [k,nom] of Object.entries(noms))bilan.check('Course · '+nom,r[k],JSON.stringify(r));
   bilan.check('Course à quatre · aucun incident',!errs.length&&!(await journal(pg)).length,errs);await close()
 }
+if(P(47)){
+  bilan.titre('47. Course, difficulté et choix des chemins');
+  const {courses,embranchements}=await import('./pilotes-course.mjs');
+  const {pg,errs,close}=await open(b,{store:{duels_gl:'0'},init:()=>{requestAnimationFrame=()=>0}});
+  const bras=await pg.evaluate(embranchements);
+  bilan.check('Course · huit bifurcations à moins de 0,40 s d’écart moyen chacune',
+    bras.length===8&&bras.every(b=>Math.abs(b.ecart)<.4),JSON.stringify(bras));
+  const noms=['facile','moyen','difficile'],scores=[];
+  for(const [niveau,cible] of [20,13,9].entries()){
+    const r=await pg.evaluate(courses,{niveau});
+    scores.push(r.victoires);
+    console.log('   '+noms[niveau]+' · '+r.victoires+' victoires sur 30 ('+r.parCircuit.join(', ')+')');
+    bilan.check('Course · Comète en '+noms[niveau]+' à trois victoires près',
+      Math.abs(r.victoires-cible)<=3,JSON.stringify(r));
+    bilan.check('Course · l’ordi dérape sans rattrapage artificiel en '+noms[niveau],
+      r.constant&&r.derapages>=30&&r.turbo>0,JSON.stringify(r));
+    const s=await pg.evaluate(courses,{niveau,immobile:true});
+    bilan.check('Course · aucune victoire sans commande en '+noms[niveau],
+      s.victoires===0&&s.nuls===0,JSON.stringify(s))
+  }
+  bilan.check('Course · difficulté croissante',scores[0]>scores[1]&&scores[1]>scores[2],scores.join(', '));
+  bilan.check('Course · simulations sans incident',!errs.length&&!(await journal(pg)).length,errs);await close()
+}
 await b.close();bilan.fin();

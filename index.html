@@ -139,7 +139,7 @@ tr.first td{font-weight:800;color:var(--c1)}
 /* Chargé en premier, dans son propre bloc : il reste debout même si la suite casse.
    Il tient le numéro de version, le journal des erreurs et l'écran de secours si le jeu ne démarre pas.
    Le reste du code est découpé en blocs : un module qui échoue au chargement n'emporte plus les suivants. */
-const VERSION='31 déc. 2026, lot 83 · Course à quatre';
+const VERSION='1er janv. 2027, lot 84 · Course, pilotes de l’ordi';
 const ERRS=(function(){
   const KEY='duels_erreurs',MAX=30,o={boot:false,core:false,init:0,on:null,t0:Date.now()};let L=[],wr=0,late=0;
   try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))L=v.filter(e=>e&&typeof e==='object'&&typeof e.m==='string'&&typeof e.t==='number').slice(-MAX)}catch(e){}
@@ -1381,6 +1381,16 @@ function itemIcon(k,x,y,r){ctx.save();ctx.translate(x,y);
     tete:.64,bombe:.96,protection:.8, // durée du tête-à-queue et répit contre un deuxième tir après la reprise
     sommet:.11,sortie:1.15 // demi-fenêtre autour du sommet en fraction du tour de boucle, turbo de sortie
   };
+  /* Adversaire en solo, de facile à difficile. Le peloton a son propre profil.
+     Allure de base fixe, visée en tronçons, délai en secondes, erreur latérale.
+     Les trois derniers réglages sont des probabilités par occasion. */
+  const ORDI=[
+    {allure:.93,vue:13,delai:.24,erreur:.72,derive:.45,figure:.30,court:.50},
+    {allure:.954,vue:18,delai:.18,erreur:.55,derive:.63,figure:.48,court:.54},
+    {allure:.97,vue:23,delai:.12,erreur:.36,derive:.8,figure:.70,court:.58}
+  ];
+  const PELOTON={allure:.927,vue:14,delai:.22,erreur:.68,derive:.50,figure:.36,court:.50};
+
   const DIV=24,AP=100,MG=64,WD=34,BOF=2.7,gv=j=>j*j*.012;   /* embranchements : longueur de la séparation, de l'approche à deux voies et de la jonction, écart entre les deux routes */
   const KC=[COL[0],COL[1],'#5be39a','#b48cff','#ff5a5a','#f1f3fa'],RKN=['1er','2e','3e','4e','5e','6e'];
   /* trois karts au choix pour les joueurs. L'ordi utilise la Comète. */
@@ -1641,15 +1651,15 @@ function itemIcon(k,x,y,r){ctx.save();ctx.translate(x,y);
   /* ----- circuits ----- */
   const DEFS=[
     {th:0,seed:11,road:[[30,40,30,0,0],[40,60,40,3,20],[30,30,30,-4,0],[30,30,30,4,0],[20,80,20,0,-30],[40,90,40,-5,10],[20,40,20,0,25],[20,40,20,0,-25],[30,50,30,6,0],[25,25,25,-3,15],[25,25,25,3,-15],[25,25,25,-3,0],[30,100,30,0,0],[40,70,40,4,-10],[30,60,30,-6,20],[16,6,16,0,18],[16,6,16,0,-18],[12,16,12,0,0]],
-      brid:[[.6,70,.5]],boxes:[.1,.33,.56,.8],pads:[.24,.68],ramps:[.44,.72],ponts:[.52],wind:[[.13,110,1],[.36,100,-1],[.6,110,1],[.84,100,-1]],fk:[[.278,290,-1,[[10,32,10,-6],[10,28,10,6],[10,30,10,-5]],{d:-75,pa:.4,coins:[[.16,0],[.52,.3],[.84,0]],mpads:[[.3,0],[.68,-.4]]}]]},
+      brid:[[.6,70,.5]],boxes:[.1,.33,.56,.8],pads:[.24,.68],ramps:[.44,.72],ponts:[.52],wind:[[.13,110,1],[.36,100,-1],[.6,110,1],[.84,100,-1]],fk:[[.278,290,-1,[[10,32,10,-6],[10,28,10,6],[10,30,10,-5]],{d:-23,coins:[[.16,0],[.52,.3],[.84,0]],mpads:[[.3,0],[.68,-.4]]}]]},
     {th:1,seed:23,road:[[30,40,30,0,0],[30,40,30,-4,30],[20,30,20,0,-40],[30,60,30,5,20],[20,30,20,-5,0],[20,30,20,5,0],[20,30,20,-5,-20],[30,90,30,0,40],[30,90,30,0,-40],[40,80,40,-3,0],[30,40,30,6,25],[30,40,30,-6,-25],[20,70,20,0,0],[40,100,40,4,15],[25,25,25,-4,0],[25,25,25,4,-15],[16,6,16,0,17],[16,6,16,0,-17],[20,40,20,0,0]],
-      gaps:[[.17,12]],tun:[[.74,56]],boxes:[.08,.3,.52,.77],pads:[.4,.88],ramps:[.38,.66],ponts:[.2,.7],fk:[[.37,250,-1,[[10,34,10,-6],[10,28,10,6],[10,32,10,-6]],{d:-75,pa:.4,coins:[[.16,0],[.52,-.3],[.84,0]],mpads:[[.3,0],[.68,.4]]}],[.898,100,1,[[12,34,12,4],[12,36,12,-4]],{cv:4.5,d:36,pads:[[.15,0],[.65,-.4]],boxes:[.4],coins:[[.05,0]],ramp:[.5]}]]},
+      gaps:[[.17,12]],tun:[[.74,56]],boxes:[.08,.3,.52,.77],pads:[.4,.88],ramps:[.38,.66],ponts:[.2,.7],fk:[[.37,250,-1,[[10,34,10,-6],[10,28,10,6],[10,32,10,-6]],{d:-23,coins:[[.16,0],[.52,-.3],[.84,0]],mpads:[[.3,0],[.68,.4]]}],[.898,100,1,[[12,34,12,4],[12,36,12,-4]],{cv:4.5,d:15,pads:[[.15,0],[.65,-.4]],boxes:[.4],coins:[[.05,0]],ramp:[.5]}]]},
     {th:2,boucle:[1065,138],seed:37,road:[[30,60,30,0,0],[50,120,50,3,30],[50,120,50,-3,-30],[20,60,20,0,34],[20,60,20,0,-34],[30,40,30,6,0],[30,40,30,-6,0],[30,100,30,0,0],[40,90,40,-4,25],[20,40,20,0,-40],[40,80,40,5,0],[25,30,25,-5,20],[25,30,25,5,-20],[16,6,16,0,20],[16,6,16,0,-20],[16,6,16,0,16],[16,6,16,0,-16],[20,30,20,0,0]],
-      gaps:[[.34,12]],brid:[[.475,70,.55]],boxes:[.09,.31,.55,.79],pads:[.15,.6],ramps:[.3,.58,.9],ponts:[.42],fk:[[.31,200,1,[[14,40,14,4.5],[14,44,14,-4.5],[14,40,14,4]],{d:40,pads:[[.12,0],[.48,-.4],[.82,.4]],boxes:[.3,.66],coins:[[.05,0],[.58,.5]],ramp:[.4]}],[.66,190,-1,[[10,24,10,-6],[8,18,8,5],[8,18,8,-5]],{d:-75,pa:.4,coins:[[.16,0],[.52,.3],[.84,0]],mpads:[[.3,0],[.68,.4]]}]]},
+      gaps:[[.34,12]],brid:[[.475,70,.55]],boxes:[.09,.31,.55,.79],pads:[.15,.6],ramps:[.3,.58,.9],ponts:[.42],fk:[[.31,200,1,[[14,40,14,4.5],[14,44,14,-4.5],[14,40,14,4]],{d:27,pads:[[.12,0],[.48,-.4],[.82,.4]],boxes:[.3,.66],coins:[[.05,0],[.58,.5]],ramp:[.4]}],[.66,190,-1,[[10,24,10,-6],[8,18,8,5],[8,18,8,-5]],{d:-23,coins:[[.16,0],[.52,.3],[.84,0]],mpads:[[.3,0],[.68,.4]]}]]},
     {th:3,seed:51,road:[[30,50,30,0,0],[50,110,50,3,15],[40,60,40,-4,-15],[25,35,25,4,10],[25,35,25,-4,-10],[30,90,30,0,20],[40,100,40,-3,-20],[30,40,30,5,0],[30,40,30,-5,0],[20,80,20,0,15],[50,100,50,4,-15],[30,60,30,-3,0],[16,6,16,0,16],[16,6,16,0,-16],[20,40,20,0,0]],
-      gaps:[[.67,12]],boxes:[.1,.34,.58,.82],pads:[.2,.63],ramps:[.42,.76],ponts:[.5],ice:[[.13,110],[.36,130],[.87,90]],fk:[[.41,250,-1,[[14,40,14,-3.5],[14,44,14,3.5],[14,40,14,-3.5]],{d:32,pads:[[.1,0],[.3,.4],[.84,-.4]],boxes:[.24,.7],coins:[[.04,0],[.62,-.5]],ice:[.42,.55]}]]},
+      gaps:[[.67,12]],boxes:[.1,.34,.58,.82],pads:[.2,.63],ramps:[.42,.76],ponts:[.5],ice:[[.13,110],[.36,130],[.87,90]],fk:[[.41,250,-1,[[14,40,14,-3.5],[14,44,14,3.5],[14,40,14,-3.5]],{d:20,pads:[[.1,0],[.3,.4],[.84,-.4]],boxes:[.24,.7],coins:[[.04,0],[.62,-.5]],ice:[.42,.55]}]]},
     {th:4,boucle:[753,150],seed:67,road:[[30,40,30,0,0],[25,30,25,5,25],[25,30,25,-5,-25],[20,50,20,0,30],[20,50,20,0,-30],[30,70,30,4,0],[25,25,25,-6,20],[25,25,25,6,-20],[30,80,30,0,0],[40,80,40,-4,30],[30,50,30,3,-30],[25,30,25,-5,0],[25,30,25,5,0],[20,50,20,0,25],[20,50,20,0,-25],[40,70,40,-3,0],[16,6,16,0,19],[16,6,16,0,-19],[16,6,16,0,19],[16,6,16,0,-19],[20,30,20,0,0]],
-      tun:[[.5,56]],gaps:[[.8,12]],boxes:[.08,.3,.53,.78],pads:[.36,.84],ramps:[.2,.45,.62,.9],ponts:[.7],gey:[.12,.26,.4,.55,.73,.86],rocks:3,fk:[[.19,220,1,[[10,30,10,6],[10,26,10,-6],[10,24,10,5]],{d:-75,pa:.4,coins:[[.16,0],[.52,-.3],[.84,0]],mpads:[[.3,0],[.68,-.4]]}],[.72,170,-1,[[14,40,14,-4.5],[14,44,14,4.5],[14,40,14,-4]],{d:40,pads:[[.12,0],[.48,.4],[.82,-.4]],boxes:[.3,.66],coins:[[.05,0],[.58,.5]],ramp:[.4]}]]}
+      tun:[[.5,56]],gaps:[[.8,12]],boxes:[.08,.3,.53,.78],pads:[.36,.84],ramps:[.2,.45,.62,.9],ponts:[.7],gey:[.12,.26,.4,.55,.73,.86],rocks:3,fk:[[.19,220,1,[[10,30,10,6],[10,26,10,-6],[10,24,10,5]],{d:-23,coins:[[.16,0],[.52,-.3],[.84,0]],mpads:[[.3,0],[.68,-.4]]}],[.72,170,-1,[[14,40,14,-4.5],[14,44,14,4.5],[14,40,14,-4]],{d:27,pads:[[.12,0],[.48,.4],[.82,-.4]],boxes:[.3,.66],coins:[[.05,0],[.58,.5]],ramp:[.4]}]]}
   ];
   const TRK=[];
   function build(def){const T=[],th=TH[def.th],R=rng(def.seed);
@@ -1698,8 +1708,8 @@ function itemIcon(k,x,y,r){ctx.save();ctx.translate(x,y);
       const pcs=[[0,DIV+2,0,0]].concat(mid,[[0,DIV+4,0,0]]),tot=pcs.reduce((t,r)=>t+r[0]+r[1]+r[2],0);
       for(const r of pcs){const en=r[0],ho=r[1],le=r[2],cu=r[3],yy=()=>eIO(y0,yT,(s.length+1)/tot);let k;for(k=0;k<en;k++)sg1(eIn(0,cu,k/en),yy());for(k=0;k<ho;k++)sg1(cu,yy());for(k=0;k<le;k++)sg1(eIO(cu,0,k/le),yy())}
       const n=s.length,short=n<i1-i0,tx=[O.tm||(short?'Long et rapide':'Court et direct'),O.ta||(short?'Court et sinueux':'Long, avec flèches et caisses')];
-      /* tx : ce que le jeu annonce pour le bras principal, puis pour l'autre. pa : part des karts de l'ordi qui prennent l'autre bras. */
-      const B={k:T.br.length,i0,i1,z0:i0*SEGL,z1:i1*SEGL,sd,s,n,L:n*SEGL,short,tx,pa:O.pa==null?.5:O.pa,ann:sd<0?'← '+tx[1]+'      '+tx[0]+' →':'← '+tx[0]+'      '+tx[1]+' →'};T.br.push(B);
+      /* tx : ce que le jeu annonce pour le bras principal, puis pour l'autre. */
+      const B={k:T.br.length,i0,i1,z0:i0*SEGL,z1:i1*SEGL,sd,s,n,L:n*SEGL,short,tx,ann:sd<0?'← '+tx[1]+'      '+tx[0]+' →':'← '+tx[0]+'      '+tx[1]+' →'};T.br.push(B);
       /* contenu de l'autre bras : places données en fraction de sa longueur, hors des zones de séparation et de jonction */
       const bx=[-.66,-.22,.22,.66],U=u=>clamp(Math.round(DIV+6+u*(n-2*DIV-22)),DIV+4,n-DIV-12);
       for(const u of O.ramp||[]){const m=U(u);s[m].ramp=s[m+1].ramp=1}
@@ -2009,11 +2019,15 @@ function itemIcon(k,x,y,r){ctx.save();ctx.translate(x,y);
     /* À quatre, les places sur la grille tournent. Les coins d’écran restent fixes. */
     const slot=m.d?[0,1,2,3].map(i=>2+(i+m.rd-1)%4).concat(0,1):m.c?[4,5,3,0,1,2]:[4,5,0,1,2,3];
     s.c=slot.map((sl,i)=>({i,z:L-(340+sl*400),x:sl%2?.42:-.42,sp:0,lap:-1,pg:0,rk:sl,it:null,bt:0,sh:0,slow:0,spin:0,dr:0,dd:0,hy:0,vy:0,st:0,sky:0,
-      coin:0,slip:0,star:0,sv:0,trk:0,trkd:false,ramped:false,rs:false,hum:i<s.nh,ai:i>=s.nh,tx:sl%2?.42:-.42,ut:Math.random()*2,k:1,pk:.97+Math.random()*.06,bump:0,note:null,fin:false,inc:0,gi:0,wb:0,cg:0,oc:false,oi:false,ow:false,roll:0,rit:null,nit:0,fall:0,inv:0,hfx:0,ccd:0,ud:0,incF:false,incS:false}));
+      coin:0,slip:0,star:0,sv:0,trk:0,trkd:false,ramped:false,rs:false,hum:i<s.nh,ai:i>=s.nh,tx:sl%2?.42:-.42,ut:Math.random()*.15,k:1,pk:.97+Math.random()*.06,bump:0,note:null,fin:false,inc:0,gi:0,wb:0,cg:0,oc:false,oi:false,ow:false,roll:0,rit:null,nit:0,fall:0,inv:0,hfx:0,ccd:0,ud:0,incF:false,incS:false}));
     s.prochaineFoule=0;s.vols=[];s.duos=new Float32Array(NK*NK);s.sonChoc=0;
     for(const c of s.c){
       c.bleu=0;c.poussee=0;c.bord=0;c.repit=0;c.dureeSpin=0;c.figure=false;
       c.fx={impact:0,sens:0,assiette:0,frein:0,jet:0,choc:0,contact:0,spin:0,haut:0,v:0,gain:0,rang:c.rk,tour:-1,poussee:false};
+      if(c.ai){
+        c.profil=s.nh===1&&c.i===1?ORDI[cfg.cpu]:PELOTON;
+        c.k=c.profil.allure*c.pk // fixé sur la grille, indépendant des écarts en course
+      }
       c.kt=KTS[c.hum?m.pv[c.i]%3:1];c.br=-1;c.bz=0;c.cof=0;c.wb=false;c.wbk=-1;c.fkk=-1}
     for(const sg of T)sg.dyn.length=0;for(const b of T.br)for(const sg of b.s)sg.dyn.length=0;   /* aucun kart fantôme d'une course précédente sur ce circuit */
     s.bx=T.box.map(b=>({z:b.z,x:b.x,t:0,br:b.br>=0?b.br:-1}));s.obs=T.obs.map(o=>({z:o.z,x:o.x,sp:o.sp,mv:o.mv,ph:o.ph,w:o.w,t:0,br:o.br>=0?o.br:-1}));s.coin=T.coin.map(q=>({z:q.z,x:q.x,t:0,br:q.br>=0?q.br:-1}));MUX=1;s.oils=[];s.rks=[];s.bls=[];s.bms=[];s.exs=[];s.t=0;s.flash=0;s.touch=[];s.go=0;s.pf=0;s.res=null;
@@ -2062,6 +2076,59 @@ function itemIcon(k,x,y,r){ctx.save();ctx.translate(x,y);
       }
     }
   }
+  /* L'ordi lit la voie qu'il suit. Une visée par intervalle, un choix par
+     embranchement et un essai par virage ou saut, quel que soit le rendu. */
+  function pilote(s,c,B,sg,dt){
+    const T=s.T,ligne=B?B.s:T,p=c.profil,v=c.sp/MAXS;
+    const devant=j=>ligne[B?Math.min(ligne.length-1,sg.i+j):(sg.i+j)%ligne.length];
+    const loin=devant(p.vue),sens=Math.sign(sg.curve),virage=Math.abs(sg.curve)>PIL.courbe;
+    if((c.ut-=dt)<=0){c.ut=p.delai;c.ecart=(Math.random()-.5)*p.erreur;
+      c.tx=clamp(loin.curve*.095+c.ecart,-.68,.68);
+      for(let j=0;j<=p.vue+10;j+=3){
+        const g=devant(j);
+        if(g.pad){c.tx=g.padx+c.ecart*.5;break}
+      }
+      for(const o of s.c)if(o!==c&&o.sp<c.sp+300){
+        const d=dzp(c,o,T.L);
+        if(d>0&&d<2200&&Math.abs(o.x-c.tx)<.34)c.tx=clamp(o.x+(c.x>o.x ? .47 : -.47),-.8,.8)
+      }
+      for(const o of s.oils){
+        const d=dzp(c,o,T.L);
+        if(d>0&&d<3000&&Math.abs(o.x-c.tx)<.32)c.tx=clamp(o.x+(c.x>o.x ? .48 : -.48),-.8,.8)
+      }
+    }
+    let cible=c.tx;
+    const etroit=Math.min(sg.nar,loin.nar,devant(8).nar)<1;
+    if(etroit)cible=0;
+    let bif=false;
+    if(!B&&sg.fa){
+      const b=T.br.find(b=>b.i0===sg.i+sg.fj);
+      if(b){
+        const cle=b.k+c.lap*8;
+        if(c.wbk!==cle){c.wbk=cle;c.wb=Math.random()<(b.short?p.court:1-p.court)}
+        if(c.wb){bif=true;cible=b.sd*BOF}
+      }
+    }
+    if(!virage||bif||etroit||c.spin>0)c.sens=0;
+    else if(c.sens!==sens){
+      c.sens=sens;c.glisse=Math.random()<p.derive
+    }
+    /* Contre-braquage pour tenir la ligne pendant la glisse. */
+    const derive=!!c.sens&&c.glisse&&c.bt<=0&&c.star<=0&&c.sv*sens>-.72;
+    const glace=sg.ice&&c.hy<=0&&c.star<=0;
+    const courbe=clamp(v*sg.curve*(T.th.cent||.2)*(glace?1.65:1),glace?-.97:-PIL.virage,glace ? .97 : PIL.virage);
+    const vent=sg.wind&&c.hy<300?sg.wind*.42*(.8+.3*Math.sin(s.t*3)):0;
+    let cap=(cible-c.x)*3.2+courbe-vent;
+    if(derive)cap=c.dd?(cap-c.dd*.48)/.65:sens;
+    c.volant=clamp(cap,-1,1);
+    if(c.hy<=0)c.tente=false;
+    if(c.ramped&&c.hy>160&&!c.tente&&c.spin<=0){
+      c.tente=true;
+      if(Math.random()<p.figure){c.trkd=true;c.trk=.5}
+    }
+    return derive
+  }
+
   G.update=function(m,dt){if(m.sel){ktSelU(m,dt);return}const s=m.S,T=s.T,N=T.length,L=T.L;
     {const hs=s.np>2?s.c.slice(0,s.np).sort((p,q)=>(q.lap*L+q.z)-(p.lap*L+p.z)):s.c,a=hs[0],b=hs[1],pa=a.lap*L+a.z,pb=b.lap*L+b.z,ld=pa>=pb?a:b;if(!s.pf&&ld.lap===LAPS-1&&L-ld.z<3000&&Math.abs(pa-pb)<1500){s.pf=1;tone(220,.9,'sine',.1,0,70);fnoise(.7,.06,2400,300,'bandpass')}if(s.pf)dt*=.3}
     s.t+=dt;FA=FA*.97+dt*.03;if(FA>.0215)Q=Math.max(.55,Q-dt*.12);else if(FA<.0175)Q=Math.min(1,Q+dt*.04);if(Q<.85)FXOK=false;else if(Q>.95)FXOK=true;if(s.flash>0)s.flash-=dt;if(s.go>0)s.go-=dt;
@@ -2070,7 +2137,6 @@ function itemIcon(k,x,y,r){ctx.save();ctx.translate(x,y);
     for(const g of s.gey){const u=(s.t+g.ph)%3.4,st=u<1.9?0:u<2.7?1:2;if(st===2&&g.st!==2&&s.c.some(c=>c.hum&&Math.abs(dzp(c,g,L))<5000)){if(T.th.fair){fnoise(.3,.1,3200,500);tone(420,.2,'square',.05,0,1400)}else{fnoise(.5,.09,500,140);tone(90,.4,'sawtooth',.06,0,50)}}g.st=st}
     for(const c of s.c)c.pg=c.lap*L+c.z;
     s.c.slice().sort((a,b)=>b.pg-a.pg).forEach((c,r)=>{c.rk=r});
-    let best=-1e9;for(const c of s.c)if(c.hum&&c.pg>best)best=c.pg;
     let fin=-1;
     for(const c of s.c){const B=c.br>=0?T.br[c.br]:null,sg=B?B.s[Math.min(B.n-1,Math.floor(c.bz/SEGL))]:T[Math.floor(c.z/SEGL)%N],spc=c.sp/MAXS,I=c.hum?inp[c.i]:null;c.cof*=Math.exp(-3*dt);
       /* tombé à l'eau ou dans le vide : le kart coule, puis il est reposé sur la piste, là où la route reprend */
@@ -2083,24 +2149,14 @@ function itemIcon(k,x,y,r){ctx.save();ctx.translate(x,y);
       if(c.hum){st=ax(I,'right','left');if(window.TAX&&touchMode())st=window.TAX;dfb=I.b;brake=I.down;use=I.p.x;ud=I.down?-1:I.up?1:0;
         if(I.p.b&&!dans){if(s.t<.45&&!c.rs){c.rs=true;c.bt=PIL.depart;c.note={txt:'Départ canon !',t:1.4};SFX.boost()}
           if(c.hy<=0&&c.spin<=0){c.vy=700;c.hy=1}else if(c.hy>160&&c.ramped&&!c.trkd){c.trkd=true;c.trk=.5;seq([880,1175,1568],'triangle',.06,.05)}}}
-      else{const lv=cfg.cpu;c.ut-=dt;if(c.ut<=0){c.ut=1.5+Math.random()*2.5;c.tx=(Math.random()*2-1)*.7}
-        let tx=c.tx;
-        for(const o of s.c)if(o!==c){const d=dzp(c,o,L);if(d>0&&d<800&&Math.abs(o.x-c.x)<.36&&o.sp<c.sp+300)tx=clamp(o.x+(c.x>=o.x?.55:-.55),-.85,.85)}
-        for(const o of s.oils){const d=dzp(c,o,L);if(lv>0&&d>0&&d<900&&Math.abs(o.x-c.x)<.3)tx=clamp(o.x+(c.x>=o.x?.5:-.5),-.85,.85)}
-        for(const o of s.obs)if(o.t<=0){const d=dzp(c,o,L);if(d>0&&d<(o.vz?3400:1100)&&Math.abs(o.x-c.x)<.36&&Math.random()<[.5,.85,.98][lv])tx=clamp(o.x+(c.x>=o.x?.55:-.55),-.85,.85)}
-        for(const g of s.gey)if(g.st>0){const d=dzp(c,g,L);if(d>0&&d<1500&&Math.abs(g.x-c.x)<.34&&Math.random()<[.3,.8,.97][lv])tx=clamp(g.x+(c.x>=g.x?.55:-.55),-.85,.85)}
-        let lat=Math.abs(c.x)>1.02?3:1.4;
-        /* pont étroit, ici ou juste devant : l'ordi se range au milieu */
-        if(!B){const nr=Math.min(sg.nar,T[(sg.i+8)%N].nar);if(nr<1&&nr>0){tx=clamp(tx,-.6*nr,.6*nr);lat=3}}
-        if(!B)for(const b of T.br){const d=dz(c.z,b.z0,L);if(d>0&&d<AP*SEGL){const key=b.k+c.lap*8;if(c.wbk!==key){c.wbk=key;c.wb=Math.random()<b.pa}if(c.wb){tx=b.sd*(d<(AP-12)*SEGL?BOF+(c.tx||0)*.6:.9);lat=3}else{tx=clamp(tx,-.8,.8);if(c.x*b.sd>.9)lat=3}}}
-        const mv=clamp(tx-c.x,-dt*lat,dt*lat);c.x+=mv;st=Math.abs(mv)>dt*.5?Math.sign(mv):0;
-        const gap=(best-c.pg)/L;c.k=[.83,.9,.96][lv]*c.pk*(1+clamp(gap*1.3,-.08,.1))*(c.i===1?1.02:1);
+      else{
+        dfb=pilote(s,c,B,sg,dt);st=c.volant;
         const ahead=s.c.some(o=>o!==c&&o.pg>c.pg&&o.pg-c.pg<9000),behind=s.c.some(o=>o!==c&&o.pg<c.pg&&c.pg-o.pg<2500);
-        use=!!c.it&&Math.random()<dt*.8&&(c.it!=='rocket'||ahead)&&(c.it!=='oil'||behind)&&(c.it!=='turbo'||Math.abs(sg.curve)<2)&&(c.it!=='bomb'||behind)&&(c.it!=='boule'||ahead||behind)&&(c.it!=='seek'||c.rk>0);ud=use&&c.it==='boule'&&!ahead?-1:0}
+        use=!!c.it&&Math.random()<dt*.8&&(c.it!=='rocket'||ahead)&&(c.it!=='oil'||behind)&&(!c.it.startsWith('turbo')||c.bt<=0&&Math.abs(sg.curve)<2)&&(c.it!=='bomb'||behind)&&(c.it!=='boule'||ahead||behind)&&(c.it!=='seek'||c.rk>0);ud=use&&c.it==='boule'&&!ahead?-1:0}
       /* Même geste que sur un tremplin. Le sommet est un bonus, jamais un prérequis. */
       if(dans){
         dfb=false;
-        const essai=c.hum?I.p.b:u<.5&&u+c.sp*dt/boucle.l>=.5&&Math.random()<[.15,.42,.76][cfg.cpu];
+        const essai=c.hum?I.p.b:u<.5&&u+c.sp*dt/boucle.l>=.5&&Math.random()<c.profil.figure;
         if(!c.figure&&essai&&c.spin<=0&&Math.abs(u-.5)<=PIL.sommet){
           c.figure=true;c.trk=.5;
           if(c.hum)seq([880,1175,1568],'triangle',.065,.06)
@@ -2114,14 +2170,17 @@ function itemIcon(k,x,y,r){ctx.save();ctx.translate(x,y);
       if(c.roll>0){const r0=c.roll;c.roll-=dt;if(c.hum&&Math.floor(r0*13)!==Math.floor(c.roll*13))tone(820+Math.random()*520,.03,'square',.03);
         if(c.roll<=0){c.it=c.rit;if(c.hum){c.note={txt:INM[c.it]+' !',t:1.3};seq([1047,1568],'triangle',.07,.07)}}}
       const onCut=(!!sg.cut&&c.x*sg.cut>(sg.ci||1.14)-.14&&c.x*sg.cut<sg.cw+.03)||(!!sg.cut2&&c.x*sg.cut2>(sg.ci2||1.14)-.14&&c.x*sg.cut2<sg.cw2+.03);if(onCut)c.cg=.5;else c.cg-=dt;const off=Math.abs(c.x)>1.08*Math.max(sg.nar,.2)&&!onCut&&c.cg<=0;
-      if(c.hum){c.oc=onCut;
-        /* embranchement en vue : annonce, une fois par tour. Dans l'approche, un kart posé entre les deux voies ou sur l'îlot est poussé vers la plus proche. */
-        if(!B){for(const b of T.br){const d=dz(c.z,b.z0,L);if(d>0&&d<(AP+60)*SEGL){const key=b.k+c.lap*8;if(c.fkk!==key){c.fkk=key;c.note={txt:b.ann,t:2.8};seq([523,659,784],'triangle',.07,.05)}}}
-          if(sg.fa&&c.hy<=0&&c.spin<=0){const u=c.x*sg.fa,ci=sg.ci||1.14,mid=(1+ci)/2;
-            if(sg.fj<=WD&&u>.96&&u<ci+.1)c.x+=sg.fa*(st*sg.fa>.3?1:st*sg.fa<-.3?-1:u>mid?1:-1)*dt*2.4;   /* sur l'îlot : vers le bras que vise le joueur, sinon vers le plus proche */
-            else if(u>1.25&&u<BOF-.25)c.x+=sg.fa*dt*.7}}
+      c.oc=onCut;
+      /* embranchement en vue : annonce, une fois par tour. Dans l'approche, un kart posé entre les deux voies ou sur l'îlot est poussé vers la plus proche. */
+      if(!B){
+        if(c.hum)for(const b of T.br){const d=dz(c.z,b.z0,L);if(d>0&&d<(AP+60)*SEGL){const key=b.k+c.lap*8;if(c.fkk!==key){c.fkk=key;c.note={txt:b.ann,t:2.8};seq([523,659,784],'triangle',.07,.05)}}}
+        if(sg.fa&&c.hy<=0&&c.spin<=0){const u=c.x*sg.fa,ci=sg.ci||1.14,mid=(1+ci)/2;
+          if(sg.fj<=WD&&u>.96&&u<ci+.1)c.x+=sg.fa*(st*sg.fa>.3?1:st*sg.fa<-.3?-1:u>mid?1:-1)*dt*2.4;   /* sur l'îlot : vers le bras que vise le joueur, sinon vers le plus proche */
+          else if(u>1.25&&u<BOF-.25)c.x+=sg.fa*dt*.7}}
+      if(c.hum){
         if(ice&&!c.oi){c.note={txt:'Verglas !',t:1.1};tone(1900,.18,'sine',.04,0,900)}c.oi=!!sg.ice;
-        if(sg.wind&&!c.ow){c.note={txt:'Rafale de vent !',t:1.2};fnoise(1.3,.09,500,1500,'bandpass')}c.ow=!!sg.wind}
+        if(sg.wind&&!c.ow){c.note={txt:'Rafale de vent !',t:1.2};fnoise(1.3,.09,500,1500,'bandpass')}c.ow=!!sg.wind
+      }
       let max=MAXS*(c.bt>0?1.32:1)*(c.slow>0?.6:1)*(c.ai?c.k:1)*(1+c.coin*.012)*(c.star>0?1.2:1)*(c.hum?(1+.035*AID(c.i))*c.kt.top:1);
       c.bord=off&&c.hy<=0?c.bord+dt:0;
       if(c.bord>PIL.marge&&c.star<=0)max=Math.min(max,MAXS*(c.bt>0?.86:PIL.herbe));
@@ -2130,22 +2189,28 @@ function itemIcon(k,x,y,r){ctx.save();ctx.translate(x,y);
       else{
         if(s.go>0){}else if(brake)c.sp=Math.max(0,c.sp-MAXS*.8*dt);else if(c.sp<max)c.sp=Math.min(max,c.sp+MAXS/(c.bt>0?PIL.relance:PIL.accel*(c.hum?c.kt.acc:1))*dt);
         if(c.sp>max)c.sp=Math.max(max,c.sp-MAXS*(off?.85:.47)*dt);
-        if(c.hum){const air=c.hy>0?.5:1,dxs=dt*1.9*clamp(spc*1.6,.0,1)*air,dxt=dxs*c.kt.turn,can=spc>.37&&c.bord<=PIL.marge;
-          if(!dfb||!can){if(c.dr>=PIL.bleu&&!dfb&&can&&c.bt<=0&&c.star<=0){
-              const or=c.dr>=PIL.or;c.bt=or?PIL.grand:PIL.petit;c.bleu=or?0:c.bt;SFX.boost();
-              if(or)tone(330,.22,'triangle',.07,0,990)
-            }c.dr=0;c.dd=0}
-          else if(!c.dd&&Math.abs(st)>.3)c.dd=Math.sign(st);
-          drift=!!c.dd;
-          if(drift){c.x+=c.dd*dxt*(.48+.65*c.sv*c.dd);const w=c.dr;
-            /* On peut toujours glisser et contre-braquer. Seule la courbe charge, hors turbo. */
-            if(c.bt<=-PIL.reprise&&c.star<=0&&c.dd*sg.curve>PIL.courbe)c.dr+=dt*c.kt.dr*PIL.charge;
-            if((w<PIL.bleu&&c.dr>=PIL.bleu)||(w<PIL.or&&c.dr>=PIL.or))tone(c.dr>=PIL.or?990:740,.07,'square',.04);if(Math.random()<dt*14)fnoise(.09,.034,1600+spc*950,1100+650*Math.min(c.dr,PIL.or),'bandpass');c.st+=(c.dd*1.3-c.st)*Math.min(1,dt*10)}
-          else c.x+=c.sv*dxt;
-          /* Réserve de braquage même lancé avec dix pièces et le turbo. */
-          const limite=c.kt.turn*(ice?.97:PIL.virage);
-          c.x-=dxs*clamp(spc*sg.curve*(T.th.cent||.2)*(ice?1.65:1),-limite,limite);
-          if(sg.wind&&c.hy<300)c.x+=sg.wind*dt*.8*clamp(spc*1.5,0,1)*(.8+.3*Math.sin(s.t*3))}}
+        /* Même direction et même charge du turbo pour tous les karts. */
+        const air=c.hy>0?.5:1,dxs=dt*1.9*clamp(spc*1.6,.0,1)*air,dxt=dxs*c.kt.turn,can=spc>.37&&c.bord<=PIL.marge;
+        if(!dfb||!can){if(c.dr>=PIL.bleu&&!dfb&&can&&c.bt<=0&&c.star<=0){
+            const or=c.dr>=PIL.or;c.bt=or?PIL.grand:PIL.petit;c.bleu=or?0:c.bt;if(c.hum)SFX.boost();
+            if(c.hum&&or)tone(330,.22,'triangle',.07,0,990)
+          }c.dr=0;c.dd=0}
+        else if(!c.dd&&Math.abs(st)>.3)c.dd=Math.sign(st);
+        drift=!!c.dd;
+        if(drift){c.x+=c.dd*dxt*(.48+.65*c.sv*c.dd);const w=c.dr;
+          /* On peut toujours glisser et contre-braquer. Seule la courbe charge, hors turbo. */
+          if(c.bt<=-PIL.reprise&&c.star<=0&&c.dd*sg.curve>PIL.courbe)c.dr+=dt*c.kt.dr*PIL.charge;
+          if(c.hum){
+            if((w<PIL.bleu&&c.dr>=PIL.bleu)||(w<PIL.or&&c.dr>=PIL.or))tone(c.dr>=PIL.or?990:740,.07,'square',.04);
+            if(Math.random()<dt*14)fnoise(.09,.034,1600+spc*950,1100+650*Math.min(c.dr,PIL.or),'bandpass')
+          }
+          c.st+=(c.dd*1.3-c.st)*Math.min(1,dt*10)}
+        else c.x+=c.sv*dxt;
+        /* Réserve de braquage même lancé avec dix pièces et le turbo. */
+        const limite=c.kt.turn*(ice?.97:PIL.virage);
+        c.x-=dxs*clamp(spc*sg.curve*(T.th.cent||.2)*(ice?1.65:1),-limite,limite);
+        if(sg.wind&&c.hy<300)c.x+=sg.wind*dt*.8*clamp(spc*1.5,0,1)*(.8+.3*Math.sin(s.t*3))
+      }
       const reste=Math.exp(-PIL.amorti*dt);
       c.x=clamp(c.x+c.poussee*(1-reste)/PIL.amorti,-4,4);c.poussee*=reste;
       if(dans)c.x=clamp(c.x,-.94,.94);
@@ -2159,17 +2224,19 @@ function itemIcon(k,x,y,r){ctx.save();ctx.translate(x,y);
       if(sg.pad&&c.hy<=0&&Math.abs(c.x-sg.padx)<.24){if(c.bt<=0&&c.hum)SFX.boost();c.bt=Math.max(c.bt,PIL.piste)}
       if(!c.it&&c.roll<=0)for(const b of s.bx)if(b.t<=0&&Math.abs(dzp(c,b,L))<SEGL*.9&&Math.abs(c.x-b.x)<.2){b.t=3;c.rit=c.hum&&!c.nit?'rocket':rollIt(c.rk);c.nit++;c.roll=.85;if(c.hum)SFX.bonus();break}   /* la première caisse d'un joueur donne toujours une fusée */
       if(c.spin<=0&&c.hy<=0)for(const o of s.oils)if(o.t>0&&Math.abs(dzp(c,o,L))<170&&Math.abs(c.x-o.x)<.2){o.t=0;khit(s,c)}
-      if(c.hum)for(const q of s.coin)if(q.t<=0&&c.hy<220&&Math.abs(dzp(c,q,L))<SEGL*.8&&Math.abs(c.x-q.x)<.17){q.t=9;if(c.coin<10)c.coin++;tone(1568,.05,'square',.035);tone(2093,.08,'square',.03,.05)}
+      for(const q of s.coin)if(q.t<=0&&c.hy<220&&Math.abs(dzp(c,q,L))<SEGL*.8&&Math.abs(c.x-q.x)<.17){q.t=9;if(c.coin<10)c.coin++;if(c.hum){tone(1568,.05,'square',.035);tone(2093,.08,'square',.03,.05)}}
       if(c.spin<=0&&c.hy<=120)for(const o of s.obs){
         if(o.t>0||Math.abs(c.x-o.x)>=o.sp.ww*.38/ROADW+.1)continue;
         const d=dzp(c,o,L),r=o.vz?330:190;
         if(d>=-r&&d<=Math.max(r,(c.sp-(o.vz||0))*dt-r))degage(s,c,o)
       }
       if(c.spin<=0&&c.hy<=120&&c.gi<=0)for(const g of s.gey)if(g.st===2&&Math.abs(dzp(c,g,L))<210&&Math.abs(c.x-g.x)<.24){c.gi=1.2;c.vy=PIL.jet;c.hy=1;c.ramped=true;if(c.hum)tone(250,.2,'triangle',.065,0,870)}
-      if(c.hum){let sl=false;for(const o of s.c)if(o!==c){const d=dzp(c,o,L);if(d>260&&d<1500&&Math.abs(o.x-c.x)<.24)sl=true}
-        c.slip=sl&&spc>.7&&c.bt<=0?c.slip+dt:Math.max(0,c.slip-dt*2);if(c.slip>PIL.aspiration){c.slip=0;c.bt=Math.max(c.bt,1);c.note={txt:'Aspiration !',t:1.2};SFX.boost()}}
+      let sl=false;
+      for(const o of s.c)if(o!==c){const d=dzp(c,o,L);if(d>260&&d<1500&&Math.abs(o.x-c.x)<.24)sl=true}
+      c.slip=sl&&spc>.7&&c.bt<=0?c.slip+dt:Math.max(0,c.slip-dt*2);
+      if(c.slip>PIL.aspiration){c.slip=0;c.bt=Math.max(c.bt,1);if(c.hum){c.note={txt:'Aspiration !',t:1.2};SFX.boost()}}
       // décor
-      if(c.hum&&off&&c.hy<=0&&c.star<=0)for(const q of sg.spr)if(q.solid&&Math.abs(q.x-c.x)<q.hw+.13){if(c.bump<=0){c.bump=.5;c.sp*=1-PIL.frotte;c.poussee=-Math.sign(c.x)*1.8;SFX.thud()}break}
+      if(off&&c.hy<=0&&c.star<=0)for(const q of sg.spr)if(q.solid&&Math.abs(q.x-c.x)<q.hw+.13){if(c.bump<=0){c.bump=.5;c.sp*=1-PIL.frotte;c.poussee=-Math.sign(c.x)*1.8;if(c.hum)SFX.thud()}break}
       c.sky+=sg.curve*spc*dt*26;
       if(B){c.bz+=c.sp*dt;if(c.bz>=B.L){c.br=-1;c.z=wz(B.z1+c.bz-B.L,L);c.x+=B.sd*BOF;c.cof+=B.sd*BOF*.2;c.bz=0}else c.z=B.z0+c.bz/B.L*(B.z1-B.z0)}
       else{const zb=c.z;c.z+=c.sp*dt;for(const b of T.br)if(zb<b.z0&&c.z>=b.z0){if(c.x*b.sd>BOF/2){c.br=b.k;c.bz=c.z-b.z0;c.x-=b.sd*BOF;c.cof-=b.sd*BOF*.2;c.z=b.z0;if(c.hum){c.note={txt:b.tx[1],t:1.5};seq([660,880,1175],'triangle',.06,.05)}}else if(c.hum){c.note={txt:b.tx[0],t:1.5};seq([660,880],'triangle',.06,.05)}}}
