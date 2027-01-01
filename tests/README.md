@@ -476,3 +476,7 @@ Vérifier sur Fête foraine et Canyon de nuit, en affichage classique et carte g
 `PARTIES=9,23,50 npm run rapide` couvre Roues libres à deux, trois et quatre. La partie 50 passe par la fiche avec quatre manettes simulées. Elle contrôle le choix partagé, la correction du choix, la carte des commandes, le saut de J4 et les six mondes. Elle suit le cadrage à chaque pas et dessine régulièrement la course. Elle vérifie aussi les arrivées serrées, le cas d’égalité parfaite, le missile de J4, les points de figures, les bonus, la victoire au total, le palmarès et la revanche.
 
 Sur le vidéoprojecteur, vérifier la hauteur des pilotes, l’anticipation des obstacles sous turbo et la distinction entre la place sur la piste et le classement aux points.
+
+## Lot 88 · Barbouille et Sumo à quatre
+
+`PARTIES=11,16,51 npm run rapide` couvre les deux jeux. La partie 51 (`quatre88.mjs`) simule quatre manettes depuis la fiche. Elle vérifie l’attente de J4, son aide, le palmarès, le cumul et la revanche. Dans Sumo elle couvre le choix du lutteur, les trois variantes, la saisie, le ricochet avec et sans garde et les sorties simultanées. Dans Barbouille elle contrôle le ballon, les alliés et la boucle en équipe, les trois étapes des robots et l’équité des huit dessins. Le contrôle des étiquettes de l’accueil attend désormais « 2 à 4 joueurs » pour ces deux jeux et garde Traînées comme témoin à deux ou trois. La partie 46 utilise aussi Traînées pour vérifier qu’un jeu limité à trois refuse J4, puisque Sumo accepte désormais quatre joueurs.

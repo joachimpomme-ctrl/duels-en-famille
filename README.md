@@ -2,7 +2,16 @@
 
 Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés de stockage du navigateur gardent l'ancien nom.
 
-Mini-jeux à deux ou trois en jeu libre ou en tournoi. Jusqu’à quatre dans Course, Roues libres, Boum, Artillerie, Tours de garde et Cuisine en jeu libre. Le jeu reste jouable en ouvrant `index.html` seul. Pour profiter des musiques enregistrées des parties, utiliser la version web ou installée.
+Mini-jeux à deux ou trois en jeu libre ou en tournoi. Jusqu’à quatre dans Course, Roues libres, Boum, Artillerie, Tours de garde, Cuisine, Barbouille et Sumo en jeu libre. Le jeu reste jouable en ouvrant `index.html` seul. Pour profiter des musiques enregistrées des parties, utiliser la version web ou installée.
+
+## Barbouille et Sumo à quatre (lot 88)
+
+Dans **La file**, coche quatre joueurs. Réveille les quatre manettes. Ouvre **Barbouille** ou **Sumo** en jeu libre, puis ajoute J3 et J4. Les tournois restent à deux ou trois.
+
+- **Barbouille** · En Classique et Encercler, garde quatre couleurs ou choisis **Deux contre deux**. J1 et J3 peignent en bleu, J2 et J4 en jaune. On peut refermer la boucle de son partenaire. Les alliés ne se sonnent pas. Chaque gagnant reçoit la victoire au palmarès. Contre les robots, les quatre surfaces s’additionnent. Pour Le dessin, chacun a sa feuille.
+- **Sumo** · Chacun choisit son lutteur. Les doublons sont permis. Les quatre partent à la même distance du centre, dans un cercle élargi. Appuie sur les deux boutons près d’un rival puis oriente la projection vers un autre. Le lutteur lancé peut bousculer une troisième personne. La garde protège de cette poussée supplémentaire. Le dernier dans le cercle marque.
+- **Aide** · Dans ces deux jeux à quatre, le coup de pouce de chacun est calculé par rapport au réglage le plus bas des quatre joueurs.
+- **Réglages** · Dans Sumo, `QUATRE` règle le rayon, les départs, la durée et le seuil du ricochet. Dans Barbouille, voir `DEPART4`, `ETAPES` (objectifs de 78, 74 puis 70 %), `ZON` et `TAILLE4` pour les feuilles.
 
 ## Roues libres à quatre (lot 87)
 
@@ -504,7 +513,7 @@ Retour du 20 décembre (Joachim et Baptiste, surtout le jardin) : rigolo mais on
 
 ## Barbouille (lot 47)
 
-Nouveau jeu du 19 décembre, pour 2 ou 3, aussi contre l'ordi et en tournoi. Vue de dessus : chacun a un rouleau et sa couleur, la plus grande surface peinte au bout de 60 secondes gagne la manche. Premier à deux manches.
+Jeu du 19 décembre, pour 2 ou 3 (jusqu’à 4 en jeu libre depuis le lot 88), aussi contre l'ordi et en tournoi. Vue de dessus : chacun a un rouleau et sa couleur, la plus grande surface peinte au bout de 60 secondes gagne la manche. Premier à deux manches.
 
 - Le module est entre `<!--BARB0-->` et `<!--BARB1-->`, réglages en tête : `DUREE`, `SECRET` (dernières secondes où la jauge se cache), `ROUL` (largeur du rouleau), `VIT` (vitesses), `FONCE` (ruée), `JET` (ballon), `ABRI`, `BON` (bonus).
 - On file sur sa couleur, on colle sur celle des autres. C'est le sol juste devant le rouleau qui compte, pas celui sous les pieds, que l'on vient de peindre.
