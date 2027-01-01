@@ -1,6 +1,6 @@
 # Mash Potes : consignes pour les agents de code
 
-Jeu web familial de 18 mini-jeux, à deux ou trois et jusqu’à quatre dans Course en jeu libre, sur un seul écran. En ligne : https://duels-en-famille.vercel.app/
+Jeu web familial de 18 mini-jeux, à deux ou trois et jusqu’à quatre dans cinq jeux en jeu libre, sur un seul écran. En ligne : https://duels-en-famille.vercel.app/
 
 Lis ce fichier, puis dans `README.md` les parties qui touchent à ta tâche, puis `tests/README.md`.
 
@@ -60,7 +60,7 @@ Le meilleur modèle à lire pour un nouveau jeu est Barbouille, entre `<!--BARB0
 - `update` reçoit un `dt` variable, parfois nul. Rien ne doit dépendre du nombre d'images par seconde, et un grand pas de temps ne doit pas faire traverser un mur.
 - `reset` est rappelé à chaque manche : remets tout l'état à zéro.
 - Des fonctions centrales (`startMatch`, `endMatch`, `showIntro`) sont enveloppées plusieurs fois. Ne les enveloppe pas une fois de plus si tu peux l'éviter.
-- Un jeu qui déclare `trois` peut être tiré dans la coupe à trois. `quatre` et `n4` sont réservés au jeu libre et utilisés uniquement par Course.
+- Un jeu qui déclare `trois` peut être tiré dans la coupe à trois. `quatre` et `n4` sont réservés au jeu libre et utilisés par Course, Boum, Artillerie, Tours de garde et Cuisine.
 - Les réglages de gameplay vont en constantes commentées, en tête du bloc du jeu.
 
 ## Tests
@@ -86,7 +86,7 @@ node vignettes.mjs barb 6     # fabrique la vignette d'accueil d'un jeu
 - Volley (partie 10) et Barbouille (partie 16) échouent parfois par hasard, entre ordis. Relance la partie seule avant de conclure, et signale-le.
 - Un nouveau jeu apporte sa propre partie dans `tests/rapide.mjs` et s'ajoute aux listes de jeux de `rapide.mjs` et `long.mjs`.
 - `npm run empreintes` sert aux lots de ménage du code, pas aux nouveaux jeux.
-- Regarde ton travail : prends des captures en cours de partie, à deux et à trois, aussi à quatre pour Course, et corrige ce qui est laid ou illisible.
+- Regarde ton travail : prends des captures en cours de partie, à deux et à trois, aussi à quatre pour les jeux compatibles, et corrige ce qui est laid ou illisible.
 
 ## Livraison
 

@@ -4096,7 +4096,7 @@ if(P(46)){
     startMatch({...match,b:'p3',c:'p1',d:'p2'},true);
     o.echange=PMAP.join()==='0,3,1,2'&&new Set(PMAP).size===4;
     startMatch(match,false);o.tournoi=!M.d&&M.score.length===3&&M.sel.c.length===3;
-    startMatch({...match,g:'boum'},true);o.limite=!M.d&&M.score.length===3;
+    startMatch({...match,g:'sumo'},true);o.limite=!M.d&&M.score.length===3;
     startMatch({a:'p0',b:'p1',g:'race'},true);
     o.duel=!M.d&&!M.c&&M.sel.c.length===2&&G.kc[3]==='#b48cff';
     M.sel=null;M.pv=[1,1];M.cc=null;M.freeze=0;M.rd=0;M.tk0=0;G.reset(M);musicTick();
@@ -4140,5 +4140,30 @@ if(P(47)){
   }
   bilan.check('Course · difficulté croissante',scores[0]>scores[1]&&scores[1]>scores[2],scores.join(', '));
   bilan.check('Course · simulations sans incident',!errs.length&&!(await journal(pg)).length,errs);await close()
+}
+if(P(48)){
+  bilan.titre('48. Boum, Artillerie, Tours de garde et Cuisine à quatre');
+  const {quatre}=await import('./quatre.mjs');
+  for(const g of ['boum','artil','duos','td','cuisine']){
+    const {pg,errs,close}=await open(b,{init:()=>{
+      requestAnimationFrame=()=>0;
+      if(!localStorage.duels_cuisine)localStorage.duels_cuisine=JSON.stringify({fete:{trio:{s:100,n:'J1'}}})
+    }});
+    const r=await pg.evaluate(quatre,g);
+    for(const [nom,ok] of Object.entries(r))bilan.check(g+' · '+nom,ok,JSON.stringify(r));
+    if(g==='td') {
+      await pg.reload();
+      bilan.check('Dragon · record rechargé',await pg.evaluate(()=>GAMES.td.SAV().records['dra-1-4']===22000))
+    }
+    if(g==='cuisine'){
+      await pg.reload();
+      const lu=await pg.evaluate(()=>{
+        const d=GAMES.cuisine.rec();
+        return d.fete.trio.s===100&&Object.values(d).some(q=>q.quatre?.s===123)
+      });
+      bilan.check('Cuisine · anciens records et nouveau score',lu)
+    }
+    bilan.check(g+' · sans incident',!errs.length&&!(await journal(pg)).length,errs);await close()
+  }
 }
 await b.close();bilan.fin();

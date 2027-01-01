@@ -2,7 +2,16 @@
 
 Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés de stockage du navigateur gardent l'ancien nom.
 
-Mini-jeux à deux ou trois en jeu libre ou en tournoi. Jusqu’à quatre dans Course en jeu libre. Le jeu reste jouable en ouvrant `index.html` seul. Pour profiter des musiques enregistrées des parties, utiliser la version web ou installée.
+Mini-jeux à deux ou trois en jeu libre ou en tournoi. Jusqu’à quatre dans Course, Boum, Artillerie, Tours de garde et Cuisine en jeu libre. Le jeu reste jouable en ouvrant `index.html` seul. Pour profiter des musiques enregistrées des parties, utiliser la version web ou installée.
+
+## Quatre à la maison (lot 85)
+
+Coche quatre joueurs dans **La file**. Appuie sur un bouton de chaque manette, ouvre la fiche du jeu et ajoute J3 puis J4. Chacun confirme sur sa manette. Les tournois gardent leurs formats habituels.
+
+- **Boum**. Un départ dans chaque coin, deux sorties libres. Les téléporteurs de l’usine passent sur les côtés. Les murs se referment en même temps sur les quatre coins.
+- **Artillerie**. Chacun pour soi ou deux contre deux. J1 et J3 affrontent J2 et J4. Attention aux tirs amis. Les positions et le premier tireur tournent. Une équipe qui gagne rapporte une victoire à chacun de ses deux joueurs, même si son dernier char a coulé.
+- **Tours de garde**. Quatre héros défendent le même château. Quatre menus de construction tiennent sur deux rangées. Les records des boss distinguent la taille du groupe.
+- **Cuisine**. Deux passages dans le comptoir. À quatre, les commandes arrivent plus vite et les objectifs montent. Le record de la brigade est séparé des scores à un, deux et trois en jeu libre.
 
 ## Course contre l’ordi (lot 84)
 
