@@ -4166,4 +4166,42 @@ if(P(48)){
     bilan.check(g+' · sans incident',!errs.length&&!(await journal(pg)).length,errs);await close()
   }
 }
+if(P(49)){
+  bilan.titre('49. Loopings en vue pilote');
+  const {pg,errs,close}=await open(b,{store:{duels_gl:'0'},init:()=>{requestAnimationFrame=()=>0}});
+  const r=await pg.evaluate(()=>{
+    const G=GAMES.race,r={};cfg.mute=true;Math.random=rng(85);
+    for(const k of [2,4]){
+      const nom=G.trk(k).th.name;
+      M={a:'p0',b:'p1',c:'p2',d:'p3',S:{},score:[0,0,0,0],to:2,freeze:0,last:-1,pv:[1,2,0,1],tk0:k,rd:0,g:'race',G};
+      G.reset(M);const s=M.S,T=s.T,b=T.boucle;
+      s.t=10;s.bx=[];s.obs=[];s.gey=[];s.coin=[];
+      // Même distance caméra-roues à l'entrée, à la verticale, au sommet et à la sortie.
+      const vues=[],fond=ctx.drawImage;
+      ctx.drawImage=function(img,...args){
+        if(img===T.th.farI)vues.push(this.getTransform().d);
+        return fond.call(this,img,...args)
+      };
+      const pose=u=>{
+        vues.length=0;
+        for(const c of s.c)Object.assign(c,{lap:0,x:0,z:c.i===3?b.z+u*b.l:5000+c.i*5000,br:-1,sp:11000});
+        G.update(M,.001);G.draw(M);
+        const z=s.c[3].z,i=Math.floor(z/200),p=T[i],f=z/200-i;
+        const y=p.p1.s.y*(1-f)+p.p2.s.y*f;
+        return {y,loin:T[i+25].p1.s.y,profondeur:p.p1.c.z*(1-f)+p.p2.c.z*f,haut:vues.at(-1)<0}
+      };
+      try{
+        const route=pose(-.32);
+        const a=[-.01,0,.24,.4,.5,.61,.76,.99,1,1.01].map(pose);
+        r[nom+' · caméra continue']=a.every(p=>Math.abs(p.y-route.y)<2&&Math.abs(p.profondeur-1700)<2);
+        r[nom+' · perspective du ruban']=a.slice(1,7).every(p=>p.loin<route.loin-25);
+        r[nom+' · horizon inversé pour J4 seulement']=a[4].haut&&!a[0].haut&&!a.at(-1).haut&&
+          pose(.5).haut&&vues.length===8&&vues.slice(0,6).every(y=>y>0)
+      }finally{ctx.drawImage=fond}
+    }
+    return r
+  });
+  for(const [nom,ok] of Object.entries(r))bilan.check(nom,ok,JSON.stringify(r));
+  bilan.check('Loopings · sans incident',!errs.length&&!(await journal(pg)).length,errs);await close()
+}
 await b.close();bilan.fin();
