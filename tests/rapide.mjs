@@ -1589,6 +1589,32 @@ bilan.titre('11. Sumo : les variantes');
   bilan.check('Sumo : prise de 300 ms et lancement dans le sens choisi',gestes.prise&&gestes.projection,JSON.stringify(gestes));
   bilan.check('Sumo : le duel continue à la première sortie, salut au point puis effets remis à zéro',gestes.continueJeu&&gestes.point&&gestes.propre,JSON.stringify(gestes));
 
+  // Lire le dessin final : le sable et l'ombre seuls ne contiennent pas le chignon sombre.
+  const cartes=await pg.evaluate(()=>{
+    cfg.players.push({id:'p3',n:'Joueur 4',on:true,lvl:0});
+    const lutteurs=[],liseres=[];
+    for(const n of [2,3,4]){
+      startMatch({a:'p0',b:'p1',c:n>=3?'p2':null,d:n===4?'p3':null,g:'sumo'},true);
+      M.sel.c.fill(2);M.cc=null;render();
+      const pixel=(x,y)=>ctx.getImageData(Math.round(x*cv.width/W),Math.round(y*cv.height/H),1,1).data;
+      for(const x of [190,480,770]){
+        let fonces=0;
+        for(let i=-5;i<=5;i+=2)for(let j=2;j<=10;j+=2){
+          const [r,g,b]=pixel(x+i,PY+158+j);
+          if(r<65&&g<50&&b<46)fonces++
+        }
+        lutteurs.push(fonces)
+      }
+      if(n===4)for(let i=0;i<4;i++){
+        const [r,g,b]=pixel(636+67*i+33,PY+379);
+        liseres.push('#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join(''))
+      }
+    }
+    return {lutteurs,liseres,attendus:COULEURS}
+  });
+  bilan.check('Sumo : trois lutteurs visibles au centre des cartes à 2, 3 et 4',cartes.lutteurs.every(n=>n>=20),cartes.lutteurs);
+  bilan.check('Sumo : quatre liserés aux couleurs des joueurs',cartes.liseres.join()===cartes.attendus.join(),cartes.liseres);
+
   // dessin
   const de=await pg.evaluate(()=>{let n=0;for(const v of[1,2])for(const tr of[false,true]){const s=prep(v,tr);if(v===2)s.tauT=0;bots(40);render();bots(60);render();n++}window.SUMV=null;return n});
   bilan.check('Sumo : chaque variante se dessine, aucune erreur',de===4&&errs.length===0&&(await journal(pg)).length===0,(errs[0]||'')+JSON.stringify((await journal(pg))[0]));
