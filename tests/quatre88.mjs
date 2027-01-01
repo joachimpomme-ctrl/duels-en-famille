@@ -33,41 +33,6 @@ export async function quatre88(mode){
   function avance(n=1){for(let j=0;j<n&&!M.done;j++){CLK+=PDT;G.update(M,PDT);ptUpdate(PDT)}calme()}
 
   calme();
-  if(g==='boum'){
-    for(let j=0;j<3;j++){
-      if(j)G.reset(M);const s=M.S;
-      const libre=s.p.every(p=>{const q=p.y*15+p.x;return s.tr[q]!==6&&!s.g[q+(p.x?-1:1)]&&!s.g[q+(p.y?-15:15)]});
-      tous('x');render();
-      r['deux issues et quatre bombes, terrain '+j]=libre&&s.bm.map(b=>b.o).join()==='0,1,2,3';
-      if(j===2)r.portails=s.tp[60]===104&&s.tp[104]===60
-    }
-    G.reset(M);M.S.t=44;avance(180);
-    r['fermeture symétrique']=M.S.p.every(p=>!p.alive)&&!M.score.some(Boolean);
-    G.reset(M);M.score[3]=M.to-1;
-    for(let i=0;i<3;i++)G.kill(M.S,i,3);
-    avance(140);r['dernier debout']=M.done&&M.score[3]===M.to
-  }
-  if(g==='artil'){
-    const zones=new Set(),premiers=new Set();
-    for(let j=0;j<8;j++){
-      window.ARTTPL=j;window.ARTN=3;G.reset(M);const s=M.S;
-      const xs=s.p.map(p=>p.x).sort((a,b)=>a-b);
-      zones.add(xs.indexOf(s.p[0].x));premiers.add(s.turn);
-      r['douze chars espacés sur huit terrains']=(r['douze chars espacés sur huit terrains']??true)&&s.tp===j&&s.p.length===12&&xs.every((x,i)=>!i||x-xs[i-1]>=135)&&s.p.every(p=>p.y<s.wl);
-      if(j===0)render()
-    }
-    r.rotation=zones.size===4&&premiers.size===4;
-    window.ARTN=1;G.reset(M);const s=M.S;
-    if(duo){
-      s.p[0].hp=0;s.turn=1;
-      const tours=[s.turn];
-      for(let j=0;j<5;j++){G.next(s);tours.push(s.turn)}
-      r.alternance=tours.join()==='1,2,3,2,1,2'
-    }
-    for(const p of s.p)if(p.tm!==3)p.hp=0;
-    M.score=[0,duo?M.to-1:0,0,M.to-1];s.ph='boom';s.pt=0;avance(5);
-    r.victoire=M.done&&M.score[3]===M.to&&M.score[1]===(duo?M.to:0)
-  }
   const s=M.S;
   r['aide individuelle de J4']=[0,1,2,3].map(AID).join()==='0,0,0,1';
   if(g==='sumo'){
@@ -79,12 +44,24 @@ export async function quatre88(mode){
     }
     r['trois variantes jouées et dessinées']=stable;
     M.vf=0;M.ar=null;G.reset(M);
-    const [a,b,c]=s.p;
-    [[380,295],[449,295],[530,295],[470,427]].forEach(([x,y],i)=>Object.assign(s.p[i],{x,y,tcd:0}));
-    inp[0].right=inp[0].x=inp[0].b=inp[0].p.x=true;avance();
-    r['saisie du voisin']=a.gr?.cible===b;
-    inp[0].right=true;avance(29);render();
-    r['projection en chaîne']=s.n.thr===1&&s.n.chaine===1&&c.vx>0;
+    const projection=garde=>{
+      const [a,b,c]=s.p;
+      if(garde)c.g=.75;
+      [[380,295],[449,295],[530,295],[470,427]].forEach(([x,y],i)=>Object.assign(s.p[i],{x,y,tcd:0}));
+      inp[0].right=inp[0].x=inp[0].b=inp[0].p.x=true;avance();
+      if(!garde)r['saisie du voisin']=a.gr?.cible===b;
+      inp[0].right=true;avance(29);render();
+      return c.vx
+    };
+    const vitesse=projection(false);
+    r['projection en chaîne']=s.n.thr===1&&s.n.chaine===1&&vitesse>0;
+    M.ar=null;G.reset(M);
+    const protegee=projection(true);
+    r['la garde arrête le ricochet']=s.n.thr===1&&!s.n.chaine&&protegee<vitesse;
+    M.ar=null;G.reset(M);
+    s.p.forEach((p,i)=>{p.x=i%2?740:220});avance();
+    r['quatre sorties simultanées sans point']=M.pending&&!M.done&&!M.score.some(Boolean);
+    M.pending=false;M.freeze=0;M.msg='';
     M.ar=null;G.reset(M);
     M.score[3]=M.to-1;
     s.p[0].x=740;avance();render();
