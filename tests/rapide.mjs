@@ -1028,8 +1028,8 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     o.grille=t.length===Object.keys(GAMES).length&&t.every(e=>e.dataset.g&&GAMES[e.dataset.g]&&e.querySelector('img')&&e.querySelector('.tn').textContent===GAMES[e.dataset.g].name);
     o.premier=t[0].id==='teamgo'&&t[1].dataset.g==='cuisined';
     const etiquette=g=>q('#grille [data-g='+g+'] .tg').textContent;
-    o.etiquettes=['boum','artil','race','ride'].every(g=>etiquette(g)==='2 à 4 joueurs')&&
-      etiquette('sumo')==='2 ou 3 joueurs'&&etiquette('volley')==='2 joueurs'&&
+    o.etiquettes=['boum','artil','race','ride','sumo','barb'].every(g=>etiquette(g)==='2 à 4 joueurs')&&
+      etiquette('tron')==='2 ou 3 joueurs'&&etiquette('volley')==='2 joueurs'&&
       q('#teamgo .tg').textContent==='En équipe, 1 à 4';
     o.unEcran=S.scrollHeight<=innerHeight+1&&S.scrollWidth<=innerWidth+1&&t.every(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth});
     o.range=!vis(q('#players'))&&!vis(q('#start'))&&!vis(q('#games'))&&vis(q('#fs'))&&vis(q('#ver'));
@@ -4224,5 +4224,15 @@ if(P(50)){
   const r=await pg.evaluate(rouesQuatre);
   for(const [nom,ok] of Object.entries(r))bilan.check('Roues libres · '+nom,ok,JSON.stringify(r));
   bilan.check('Roues libres à quatre · sans incident',!errs.length&&!(await journal(pg)).length,errs);await close()
+}
+if(P(51)){
+  bilan.titre('51. Sumo et Barbouille à quatre');
+  const {quatre88}=await import('./quatre88.mjs');
+  for(const mode of ['sumo','barb','binomes']){
+    const {pg,errs,close}=await open(b,{init:()=>{requestAnimationFrame=()=>0}});
+    const r=await pg.evaluate(quatre88,mode);
+    for(const [nom,ok] of Object.entries(r))bilan.check(mode+' · '+nom,ok,JSON.stringify(r));
+    bilan.check(mode+' · sans incident',!errs.length&&!(await journal(pg)).length,errs);await close()
+  }
 }
 await b.close();bilan.fin();
