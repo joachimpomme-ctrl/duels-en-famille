@@ -1028,7 +1028,7 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     o.grille=t.length===Object.keys(GAMES).length&&t.every(e=>e.dataset.g&&GAMES[e.dataset.g]&&e.querySelector('img')&&e.querySelector('.tn').textContent===GAMES[e.dataset.g].name);
     o.premier=t[0].id==='teamgo'&&t[1].dataset.g==='cuisined';
     const etiquette=g=>q('#grille [data-g='+g+'] .tg').textContent;
-    o.etiquettes=['boum','artil','race','ride','sumo','barb'].every(g=>etiquette(g)==='2 à 4 joueurs')&&
+    o.etiquettes=['boum','artil','race','ride','sumo','barb','raid'].every(g=>etiquette(g)==='2 à 4 joueurs')&&
       etiquette('tron')==='2 ou 3 joueurs'&&etiquette('volley')==='2 joueurs'&&
       q('#teamgo .tg').textContent==='En équipe, 1 à 4';
     o.unEcran=S.scrollHeight<=innerHeight+1&&S.scrollWidth<=innerWidth+1&&t.every(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth});
@@ -2551,6 +2551,7 @@ if(P(25)){
     rafOff();poll=()=>{};cfg.mute=true;
     cfg.players=[0,1,2].map(i=>({id:'p'+i,n:'Joueur '+(i+1),on:true,lvl:0}));
     const g=GAMES.raid,r={};
+    F={g:'raid',ck:0,t:{}}; // La partie 25 mesure les attaques du Kraken, au détroit.
     function vol(n=3){
       for(const I of inp)for(const k of BT)I[k]=I.p[k]=false;
       startMatch({a:'p0',b:'p1',c:n===3?'p2':null,g:'raid'},true);
@@ -4260,5 +4261,13 @@ if(P(51)){
     for(const [nom,ok] of Object.entries(r))bilan.check(mode+' · '+nom,ok,JSON.stringify(r));
     bilan.check(mode+' · sans incident',!errs.length&&!(await journal(pg)).length,errs);await close()
   }
+}
+if(P(52)){
+  bilan.titre('52. Avions en mission, quatre pilotes et quatre destinations');
+  const {mission89}=await import('./mission89.mjs');
+  const {pg,errs,close}=await open(b,{init:()=>{requestAnimationFrame=()=>0}});
+  const r=await pg.evaluate(mission89);
+  for(const [nom,ok] of Object.entries(r))bilan.check('Mission · '+nom,ok,JSON.stringify(r));
+  bilan.check('Mission à quatre · sans incident',!errs.length&&!(await journal(pg)).length,errs);await close()
 }
 await b.close();bilan.fin();

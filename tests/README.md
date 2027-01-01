@@ -480,3 +480,8 @@ Sur le vidéoprojecteur, vérifier la hauteur des pilotes, l’anticipation des 
 ## Lot 88 · Barbouille et Sumo à quatre
 
 `PARTIES=11,16,51 npm run rapide` couvre les deux jeux. La partie 51 (`quatre88.mjs`) simule quatre manettes depuis la fiche. Elle vérifie l’attente de J4, son aide, le palmarès, le cumul et la revanche. Dans Sumo elle couvre le choix du lutteur, les trois variantes, la saisie, le ricochet avec et sans garde et les sorties simultanées. Dans Barbouille elle contrôle le ballon, les alliés et la boucle en équipe, les trois étapes des robots et l’équité des huit dessins. Le contrôle des étiquettes de l’accueil attend désormais « 2 à 4 joueurs » pour ces deux jeux et garde Traînées comme témoin à deux ou trois. La partie 46 utilise aussi Traînées pour vérifier qu’un jeu limité à trois refuse J4, puisque Sumo accepte désormais quatre joueurs.
+
+## Lot 89 · Avions en mission et choix des lutteurs
+
+- `PARTIES=1,11,51 npm run rapide` couvre le correctif Sumo. La partie 11 lit les pixels au centre des trois cartes à deux, trois et quatre joueurs et vérifie les quatre couleurs des liserés. Une ombre seule ne suffit pas.
+- `PARTIES=24,25,52 npm run rapide` couvre les avions. La partie 25 choisit explicitement le détroit pour mesurer le Kraken. Les autres chefs ont leurs propres salves. La partie 52 passe par la fiche, le choix des avions et la carte des commandes avec quatre manettes simulées, vérifie le retour de J4, le palmarès et la revanche, puis teste les quatre destinations à deux, trois et quatre. Elle vérifie aussi la rotation, les effets de terrain et la limite à trois en tournoi.
