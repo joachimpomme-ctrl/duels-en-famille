@@ -2,7 +2,24 @@
 
 Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés de stockage du navigateur gardent l'ancien nom.
 
-Mini-jeux à deux ou trois en jeu libre ou en tournoi. Jusqu’à quatre dans Course, Roues libres, Boum, Artillerie, Tours de garde, Cuisine, Barbouille et Sumo en jeu libre. Le jeu reste jouable en ouvrant `index.html` seul. Pour profiter des musiques enregistrées des parties, utiliser la version web ou installée.
+Mini-jeux à deux ou trois en jeu libre ou en tournoi. Jusqu’à quatre dans Course, Roues libres, Boum, Artillerie, Tours de garde, Cuisine, Barbouille, Sumo et Avions : mission en jeu libre. Le jeu reste jouable en ouvrant `index.html` seul. Pour profiter des musiques enregistrées des parties, utiliser la version web ou installée.
+
+## Avions en mission à quatre et choix des lutteurs (lot 89)
+
+En jeu libre, coche les participants dans **La file**, réveille les manettes et ouvre **Avions : mission**. Ajoute J3 puis J4. Chacun choisit son appareil, même si les quatre préfèrent le même. Volez ensemble contre quatre vagues et leur chef. Le meilleur score gagne la manche. Les commandes restent identiques. Le quatrième pilote a un sillage vert pointillé et ses instruments en bas à droite.
+
+Choisis une destination ou laisse **Au hasard** pour passer par les quatre sans répétition, même en revanche. La coupe conserve le détroit et son nombre de joueurs habituel.
+
+| Destination | En vol | Chef |
+| --- | --- | --- |
+| Détroit | Surveille les mines et les bombardiers de la mission d’origine. | Le Kraken alterne éventail, couronne, renforts et mines. |
+| Caldeira | Quitte le cercle rouge avant la fin du compte à rebours. La lave reste dangereuse une demi-seconde. | Vulcain vise plusieurs trajectoires à la fois. |
+| Banquise | Survole une bouée SOS pour secourir un naufragé et gagner 150 points. | Le blizzard de Borée laisse deux passages entre les tirs. |
+| Orbite | Traverse un anneau pour obtenir cinq secondes de tir triple. | Pulsar tire deux couronnes décalées à des vitesses différentes. |
+
+Les réglages sont dans `CIELS` et `VOL`. À quatre, chaque vague reçoit trois renforts et le chef a 55 % de vie supplémentaire avant arrondi. Les fonds et les vignettes sont dessinés localement. Le duel conserve ses règles et ses trois places.
+
+Dans **Sumo**, l’écran de choix montre à nouveau les trois lutteurs. Quand quatre joueurs choisissent le même, les liserés reprennent leurs couleurs respectives.
 
 ## Barbouille et Sumo à quatre (lot 88)
 

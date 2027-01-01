@@ -1028,7 +1028,7 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     o.grille=t.length===Object.keys(GAMES).length&&t.every(e=>e.dataset.g&&GAMES[e.dataset.g]&&e.querySelector('img')&&e.querySelector('.tn').textContent===GAMES[e.dataset.g].name);
     o.premier=t[0].id==='teamgo'&&t[1].dataset.g==='cuisined';
     const etiquette=g=>q('#grille [data-g='+g+'] .tg').textContent;
-    o.etiquettes=['boum','artil','race','ride','sumo','barb'].every(g=>etiquette(g)==='2 à 4 joueurs')&&
+    o.etiquettes=['boum','artil','race','ride','sumo','barb','raid'].every(g=>etiquette(g)==='2 à 4 joueurs')&&
       etiquette('tron')==='2 ou 3 joueurs'&&etiquette('volley')==='2 joueurs'&&
       q('#teamgo .tg').textContent==='En équipe, 1 à 4';
     o.unEcran=S.scrollHeight<=innerHeight+1&&S.scrollWidth<=innerWidth+1&&t.every(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth});
@@ -1588,6 +1588,32 @@ bilan.titre('11. Sumo : les variantes');
   bilan.check('Sumo : charge, parade précise et garde de fer identifiables sans pause',gestes.contact&&gestes.parade&&gestes.fer,JSON.stringify(gestes));
   bilan.check('Sumo : prise de 300 ms et lancement dans le sens choisi',gestes.prise&&gestes.projection,JSON.stringify(gestes));
   bilan.check('Sumo : le duel continue à la première sortie, salut au point puis effets remis à zéro',gestes.continueJeu&&gestes.point&&gestes.propre,JSON.stringify(gestes));
+
+  // Lire le dessin final : le sable et l'ombre seuls ne contiennent pas le chignon sombre.
+  const cartes=await pg.evaluate(()=>{
+    cfg.players.push({id:'p3',n:'Joueur 4',on:true,lvl:0});
+    const lutteurs=[],liseres=[];
+    for(const n of [2,3,4]){
+      startMatch({a:'p0',b:'p1',c:n>=3?'p2':null,d:n===4?'p3':null,g:'sumo'},true);
+      M.sel.c.fill(2);M.cc=null;render();
+      const pixel=(x,y)=>ctx.getImageData(Math.round(x*cv.width/W),Math.round(y*cv.height/H),1,1).data;
+      for(const x of [190,480,770]){
+        let fonces=0;
+        for(let i=-5;i<=5;i+=2)for(let j=2;j<=10;j+=2){
+          const [r,g,b]=pixel(x+i,PY+158+j);
+          if(r<65&&g<50&&b<46)fonces++
+        }
+        lutteurs.push(fonces)
+      }
+      if(n===4)for(let i=0;i<4;i++){
+        const [r,g,b]=pixel(636+67*i+33,PY+379);
+        liseres.push('#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join(''))
+      }
+    }
+    return {lutteurs,liseres,attendus:COULEURS}
+  });
+  bilan.check('Sumo : trois lutteurs visibles au centre des cartes à 2, 3 et 4',cartes.lutteurs.every(n=>n>=20),cartes.lutteurs);
+  bilan.check('Sumo : quatre liserés aux couleurs des joueurs',cartes.liseres.join()===cartes.attendus.join(),cartes.liseres);
 
   // dessin
   const de=await pg.evaluate(()=>{let n=0;for(const v of[1,2])for(const tr of[false,true]){const s=prep(v,tr);if(v===2)s.tauT=0;bots(40);render();bots(60);render();n++}window.SUMV=null;return n});
@@ -2525,6 +2551,7 @@ if(P(25)){
     rafOff();poll=()=>{};cfg.mute=true;
     cfg.players=[0,1,2].map(i=>({id:'p'+i,n:'Joueur '+(i+1),on:true,lvl:0}));
     const g=GAMES.raid,r={};
+    F={g:'raid',ck:0,t:{}}; // La partie 25 mesure les attaques du Kraken, au détroit.
     function vol(n=3){
       for(const I of inp)for(const k of BT)I[k]=I.p[k]=false;
       startMatch({a:'p0',b:'p1',c:n===3?'p2':null,g:'raid'},true);
@@ -4234,5 +4261,13 @@ if(P(51)){
     for(const [nom,ok] of Object.entries(r))bilan.check(mode+' · '+nom,ok,JSON.stringify(r));
     bilan.check(mode+' · sans incident',!errs.length&&!(await journal(pg)).length,errs);await close()
   }
+}
+if(P(52)){
+  bilan.titre('52. Avions en mission, quatre pilotes et quatre destinations');
+  const {mission89}=await import('./mission89.mjs');
+  const {pg,errs,close}=await open(b,{init:()=>{requestAnimationFrame=()=>0}});
+  const r=await pg.evaluate(mission89);
+  for(const [nom,ok] of Object.entries(r))bilan.check('Mission · '+nom,ok,JSON.stringify(r));
+  bilan.check('Mission à quatre · sans incident',!errs.length&&!(await journal(pg)).length,errs);await close()
 }
 await b.close();bilan.fin();
