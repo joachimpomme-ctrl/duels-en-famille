@@ -1027,7 +1027,10 @@ const libre=async pg=>{await pg.click('#panelBody [data-act="tMode"][data-v="lib
     const t=[...document.querySelectorAll('#grille button.play')];
     o.grille=t.length===Object.keys(GAMES).length&&t.every(e=>e.dataset.g&&GAMES[e.dataset.g]&&e.querySelector('img')&&e.querySelector('.tn').textContent===GAMES[e.dataset.g].name);
     o.premier=t[0].id==='teamgo'&&t[1].dataset.g==='cuisined';
-    o.etiquettes=q('#grille [data-g=boum] .tg').textContent==='2 ou 3 joueurs'&&q('#grille [data-g=volley] .tg').textContent==='2 joueurs'&&/équipe/.test(q('#teamgo .tg').textContent);
+    const etiquette=g=>q('#grille [data-g='+g+'] .tg').textContent;
+    o.etiquettes=['boum','artil','race'].every(g=>etiquette(g)==='2 à 4 joueurs')&&
+      etiquette('sumo')==='2 ou 3 joueurs'&&etiquette('volley')==='2 joueurs'&&
+      q('#teamgo .tg').textContent==='En équipe, 1 à 4';
     o.unEcran=S.scrollHeight<=innerHeight+1&&S.scrollWidth<=innerWidth+1&&t.every(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth});
     o.range=!vis(q('#players'))&&!vis(q('#start'))&&!vis(q('#games'))&&vis(q('#fs'))&&vis(q('#ver'));
     o.bande=['Ana','Bob','Cléo'].every(n=>q('#bfile').textContent.includes(n))&&!/Dan/.test(q('#bfile').textContent);
@@ -1716,7 +1719,7 @@ bilan.titre('13. Tours de garde');
     o.habits=G.MONDES.every(Mo=>!!G.TH[Mo.th]&&['arc','can','gla','ecl'].every(t=>G.TH[Mo.th].tours[t]));
     o.saboteurs=G.MONDES.every((Mo,m)=>Mo.niv.every((L,k)=>L.v.some(V=>V.some(g=>G.EN[g[0]].sab))===(k>0)));
     o.tournoi=![...document.querySelectorAll('#games button')].some(e=>/Tours de garde/.test(e.textContent));
-    const t=document.querySelector('#grille [data-g=td]');o.tuile=!!t&&!!t.querySelector('img')&&/1 à 3/.test(t.textContent);return o});
+    const t=document.querySelector('#grille [data-g=td]');o.tuile=!!t&&!!t.querySelector('img')&&t.querySelector('.tg').textContent==='En équipe, 1 à 4';return o});
   bilan.check('Tours de garde : cinq mondes de cinq niveaux bien dessinés (dont la chambre en labyrinthe), chaque boss à la toute fin, des saboteurs dès le deuxième niveau, une vignette à l\'accueil, hors du tournoi',Object.values(st).every(v=>v===true||v===''),JSON.stringify(st));
 
   // b. l'écran de choix : joueurs, monde, niveau ; seul le premier niveau est ouvert au début
@@ -4096,7 +4099,7 @@ if(P(46)){
     startMatch({...match,b:'p3',c:'p1',d:'p2'},true);
     o.echange=PMAP.join()==='0,3,1,2'&&new Set(PMAP).size===4;
     startMatch(match,false);o.tournoi=!M.d&&M.score.length===3&&M.sel.c.length===3;
-    startMatch({...match,g:'boum'},true);o.limite=!M.d&&M.score.length===3;
+    startMatch({...match,g:'sumo'},true);o.limite=!M.d&&M.score.length===3;
     startMatch({a:'p0',b:'p1',g:'race'},true);
     o.duel=!M.d&&!M.c&&M.sel.c.length===2&&G.kc[3]==='#b48cff';
     M.sel=null;M.pv=[1,1];M.cc=null;M.freeze=0;M.rd=0;M.tk0=0;G.reset(M);musicTick();
@@ -4140,5 +4143,75 @@ if(P(47)){
   }
   bilan.check('Course · difficulté croissante',scores[0]>scores[1]&&scores[1]>scores[2],scores.join(', '));
   bilan.check('Course · simulations sans incident',!errs.length&&!(await journal(pg)).length,errs);await close()
+}
+if(P(48)){
+  bilan.titre('48. Boum, Artillerie, Tours de garde et Cuisine à quatre');
+  const {quatre,mancheBoum}=await import('./quatre.mjs');
+  for(const n of [2,4]){
+    const {pg,errs,close}=await open(b,{init:()=>{requestAnimationFrame=()=>0}});
+    const r=await pg.evaluate(mancheBoum,n);
+    bilan.check('Boum à '+n+' · 15 secondes dessinées avec sortie du méchant',
+      r.ok&&!errs.length&&!(await journal(pg)).length,JSON.stringify({r,errs}));
+    await close()
+  }
+  for(const g of ['boum','artil','duos','td','cuisine']){
+    const {pg,errs,close}=await open(b,{init:()=>{
+      requestAnimationFrame=()=>0;
+      if(!localStorage.duels_cuisine)localStorage.duels_cuisine=JSON.stringify({fete:{trio:{s:100,n:'J1'}}})
+    }});
+    const r=await pg.evaluate(quatre,g);
+    for(const [nom,ok] of Object.entries(r))bilan.check(g+' · '+nom,ok,JSON.stringify(r));
+    if(g==='td') {
+      await pg.reload();
+      bilan.check('Dragon · record rechargé',await pg.evaluate(()=>GAMES.td.SAV().records['dra-1-4']===22000))
+    }
+    if(g==='cuisine'){
+      await pg.reload();
+      const lu=await pg.evaluate(()=>{
+        const d=GAMES.cuisine.rec();
+        return d.fete.trio.s===100&&Object.values(d).some(q=>q.quatre?.s===123)
+      });
+      bilan.check('Cuisine · anciens records et nouveau score',lu)
+    }
+    bilan.check(g+' · sans incident',!errs.length&&!(await journal(pg)).length,errs);await close()
+  }
+}
+if(P(49)){
+  bilan.titre('49. Loopings en vue pilote');
+  const {pg,errs,close}=await open(b,{store:{duels_gl:'0'},init:()=>{requestAnimationFrame=()=>0}});
+  const r=await pg.evaluate(()=>{
+    const G=GAMES.race,r={};cfg.mute=true;Math.random=rng(85);
+    for(const k of [2,4]){
+      const nom=G.trk(k).th.name;
+      M={a:'p0',b:'p1',c:'p2',d:'p3',S:{},score:[0,0,0,0],to:2,freeze:0,last:-1,pv:[1,2,0,1],tk0:k,rd:0,g:'race',G};
+      G.reset(M);const s=M.S,T=s.T,b=T.boucle;
+      s.t=10;s.bx=[];s.obs=[];s.gey=[];s.coin=[];
+      // Même distance caméra-roues à l'entrée, à la verticale, au sommet et à la sortie.
+      const vues=[],fond=ctx.drawImage;
+      ctx.drawImage=function(img,...args){
+        if(img===T.th.farI)vues.push(this.getTransform().d);
+        return fond.call(this,img,...args)
+      };
+      const pose=u=>{
+        vues.length=0;
+        for(const c of s.c)Object.assign(c,{lap:0,x:0,z:c.i===3?b.z+u*b.l:5000+c.i*5000,br:-1,sp:11000});
+        G.update(M,.001);G.draw(M);
+        const z=s.c[3].z,i=Math.floor(z/200),p=T[i],f=z/200-i;
+        const y=p.p1.s.y*(1-f)+p.p2.s.y*f;
+        return {y,loin:T[i+25].p1.s.y,profondeur:p.p1.c.z*(1-f)+p.p2.c.z*f,haut:vues.at(-1)<0}
+      };
+      try{
+        const route=pose(-.32);
+        const a=[-.01,0,.24,.4,.5,.61,.76,.99,1,1.01].map(pose);
+        r[nom+' · caméra continue']=a.every(p=>Math.abs(p.y-route.y)<2&&Math.abs(p.profondeur-1700)<2);
+        r[nom+' · perspective du ruban']=a.slice(1,7).every(p=>p.loin<route.loin-25);
+        r[nom+' · horizon inversé pour J4 seulement']=a[4].haut&&!a[0].haut&&!a.at(-1).haut&&
+          pose(.5).haut&&vues.length===8&&vues.slice(0,6).every(y=>y>0)
+      }finally{ctx.drawImage=fond}
+    }
+    return r
+  });
+  for(const [nom,ok] of Object.entries(r))bilan.check(nom,ok,JSON.stringify(r));
+  bilan.check('Loopings · sans incident',!errs.length&&!(await journal(pg)).length,errs);await close()
 }
 await b.close();bilan.fin();

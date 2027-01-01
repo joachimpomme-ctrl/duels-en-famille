@@ -457,3 +457,15 @@ Depuis le lot 67, les illustrations de l’accueil sont distinctes des captures 
 - `harness.js` : outils injectés dans la page (parties en accéléré, entrées au hasard, comptage des surfaces de dessin).
 
 Le dossier `tests` n'est pas mis en ligne (voir `.vercelignore`).
+
+### Lot 85, partie 48
+
+Lancer `PARTIES=48 npm run rapide`. Dans Boum, deux manches à deux puis à quatre parcourent chacune 15 secondes à 30 pas par seconde. Chaque pas met à jour et dessine le jeu. Le test vérifie l’ouverture de la trappe et la sortie effective d’un méchant. Quatre manettes simulées passent par la fiche et les confirmations. Vérifier les départs et la fermeture de Boum, les huit terrains et les deux formats d’Artillerie, les constructions simultanées et le dragon, les cuisines et les sauvegardes. La partie 46 utilise Sumo comme jeu incompatible à quatre depuis que Boum accepte J4.
+
+Sur le canapé, tester le passage de la file à la fiche, le clavier de secours, les quatre menus de construction, une revanche en équipes et les passages dans les cuisines. Vérifier la lisibilité et la difficulté en famille.
+
+### Lot 85, partie 49
+
+`PARTIES=45,49 npm run rapide` contrôle les deux loopings. La partie 49 suit la position projetée de la route sous J4 et devant lui, de l’approche à la sortie. Le fond de son quart d’écran doit passer à l’envers au sommet sans retourner les trois autres vues.
+
+Vérifier sur Fête foraine et Canyon de nuit, en affichage classique et carte graphique. Garder les yeux sur le kart, changer de ligne, dépasser un adversaire puis appuyer sur le bouton 2 dans la zone dorée. La caméra suit les roues sans coupure, la consigne reste à l’endroit et le turbo arrive en sortie.

@@ -2,7 +2,16 @@
 
 Anciennement « Duels en famille » : le dépôt, l'adresse Vercel et les clés de stockage du navigateur gardent l'ancien nom.
 
-Mini-jeux à deux ou trois en jeu libre ou en tournoi. Jusqu’à quatre dans Course en jeu libre. Le jeu reste jouable en ouvrant `index.html` seul. Pour profiter des musiques enregistrées des parties, utiliser la version web ou installée.
+Mini-jeux à deux ou trois en jeu libre ou en tournoi. Jusqu’à quatre dans Course, Boum, Artillerie, Tours de garde et Cuisine en jeu libre. Le jeu reste jouable en ouvrant `index.html` seul. Pour profiter des musiques enregistrées des parties, utiliser la version web ou installée.
+
+## Quatre à la maison (lot 85)
+
+Coche quatre joueurs dans **La file**. Appuie sur un bouton de chaque manette, ouvre la fiche du jeu et ajoute J3 puis J4. Chacun confirme sur sa manette. Les tournois gardent leurs formats habituels.
+
+- **Boum**. Un départ dans chaque coin, deux sorties libres. Les téléporteurs de l’usine passent sur les côtés. Les murs se referment en même temps sur les quatre coins.
+- **Artillerie**. Chacun pour soi ou deux contre deux. J1 et J3 affrontent J2 et J4. Attention aux tirs amis. Les positions et le premier tireur tournent. Une équipe qui gagne rapporte une victoire à chacun de ses deux joueurs, même si son dernier char a coulé.
+- **Tours de garde**. Quatre héros défendent le même château. Quatre menus de construction tiennent sur deux rangées. Les records des boss distinguent la taille du groupe.
+- **Cuisine**. Deux passages dans le comptoir. À quatre, les commandes arrivent plus vite et les objectifs montent. Le record de la brigade est séparé des scores à un, deux et trois en jeu libre.
 
 ## Course contre l’ordi (lot 84)
 
@@ -26,7 +35,7 @@ Les réglages sont dans `PIL` au début du bloc Course. `courbe`, `reprise` et `
 - **En virage**, garde le bouton 2 enfoncé, dose avec la croix et relâche aux étincelles bleues ou dorées. La direction répond plus vite et le contre-braquage permet d'ouvrir la trajectoire. Les turbos et l’aspiration arrivent plus tôt.
 - **Sur la piste**, les plots partent en l’air. Les objets mobiles coûtent un peu de vitesse. Aucun de ces contacts ne prend de pièce ou de bouclier. À la Fête foraine, les canons à confettis font décoller le kart. Une figure rapporte un turbo à la réception.
 - **Au contact**, le kart le plus léger rebondit davantage. La carrosserie, les roues et le pilote réagissent au choc. Après un tête-à-queue, de petits éclats blancs signalent une brève protection contre les nouvelles touches.
-- **Dans les loopings** de Fête foraine et Canyon de nuit, la caméra de chaque pilote passe de profil. Suis le triangle de ta couleur. Appuie sur le bouton 2 dans la zone dorée au sommet pour obtenir un turbo à la sortie. Sans figure, la course continue. Tu peux toujours freiner, changer de ligne et utiliser un objet.
+- **Dans les loopings** de Fête foraine et Canyon de nuit, la caméra reste derrière ton kart du début à la fin. Le ruban se redresse et l’horizon bascule. Les objets, les adversaires et les rails suivent la piste. Appuie sur le bouton 2 dans la zone dorée au sommet pour obtenir un turbo à la sortie. Le point blanc sous la consigne indique où tu en es. Sans figure, la course continue. Tu peux toujours freiner, changer de ligne et utiliser un objet.
 - Les réglages de conduite sont regroupés dans `PIL` en tête du bloc Course. Dans `DEFS`, `boucle` indique le point d’insertion et la longueur de l’anneau en tronçons sur un palier. Chaque tour conserve les embranchements et les obstacles de parcours du lot précédent.
 
 ## Bruitages (lot 81)
