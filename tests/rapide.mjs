@@ -3795,6 +3795,9 @@ if(P(41)){
     trio:'trois humains',rotation:'trois murs et égalité',palm:'victoires séparées et trois joueurs inscrits',
     decocher:'ancien choix décoché',vise0:'virage dans la salle',vise1:'virage dans le canyon',vise2:'virage sur le glacier'};
   for(const [k,t] of Object.entries(noms))bilan.check('Grimpe · '+t,!!r[k],JSON.stringify(r));
+  const {pouvoirs}=await import('./grimpe-pouvoirs.mjs');
+  const mur=await pg.evaluate(pouvoirs);
+  for(const [nom,ok] of Object.entries(mur))bilan.check('Grimpe · '+nom,ok);
   bilan.check('Grimpe · journal vide',!errs.length&&!(await journal(pg)).length,errs);await close()
 }
 if(P(42)){

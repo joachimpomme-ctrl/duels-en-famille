@@ -355,10 +355,11 @@ Le script rejoue les mêmes séries à 60 pas par seconde sur les deux versions,
 Depuis `tests`, lancer les commandes suivantes.
 
 - `PARTIES=41 npm run rapide` vérifie le catalogue, les choix de tournoi, la reprise d’une ancienne soirée et les compteurs séparés au palmarès. La partie 41 vérifie aussi la rotation des murs, le trio et le premier virage.
-- `node grimpe.mjs` contrôle les trajets avec et sans raccourcis dans la salle à 30, 60 et 120 images par seconde, les contacts, l’appui anticipé, la caméra, le bain et les égalités. Le balayage des trois murs vérifie les sorties possibles sur un cycle des rails et la stabilité des cibles pendant 150 ms après relâchement.
+- `node grimpe.mjs` contrôle les trajets avec et sans raccourcis dans la salle à 30, 60 et 120 images par seconde, les contacts, l’appui anticipé, la caméra, l’attente sans pénalité et les égalités. Le balayage des trois murs vérifie les sorties possibles sur un cycle des rails et la stabilité des cibles pendant 150 ms après relâchement.
+- La partie 41 exécute aussi `grimpe-pouvoirs.mjs`. Elle vérifie les prises mobiles, les pièges, les pouvoirs, l’esquive, la protection, le jeu sans contact et le retour du rang 33 au sol avec reprise à deux et à trois.
 - `node grimpe-manettes.mjs` contrôle la visée et les deux boutons avec deux puis trois manettes simulées, avec un saut au-dessus du premier vide de chaque mur.
 - `node grimpe-solo.mjs` contrôle le changement d’adversaire et 162 courses de l’ordi. Six graines par difficulté, par cadence et par mur, avec l’autre joueur au départ.
-- `node mesure-grimpe.mjs` joue 36 manches à deux puis 36 à trois, réparties sur les trois murs. Le script compte les bousculades, les égalités et le temps en écran divisé. On peut lui passer en argument le chemin d’un ancien prototype pour comparaison. Les stratégies ont changé depuis le premier mur.
+- `node mesure-grimpe.mjs` joue 36 manches à deux puis 36 à trois, réparties sur les trois murs. Le script compte les manches avec chute, les chutes au sol, les glissades et les égalités. Il mesure la durée moyenne en secondes et la part du temps en écran divisé. On peut lui passer en argument le chemin d’un ancien prototype pour comparaison. Les stratégies ont changé depuis le premier mur.
 - `JEUX=grimpe npm run long` vérifie les entrées aléatoires, les changements de jeu et la mémoire. L’ordi de Grimpe Patate ! occupe la deuxième place en duel. Le test exige cinq fins de match pendant la seconde série.
 
 Ces simulations ne mesurent ni le plaisir de jouer ni le confort à la manette.

@@ -12,7 +12,7 @@ try{
       cfg.mute=true;
       const resultats=[];
       for(const n of [2,3]){
-        let contacts=0,chocs=0,images=0,separees=0,egalites=0;
+        let contacts=0,chocs=0,images=0,separees=0,egalites=0,glissades=0,secondes=0;
         for(let graine=1;graine<=36;graine++){
           let e=graine;
           const hasard=()=>((e=(Math.imul(e,1664525)+1013904223)>>>0)/4294967296);
@@ -50,16 +50,19 @@ try{
                 prochain[p.i]+=38+Math.floor(hasard()*10)
               }
             }
-            const avant=s.p.map(p=>p.protege);
+            const avant=s.p.map(p=>p.vol);
             PDT=1/60;CLK+=PDT;M.G.update(M,PDT);
             images++;if(s.split)separees++;
-            if(s.p.some(p=>p.protege!==avant[p.i])){chocs++;choc=true}
+            for(const p of s.p)if(p.vol&&p.vol!==avant[p.i]){
+              if(p.vol.genre==='chute'){chocs++;choc=true}
+              if(p.vol.genre==='recul')glissades++
+            }
           }
           if(!s.fin)throw Error('Manche inachevée à '+n+', graine '+graine);
-          if(choc)contacts++;
+          secondes+=s.t;if(choc)contacts++;
           if(M.score.every(a=>a===0))egalites++
         }
-        resultats.push({version:VERSION,joueurs:n,manches:36,contacts,chocs,egalites,
+        resultats.push({version:VERSION,joueurs:n,manches:36,avecChute:contacts,chutes:chocs,glissades,egalites,moyenne:+(secondes/36).toFixed(2),
           'temps séparé':(100*separees/images).toFixed(2)+' %'})
       }
       return {resultats,erreurs:ERRS.list()}

@@ -78,14 +78,17 @@ Un match, une autre piste du lecteur ou la sourdine interrompent le thème. Il r
 
 Les deux enregistrements stéréo sont intégrés à la fin de `index.html` en Ogg Opus. Le jeu reste autonome. Le navigateur décode chaque son une seule fois à la demande. Si Opus est indisponible, le thème synthétisé reste jouable. Dans le bloc SON 2, `FUNK.niveau` règle la musique d'accueil et `FUNK.entree`, `FUNK.sortie` les fondus en secondes. Les thèmes des parties et les bruitages restent inchangés.
 
-## Grimpe Patate ! (lot 78)
+## Grimpe Patate ! (lot 86)
 
 En bas à droite de l’accueil, Grimpe Patate ! remplace Épreuves éclair. La version Arcade se joue à deux ou trois, ou seul contre l’ordi. Sur la fiche, « Changer » permet de choisir l’ordi comme deuxième joueur et de régler son niveau. Les liens directs `?grimpe=1` et `?grimpe=1&solo=1` restent disponibles.
 
 - Vise avec la croix, puis appuie sur 1 pour prendre la prise entourée. Devant un vide, vise le rail orange sur le côté. Appuie sur 2 lorsque le chiffre apparaît. Au clavier, les touches par défaut sont les flèches, Espace et G.
-- Avec contact, un bond sur une prise occupée déloge un voisin. Il se rattrape juste dessous et reste protégé trois secondes. La bascule soulève la prise jumelle. Le ressort vert aide le dernier dès trois rangs de retard. La purée immobilise le grimpeur 1,5 seconde sur sa prise.
+- Des prises se déplacent de bas en haut ou de côté sur tout le mur. La purée a disparu. Le rouge fissuré tient 1,15 s. Si tu y restes, tu glisses de deux rangs, parfois trois s’il y a un vide.
+- Attrape un éclair jaune pour accélérer pendant 3 s ou un bouclier bleu pour te protéger pendant 5 s. Une prise violette déclenche une onde. Pour l’éviter, sois en mouvement quand le cercle se referme. Chaque prise magique fonctionne une fois par grimpeur et par manche.
+- Avec contact, un grand saut sur une prise occupée ou une onde à proximité renvoie les adversaires immobiles et sans bouclier au pied du mur. Après la chute, tu peux repartir aussitôt avec 3 s de protection. Sans contact, les prises violettes deviennent des turbos et les sauts ne délogent personne.
+- La bascule soulève la prise jumelle. Le ressort vert aide le dernier dès trois rangs de retard.
 - La salle, le canyon et le glacier ont chacun 35 rangs. Par défaut, le mur change après chaque point. Une égalité rejoue le même mur. En jeu libre, on peut fixer le mur ou désactiver le contact. En tournoi, les murs alternent et le contact est actif.
-- Les plans, les fenêtres de saut, les trois profils d’ordi et la caméra sont dans `R` au début du bloc `GRIMPE0`. La visée reste mémorisée 150 ms au relâchement. En duel, le coup de pouce élargit la fenêtre de saisie du rail de 6 pixels par cran.
+- Les plans, les mouvements des prises, les pouvoirs, les fenêtres de saut, les trois profils d’ordi et la caméra sont dans `R` au début du bloc `GRIMPE0`. La visée reste mémorisée 150 ms au relâchement. En duel, le coup de pouce élargit la fenêtre de saisie du rail de 6 pixels par cran.
 - Les anciennes sauvegardes conservent les scores, les matchs terminés et les victoires d’Épreuves éclair sous leur ancien nom. Le réglage de sélection du tournoi est repris pour Grimpe Patate ! et seuls les matchs encore à jouer changent de jeu. Si Épreuves éclair était décoché, cocher Grimpe Patate ! dans Tournoi pour l’inclure.
 
 ## Mini-golf (lot 77)
