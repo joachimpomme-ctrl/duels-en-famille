@@ -96,8 +96,8 @@ try{
       inp[0].right=inp[2].left=true;pas(0);
       place(q,3,p.long.q.j+5);place(r,0,p.q.j);pas(0);
       inp[0].right=true;clic(0,true);pas(.81);
-      ok(choc?q.vol?.genre==='recul'&&q.protege>s.t+2.9:!q.vol&&q.q===p.q,'contact optionnel');
-      pas(.36);ok(q.q.n===(choc?2:3),'un seul rang de recul');
+      ok(choc?q.vol?.genre==='chute'&&q.protege>s.t+2.9:!q.vol&&q.q===p.q,'contact optionnel');
+      pas(.94);ok(q.q.n===(choc?0:3)&&!q.vol,'retour au pied du mur uniquement avec contact');
       if(choc){
         inp[2].left=true;pas(0);place(q,3,r.long.q.j+5);const garde=q.protege;
         inp[2].left=true;clic(2,true);pas(.81);ok(!q.vol&&q.q===r.q&&q.protege===garde,'protection contre le troisième');
@@ -110,10 +110,9 @@ try{
     inp[0].right=true;clic(0,true);pas(1.3);
     ok(p.q.type==='bascule'&&s.lev>.95&&q.court?.ressort,'bascule et impulsion de la jumelle');
     [p,q]=debut();place(q,20,2);place(p,5,1);
-    const avant=p.q;pas(2.5);
-    ok(s.split&&p.bain>s.t,'retard et bain');
-    for(let i=0;i<80;i++){clic(0,true);pas();if(p.q!==avant||p.vol)throw Error('gain dans la purée')}
-    pas(.3);ok(p.q===avant&&!p.vol&&s.t>=p.bain,'même prise après le bain');
+    const avant=p.q;pas(25);
+    ok(s.split&&!('puree' in s)&&!('bain' in p),'retard sans purée');
+    ok(p.q===avant&&!p.vol,'aucune chute ni progression en restant immobile');
     inp[0].right=true;clic(0);pas(.63);ok(p.q.n===6,'reprise normale');
     place(q,7,2);pas(.2);ok(!s.split,'retour au mur partagé');
     [p,q]=debut();place(p,34,1);place(q,34,3);inp[0].right=inp[1].left=true;clic(0);clic(1);pas(.63);
@@ -129,7 +128,7 @@ try{
       for(const ligne of s.lignes.slice(0,-1))for(const q of ligne)for(let t=0;t<48;t++){
         let passage=false;
         for(const dir of ['up','left','right']){
-          s.t=t*s.plan.periode/48;s.puree=-3;
+          s.t=t*s.plan.periode/48;
           Object.assign(p,{q,vol:null,attente:null,long:null,court:null,cap:null});
           inp[0][dir]=inp[0].up=true;pas(0);
           const court=p.court?.q,long=p.long?.q;
@@ -158,7 +157,7 @@ try{
     ok(p.long.q!==gauche,'une direction explicite prime sur la mémoire');
     const droite=p.long.q;pas(.12);inp[0].p.b=true;pas(.81);
     ok(p.q===droite,'saut après relâchement de la diagonale');
-    [p]=debut();pas(2);ok(!p.bain,'temps pour viser la première prise');
+    [p]=debut();pas(30);ok(!p.vol&&!p.q.n&&p.court,'temps libre pour viser la première prise');
     // La suite 2,1,1 gagnait presque sans regarder le premier mur.
     for(const n of [2,3])for(let i=0;i<n;i++){
       p=debut(n)[i];
