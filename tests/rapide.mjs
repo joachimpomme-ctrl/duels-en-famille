@@ -4146,7 +4146,14 @@ if(P(47)){
 }
 if(P(48)){
   bilan.titre('48. Boum, Artillerie, Tours de garde et Cuisine à quatre');
-  const {quatre}=await import('./quatre.mjs');
+  const {quatre,mancheBoum}=await import('./quatre.mjs');
+  for(const n of [2,4]){
+    const {pg,errs,close}=await open(b,{init:()=>{requestAnimationFrame=()=>0}});
+    const r=await pg.evaluate(mancheBoum,n);
+    bilan.check('Boum à '+n+' · 15 secondes dessinées avec sortie du méchant',
+      r.ok&&!errs.length&&!(await journal(pg)).length,JSON.stringify({r,errs}));
+    await close()
+  }
   for(const g of ['boum','artil','duos','td','cuisine']){
     const {pg,errs,close}=await open(b,{init:()=>{
       requestAnimationFrame=()=>0;

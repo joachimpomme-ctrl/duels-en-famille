@@ -104,3 +104,25 @@ export async function quatre(g){
   }
   return r
 }
+
+// Exécuter le dessin à chaque pas. La trappe s'allume avant que le méchant ne sorte.
+export function mancheBoum(n){
+  cfg.players=Array.from({length:4},(_,i)=>({id:'p'+i,n:'Joueur '+(i+1),on:true,lvl:0}));
+  cfg.mute=true;cfg.cpuOn=false;Math.random=rng(85+n);
+  F={a:'p0',b:'p1',c:n===4?'p2':null,d:n===4?'p3':null,g:'boum',t:{}};
+  startMatch({...F},true);
+  M.cc=null;M.freeze=0;M.msg='';PDT=1/30;
+  const s=M.S,r={joueurs:s.p.length,images:0,trappe:false,sorti:false};
+  for(const I of inp)for(const k of BT)I[k]=I.p[k]=false;
+  try{
+    for(let i=0;i<450;i++){
+      CLK+=PDT;M.G.update(M,PDT);ptUpdate(PDT);
+      ctx.save();
+      try{M.G.draw(M)}finally{ctx.restore()}
+      r.images++;r.trappe||=!!s.tw;r.sorti||=s.mo.some(o=>o.st===1)
+    }
+  }catch(e){r.erreur=String(e)}
+  r.temps=s.t;r.mechants=s.n.mob;
+  r.ok=r.joueurs===n&&r.images===450&&Math.abs(s.t-15)<.001&&r.trappe&&r.sorti&&r.mechants>0&&!s.fin&&!M.done;
+  return r
+}

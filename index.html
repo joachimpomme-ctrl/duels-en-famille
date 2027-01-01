@@ -5650,13 +5650,13 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
     ctx.restore()
   }
   function hatch(s,q){const X=cx(q%C),Y=cy((q/C)|0),w=s.tw&&s.tw.q===q?Math.min(1,s.tw.t/1.1):0,sh=w?Math.sin(CLK*46)*1.8*w:0;
-    if(w)glow(X,Y,24+18*w,MCOULEURS[s.ly],.3+.5*w);
+    if(w)glow(X,Y,24+18*w,MCOL[s.ly],.3+.5*w);
     ctx.fillStyle='#0a0d22';rr(ctx,X-16+sh,Y-15,32,30,6);ctx.fill();ctx.fillStyle='#f2c14e';rr(ctx,X-14+sh,Y-13,28,26,4.5);ctx.fill();
     ctx.save();rr(ctx,X-14+sh,Y-13,28,26,4.5);ctx.clip();ctx.fillStyle='#0a0d22';for(let k=-2;k<4;k++){ctx.beginPath();ctx.moveTo(X+sh+k*9-3,Y-13);ctx.lineTo(X+sh+k*9+1.5,Y-13);ctx.lineTo(X+sh+k*9-6.5,Y+13);ctx.lineTo(X+sh+k*9-11,Y+13);ctx.closePath();ctx.fill()}ctx.restore();
     ctx.fillStyle='#0a0d22';rr(ctx,X-11+sh,Y-10,22,20,3.5);ctx.fill();ctx.fillStyle='#2b3046';rr(ctx,X-9.5+sh,Y-8.5,19,17,2.5);ctx.fill();
     ctx.strokeStyle='#0a0d22';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(X+sh,Y-8.5);ctx.lineTo(X+sh,Y+8.5);ctx.stroke();ctx.fillStyle='#8a93aa';for(const o of[-5,5])ell(X+sh+o,Y,1.5,1.5)}
   /* le méchant : une boule de gelée à cornes. Couleur selon le terrain, jamais celle d'un joueur. */
-  function mob(s,o){const col=MCOULEURS[s.ly],dk=shade(col,-.42),lt=shade(col,.5),OUT='#0a0d22',fx=DIR[o.d][0],fy=DIR[o.d][1],wb=Math.sin(o.an*8);let z=1.14,al=1,rot=0,yo=0;
+  function mob(s,o){const col=MCOL[s.ly],dk=shade(col,-.42),lt=shade(col,.5),OUT='#0a0d22',fx=DIR[o.d][0],fy=DIR[o.d][1],wb=Math.sin(o.an*8);let z=1.14,al=1,rot=0,yo=0;
     if(o.st===0){const k=Math.min(1,o.t/MRISE);z*=.25+.75*k;yo=(1-k)*7}
     else if(o.st===2){const k=1-Math.min(1,o.t/MDIE);z*=.35+.65*k;al=Math.min(1,k*2);rot=o.t*11;yo=-Math.sin(Math.min(1,o.t/MDIE)*Math.PI)*14}
     const x=cx(o.x),y=cy(o.y)+9;ctx.fillStyle='rgba(0,0,0,.28)';ell(x,y+5,13*z,4.6*z);
@@ -5752,10 +5752,10 @@ const GRIDBG=layer(W,PH,g=>{const gr=g.createLinearGradient(0,0,0,PH);gr.addColo
           let d=99;for(const p of s.p)if(p.alive)d=Math.min(d,Math.abs(p.x-x)+Math.abs(p.y-y));if(d>bd){bd=d;best=q}}
         if(best>=0&&bd>=4){s.tw={q:best,t:0};seq([196,0,196,0,262],'square',.045,.11)}else s.mt=s.t+1.5}
       if(s.tw){s.tw.t+=dt;if(s.tw.t>=1.1){const q=s.tw.q,x=q%C,y=(q/C)|0;s.tw=null;s.mt=s.t+MGAP;
-          if(!s.g[q]){s.mo.push({x,y,fx:x,fy:y,tx:x,ty:y,u:1,d:1,st:0,t:0,an:Math.random()*6,wait:0,nd:false});s.n.mob++;tone(170,.3,'sawtooth',.05,0,430);burst(cx(x),cy(y),12,150,.45,3,['#fff',MCOULEURS[s.ly]],{layer:1,drag:3})}}}
+          if(!s.g[q]){s.mo.push({x,y,fx:x,fy:y,tx:x,ty:y,u:1,d:1,st:0,t:0,an:Math.random()*6,wait:0,nd:false});s.n.mob++;tone(170,.3,'sawtooth',.05,0,430);burst(cx(x),cy(y),12,150,.45,3,['#fff',MCOL[s.ly]],{layer:1,drag:3})}}}
       for(const o of s.mo){o.t+=dt;o.an+=dt;if(o.st===2)continue;const q=idx(Math.round(o.x),Math.round(o.y));
         if(s.g[q]===3){o.st=2;o.t=0;o.nd=true;continue}   /* pris sous un mur qui tombe : pas de bonus */
-        if(s.fa[q]>0){o.st=2;o.t=0;s.n.mon++;burst(cx(o.x),cy(o.y)-4,18,230,.5,3.4,[MCOULEURS[s.ly],'#fff','#ffe9a6'],{add:true,layer:1,drag:2.6});tone(620,.22,'square',.06,0,140);fnoise(.25,.1,1600,200);continue}
+        if(s.fa[q]>0){o.st=2;o.t=0;s.n.mon++;burst(cx(o.x),cy(o.y)-4,18,230,.5,3.4,[MCOL[s.ly],'#fff','#ffe9a6'],{add:true,layer:1,drag:2.6});tone(620,.22,'square',.06,0,140);fnoise(.25,.1,1600,200);continue}
         if(o.st===0){if(o.t>=MRISE){o.st=1;o.t=0}continue}
         if(o.wait>0)o.wait-=dt;
         else{let rem=MS*dt,n=0;
